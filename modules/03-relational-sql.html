@@ -89,7 +89,7 @@
       </ul>
     </div>
     <div class="card"><h4>Practise it in</h4>
-      <p><a href="../labs/lab-03.html">Lab 03 · Build Kettle &amp; Co.'s Database</a>: design the tables on paper, create them in DuckDB, watch the database reject bad rows, then answer ten business questions in SQL.</p>
+      <p><a href="../labs/lab-03.html">Lab 03 · Build Kettle &amp; Co.'s Database</a>: design the tables on paper, create them in SQL Server, watch the database reject bad rows, then answer ten business questions in SQL.</p>
       <p class="muted">Every query result in this chapter comes from <code>orders-clean.csv</code>, <code>stores.csv</code> and <code>menu.csv</code> in your practice files, so you can check each one yourself.</p>
     </div>
   </div>
@@ -536,7 +536,7 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Family</th><th>Kettle &amp; Co. example</th></tr></thead>
     <tbody>
-      <tr><td><strong>DDL</strong></td><td><code>CREATE TABLE menu_items (item_id VARCHAR PRIMARY KEY, item_name VARCHAR NOT NULL, …);</code></td></tr>
+      <tr><td><strong>DDL</strong></td><td><code>CREATE TABLE menu_items (item_id VARCHAR(10) PRIMARY KEY, item_name NVARCHAR(60) NOT NULL, …);</code></td></tr>
       <tr><td><strong>DML</strong></td><td><code>UPDATE menu_items SET price_inr = 65 WHERE item_id = 'M01';</code></td></tr>
       <tr><td><strong>DCL</strong></td><td><code>GRANT SELECT ON orders TO meera;</code></td></tr>
       <tr><td><strong>TCL</strong></td><td><code>BEGIN TRANSACTION; … COMMIT;</code></td></tr>
@@ -545,20 +545,20 @@
 
   <h3>Dialects: the same language with local accents</h3>
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 230" role="img" aria-label="A shared core of standard SQL used by every database, surrounded by dialects: Transact-SQL for SQL Server and Azure SQL, PostgreSQL's dialect, MySQL's dialect, and DuckDB's dialect. Small differences such as TOP versus LIMIT are listed.">
+    <svg viewBox="0 0 720 230" role="img" aria-label="A shared core of standard SQL used by every database, surrounded by dialects: Transact-SQL for SQL Server and Azure SQL, PostgreSQL's dialect, MySQL's dialect, and Spark SQL used in Fabric and Databricks. Small differences such as TOP versus LIMIT are listed. The labs in this handbook use T-SQL.">
       <circle class="b-accent" cx="360" cy="115" r="78"/>
       <text x="360" y="100" text-anchor="middle" class="t-head" font-size="15">Standard SQL</text>
       <text x="360" y="122" text-anchor="middle" class="t-mono" font-size="11">SELECT · WHERE · JOIN</text>
       <text x="360" y="138" text-anchor="middle" class="t-mono" font-size="11">GROUP BY · INSERT …</text>
       <g font-size="12">
-        <rect class="b-blue" x="14" y="20" width="230" height="78" rx="10"/><text x="26" y="42" font-weight="700">T-SQL (Transact-SQL)</text><text x="26" y="60" class="t-muted" font-size="11">SQL Server · Azure SQL family</text><text x="26" y="80" class="t-mono" font-size="10.5">SELECT TOP 5 … · GETDATE()</text>
+        <rect class="b-blue" x="14" y="20" width="230" height="78" rx="10"/><text x="26" y="42" font-weight="700">T-SQL (Transact-SQL)</text><text x="26" y="60" class="t-muted" font-size="11">SQL Server · Azure SQL · our labs</text><text x="26" y="80" class="t-mono" font-size="10.5">SELECT TOP 5 … · GETDATE()</text>
         <rect class="b-teal" x="476" y="20" width="230" height="78" rx="10"/><text x="488" y="42" font-weight="700">PostgreSQL</text><text x="488" y="60" class="t-muted" font-size="11">Azure Database for PostgreSQL</text><text x="488" y="80" class="t-mono" font-size="10.5">… LIMIT 5 · NOW() · ILIKE</text>
         <rect class="b-amber" x="14" y="134" width="230" height="78" rx="10"/><text x="26" y="156" font-weight="700">MySQL</text><text x="26" y="174" class="t-muted" font-size="11">Azure Database for MySQL</text><text x="26" y="194" class="t-mono" font-size="10.5">… LIMIT 5 · AUTO_INCREMENT</text>
-        <rect class="b-violet" x="476" y="134" width="230" height="78" rx="10"/><text x="488" y="156" font-weight="700">DuckDB</text><text x="488" y="174" class="t-muted" font-size="11">the labs in this handbook</text><text x="488" y="194" class="t-mono" font-size="10.5">… LIMIT 5 · FROM 'file.csv'</text>
+        <rect class="b-violet" x="476" y="134" width="230" height="78" rx="10"/><text x="488" y="156" font-weight="700">Spark SQL</text><text x="488" y="174" class="t-muted" font-size="11">Fabric · Azure Databricks</text><text x="488" y="194" class="t-mono" font-size="10.5">… LIMIT 5 · Delta tables</text>
       </g>
       <path class="ln-dash" d="M244 59 L292 82 M476 59 L428 82 M244 173 L292 150 M476 173 L428 150"/>
     </svg>
-    <figcaption><b>Figure 3.13 · One core, many dialects.</b> Most of what you write is identical everywhere. The differences are small and easy to look up: how to take the first five rows, how to get today's date, how to make an auto-numbering column. Learn the core once in DuckDB and it carries straight over to Azure SQL in <a href="04-relational-azure.html">Chapter 04</a>.</figcaption>
+    <figcaption><b>Figure 3.13 · One core, many dialects.</b> Most of what you write is identical everywhere. The differences are small and easy to look up: how to take the first five rows, how to get today's date, how to make an auto-numbering column. We learn the core in T-SQL on SQL Server, and here's the lovely part: Azure SQL in <a href="04-relational-azure.html">Chapter 04</a> runs the very same engine, so everything you type in the labs works there unchanged.</figcaption>
   </figure>
   <div class="block tip"><div class="bh">Reading SQL aloud</div>
     <p>SQL keywords are not case-sensitive: <code>select</code> and <code>SELECT</code> are the same to the database. But here's a habit I teach everyone: keywords in capitals, table and column names in lower case. That way your eye can tell the grammar from the data at a glance. And end every statement with a semicolon <code>;</code>, like a full stop at the end of a sentence.</p>
@@ -572,15 +572,15 @@
   <p>And here's the comforting part: SELECT never changes data. It only reads and hands you back a result table. So you can't break anything with it. Play freely! A full SELECT has up to seven parts, always written in this order:</p>
 
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 270" role="img" aria-label="A SELECT statement written in seven clauses, each labelled: SELECT chooses columns, FROM names the table, WHERE filters rows, GROUP BY makes groups, HAVING filters groups, ORDER BY sorts, LIMIT keeps the first rows.">
+    <svg viewBox="0 0 720 270" role="img" aria-label="A SELECT statement written in seven clauses, each labelled: SELECT chooses columns, FROM names the table, WHERE filters rows, GROUP BY makes groups, HAVING filters groups, ORDER BY sorts, TOP keeps the first rows.">
       <g class="t-mono" font-size="13.5">
-        <rect class="b-accent" x="14" y="16" width="380" height="30" rx="6"/><text x="24" y="36"><tspan font-weight="700">SELECT</tspan>   store_id, count(*) AS orders</text>
+        <rect class="b-accent" x="14" y="16" width="380" height="30" rx="6"/><text x="24" y="36"><tspan font-weight="700">SELECT</tspan>   TOP 5 store_id, count(*) AS orders</text>
         <rect class="b-teal" x="14" y="50" width="380" height="30" rx="6"/><text x="24" y="70"><tspan font-weight="700">FROM</tspan>     orders</text>
         <rect class="b-blue" x="14" y="84" width="380" height="30" rx="6"/><text x="24" y="104"><tspan font-weight="700">WHERE</tspan>    channel = 'till'</text>
         <rect class="b-amber" x="14" y="118" width="380" height="30" rx="6"/><text x="24" y="138"><tspan font-weight="700">GROUP BY</tspan> store_id</text>
         <rect class="b-violet" x="14" y="152" width="380" height="30" rx="6"/><text x="24" y="172"><tspan font-weight="700">HAVING</tspan>   count(*) &gt;= 2</text>
         <rect class="b-rose" x="14" y="186" width="380" height="30" rx="6"/><text x="24" y="206"><tspan font-weight="700">ORDER BY</tspan> orders DESC</text>
-        <rect class="b-green" x="14" y="220" width="380" height="30" rx="6"/><text x="24" y="240"><tspan font-weight="700">LIMIT</tspan>    5;</text>
+        <rect class="b-green" x="14" y="220" width="380" height="30" rx="6"/><text x="24" y="240"><tspan font-weight="700">;</tspan>        -- TOP 5 lives up in SELECT</text>
       </g>
       <g font-size="12.5">
         <text x="414" y="36">which <tspan font-weight="700">columns</tspan> to return</text>
@@ -589,16 +589,16 @@
         <text x="414" y="138">put rows into <tspan font-weight="700">groups</tspan></text>
         <text x="414" y="172">keep only matching <tspan font-weight="700">groups</tspan></text>
         <text x="414" y="206"><tspan font-weight="700">sort</tspan> the result</text>
-        <text x="414" y="240">keep the first <tspan font-weight="700">n</tspan> rows (T-SQL: TOP)</text>
+        <text x="414" y="240"><tspan font-weight="700">TOP 5</tspan>: keep the first 5 rows (others: LIMIT 5)</text>
       </g>
     </svg>
-    <figcaption><b>Figure 3.14 · The anatomy of SELECT.</b> Only <code>SELECT</code> and <code>FROM</code> are required. The others are optional, but when present they must appear in this order. In T-SQL, <code>LIMIT 5</code> becomes <code>SELECT TOP 5 …</code> at the start.</figcaption>
+    <figcaption><b>Figure 3.14 · The anatomy of SELECT.</b> Only <code>SELECT</code> and <code>FROM</code> are required. The others are optional, but when present they must appear in this order. In T-SQL (SQL Server and Azure SQL) you keep the first rows with <code>SELECT TOP 5 …</code> at the start; PostgreSQL and MySQL write <code>LIMIT 5</code> at the very end instead.</figcaption>
   </figure>
 
   <h3>The order the database thinks in</h3>
   <p>Now a twist that confuses almost everyone at first. You <em>write</em> SELECT first, but the database <em>processes</em> it almost last. Once you know the real order, a lot of puzzling errors suddenly make sense. When I teach this, I always draw it as a kitchen: first fetch the ingredients, then throw out what you don't need, and only at the end plate the dish.</p>
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 170" role="img" aria-label="Logical processing order: first FROM and JOIN, then WHERE, then GROUP BY, then HAVING, then SELECT, then ORDER BY, then LIMIT.">
+    <svg viewBox="0 0 720 170" role="img" aria-label="Logical processing order: first FROM and JOIN, then WHERE, then GROUP BY, then HAVING, then SELECT, then ORDER BY, then TOP (LIMIT in other dialects).">
       <defs><marker id="m315a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
       <g font-size="12" class="t-mono">
         <rect class="b-teal" x="8" y="30" width="86" height="50" rx="8"/><text x="51" y="52" text-anchor="middle" font-weight="700">1 FROM</text><text x="51" y="68" text-anchor="middle" font-size="10">+ JOIN</text>
@@ -607,13 +607,13 @@
         <rect class="b-violet" x="314" y="30" width="86" height="50" rx="8"/><text x="357" y="60" text-anchor="middle" font-weight="700">4 HAVING</text>
         <rect class="b-accent" x="416" y="30" width="86" height="50" rx="8"/><text x="459" y="60" text-anchor="middle" font-weight="700">5 SELECT</text>
         <rect class="b-rose" x="518" y="30" width="86" height="50" rx="8"/><text x="561" y="52" text-anchor="middle" font-weight="700">6 ORDER</text><text x="561" y="68" text-anchor="middle" font-weight="700">BY</text>
-        <rect class="b-green" x="620" y="30" width="92" height="50" rx="8"/><text x="666" y="60" text-anchor="middle" font-weight="700">7 LIMIT</text>
+        <rect class="b-green" x="620" y="30" width="92" height="50" rx="8"/><text x="666" y="52" text-anchor="middle" font-weight="700">7 TOP</text><text x="666" y="68" text-anchor="middle" font-size="10">or LIMIT</text>
       </g>
       <path class="ln" d="M94 55 H106" marker-end="url(#m315a)"/><path class="ln" d="M196 55 H208" marker-end="url(#m315a)"/><path class="ln" d="M298 55 H310" marker-end="url(#m315a)"/><path class="ln" d="M400 55 H412" marker-end="url(#m315a)"/><path class="ln" d="M502 55 H514" marker-end="url(#m315a)"/><path class="ln" d="M604 55 H616" marker-end="url(#m315a)"/>
       <g font-size="12" class="t-muted"><text x="8" y="112">Get the rows</text><text x="110" y="112">Drop rows</text><text x="212" y="112">Make piles</text><text x="314" y="112">Drop piles</text><text x="416" y="112">Pick columns,</text><text x="416" y="128">name aliases</text><text x="518" y="112">Sort</text><text x="620" y="112">Cut</text></g>
       <text x="8" y="158" font-size="12.5">That is why an alias made in SELECT (<tspan class="t-mono">AS orders</tspan>) works in ORDER BY (step 6) but not in standard WHERE (step 2).</text>
     </svg>
-    <figcaption><b>Figure 3.15 · Logical processing order.</b> The database starts from the table, throws away rows, groups what is left, throws away groups, and only then decides which columns to show and in what order. Real engines optimise behind the scenes, but the result always behaves as if this order was followed. (Some engines, DuckDB among them, are lenient about aliases; SQL Server is not, so write portable SQL.)</figcaption>
+    <figcaption><b>Figure 3.15 · Logical processing order.</b> The database starts from the table, throws away rows, groups what is left, throws away groups, and only then decides which columns to show and in what order. Real engines optimise behind the scenes, but the result always behaves as if this order was followed. (A few engines are lenient and let you use a SELECT alias in WHERE; SQL Server, the one we use in the labs, is strict and will politely refuse. Good: strict habits travel everywhere.)</figcaption>
   </figure>
 
   <h3>Filtering rows with WHERE</h3>
@@ -661,17 +661,16 @@
     </tbody>
   </table></div>
   <div class="block trap"><div class="bh">Common trap: LIKE is literal</div>
-    <p><code>LIKE '%Tea%'</code> does not find <em>Masala Chai</em>, even though, as any of us will tell you, chai is tea. SQL matches characters, not meaning. LIKE is also case-sensitive in some databases (DuckDB, PostgreSQL) and not in others (SQL Server, by default), so <code>'%tea%'</code> finds nothing here in DuckDB.</p>
+    <p><code>LIKE '%Tea%'</code> does not find <em>Masala Chai</em>, even though, as any of us will tell you, chai is tea. SQL matches characters, not meaning. LIKE is also case-sensitive in some databases (PostgreSQL, for one) and not in others: SQL Server, with its default settings, treats <code>'%tea%'</code> and <code>'%Tea%'</code> the same. So in our labs both find the same rows, but carry that query to PostgreSQL one day and <code>'%tea%'</code> may suddenly find nothing. A small surprise worth knowing now.</p>
   </div>
 
   <h3>Sorting and aliases</h3>
   <p><code>ORDER BY</code> sorts the result: <code>ASC</code> (smallest first, the default) or <code>DESC</code> (biggest first). You can sort on several columns; the second one only steps in to break ties in the first. And <code>AS</code> gives a column a friendlier name in the result, like a nickname. That nickname is called an <strong>alias</strong>. Here are the five most valuable order lines, ties broken by order number:</p>
-  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · DuckDB (in Azure SQL use SELECT TOP 5 instead of LIMIT 5)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre>SELECT order_id, item_id, quantity, unit_price_inr,
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server and Azure SQL (PostgreSQL/MySQL: drop TOP 5, add LIMIT 5 at the end)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT TOP 5 order_id, item_id, quantity, unit_price_inr,
        quantity * unit_price_inr AS line_value
 FROM order_lines
-ORDER BY line_value DESC, order_id
-LIMIT 5;</pre></div>
+ORDER BY line_value DESC, order_id;</pre></div>
   <table class="data-table">
     <thead><tr><th>order_id</th><th>item_id</th><th>quantity</th><th>unit_price_inr</th><th>line_value</th></tr></thead>
     <tbody>
@@ -864,7 +863,7 @@ ORDER BY revenue_inr DESC;</pre></div>
   <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · the three change statements</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- INSERT: add a new row (name the columns, then give values in the same order)</span>
 INSERT INTO menu_items (item_id, item_name, category, price_inr, is_veg)
-VALUES ('M11', 'Elaichi Chai', 'Tea', 65, true);
+VALUES ('M11', 'Elaichi Chai', 'Tea', 65, 1);   <span class="c">-- 1 = true in a BIT column</span>
 
 <span class="c">-- UPDATE: change values in rows that match the WHERE</span>
 UPDATE menu_items SET price_inr = 65 WHERE item_id = 'M01';
@@ -927,7 +926,7 @@ DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
         </g>
         <rect class="b-surface" x="262" y="48" width="196" height="30" rx="6"/><text x="272" y="67"><tspan font-weight="700">PRIMARY KEY</tspan> order_id</text>
         <rect class="b-surface" x="262" y="84" width="196" height="30" rx="6"/><text x="272" y="103"><tspan font-weight="700">CHECK</tspan> (quantity &gt; 0)</text>
-        <rect class="b-surface" x="262" y="120" width="196" height="30" rx="6"/><text x="272" y="139"><tspan font-weight="700">Data type</tspan> TIMESTAMP</text>
+        <rect class="b-surface" x="262" y="120" width="196" height="30" rx="6"/><text x="272" y="139"><tspan font-weight="700">Data type</tspan> DATETIME2</text>
         <rect class="b-surface" x="262" y="156" width="196" height="30" rx="6"/><text x="272" y="175"><tspan font-weight="700">NOT NULL</tspan></text>
         <rect class="b-surface" x="262" y="192" width="196" height="30" rx="6"/><text x="272" y="211"><tspan font-weight="700">FOREIGN KEY</tspan> → stores</text>
         <rect class="b-surface" x="262" y="228" width="196" height="30" rx="6"/><text x="272" y="247"><tspan font-weight="700">CHECK</tspan> IN ('UPI','card','cash')</text>
@@ -1089,7 +1088,7 @@ DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
   </div>
 
   <div class="block next">
-    <div><strong>Now practise it.</strong> Lab 03 has six exercises: design the tables on paper, create them in DuckDB, watch constraints reject bad rows, answer ten business questions, change data safely, and build a view.</div>
+    <div><strong>Now practise it.</strong> Lab 03 has six exercises: design the tables on paper, create them in SQL Server, watch constraints reject bad rows, answer ten business questions, change data safely, and build a view.</div>
     <a class="btn primary" href="../labs/lab-03.html">Open Lab 03 →</a>
   </div>
 </section>

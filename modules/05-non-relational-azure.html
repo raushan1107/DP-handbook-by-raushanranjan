@@ -902,6 +902,8 @@
     <p>Store data in the shape it already has. Don't force it. Files go to object storage, flexible records go to a document database, and related records with money attached go to a relational database. And in every NoSQL store, the design question is always the same two: how will you split it, and how will you read it? Ask those two, and you'll rarely go wrong.</p>
   </div>
 
+  <div class="block tip"><div class="bh">Wondering how these all work together?</div><p>So far we have met each store on its own: SQL for money, Blob for files, Cosmos DB for flexible documents. In a real app they all work at the same time, passing data to each other like a relay team. I show you exactly that in <a href="07-azure-data-services.html#workflow-order">Chapter 07</a>, where one Kettle &amp; Co. order travels from login to a delivered chai through half a dozen Azure services.</p></div>
+
   <div class="block next">
     <div><strong>Now practise it.</strong> Lab 05 builds Kettle &amp; Co.'s first data lake and loads the app events into Cosmos DB.</div>
     <a class="btn primary" href="../labs/lab-05.html">Open Lab 05 →</a>

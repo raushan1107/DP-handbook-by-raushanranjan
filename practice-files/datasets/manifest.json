@@ -10,43 +10,59 @@
     "bytes": 1341
   },
   {
-    "file": "customers.csv.gz",
+    "file": "customers.zip",
+    "contains": "customers.csv",
     "rows_including_header": 24001,
-    "bytes": 586841
+    "bytes": 586947,
+    "unzipped_bytes": 2356363
   },
   {
-    "file": "orders-2026.csv.gz",
+    "file": "orders-2026.zip",
+    "contains": "orders-2026.csv",
     "rows_including_header": 106559,
-    "bytes": 1187330
+    "bytes": 1187440,
+    "unzipped_bytes": 6178087
   },
   {
-    "file": "order-lines-2026.csv.gz",
+    "file": "order-lines-2026.zip",
+    "contains": "order-lines-2026.csv",
     "rows_including_header": 181328,
-    "bytes": 632871
+    "bytes": 632991,
+    "unzipped_bytes": 3677682
   },
   {
-    "file": "app-events-2026-q4.jsonl.gz",
+    "file": "app-events-2026-q4.zip",
+    "contains": "app-events-2026-q4.jsonl",
     "rows_including_header": 270355,
-    "bytes": 4118468
+    "bytes": 4118596,
+    "unzipped_bytes": 67421694
   },
   {
-    "file": "fridge-telemetry-2026-11.jsonl.gz",
+    "file": "fridge-telemetry-2026-11.zip",
+    "contains": "fridge-telemetry-2026-11.jsonl",
     "rows_including_header": 259092,
-    "bytes": 886580
+    "bytes": 886720,
+    "unzipped_bytes": 26389225
   },
   {
-    "file": "reviews-2026.jsonl.gz",
+    "file": "reviews-2026.zip",
+    "contains": "reviews-2026.jsonl",
     "rows_including_header": 5487,
-    "bytes": 44330
+    "bytes": 44446,
+    "unzipped_bytes": 828068
   },
   {
-    "file": "supplier-deliveries-2026.csv.gz",
+    "file": "supplier-deliveries-2026.zip",
+    "contains": "supplier-deliveries-2026.csv",
     "rows_including_header": 4734,
-    "bytes": 42540
+    "bytes": 42676,
+    "unzipped_bytes": 449972
   },
   {
-    "file": "staff-shifts-2026-q4.csv.gz",
+    "file": "staff-shifts-2026-q4.zip",
+    "contains": "staff-shifts-2026-q4.csv",
     "rows_including_header": 4129,
-    "bytes": 11870
+    "bytes": 11998,
+    "unzipped_bytes": 155549
   }
 ]

@@ -33,7 +33,7 @@
   <span class="eyebrow">Part III · Keep</span>
   <h1>Glossary</h1>
   <p class="lead">Every term in the handbook so far, in plain words, with a link to the section that teaches it. The glossary grows with each phase.</p>
-  <div class="hero-meta"><span class="chip accent">140 terms</span><span class="chip">Phases 1–3</span></div>
+  <div class="hero-meta"><span class="chip accent">157 terms</span><span class="chip">Phases 1–4</span></div>
   <nav class="letters" aria-label="Jump to letter"><a href="#letter-a">A</a><a href="#letter-b">B</a><a href="#letter-c">C</a><a href="#letter-d">D</a><a href="#letter-e">E</a><a href="#letter-f">F</a><a href="#letter-g">G</a><a href="#letter-h">H</a><a href="#letter-i">I</a><a href="#letter-j">J</a><a href="#letter-k">K</a><a href="#letter-l">L</a><a href="#letter-m">M</a><a href="#letter-n">N</a><a href="#letter-o">O</a><a href="#letter-p">P</a><a href="#letter-q">Q</a><a href="#letter-r">R</a><a href="#letter-s">S</a><a href="#letter-t">T</a><a href="#letter-u">U</a><a href="#letter-v">V</a><a href="#letter-w">W</a><a href="#letter-x">X</a></nav>
   <hr class="rule">
 </header>
@@ -52,8 +52,16 @@
     <dd>Work that reads lots of historical data to answer questions, such as “revenue by city last month”. Few users, big scans, read-mostly. OLAP stands for online analytical processing. <a href="modules/02-core-concepts.html#olap">Where it is taught →</a></dd>
     <dt id="apache-spark">Apache Spark</dt>
     <dd>An open-source engine that processes large data in parallel by splitting work across many machines. Used in Fabric, Databricks and Synapse. <a href="modules/06-analytics.html#ingest">Where it is taught →</a></dd>
+    <dt id="app-service-plan">App Service plan</dt>
+    <dd>The set of virtual machines (size, region, price tier) that hosts one or more App Service apps. You pay for the plan, not per app, so several small apps can share one plan. <a href="modules/07-azure-data-services.html#hierarchy">Where it is taught →</a></dd>
     <dt id="availability-zone">Availability zone</dt>
     <dd>A physically separate datacentre location within an Azure region, with its own power and network, used for resilience. <a href="modules/04-relational-azure.html#cloud-basics">Where it is taught →</a></dd>
+    <dt id="azure-ai-search">Azure AI Search</dt>
+    <dd>A managed search service that indexes your data (for example the menu in Cosmos DB) so users can search by keyword, with typo tolerance and filters. <a href="modules/07-azure-data-services.html#workflow-order">Where it is taught →</a></dd>
+    <dt id="azure-app-service">Azure App Service</dt>
+    <dd>Microsoft’s managed service for running web apps and APIs: you deploy your code and Azure runs the servers, patching and scaling. It always runs on an App Service plan. <a href="modules/07-azure-data-services.html#hierarchy">Where it is taught →</a></dd>
+    <dt id="azure-cache-for-redis">Azure Cache for Redis</dt>
+    <dd>Microsoft’s managed Redis service: an in-memory key-value store for caching, sessions and short-lived data such as one-time passwords. Microsoft is moving customers to its successor, Azure Managed Redis; check the current documentation. <a href="modules/07-azure-data-services.html#workflow-order">Where it is taught →</a></dd>
     <dt id="azure-cosmos-db">Azure Cosmos DB</dt>
     <dd>Azure’s globally distributed, multi-model NoSQL database service, with several APIs. <a href="modules/05-non-relational-azure.html#cosmos">Where it is taught →</a></dd>
     <dt id="azure-data-factory">Azure Data Factory</dt>
@@ -66,6 +74,14 @@
     <dd>An Azure service that receives very large volumes of events per second from apps and devices for streaming pipelines. <a href="modules/06-analytics.html#real-time">Where it is taught →</a></dd>
     <dt id="azure-files">Azure Files</dt>
     <dd>Fully managed file shares in Azure that computers can connect to as a network drive. <a href="modules/05-non-relational-azure.html#files-tables">Where it is taught →</a></dd>
+    <dt id="azure-front-door">Azure Front Door</dt>
+    <dd>A global entry point for web traffic that also caches content close to users, like a content delivery network (CDN), so menu images load quickly everywhere. <a href="modules/07-azure-data-services.html#workflow-order">Where it is taught →</a></dd>
+    <dt id="azure-iot-hub">Azure IoT Hub</dt>
+    <dd>A managed service that connects, authenticates and manages millions of devices such as fridge sensors, and receives their telemetry. Unlike Event Hubs, it knows each device and can send commands back. <a href="modules/07-azure-data-services.html#workflow-coldchain">Where it is taught →</a></dd>
+    <dt id="azure-key-vault">Azure Key Vault</dt>
+    <dd>A secure safe for secrets, keys and certificates. Apps read connection strings and passwords from Key Vault at run time instead of keeping them in code. <a href="modules/07-azure-data-services.html#how-they-talk">Where it is taught →</a></dd>
+    <dt id="azure-service-bus">Azure Service Bus</dt>
+    <dd>A managed message broker: one part of an app drops a message (“order 1042 is paid”) in a queue or topic and another part picks it up reliably, even if it was busy or offline. <a href="modules/07-azure-data-services.html#confusing-pairs">Where it is taught →</a></dd>
     <dt id="azure-sql-database">Azure SQL Database</dt>
     <dd>A fully managed (PaaS) relational database service in Azure based on the SQL Server engine. <a href="modules/04-relational-azure.html#azure-sql">Where it is taught →</a></dd>
     <dt id="azure-sql-managed-instance">Azure SQL Managed Instance</dt>
@@ -74,6 +90,8 @@
     <dd>An Azure service that runs continuous SQL-like queries over streaming data, with time windows and outputs. <a href="modules/06-analytics.html#real-time">Where it is taught →</a></dd>
     <dt id="azure-synapse-analytics">Azure Synapse Analytics</dt>
     <dd>An Azure analytics service combining data warehousing and Spark. Microsoft points new analytics projects towards Fabric. <a href="modules/06-analytics.html#databricks-synapse">Where it is taught →</a></dd>
+    <dt id="azure-synapse-link">Azure Synapse Link</dt>
+    <dd>A feature that copies operational data (from Azure Cosmos DB, for example) into an analytical store automatically and in near real time, so analysts can query it without slowing the app down. <a href="modules/07-azure-data-services.html#confusing-pairs">Where it is taught →</a></dd>
     <dt id="azure-table-storage">Azure Table storage</dt>
     <dd>A simple, low-cost key-value store for structured, schemaless entities, addressed by PartitionKey and RowKey. <a href="modules/05-non-relational-azure.html#files-tables">Where it is taught →</a></dd>
   </dl>
@@ -90,16 +108,20 @@
     <dd>A data type with only two values: true or false. <code>has_drive_thru</code> in <code>stores.csv</code> is a Boolean. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a></dd>
     <dt id="budget-azure">Budget (Azure)</dt>
     <dd>A spending limit you set in Cost Management that sends alerts as costs approach it. It warns; it does not stop resources. <a href="modules/04-relational-azure.html#cost">Where it is taught →</a></dd>
+    <dt id="bulk-insert">BULK INSERT</dt>
+    <dd>The T-SQL statement that loads a whole file, such as a CSV, into a table in one go. The file is read by the database server, so the server must be able to see the path. <a href="sql-cheat-sheet.html#load">Where it is taught →</a></dd>
   </dl>
 </section>
 
 <section id="letter-c">
   <h2>C</h2>
   <dl class="gloss">
+    <dt id="cache">Cache</dt>
+    <dd>A small, very fast store that keeps a copy of data you need again soon, such as a menu or a session, so the main database is not asked the same question a thousand times. <a href="modules/07-azure-data-services.html#workflow-order">Where it is taught →</a></dd>
     <dt id="calculated-column">Calculated column</dt>
-    <dd>A column added to a table with a formula worked out row by row when data is refreshed, then stored. <a href="modules/07-visualising-data.html#dax">Where it is taught →</a></dd>
+    <dd>A column added to a table with a formula worked out row by row when data is refreshed, then stored. <a href="modules/08-visualising-data.html#dax">Where it is taught →</a></dd>
     <dt id="certification-renewal">Certification renewal</dt>
-    <dd>Microsoft role-based and specialty certifications are renewed each year with a free online assessment; Fundamentals certifications do not expire. <a href="modules/08-beyond-dp900.html#certifications">Where it is taught →</a></dd>
+    <dd>Microsoft role-based and specialty certifications are renewed each year with a free online assessment; Fundamentals certifications do not expire. <a href="modules/09-beyond-dp900.html#certifications">Where it is taught →</a></dd>
     <dt id="column-field-attribute">Column (field, attribute)</dt>
     <dd>One named property recorded for every row, such as <code>store_id</code> or <code>quantity</code>. All values in a column should have the same data type. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a></dd>
     <dt id="column-family-database">Column-family database</dt>
@@ -151,7 +173,7 @@
     <dt id="database-management-system-dbms">Database management system (DBMS)</dt>
     <dd>The software that stores a database and lets people and applications query and change it safely, for example SQL Server, PostgreSQL or Azure Cosmos DB. <a href="modules/02-core-concepts.html#stores">Where it is taught →</a></dd>
     <dt id="dax">DAX</dt>
-    <dd>Data Analysis Expressions: the formula language for measures and calculated columns in Power BI. <a href="modules/07-visualising-data.html#dax">Where it is taught →</a></dd>
+    <dd>Data Analysis Expressions: the formula language for measures and calculated columns in Power BI. <a href="modules/08-visualising-data.html#dax">Where it is taught →</a></dd>
     <dt id="dcl">DCL</dt>
     <dd>Data control language: SQL statements that grant or remove permissions, such as <code>GRANT</code> and <code>REVOKE</code>. <a href="modules/03-relational-sql.html#sql-intro">Where it is taught →</a></dd>
     <dt id="ddl">DDL</dt>
@@ -164,10 +186,10 @@
     <dd>In analytics, a table of descriptive context used to slice facts, such as store, product or date. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a></dd>
     <dt id="dml">DML</dt>
     <dd>Data manipulation language: SQL statements that read or change rows, such as <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code>. <a href="modules/03-relational-sql.html#sql-intro">Where it is taught →</a></dd>
+    <dt id="docker-container">Docker container</dt>
+    <dd>A packaged, ready-to-run copy of a program and everything it needs, started with one command. On a Mac we run SQL Server inside a container because it does not install natively on macOS. <a href="modules/00-before-you-begin.html#step-sql">Where it is taught →</a></dd>
     <dt id="document-database">Document database</dt>
     <dd>A NoSQL model that stores self-describing records, usually JSON, which can differ from one another and be nested. <a href="modules/05-non-relational-azure.html#models">Where it is taught →</a></dd>
-    <dt id="duckdb">DuckDB</dt>
-    <dd>A free, small SQL database engine that runs on your own computer and can query CSV, JSON and Parquet files directly. Used in the labs. <a href="labs/lab-01.html#ex-1-4">Where it is taught →</a></dd>
   </dl>
 </section>
 
@@ -191,7 +213,7 @@
     <dt id="fact">Fact</dt>
     <dd>In analytics, a table of measurable events, such as one row per order line with quantity and amount. Facts are analysed by dimensions. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a></dd>
     <dt id="filter-context">Filter context</dt>
-    <dd>The set of filters (from slicers, visuals and rows) active when a measure is calculated. It is why the same measure shows different numbers in different places. <a href="modules/07-visualising-data.html#dax">Where it is taught →</a></dd>
+    <dd>The set of filters (from slicers, visuals and rows) active when a measure is calculated. It is why the same measure shows different numbers in different places. <a href="modules/08-visualising-data.html#dax">Where it is taught →</a></dd>
     <dt id="firewall-rule">Firewall rule</dt>
     <dd>A rule on a database server that allows connections only from listed IP addresses. <a href="modules/04-relational-azure.html#security">Where it is taught →</a></dd>
     <dt id="five-vs">Five Vs</dt>
@@ -270,8 +292,12 @@
 <section id="letter-m">
   <h2>M</h2>
   <dl class="gloss">
+    <dt id="managed-identity">Managed identity</dt>
+    <dd>An identity in Microsoft Entra ID that Azure gives to a service, such as a web app, so it can sign in to a database or Key Vault without any password stored in code or configuration. <a href="modules/07-azure-data-services.html#how-they-talk">Where it is taught →</a></dd>
+    <dt id="management-group">Management group</dt>
+    <dd>A folder above subscriptions in Azure. Policies and access set on a management group flow down to every subscription inside it, which is how big companies keep many subscriptions under the same rules. <a href="modules/07-azure-data-services.html#hierarchy">Where it is taught →</a></dd>
     <dt id="measure">Measure</dt>
-    <dd>A calculation evaluated when a visual is drawn, using whatever filters apply at that moment, such as Total Revenue. <a href="modules/07-visualising-data.html#dax">Where it is taught →</a></dd>
+    <dd>A calculation evaluated when a visual is drawn, using whatever filters apply at that moment, such as Total Revenue. <a href="modules/08-visualising-data.html#dax">Where it is taught →</a></dd>
     <dt id="medallion-architecture">Medallion architecture</dt>
     <dd>Organising a lake in layers: bronze (raw, as received), silver (cleaned and conformed), gold (modelled for business use). <a href="modules/06-analytics.html#lakehouse">Where it is taught →</a></dd>
     <dt id="metadata">Metadata</dt>
@@ -282,6 +308,8 @@
     <dd>Microsoft’s software-as-a-service analytics platform that brings data integration, engineering, warehousing, real-time analytics, data science and Power BI together on one lake. <a href="modules/06-analytics.html#fabric">Where it is taught →</a></dd>
     <dt id="microsoft-purview">Microsoft Purview</dt>
     <dd>Microsoft’s data governance service: it catalogues data, shows lineage and classifies sensitive information. <a href="modules/06-analytics.html#governance">Where it is taught →</a></dd>
+    <dt id="mirroring-microsoft-fabric">Mirroring (Microsoft Fabric)</dt>
+    <dd>A Fabric feature that continuously replicates a database (such as Azure SQL Database or Cosmos DB) into OneLake as Delta tables, ready for analytics, without building a pipeline. <a href="modules/07-azure-data-services.html#confusing-pairs">Where it is taught →</a></dd>
   </dl>
 </section>
 
@@ -323,13 +351,13 @@
     <dt id="point-in-time-restore">Point-in-time restore</dt>
     <dd>Restoring a database to any moment within its backup retention period, as a new database. <a href="modules/04-relational-azure.html#availability">Where it is taught →</a></dd>
     <dt id="portfolio-project">Portfolio project</dt>
-    <dd>A small, complete piece of work you publish, such as a repository with data, code, a write-up and a report, that shows what you can do. <a href="modules/08-beyond-dp900.html#portfolio">Where it is taught →</a></dd>
+    <dd>A small, complete piece of work you publish, such as a repository with data, code, a write-up and a report, that shows what you can do. <a href="modules/09-beyond-dp900.html#portfolio">Where it is taught →</a></dd>
     <dt id="power-bi">Power BI</dt>
-    <dd>Microsoft’s business intelligence product for connecting to data, modelling it and building interactive reports and dashboards. <a href="modules/07-visualising-data.html#powerbi">Where it is taught →</a></dd>
+    <dd>Microsoft’s business intelligence product for connecting to data, modelling it and building interactive reports and dashboards. <a href="modules/08-visualising-data.html#powerbi">Where it is taught →</a></dd>
     <dt id="power-query">Power Query</dt>
-    <dd>The data-preparation tool inside Power BI and Excel that connects to sources and cleans and shapes data with recorded steps. <a href="modules/07-visualising-data.html#powerbi">Where it is taught →</a></dd>
+    <dd>The data-preparation tool inside Power BI and Excel that connects to sources and cleans and shapes data with recorded steps. <a href="modules/08-visualising-data.html#powerbi">Where it is taught →</a></dd>
     <dt id="pre-attentive-attributes">Pre-attentive attributes</dt>
-    <dd>Visual properties the eye notices before conscious thought, such as position, length and colour. Good charts use them for the most important comparison. <a href="modules/07-visualising-data.html#why">Where it is taught →</a></dd>
+    <dd>Visual properties the eye notices before conscious thought, such as position, length and colour. Good charts use them for the most important comparison. <a href="modules/08-visualising-data.html#why">Where it is taught →</a></dd>
     <dt id="primary-key">Primary key</dt>
     <dd>A column, or set of columns, whose value identifies each row uniquely and is never empty, such as <code>order_id</code>. <a href="modules/03-relational-sql.html#tables-keys">Where it is taught →</a></dd>
     <dt id="private-endpoint">Private endpoint</dt>
@@ -359,7 +387,7 @@
     <dt id="relational-data">Relational data</dt>
     <dd>Data organised in tables of rows and columns, with relationships between tables expressed through keys. <a href="modules/03-relational-sql.html#tables-keys">Where it is taught →</a></dd>
     <dt id="report-and-dashboard">Report and dashboard</dt>
-    <dd>In Power BI, a report is one or more interactive pages built on one model; a dashboard is a single page of pinned tiles that can come from several reports. <a href="modules/07-visualising-data.html#reports">Where it is taught →</a></dd>
+    <dd>In Power BI, a report is one or more interactive pages built on one model; a dashboard is a single page of pinned tiles that can come from several reports. <a href="modules/08-visualising-data.html#reports">Where it is taught →</a></dd>
     <dt id="request-unit-ru">Request unit (RU)</dt>
     <dd>The currency of work in Azure Cosmos DB: every read, write and query costs a number of RUs. <a href="modules/05-non-relational-azure.html#cosmos">Where it is taught →</a></dd>
     <dt id="resource-group">Resource group</dt>
@@ -367,7 +395,7 @@
     <dt id="row-record">Row (record)</dt>
     <dd>One complete entry in a table, such as one order. Every row has a value (possibly empty) for every column. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a></dd>
     <dt id="row-level-security-rls">Row-level security (RLS)</dt>
-    <dd>Rules that filter which rows each user can see in a model, so a store manager sees only their own café. <a href="modules/07-visualising-data.html#reports">Where it is taught →</a></dd>
+    <dd>Rules that filter which rows each user can see in a model, so a store manager sees only their own café. <a href="modules/08-visualising-data.html#reports">Where it is taught →</a></dd>
     <dt id="rpo-and-rto">RPO and RTO</dt>
     <dd>Recovery point objective (how much data you can afford to lose) and recovery time objective (how long you can afford to be down). <a href="modules/04-relational-azure.html#availability">Where it is taught →</a></dd>
   </dl>
@@ -381,7 +409,7 @@
     <dt id="schema-on-read">Schema-on-read</dt>
     <dd>Storing data without a fixed structure and applying a structure only when it is read. The opposite, schema-on-write, checks structure when data is saved. <a href="modules/05-non-relational-azure.html#why-nosql">Where it is taught →</a></dd>
     <dt id="semantic-model">Semantic model</dt>
-    <dd>The tables, relationships and measures behind a Power BI report (earlier called a dataset). <a href="modules/07-visualising-data.html#model">Where it is taught →</a></dd>
+    <dd>The tables, relationships and measures behind a Power BI report (earlier called a dataset). <a href="modules/08-visualising-data.html#model">Where it is taught →</a></dd>
     <dt id="semi-structured-data">Semi-structured data</dt>
     <dd>Data with labels and some organisation, but without a fixed table shape: records can have different or nested fields. JSON, XML and most logs are semi-structured. <a href="modules/01-what-is-data.html#shapes">Where it is taught →</a></dd>
     <dt id="serverless-compute-tier">Serverless (compute tier)</dt>
@@ -394,8 +422,14 @@
     <dd>A star schema whose dimensions are further normalised into sub-tables, such as store → city → region. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a></dd>
     <dt id="sql">SQL</dt>
     <dd>Structured Query Language: the standard language for asking questions of, and changing, relational data. Used in the labs from Lab 01. <a href="modules/03-relational-sql.html#sql-intro">Where it is taught →</a></dd>
+    <dt id="sql-server-developer-edition">SQL Server Developer edition</dt>
+    <dd>The free edition of Microsoft SQL Server with every feature switched on, licensed for learning, development and testing but not for running a real business. The local labs use it: installed directly on Windows, or in a Docker container on macOS. <a href="labs/lab-01.html#ex-1-4">Where it is taught →</a></dd>
     <dt id="sql-server-on-azure-virtual-machines">SQL Server on Azure Virtual Machines</dt>
     <dd>SQL Server installed on a virtual machine you manage (IaaS), for full control of the operating system and engine. <a href="modules/04-relational-azure.html#azure-sql">Where it is taught →</a></dd>
+    <dt id="sqlcmd">sqlcmd</dt>
+    <dd>Microsoft’s command-line tool for SQL Server and Azure SQL. You can type queries (ending each batch with <code>GO</code>) or run a whole script file with <code>-i build.sql</code>. <a href="sql-cheat-sheet.html#around">Where it is taught →</a></dd>
+    <dt id="staging-table">Staging table</dt>
+    <dd>A temporary landing table, usually with every column stored as plain text, where raw data is loaded first so nothing is rejected. You then clean it into a properly typed table. <a href="sql-cheat-sheet.html#load">Where it is taught →</a></dd>
     <dt id="star-schema">Star schema</dt>
     <dd>An analytical model with one central fact table joined to several dimension tables, drawn like a star. Simple to query and fast to summarise. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a></dd>
     <dt id="storage-account">Storage account</dt>

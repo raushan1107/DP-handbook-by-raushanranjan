@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Hands-on Power BI lab: load three CSV files, check types in Power Query, build a star model with a DAX date table, write four measures, design a report page with slicers, interpret it and make it accessible, with expected values for every step.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<title>Lab 08 · Kettle &amp; Co. Sales Report in Power BI | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-base=".." data-page="practise">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Lab 08">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Lab 08</div>
+  <span class="eyebrow">Workbook · Lab 08</span>
+  <h1>Kettle &amp; Co. Sales Report in Power BI</h1>
+  <p class="lead">This is the hands-on side of <a href="../modules/08-visualising-data.html">Chapter 08</a>, and the lab where things finally become <em>visible</em>. Together we will build Kettle &amp; Co.'s November sales report from three CSV files: load and type the data, build a star model with a date table, write four DAX measures, design a report page, read what it is telling us, and make sure everyone can use it.</p>
+  <div class="hero-meta"><span class="chip accent">7 exercises</span><span class="chip">Power BI Desktop</span><span class="chip">Fictional files</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes</span></div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<section id="how">
+  <h2>How this lab works</h2>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 140" role="img" aria-label="The lab in seven steps: install Power BI Desktop, get three CSV files, build the model, write four measures, add visuals, interact and explain, then save and check accessibility.">
+<defs><marker id="l7h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+<g font-size="12"><rect class="b-soft" x="6" y="24" width="90" height="56" rx="10"/><text x="51" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.1</text><text x="51" y="66" text-anchor="middle" font-weight="600">Install</text><rect class="b-teal" x="108" y="24" width="90" height="56" rx="10"/><text x="153" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.2</text><text x="153" y="66" text-anchor="middle" font-weight="600">Get data</text><rect class="b-blue" x="210" y="24" width="90" height="56" rx="10"/><text x="255" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.3</text><text x="255" y="66" text-anchor="middle" font-weight="600">Model</text><rect class="b-violet" x="312" y="24" width="90" height="56" rx="10"/><text x="357" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.4</text><text x="357" y="66" text-anchor="middle" font-weight="600">Measures</text><rect class="b-accent" x="414" y="24" width="90" height="56" rx="10"/><text x="459" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.5</text><text x="459" y="66" text-anchor="middle" font-weight="600">Visuals</text><rect class="b-amber" x="516" y="24" width="90" height="56" rx="10"/><text x="561" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.6</text><text x="561" y="66" text-anchor="middle" font-weight="600">Explain</text><rect class="b-green" x="618" y="24" width="90" height="56" rx="10"/><text x="663" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.7</text><text x="663" y="66" text-anchor="middle" font-weight="600">Save &amp; check</text></g>
+<path class="ln" d="M96 52 H106" marker-end="url(#l7h)"/><path class="ln" d="M198 52 H208" marker-end="url(#l7h)"/><path class="ln" d="M300 52 H310" marker-end="url(#l7h)"/><path class="ln" d="M402 52 H412" marker-end="url(#l7h)"/><path class="ln" d="M504 52 H514" marker-end="url(#l7h)"/><path class="ln" d="M606 52 H616" marker-end="url(#l7h)"/>
+<text x="360" y="112" text-anchor="middle" class="t-muted" font-size="12.5">Each exercise builds on the one before. Save your file after every exercise.</text>
+<text x="360" y="130" text-anchor="middle" class="t-muted" font-size="12.5">About 90 minutes in total.</text>
+</svg>
+  </figure>
+  <h3>Which computer?</h3>
+  <div class="routes">
+    <div role="tablist" aria-label="Your computer">
+      <button role="tab" type="button">Windows: Power BI Desktop</button><button role="tab" type="button">macOS or no install</button>
+    </div>
+    <div role="tabpanel"><p>Power BI Desktop is free and runs on Windows 10 and 11. I wrote every step of this lab for it. You don't even need to sign in for Exercises 7.1–7.6.</p></div>
+    <div role="tabpanel" hidden>
+      <p>Mac users, I won't sugar-coat it: Power BI Desktop does not run on macOS. Here are your honest options, best first:</p>
+      <ol>
+        <li><strong>A Windows machine</strong> you can borrow, a university lab PC, or a Windows virtual machine or cloud PC (for example through Parallels on Apple-silicon Macs, or a Windows 365 / Azure Virtual Desktop machine from your organisation). Then follow the lab as written.</li>
+        <li><strong>Power BI in the browser.</strong> With a work or school account and a Power BI or <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial" rel="noopener">Microsoft Fabric trial</a>, you can upload the CSV files (for example into a Fabric lakehouse, as in <a href="lab-06.html">Lab 06</a>), create a semantic model, edit relationships and measures, and build a report in the browser. The ideas and DAX are identical; the buttons and their positions are different, so treat the steps below as a guide to <em>what</em> to do rather than <em>where</em> to click.</li>
+        <li><strong>Last resort: Excel PivotCharts.</strong> A PivotTable on <code>orders-nov-2026.csv</code> with a calculated revenue column gives the same numbers for Exercises 7.4–7.6, but there is no model, no DAX and no filter context to learn. Use it only to check your answers.</li>
+      </ol>
+    </div>
+  </div>
+  <h3>Before you start</h3>
+  <ul>
+    <li>Download <a href="../practice-files/orders-nov-2026.csv" download>orders-nov-2026.csv</a>, <a href="../practice-files/stores.csv" download>stores.csv</a> and <a href="../practice-files/menu.csv" download>menu.csv</a> into <code>Documents/data-decoded/practice-files</code> (see <a href="../practice-files.html">Practice files</a>).</li>
+    <li><code>orders-nov-2026.csv</code> is a generated month of <strong>clean</strong> orders: 3,466 rows, one line per order, 1–30 November 2026. No cleaning today, I promise.</li>
+    <li>Keep <a href="../modules/08-visualising-data.html#dax">Chapter 08.7</a> open for the DAX.</li>
+  </ul>
+  <div class="block safe"><div class="bh">All data is fictional</div><p>Kettle &amp; Co., its cafés and every number are invented for training. Experiment freely.</p></div>
+</section>
+
+<section class="ex" id="ex-7-1">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 8.1 · Setup</span>
+    <h2>Install Power BI Desktop</h2>
+    <p class="muted">First things first: let's get the free authoring tool and open a blank report.</p>
+    <div class="hero-meta"><span class="chip">Windows</span><span class="chip">10 minutes</span><span class="chip">Chapter 08.5</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 190" role="img" aria-label="Installing Power BI Desktop: search the Microsoft Store, click Get, open it, and close the sign-in window if it appears. You land on a blank report canvas.">
+<defs><marker id="l71a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+<rect class="ill-paper" x="10" y="20" width="200" height="140" rx="8"/><rect class="b-soft" x="10" y="20" width="200" height="24" rx="8"/><text x="22" y="36" class="t-mono t-muted" font-size="10">Microsoft Store</text><rect class="b-soft" x="24" y="56" width="172" height="22" rx="11"/><text x="36" y="71" font-size="11">power bi desktop</text>
+<rect class="b-accent" x="24" y="90" width="40" height="40" rx="8"/><text x="72" y="106" font-size="11" font-weight="600">Power BI Desktop</text><rect class="solid-accent" x="72" y="114" width="44" height="18" rx="9"/><text x="94" y="127" text-anchor="middle" class="t-on" font-size="10">Get</text>
+<path class="ln" d="M214 90 H244" marker-end="url(#l71a)"/>
+<rect class="ill-paper" x="250" y="20" width="200" height="140" rx="8"/><rect class="b-soft" x="250" y="20" width="200" height="24" rx="8"/><text x="262" y="36" class="t-mono t-muted" font-size="10">Sign in</text><text x="264" y="74" font-size="11">Enter your email…</text><rect class="b-soft" x="264" y="84" width="172" height="20" rx="4"/><text x="430" y="40" text-anchor="end" font-size="13" font-weight="700">✕</text><text x="264" y="140" class="t-muted" font-size="10.5">optional: close with ✕</text>
+<path class="ln" d="M454 90 H484" marker-end="url(#l71a)"/>
+<rect class="ill-paper" x="490" y="20" width="220" height="140" rx="8"/><rect class="b-soft" x="490" y="20" width="220" height="24" rx="8"/><text x="502" y="36" class="t-mono t-muted" font-size="10">Untitled - Power BI Desktop</text><rect class="b-soft" x="490" y="44" width="220" height="20"/><text x="500" y="58" font-size="10">File  Home  Insert  Modeling  View</text>
+<rect class="b-soft" x="490" y="64" width="18" height="96"/><rect class="solid-accent" x="494" y="70" width="10" height="10" rx="2"/><rect class="b-surface" x="498" y="86" width="6" height="6"/><rect class="b-surface" x="498" y="100" width="6" height="6"/>
+<rect class="b-surface" x="516" y="72" width="130" height="80" rx="4"/><text x="581" y="116" text-anchor="middle" class="t-muted" font-size="10">blank canvas</text>
+<rect class="b-soft" x="650" y="64" width="60" height="96"/><text x="680" y="80" text-anchor="middle" class="t-muted" font-size="8.5">Visualizations</text><text x="680" y="120" text-anchor="middle" class="t-muted" font-size="8.5">Data</text>
+<text x="712" y="182" text-anchor="end" class="t-muted" font-size="10.5" font-style="italic">drawn mock-up · layout may differ by version</text>
+</svg></div>
+      <p>Have Power BI Desktop running with an empty report, and get to know the three views you will live in today: <strong>Report</strong>, <strong>Table</strong> and <strong>Model</strong>.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None yet.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Install route"><button role="tab" type="button">Microsoft Store (recommended)</button><button role="tab" type="button">Download page</button></div>
+        <div role="tabpanel"><ol>
+          <li>Press the <kbd>Windows</kbd> key, type <code>Microsoft Store</code> and press <kbd>Enter</kbd>.</li>
+          <li>In the Store's search box type <code>Power BI Desktop</code> and choose the app published by Microsoft Corporation.</li>
+          <li>Click <strong>Get</strong> (or <strong>Install</strong>). The Store version updates itself every month.</li>
+          <li>When it finishes, click <strong>Open</strong>.</li>
+        </ol></div>
+        <div role="tabpanel" hidden><ol>
+          <li>Go to <a href="https://www.microsoft.com/power-platform/products/power-bi/desktop" rel="noopener">the Power BI Desktop page</a> and choose the download option.</li>
+          <li>Run the installer and accept the defaults. You may need administrator rights on a work laptop: ask IT for “Power BI Desktop from the Microsoft Store”.</li>
+        </ol></div>
+      </div>
+      <ol start="5">
+        <li>If a sign-in or welcome window appears, you may sign in with a work or school account, or close it with <strong>✕</strong>. Signing in is only needed to publish (Exercise 8.7).</li>
+        <li>Find the three view icons down the left edge: <strong>Report view</strong> (the canvas), <strong>Table view</strong> (the rows) and <strong>Model view</strong> (the tables and relationships). Hover over each to see its name.</li>
+        <li>Choose <strong>File → Save as</strong> and save the empty report as <code>kettle-sales.pbix</code> in your <code>data-decoded</code> folder.</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None. Power BI is point-and-click, apart from the DAX formulas waiting for you in Exercises 7.3 and 7.4.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Expected result</summary><div class="rv">
+        <p>Power BI Desktop is open with an empty canvas. On the right are the <strong>Visualizations</strong> and <strong>Data</strong> panes (they may be stacked or side by side, and newer versions may group panes differently). The title bar reads <code>kettle-sales - Power BI Desktop</code>.</p>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>The Store is blocked on a work laptop</strong>: ask IT to install Power BI Desktop for you; it is a standard Microsoft tool.</li>
+        <li><strong>“This app can't run on your PC”</strong>: you are on Windows in S mode or ARM with restrictions; use another machine or the browser route above.</li>
+        <li><strong>The panes are missing</strong>: on the <strong>View</strong> ribbon, switch on <strong>Visualizations</strong> and <strong>Data</strong>.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="ex-7-2">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 8.2 · Power Query</span>
+    <h2>Get the data and check its types</h2>
+    <p class="muted">Load three CSV files, make sure every column has the right data type, and give the orders query a nice clean name.</p>
+    <div class="hero-meta"><span class="chip">orders-nov-2026.csv</span><span class="chip">stores.csv</span><span class="chip">menu.csv</span><span class="chip">15 minutes</span><span class="chip">Chapter 08.5</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 230" role="img" aria-label="Getting data: the Get data menu with Text or CSV, then the preview window with Load and Transform Data buttons, then the Power Query Editor where each column header shows a type icon and the query is renamed orders.">
+<defs><marker id="l72a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+<rect class="ill-paper" x="10" y="16" width="150" height="160" rx="8"/><rect class="b-soft" x="10" y="16" width="150" height="24" rx="8"/><text x="22" y="32" class="t-mono t-muted" font-size="10">Home › Get data</text><rect class="b-surface" x="20" y="48" width="130" height="20" rx="3"/><text x="28" y="62" font-size="10.5">Excel workbook</text><rect class="b-accent" x="20" y="72" width="130" height="20" rx="3"/><text x="28" y="86" font-size="10.5">Text/CSV</text><rect class="b-surface" x="20" y="96" width="130" height="20" rx="3"/><text x="28" y="110" font-size="10.5">SQL Server</text><rect class="b-surface" x="20" y="120" width="130" height="20" rx="3"/><text x="28" y="134" font-size="10.5">Web</text><rect class="b-surface" x="20" y="144" width="130" height="20" rx="3"/><text x="28" y="158" font-size="10.5">More…</text>
+<path class="ln" d="M164 96 H186" marker-end="url(#l72a)"/>
+<rect class="ill-paper" x="192" y="16" width="230" height="160" rx="8"/><rect class="b-soft" x="192" y="16" width="230" height="24" rx="8"/><text x="204" y="32" class="t-mono t-muted" font-size="10">orders-nov-2026.csv</text>
+<g class="t-mono" font-size="8.5"><text x="202" y="54" font-weight="600">order_id order_ts          store_id …</text><text x="202" y="70">20001    2026-11-01 07:…  S06    …</text><text x="202" y="84">20002    2026-11-01 07:…  S010    …</text><text x="202" y="98">20003    2026-11-01 07:…  S03    …</text><text x="202" y="112">20004    2026-11-01 07:…  S09    …</text></g>
+<text x="202" y="142" class="t-muted" font-size="9.5">Delimiter: Comma · Data type detection</text>
+<rect class="b-surface" x="292" y="148" width="44" height="20" rx="3"/><text x="314" y="162" text-anchor="middle" font-size="10">Load</text><rect class="solid-accent" x="342" y="148" width="72" height="20" rx="3"/><text x="378" y="162" text-anchor="middle" class="t-on" font-size="9.5">Transform Data</text>
+<path class="ln" d="M426 96 H448" marker-end="url(#l72a)"/>
+<rect class="ill-paper" x="454" y="16" width="256" height="190" rx="8"/><rect class="b-soft" x="454" y="16" width="256" height="24" rx="8"/><text x="466" y="32" class="t-mono t-muted" font-size="10">Power Query Editor</text>
+<rect class="b-soft" x="454" y="40" width="70" height="166"/><text x="462" y="56" class="t-mono t-muted" font-size="8.5">Queries [3]</text><rect class="b-accent" x="460" y="62" width="60" height="16" rx="2"/><text x="464" y="74" font-size="9.5" font-weight="600">orders</text><text x="464" y="92" font-size="9.5">stores</text><text x="464" y="108" font-size="9.5">menu</text>
+<g font-size="9"><rect class="b-surface" x="530" y="46" width="174" height="18"/><text x="534" y="58" class="t-mono">123 order_id</text><text x="602" y="58" class="t-mono">📅 order_ts</text>
+<text x="534" y="80" class="t-mono t-muted">20001</text><text x="602" y="80" class="t-mono t-muted">01-11-2026 07:…</text><text x="534" y="96" class="t-mono t-muted">20002</text><text x="602" y="96" class="t-mono t-muted">01-11-2026 07:…</text></g>
+<rect class="b-green" x="530" y="150" width="96" height="22" rx="4"/><text x="578" y="165" text-anchor="middle" font-size="10" font-weight="600">Close &amp; Apply</text>
+<text x="530" y="196" class="t-muted" font-size="9.5">header icon = data type</text>
+<text x="712" y="224" text-anchor="end" class="t-muted" font-size="10.5" font-style="italic">drawn mock-up · layout may differ by version</text>
+</svg></div>
+      <p>Bring the three files into Power BI through <strong>Power Query</strong>, the preparation step, and confirm the types. Why fuss over types? Because in my experience a wrong type (a number stored as text, a timestamp as text) is the number one reason a report shows nonsense.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>orders-nov-2026.csv</code> (3,466 rows), <code>stores.csv</code> (12), <code>menu.csv</code> (10).</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>On the <strong>Home</strong> ribbon click <strong>Get data</strong> (the word, not the icon, opens a list) and choose <strong>Text/CSV</strong>.</li>
+        <li>Browse to <code>practice-files</code>, select <code>orders-nov-2026.csv</code> and click <strong>Open</strong>.</li>
+        <li>A preview window opens. Check <strong>Delimiter</strong> shows <em>Comma</em>, then click <strong>Transform Data</strong> (not Load). The <strong>Power Query Editor</strong> opens.</li>
+        <li>In the <strong>Queries</strong> list on the left, right-click <code>orders-nov-2026</code> → <strong>Rename</strong> → type <code>orders</code> → <kbd>Enter</kbd>.</li>
+        <li>Look at the small icon at the left of each column header: <code>123</code> = whole number, <code>1.2</code> = decimal, <code>ABC</code> = text, a calendar-and-clock = date/time. Make them match this table. To change one, click the icon and choose the type; if asked, choose <strong>Replace current</strong>.
+          <div class="table-wrap"><table>
+            <thead><tr><th>Column</th><th>Type</th></tr></thead>
+            <tbody>
+              <tr><td><code>order_id</code></td><td>Whole number</td></tr>
+              <tr><td><code>order_ts</code></td><td>Date/Time</td></tr>
+              <tr><td><code>store_id</code>, <code>channel</code>, <code>item_id</code>, <code>payment_method</code>, <code>customer_id</code></td><td>Text</td></tr>
+              <tr><td><code>quantity</code></td><td>Whole number</td></tr>
+              <tr><td><code>unit_price_inr</code></td><td>Whole number (or Fixed decimal number)</td></tr>
+            </tbody>
+          </table></div></li>
+        <li>Still in Power Query, choose <strong>Home → New Source → Text/CSV</strong> and add <code>stores.csv</code>, then do the same for <code>menu.csv</code>. Check <code>opened_on</code> is <em>Date</em>, <code>seats</code> and <code>price_inr</code> are numbers, <code>has_drive_thru</code> and <code>is_veg</code> are <em>True/False</em>.</li>
+        <li>Click <strong>Home → Close &amp; Apply</strong>. Power BI loads the three tables.</li>
+        <li>Switch to <strong>Table view</strong> (left edge), click each table in the <strong>Data</strong> pane and read the row count at the bottom of the screen.</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None. But here is a neat thing: every click you make is recorded as an <strong>Applied Step</strong> on the right of Power Query. That is how Power BI repeats your preparation every time the data refreshes. Your clicks become a recipe.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Expected result</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Table</th><th>Rows</th><th>Columns</th></tr></thead>
+          <tbody>
+            <tr><td><code>orders</code></td><td>3,466</td><td>9</td></tr>
+            <tr><td><code>stores</code></td><td>12</td><td>6</td></tr>
+            <tr><td><code>menu</code></td><td>10</td><td>5</td></tr>
+          </tbody>
+        </table></div>
+        <p>In Table view, <code>order_ts</code> shows a date and time (the display format follows your Windows regional settings, for example <code>01-11-2026 07:04:12</code> or <code>11/1/2026 7:04:12 AM</code>). Cash orders have an empty <code>customer_id</code>. Don't “fix” it: it is correct, not an error (<a href="../modules/01-what-is-data.html#quality">missing for a reason</a>).</p>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>All data is in one column</strong>: the delimiter was not detected. In the preview choose <em>Comma</em>.</li>
+        <li><strong>The first row shows <code>order_id, order_ts…</code> as data</strong>: in Power Query click <strong>Home → Use First Row as Headers</strong>.</li>
+        <li><strong><code>order_ts</code> shows errors after changing type</strong>: undo the step (click the ✕ next to it under Applied Steps), then use the column icon → <strong>Using Locale…</strong> → Data type <em>Date/Time</em>, Locale <em>English (United States)</em> or <em>English (United Kingdom)</em>. The file uses the ISO format <code>2026-11-01 07:04:12</code>, which both understand.</li>
+        <li><strong>You clicked Load instead of Transform Data</strong>: no harm. Click <strong>Home → Transform data</strong> to open Power Query.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="ex-7-3">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 8.3 · Model</span>
+    <h2>Build the model and a date table</h2>
+    <p class="muted">Now we connect the dots: join the tables with relationships, create a Date table with DAX, and plug it into the orders.</p>
+    <div class="hero-meta"><span class="chip">Model view</span><span class="chip">DAX</span><span class="chip">20 minutes</span><span class="chip">Chapter 08.6</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 260" role="img" aria-label="Model view after this exercise: orders in the middle, stores and menu on the left, and the new Date table on the right, each joined to orders with a one-to-many line.">
+<defs><marker id="l73a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+<rect class="ill-paper" x="10" y="10" width="700" height="230" rx="8"/><rect class="b-soft" x="10" y="10" width="700" height="24" rx="8"/><text x="22" y="26" class="t-mono t-muted" font-size="10">Model view</text>
+<g font-size="10.5">
+<g transform="translate(290,60)"><rect class="b-accent" x="0" y="0" width="150" height="150" rx="6"/><rect class="solid-accent" x="0" y="0" width="150" height="20" rx="6"/><text x="8" y="14" class="t-on" font-size="11">orders</text><text x="8" y="36" class="t-mono" font-size="9.5">order_id</text><text x="8" y="50.5" class="t-mono" font-size="9.5">order_ts</text><text x="8" y="65" class="t-mono" font-size="9.5">store_id</text><text x="8" y="79.5" class="t-mono" font-size="9.5">channel</text><text x="8" y="94" class="t-mono" font-size="9.5">item_id</text><text x="8" y="108.5" class="t-mono" font-size="9.5">quantity</text><text x="8" y="123" class="t-mono" font-size="9.5">unit_price_inr</text><text x="8" y="137.5" class="t-mono" font-size="9.5">Order Date ƒx</text></g>
+<g transform="translate(40,48)"><rect class="b-teal" x="0" y="0" width="140" height="80" rx="6"/><text x="8" y="16" font-weight="600">stores</text><text x="8" y="32" class="t-mono" font-size="9.5">store_id</text><text x="8" y="45" class="t-mono" font-size="9.5">store_name</text><text x="8" y="58" class="t-mono" font-size="9.5">city</text><text x="8" y="71" class="t-mono" font-size="9.5">seats</text></g>
+<g transform="translate(40,148)"><rect class="b-amber" x="0" y="0" width="140" height="72" rx="6"/><text x="8" y="16" font-weight="600">menu</text><text x="8" y="32" class="t-mono" font-size="9.5">item_id</text><text x="8" y="45" class="t-mono" font-size="9.5">item_name</text><text x="8" y="58" class="t-mono" font-size="9.5">category</text></g>
+<g transform="translate(540,84)"><rect class="b-violet" x="0" y="0" width="140" height="76" rx="6"/><text x="8" y="16" font-weight="600">Date 📅</text><text x="8" y="32" class="t-mono" font-size="9.5">Date</text><text x="8" y="45" class="t-mono" font-size="9.5">Day Name</text><text x="8" y="58" class="t-mono" font-size="9.5">Is Weekend</text></g>
+</g>
+<path class="ln-accent" d="M180 78 C 230 78, 240 112, 286 112" marker-end="url(#l73a)"/><text x="186" y="72" class="t-mono" font-size="11">1</text><text x="272" y="106" class="t-mono" font-size="11">*</text>
+<path class="ln-accent" d="M180 180 C 230 180, 240 132, 286 132" marker-end="url(#l73a)"/><text x="186" y="196" class="t-mono" font-size="11">1</text><text x="272" y="146" class="t-mono" font-size="11">*</text>
+<path class="ln-accent" d="M540 120 C 500 120, 480 196, 444 196" marker-end="url(#l73a)"/><text x="530" y="114" class="t-mono" font-size="11">1</text><text x="452" y="190" class="t-mono" font-size="11">*</text>
+<text x="360" y="232" text-anchor="middle" class="t-muted" font-size="11">three relationships, all one-to-many, filters flow towards orders</text>
+<text x="712" y="254" text-anchor="end" class="t-muted" font-size="10.5" font-style="italic">drawn mock-up · layout may differ by version</text>
+</svg></div>
+      <p>Turn three separate tables into a <strong>star model</strong>, the same shape you built in Lab 06: <code>orders</code> as the fact table, and <code>stores</code>, <code>menu</code> and a new <code>Date</code> table as dimensions, each with a one-to-many relationship to <code>orders</code>.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>Your <code>kettle-sales.pbix</code> from Exercise 8.2.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>Click <strong>Model view</strong>. You may see lines already joining <code>orders</code> to <code>stores</code> and <code>menu</code>: Power BI guesses relationships between columns with the same name and matching values. Helpful, but check them anyway. Never trust a guess you didn't make.</li>
+        <li>On the <strong>Home</strong> ribbon click <strong>Manage relationships</strong>. You need these two (create any that are missing with <strong>New…</strong>):
+          <div class="table-wrap"><table>
+            <thead><tr><th>From table · column</th><th>To table · column</th><th>Cardinality</th><th>Cross filter direction</th></tr></thead>
+            <tbody>
+              <tr><td><code>orders</code> · <code>store_id</code></td><td><code>stores</code> · <code>store_id</code></td><td>Many to one (*:1)</td><td>Single</td></tr>
+              <tr><td><code>orders</code> · <code>item_id</code></td><td><code>menu</code> · <code>item_id</code></td><td>Many to one (*:1)</td><td>Single</td></tr>
+            </tbody>
+          </table></div></li>
+        <li>Create the date table. Go to <strong>Table view</strong>, then on the ribbon choose <strong>Table tools → New table</strong> (in Report view it is <strong>Modeling → New table</strong>). A formula bar appears. Paste formula A below and press <kbd>Enter</kbd>.</li>
+        <li>With the new <code>Date</code> table selected, choose <strong>Table tools → Mark as date table</strong>, pick the column <code>Date</code> and confirm. Power BI checks that every date is unique.</li>
+        <li>Select the <code>orders</code> table, choose <strong>Table tools → New column</strong>, paste formula B and press <kbd>Enter</kbd>. With the new column selected, set <strong>Column tools → Data type</strong> to <em>Date</em>.</li>
+        <li>Back in <strong>Model view</strong>, drag <code>Order Date</code> from <code>orders</code> onto <code>Date</code> in the <code>Date</code> table. Check the new line is many-to-one with single direction (double-click the line to see its settings).</li>
+        <li>Save (<kbd>Ctrl</kbd> + <kbd>S</kbd>).</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DAX · A · new table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>Date =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2026, 11, 1 ), DATE ( 2026, 11, 30 ) ),
+    "Day Name", FORMAT ( [Date], "dddd" ),
+    "Is Weekend", WEEKDAY ( [Date], 2 ) &gt; 5
+)</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DAX · B · new column in orders</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>Order Date = DATE ( YEAR ( orders[order_ts] ), MONTH ( orders[order_ts] ), DAY ( orders[order_ts] ) )</pre></div>
+      <div class="block plain"><div class="bh">In plain words</div><p>Let me read it out to you. <code>CALENDAR</code> makes one row for every day from 1 to 30 November. <code>ADDCOLUMNS</code> adds the weekday name and a true/false weekend flag. <code>WEEKDAY(…, 2)</code> numbers Monday as 1 and Sunday as 7, so anything above 5 is Saturday or Sunday. Formula B strips the time from each order so it can match a day in the <code>Date</code> table.</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Expected result</summary><div class="rv">
+        <ul>
+          <li>The <code>Date</code> table has <strong>30 rows</strong> and three columns: <code>Date</code>, <code>Day Name</code>, <code>Is Weekend</code>. 1 November 2026 is a <strong>Sunday</strong> (<code>Is Weekend</code> = True); 2 November is a Monday (False).</li>
+          <li><strong>9 rows</strong> have <code>Is Weekend</code> = True: Sundays 1, 8, 15, 22, 29 and Saturdays 7, 14, 21, 28.</li>
+          <li>Model view shows the star in the illustration: three one-to-many lines, each with <code>1</code> at the dimension end and <code>*</code> at <code>orders</code>, and a small arrow pointing towards <code>orders</code> (the filter direction).</li>
+        </ul>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>“The syntax for ‘Date’ is incorrect”</strong>: check the brackets and quotes were pasted exactly. If your Windows uses comma as the decimal separator, Power BI may expect semicolons between arguments: replace each <code>,</code> between arguments with <code>;</code>.</li>
+        <li><strong>The relationship is many-to-many</strong>: one side has duplicate keys. For <code>stores</code> and <code>menu</code> that means a file was loaded twice; for <code>Date</code> it means formula B kept the time. Re-check step 5.</li>
+        <li><strong>“Mark as date table” is greyed out</strong>: select the <code>Date</code> table itself in the Data pane first.</li>
+        <li><strong>A dotted line</strong> means an inactive relationship. Double-click it and tick <strong>Make this relationship active</strong>.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="ex-7-4">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 8.4 · DAX</span>
+    <h2>Write four measures</h2>
+    <p class="muted">Time for a little DAX. We create the measures from Chapter 08.7 and check each one on a card visual.</p>
+    <div class="hero-meta"><span class="chip">Measures</span><span class="chip">Card visual</span><span class="chip">15 minutes</span><span class="chip">Chapter 08.7</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="Four card visuals showing the expected measure values: Total Revenue 591020, Orders 3466, Avg Order Value 170.52, Weekend Revenue 208060.">
+<g transform="translate(10,16)"><rect class="b-surface" x="0" y="0" width="164" height="100" rx="8"/><text x="82" y="54" text-anchor="middle" class="t-head t-accent" font-size="26">591020</text><text x="82" y="80" text-anchor="middle" class="t-muted" font-size="11.5">Total Revenue</text></g><g transform="translate(188,16)"><rect class="b-surface" x="0" y="0" width="164" height="100" rx="8"/><text x="82" y="54" text-anchor="middle" class="t-head t-accent" font-size="26">3466</text><text x="82" y="80" text-anchor="middle" class="t-muted" font-size="11.5">Orders</text></g><g transform="translate(366,16)"><rect class="b-surface" x="0" y="0" width="164" height="100" rx="8"/><text x="82" y="54" text-anchor="middle" class="t-head t-accent" font-size="26">170.52</text><text x="82" y="80" text-anchor="middle" class="t-muted" font-size="11.5">Avg Order Value</text></g><g transform="translate(544,16)"><rect class="b-surface" x="0" y="0" width="164" height="100" rx="8"/><text x="82" y="54" text-anchor="middle" class="t-head t-accent" font-size="26">208060</text><text x="82" y="80" text-anchor="middle" class="t-muted" font-size="11.5">Weekend Revenue</text></g>
+<text x="712" y="140" text-anchor="end" class="t-muted" font-size="10.5" font-style="italic">drawn mock-up · layout may differ by version</text>
+</svg></div>
+      <p>Write each measure once, in the model, so every visual uses the same arithmetic. One formula, one truth. Then prove each one with a <strong>card</strong>.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>Your <code>kettle-sales.pbix</code>.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>In the <strong>Data</strong> pane click the <code>orders</code> table so new measures are stored there.</li>
+        <li>Choose <strong>Home → New measure</strong> (or <strong>Table tools → New measure</strong>). In the formula bar paste the first measure below and press <kbd>Enter</kbd>. A calculator icon appears next to <code>Total Revenue</code> in the Data pane.</li>
+        <li>Repeat for <code>Orders</code>, <code>Avg Order Value</code> and <code>Weekend Revenue</code>, one at a time.</li>
+        <li>Select <code>Avg Order Value</code> and, under <strong>Measure tools</strong>, set <strong>Decimal places</strong> to <code>2</code>.</li>
+        <li>Go to <strong>Report view</strong>. In the Visualizations pane click the <strong>Card</strong> icon, then tick <code>Total Revenue</code> in the Data pane. Repeat to make one card per measure.</li>
+        <li>If a card shows a shortened number like <code>591.02K</code>, select it, open <strong>Format visual → Callout value</strong> and set <strong>Display units</strong> to <em>None</em>.</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DAX · four measures, one at a time</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>Total Revenue = SUMX ( orders, orders[quantity] * orders[unit_price_inr] )
+
+Orders = COUNTROWS ( orders )
+
+Avg Order Value = DIVIDE ( [Total Revenue], [Orders] )
+
+Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Expected result</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Measure</th><th>Card shows</th><th>Check</th></tr></thead>
+          <tbody>
+            <tr><td><code>Total Revenue</code></td><td><strong>591020</strong> (₹5,91,020)</td><td>sum of quantity × price over 3,466 orders</td></tr>
+            <tr><td><code>Orders</code></td><td><strong>3466</strong></td><td>equals the row count from 7.2</td></tr>
+            <tr><td><code>Avg Order Value</code></td><td><strong>170.52</strong></td><td>591020 ÷ 3466 = 170.519…</td></tr>
+            <tr><td><code>Weekend Revenue</code></td><td><strong>208060</strong> (₹2,08,060)</td><td>35.2% of revenue from 9 of 30 days</td></tr>
+          </tbody>
+        </table></div>
+        <p>Weekend days average <strong>₹23,118</strong> each against <strong>₹18,236</strong> on weekdays: about 27% more per day. Same answer as Lab 06. Different tool, same data, same truth.</p>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Weekend Revenue is blank or equals Total Revenue</strong>: the relationship <code>orders[Order Date]</code> → <code>Date[Date]</code> is missing or inactive (Exercise 8.3, step 6).</li>
+        <li><strong>Total Revenue is far too large</strong>: <code>unit_price_inr</code> or <code>quantity</code> was loaded as text and something odd happened; re-check types in Power Query.</li>
+        <li><strong>“Cannot find table orders”</strong>: you did not rename the query in 7.2. Either rename it now (double-click the table in the Data pane) or use <code>'orders-nov-2026'</code> in the formulas.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="ex-7-5">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 8.5 · Visuals</span>
+    <h2>Design the report page</h2>
+    <p class="muted">The fun part. Add four visuals and a slicer, each picked with the chart chooser from Chapter 08.3, not because it looks cool.</p>
+    <div class="hero-meta"><span class="chip">Bar</span><span class="chip">Line</span><span class="chip">Donut</span><span class="chip">Slicer</span><span class="chip">20 minutes</span><span class="chip">Chapter 08.3, 07.8</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 300" role="img" aria-label="The finished report page: a city slicer, revenue by city bars, daily revenue line with weekend peaks, revenue by category bars and a channel donut.">
+<rect class="ill-paper" x="10" y="10" width="700" height="268" rx="8"/><rect class="b-soft" x="10" y="10" width="700" height="24" rx="8"/><text x="22" y="26" class="t-mono t-muted" font-size="10">Report view · Page 1</text>
+<rect class="b-soft" x="20" y="44" width="110" height="120" rx="6"/><text x="28" y="60" class="t-mono t-muted" font-size="9">SLICER · city</text><rect class="b-surface" x="28" y="70" width="10" height="10" rx="2"/><text x="44" y="79" font-size="10">Bengaluru</text><rect class="b-surface" x="28" y="90" width="10" height="10" rx="2"/><text x="44" y="99" font-size="10">Delhi</text><rect class="b-surface" x="28" y="110" width="10" height="10" rx="2"/><text x="44" y="119" font-size="10">Mumbai</text><rect class="b-surface" x="28" y="130" width="10" height="10" rx="2"/><text x="44" y="139" font-size="10">Pune</text>
+<rect class="b-surface" x="140" y="44" width="120" height="120" rx="6"/><text x="148" y="60" class="t-mono t-muted" font-size="9">A · BY CITY</text>
+<text x="178" y="79.64" text-anchor="end" font-size="9.5">Mumbai</text><rect class="solid-accent" x="186" y="69.96" width="68.0" height="14.1" rx="3"/><text x="260.0" y="79.64" class="t-mono" font-size="8.5"></text><text x="178" y="101.64" text-anchor="end" font-size="9.5">Delhi</text><rect class="solid-accent" x="186" y="91.96" width="43.4" height="14.1" rx="3"/><text x="235.4" y="101.64" class="t-mono" font-size="8.5"></text><text x="178" y="123.64" text-anchor="end" font-size="9.5">Bengal</text><rect class="solid-accent" x="186" y="113.96" width="43.4" height="14.1" rx="3"/><text x="235.4" y="123.64" class="t-mono" font-size="8.5"></text><text x="178" y="145.64" text-anchor="end" font-size="9.5">Pune</text><rect class="solid-accent" x="186" y="135.96" width="26.9" height="14.1" rx="3"/><text x="218.9" y="145.64" class="t-mono" font-size="8.5"></text>
+<rect class="b-surface" x="270" y="44" width="270" height="120" rx="6"/><text x="278" y="58" class="t-mono t-muted" font-size="9">B · REVENUE BY DAY</text>
+<path class="ln-accent" d="M270.0 74.4 L279.0 94.0 L287.9 97.2 L296.9 98.3 L305.9 95.7 L314.8 88.6 L323.8 85.4 L332.8 70.5 L341.7 92.2 L350.7 103.6 L359.7 95.6 L368.6 88.2 L377.6 90.0 L386.6 85.2 L395.5 84.0 L404.5 96.6 L413.4 92.5 L422.4 97.3 L431.4 98.8 L440.3 101.2 L449.3 79.7 L458.3 91.4 L467.2 96.1 L476.2 96.1 L485.2 94.6 L494.1 100.4 L503.1 89.2 L512.1 85.1 L521.0 70.1 L530.0 94.8" stroke-width="1.8"/>
+<rect class="b-surface" x="550" y="44" width="150" height="120" rx="6"/><text x="558" y="60" class="t-mono t-muted" font-size="9">D · CHANNEL</text>
+<circle cx="625" cy="112" r="32" fill="none" stroke="var(--accent)" stroke-width="16" stroke-dasharray="122.9 999"/>
+<circle cx="625" cy="112" r="32" fill="none" stroke="var(--teal)" stroke-width="16" stroke-dasharray="0 122.9 57.8 999"/>
+<rect class="b-surface" x="20" y="174" width="680" height="96" rx="6"/><text x="28" y="190" class="t-mono t-muted" font-size="9">C · BY CATEGORY</text>
+<text x="112" y="206.54" text-anchor="end" font-size="10">Snacks</text><rect class="solid-accent" x="120" y="199.06" width="480.0" height="10.9" rx="3"/><text x="606.0" y="206.54" class="t-mono" font-size="9">2,08,170</text><text x="112" y="223.54" text-anchor="end" font-size="10">Tea</text><rect class="solid-accent" x="120" y="216.06" width="386.5" height="10.9" rx="3"/><text x="512.5" y="223.54" class="t-mono" font-size="9">1,67,610</text><text x="112" y="240.54" text-anchor="end" font-size="10">Cold drinks</text><rect class="solid-accent" x="120" y="233.06" width="362.7" height="10.9" rx="3"/><text x="488.7" y="240.54" class="t-mono" font-size="9">1,57,320</text><text x="112" y="257.54" text-anchor="end" font-size="10">Coffee</text><rect class="solid-accent" x="120" y="250.06" width="133.6" height="10.9" rx="3"/><text x="259.6" y="257.54" class="t-mono" font-size="9">57,920</text>
+<text x="712" y="294" text-anchor="end" class="t-muted" font-size="10.5" font-style="italic">drawn mock-up · layout may differ by version</text>
+</svg></div>
+      <p>Build one page that answers four simple questions: <em>where</em> (city), <em>when</em> (day), <em>what</em> (category) and <em>how</em> (channel) Kettle &amp; Co. sells, with a slicer to focus on one city.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>Your <code>kettle-sales.pbix</code> with the four measures.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <p>For each visual: click an empty part of the canvas, click the visual's icon in the <strong>Visualizations</strong> pane, then drag the fields into the wells (the boxes under the icons, such as <em>Y-axis</em> and <em>X-axis</em>). Resize by dragging the corners.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Visual</th><th>Type</th><th>Fields</th><th>Then</th></tr></thead>
+        <tbody>
+          <tr><td>A · Revenue by city</td><td>Clustered bar chart</td><td>Y-axis: <code>stores[city]</code> · X-axis: <code>Total Revenue</code></td><td>Sort: <strong>⋯ → Sort axis → Total Revenue</strong>, descending</td></tr>
+          <tr><td>B · Revenue by day</td><td>Line chart</td><td>X-axis: <code>Date[Date]</code> · Y-axis: <code>Total Revenue</code></td><td>If the axis shows Year/Quarter/Month, click the arrow next to <code>Date</code> in the X-axis well and choose <strong>Date</strong> (not Date Hierarchy)</td></tr>
+          <tr><td>C · Revenue by category</td><td>Clustered bar chart</td><td>Y-axis: <code>menu[category]</code> · X-axis: <code>Total Revenue</code></td><td>Sort descending</td></tr>
+          <tr><td>D · Channel share</td><td>Donut chart</td><td>Legend: <code>orders[channel]</code> · Values: <code>Total Revenue</code></td><td>Three parts only, so a donut is acceptable (Chapter 08.3)</td></tr>
+          <tr><td>Slicer</td><td>Slicer</td><td>Field: <code>stores[city]</code></td><td>Format → Slicer settings → Style: <em>Vertical list</em> (or Tile)</td></tr>
+        </tbody>
+      </table></div>
+      <ol>
+        <li>Give each visual a message title: select it → <strong>Format visual → General → Title</strong>, for example “Mumbai earns most” instead of “Total Revenue by city”. A title should tell the reader the answer, not the field names.</li>
+        <li>Optional: to see weekends at a glance, make a copy of visual B, change it to a <strong>Clustered column chart</strong> and drag <code>Date[Is Weekend]</code> into <strong>Legend</strong>.</li>
+        <li>Save.</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Expected result</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Visual</th><th>What you should see</th></tr></thead>
+          <tbody>
+            <tr><td>A · city</td><td>Mumbai 221240 · Delhi 141120 · Bengaluru 141060 · Pune 87600. Delhi and Bengaluru are only ₹60 apart.</td></tr>
+            <tr><td>B · day</td><td>A saw-tooth line with a peak every weekend. Highest: <strong>Sun 29 Nov, 26635</strong>. Lowest: <strong>Tue 10 Nov, 15480</strong>.</td></tr>
+            <tr><td>C · category</td><td>Snacks 208170 · Tea 167610 · Cold drinks 157320 · Coffee 57920</td></tr>
+            <tr><td>D · channel</td><td>till 61.1% (361150) · app 28.7% (169855) · delivery 10.2% (60015)</td></tr>
+            <tr><td>Slicer</td><td>Four cities with tick boxes. Nothing selected means “all”.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Now compare your line with <a href="../modules/08-visualising-data.html#choose">Figure 8.7</a>: it should be the same shape. If it is, smile. You built that.</p>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Every bar is the same length</strong> (the grand total): the field came from a table with no relationship to <code>orders</code>. Check Model view.</li>
+        <li><strong>The line has only one point</strong>: the X-axis is using the Year level of a hierarchy. Switch it to <strong>Date</strong> as described.</li>
+        <li><strong>The donut shows “Count of channel”</strong>: you dropped <code>channel</code> into Values. Put <code>Total Revenue</code> in Values and <code>channel</code> in Legend.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="ex-7-6">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 8.6 · Interact</span>
+    <h2>Interact and explain</h2>
+    <p class="muted">Now be Anika for ten minutes: click, compare, and write down what the report is telling you.</p>
+    <div class="hero-meta"><span class="chip">Cross-filtering</span><span class="chip">10 minutes</span><span class="chip">Chapter 08.7, 07.8</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 240" role="img" aria-label="Before and after clicking Mumbai: the cards change from all of November (591020 rupees, 3466 orders) to Mumbai only (221240 rupees, 1303 orders), and the category and channel visuals redraw for Mumbai.">
+<defs><marker id="l76a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+<text x="20" y="22" class="t-mono t-muted" font-size="11">BEFORE · no selection</text>
+<g transform="translate(20,34)"><rect class="b-surface" x="0" y="0" width="140" height="60" rx="6"/><text x="70" y="30" text-anchor="middle" class="t-head" font-size="18">591020</text><text x="70" y="48" text-anchor="middle" class="t-muted" font-size="10">Total Revenue</text>
+<rect class="b-surface" x="150" y="0" width="120" height="60" rx="6"/><text x="210" y="30" text-anchor="middle" class="t-head" font-size="18">3466</text><text x="210" y="48" text-anchor="middle" class="t-muted" font-size="10">Orders</text></g>
+<text x="92" y="124.88" text-anchor="end" font-size="10.5">Snacks</text><rect class="solid-accent" x="100" y="114.32" width="150.0" height="15.4" rx="3"/><text x="256.0" y="124.88" class="t-mono" font-size="9.5">2,08,170</text><text x="92" y="148.88" text-anchor="end" font-size="10.5">Tea</text><rect class="solid-accent" x="100" y="138.32" width="120.8" height="15.4" rx="3"/><text x="226.8" y="148.88" class="t-mono" font-size="9.5">1,67,610</text><text x="92" y="172.88" text-anchor="end" font-size="10.5">Cold drinks</text><rect class="solid-accent" x="100" y="162.32" width="113.4" height="15.4" rx="3"/><text x="219.4" y="172.88" class="t-mono" font-size="9.5">1,57,320</text><text x="92" y="196.88" text-anchor="end" font-size="10.5">Coffee</text><rect class="solid-accent" x="100" y="186.32" width="41.7" height="15.4" rx="3"/><text x="147.7" y="196.88" class="t-mono" font-size="9.5">57,920</text>
+<path class="ln-accent" d="M330 120 H380" marker-end="url(#l76a)"/><text x="355" y="110" text-anchor="middle" font-size="11" font-weight="600">click</text><text x="355" y="142" text-anchor="middle" font-size="11" font-weight="600">Mumbai</text>
+<text x="400" y="22" class="t-mono t-accent" font-size="11">AFTER · Mumbai selected</text>
+<g transform="translate(400,34)"><rect class="b-accent" x="0" y="0" width="140" height="60" rx="6"/><text x="70" y="30" text-anchor="middle" class="t-head" font-size="18">221240</text><text x="70" y="48" text-anchor="middle" class="t-muted" font-size="10">Total Revenue</text>
+<rect class="b-accent" x="150" y="0" width="120" height="60" rx="6"/><text x="210" y="30" text-anchor="middle" class="t-head" font-size="18">1303</text><text x="210" y="48" text-anchor="middle" class="t-muted" font-size="10">Orders</text></g>
+<text x="472" y="124.88" text-anchor="end" font-size="10.5">Snacks</text><rect class="solid-accent" x="480" y="114.32" width="62.3" height="15.4" rx="3"/><text x="548.3" y="124.88" class="t-mono" font-size="9.5">81,040</text><text x="472" y="148.88" text-anchor="end" font-size="10.5">Tea</text><rect class="solid-accent" x="480" y="138.32" width="46.6" height="15.4" rx="3"/><text x="532.6" y="148.88" class="t-mono" font-size="9.5">60,640</text><text x="472" y="172.88" text-anchor="end" font-size="10.5">Cold drinks</text><rect class="solid-accent" x="480" y="162.32" width="46.0" height="15.4" rx="3"/><text x="532.0" y="172.88" class="t-mono" font-size="9.5">59,880</text><text x="472" y="196.88" text-anchor="end" font-size="10.5">Coffee</text><rect class="solid-accent" x="480" y="186.32" width="15.1" height="15.4" rx="3"/><text x="501.1" y="196.88" class="t-mono" font-size="9.5">19,680</text>
+<text x="550" y="222" text-anchor="middle" class="t-muted" font-size="11">same axis scale as before, so the bars visibly shrink</text>
+</svg></div>
+      <p>See <strong>filter context</strong> in action. This is the moment it clicks for most of my students: one click on Mumbai adds a filter, and every measure on the page recalculates for Mumbai only. Then turn what you see into three insight sentences.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>Your finished report page.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>In visual A, click the <strong>Mumbai</strong> bar. The other visuals and the cards update. (Click it again, or click an empty part of the visual, to clear the selection.)</li>
+        <li>Note the new values on the four cards, the category bars and the donut.</li>
+        <li>Clear the selection, then tick <strong>Mumbai</strong> in the slicer instead. The page should show the same numbers: a slicer adds the same filter, but it stays visible to the reader.</li>
+        <li>Open <strong>Format → Edit interactions</strong> (in newer versions: select visual A, then <strong>Format</strong> ribbon → <strong>Edit interactions</strong>). Small icons appear on the other visuals: <em>filter</em>, <em>highlight</em> or <em>none</em>. Try switching the donut to <em>none</em>, click Mumbai, and see that it no longer changes. Switch it back.</li>
+        <li>Write three insight sentences in your learning log. My rule: each one must contain a number and a “so what”.</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Expected result</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>With Mumbai selected</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Total Revenue</td><td><strong>221240</strong> (37.4% of all revenue)</td></tr>
+            <tr><td>Orders</td><td><strong>1303</strong></td></tr>
+            <tr><td>Avg Order Value</td><td><strong>169.79</strong> (slightly below the 170.52 overall)</td></tr>
+            <tr><td>Weekend Revenue</td><td><strong>73730</strong> (33.3% of Mumbai's revenue)</td></tr>
+            <tr><td>Categories</td><td>Snacks 81040 · Tea 60640 · Cold drinks 59880 · Coffee 19680</td></tr>
+            <tr><td>Channels</td><td>till 139705 (63.1%) · app 59090 (26.7%) · delivery 22445 (10.1%)</td></tr>
+          </tbody>
+        </table></div>
+        <div class="sample"><span class="sample-label">Example insights</span>
+          <ol>
+            <li>Mumbai's four cafés earn ₹2,21,240, 37% of November revenue, so it is the first place to test new menu items.</li>
+            <li>Weekends earn about 27% more per day than weekdays (₹23,118 against ₹18,236), so rotas should add staff on Saturdays and Sundays.</li>
+            <li>Snacks are the largest category everywhere (₹2,08,170 overall) but Coffee is small (₹57,920), so coffee promotions have the most room to grow.</li>
+          </ol>
+        </div>
+        <p>Your sentences will be different, and that's good. Just check each one: does it have a number, and does it say what someone should do?</p>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Clicking Mumbai changes nothing</strong>: interactions for that visual are set to <em>none</em>; reset them in Edit interactions.</li>
+        <li><strong>The cards show the totals for all cities</strong>: you clicked in the donut or the line, not the city bar. Clear selections (<kbd>Esc</kbd> or click empty space) and try again.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="ex-7-7">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 8.7 · Finish</span>
+    <h2>Save, publish (optional) and make it accessible</h2>
+    <p class="muted">Keep your work, optionally share it, and make sure everyone can read it, not just people like us.</p>
+    <div class="hero-meta"><span class="chip">.pbix</span><span class="chip">Alt text</span><span class="chip">Themes</span><span class="chip">10 minutes</span><span class="chip">Chapter 08.8</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 200" role="img" aria-label="Finishing: File, Save as kettle-sales.pbix; optional Publish button on the Home ribbon; and the Format pane's General section with an Alt text box filled in with a one-sentence message.">
+<rect class="ill-paper" x="10" y="16" width="210" height="150" rx="8"/><rect class="b-soft" x="10" y="16" width="210" height="24" rx="8"/><text x="22" y="32" class="t-mono t-muted" font-size="10">Save As</text><text x="24" y="62" font-size="10.5">Documents › data-decoded</text><rect class="b-soft" x="24" y="76" width="182" height="22" rx="3"/><text x="32" y="91" class="t-mono" font-size="10">kettle-sales.pbix</text><rect class="solid-accent" x="148" y="132" width="58" height="22" rx="3"/><text x="177" y="147" text-anchor="middle" class="t-on" font-size="10">Save</text>
+<rect class="ill-paper" x="240" y="16" width="210" height="150" rx="8"/><rect class="b-soft" x="240" y="16" width="210" height="24" rx="8"/><text x="252" y="32" class="t-mono t-muted" font-size="10">Home ribbon</text><rect class="b-amber" x="380" y="60" width="58" height="50" rx="6"/><text x="409" y="90" text-anchor="middle" font-size="10.5" font-weight="600">Publish</text><text x="254" y="140" class="t-muted" font-size="10">optional · needs an account</text><text x="254" y="154" class="t-muted" font-size="10">and usually a licence</text>
+<rect class="ill-paper" x="470" y="16" width="240" height="150" rx="8"/><rect class="b-soft" x="470" y="16" width="240" height="24" rx="8"/><text x="482" y="32" class="t-mono t-muted" font-size="10">Format visual › General</text><text x="484" y="60" font-size="10.5" font-weight="600">Alt text</text><rect class="b-soft" x="484" y="68" width="212" height="54" rx="3"/><text x="490" y="86" font-size="9.5">Mumbai earns most: ₹2.2 lakh,</text><text x="490" y="100" font-size="9.5">37% of November revenue.</text>
+<text x="712" y="192" text-anchor="end" class="t-muted" font-size="10.5" font-style="italic">drawn mock-up · layout may differ by version</text>
+</svg></div>
+      <p>Walk away with a saved report you could show in an interview tomorrow, with the accessibility habits from Chapter 08.8 applied to every visual.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>Your <code>kettle-sales.pbix</code>.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li><strong>Save</strong>: <kbd>Ctrl</kbd> + <kbd>S</kbd>. The <code>.pbix</code> file holds the data, model, measures and report together.</li>
+        <li><strong>Alt text</strong>: select each visual → <strong>Format visual → General → Alt text</strong>, and type one sentence with its message, for example “Mumbai earns most: ₹2.2 lakh, 37% of November revenue.”</li>
+        <li><strong>Colour and labels</strong>: for visuals A and C turn on <strong>Data labels</strong> in the Format pane, so no one needs colour or gridlines to read a value. On <strong>View → Themes</strong>, look for one of the accessible themes and compare.</li>
+        <li><strong>Reading order</strong>: on the <strong>View</strong> ribbon open <strong>Selection</strong> and use the <strong>Tab order</strong> list to put the cards first, then A, B, C, D. Keyboard and screen-reader users move through visuals in this order.</li>
+        <li><strong>Optional · Publish</strong>: <strong>Home → Publish</strong>, sign in, choose <em>My workspace</em>. Publishing to your own workspace may work with a free account; sharing with other people usually needs a Power BI Pro or Premium Per User licence, or a workspace on Fabric capacity. Check your organisation's setup and the <a href="https://learn.microsoft.com/power-bi/fundamentals/service-features-license-type" rel="noopener">licensing page</a> first. Never publish real company data to a personal account.</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Expected result</summary><div class="rv">
+        <ul>
+          <li>A <code>kettle-sales.pbix</code> file in your <code>data-decoded</code> folder (a few hundred kilobytes: the data is compressed inside it).</li>
+          <li>Every visual has a message title and alt text, A and C show their values, and the tab order runs cards → A → B → C → D.</li>
+          <li>If you published: the report opens in the browser at <code>app.powerbi.com</code> under <em>My workspace</em>, together with a semantic model of the same name.</li>
+        </ul>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Publish asks for a licence or fails</strong>: skip it, no stress. Everything this lab teaches is in the saved file.</li>
+        <li><strong>No Alt text box</strong>: select the visual first; the Format pane only shows options for the selected visual.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section id="portfolio">
+  <h2><span class="sec-num">★</span>Turn this lab into a portfolio project</h2>
+  <p>Let me be honest with you: almost every data-analyst job post asks for Power BI, and almost every candidate says “I know Power BI”. The ones who get called back can <em>show</em> a report that answers a business question. You are one step away from that. Let's turn this one page into a dashboard you'd be proud to screen-share in an interview.</p>
+  <div class="block def"><div class="bh">Project name</div>
+    <p><strong>Executive Sales Dashboard in Power BI</strong>: a multi-page report that tells Kettle &amp; Co.'s leadership how a full year went, café by café and month by month.</p>
+  </div>
+  <div class="block imagine"><div class="bh">The real problem it solves</div>
+    <p>Imagine the managing director asking, every Monday, “How are we doing?” and getting five spreadsheets with five different answers. Leadership doesn't want rows; they want one trusted place to see revenue, trends, the new cafés and the product mix, and to click into the detail only when something looks odd. That is exactly what a good executive dashboard does in real companies.</p>
+  </div>
+  <h3>Extend it in five steps</h3>
+  <ol class="steps">
+    <li><strong>Load a whole year.</strong> Replace the November file with the Project Brewery data in <a href="../practice-files/datasets/README.md">practice-files/datasets</a>: <code>orders-2026.zip</code> plus <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code> and <code>customers.zip</code>. Double-click each <code>.zip</code> to extract its CSV first (or, even better, connect Power BI to the clean <code>gold</code> tables in your Lab 06 <code>KettleLakehouse</code> database with <strong>Get data → SQL Server</strong>). Clean the known issues in Power Query: duplicate orders, odd date formats, messy store ids.</li>
+    <li><strong>Grow the model.</strong> Build the date table for all of 2026 with a month column and a sort order. Add a customer dimension (tier, opt-in) and join prices by validity date, since prices change in July.</li>
+    <li><strong>Write measures leaders actually ask for.</strong> Month-on-month change, running total, share of total, average revenue per open day (fair to the three cafés that opened mid-year), refund rate. Keep them in a display folder so the model stays tidy.</li>
+    <li><strong>Design three pages.</strong> An executive overview (KPI cards plus the monthly trend), a store page (fifteen cafés, with new ones clearly marked), and a product page (seasonality: cold drinks in summer, chai in the monsoon, the Diwali spike). Every title states the message.</li>
+    <li><strong>Add an enterprise touch.</strong> Row-level security so a city manager sees only their city, a tooltip page, and a bookmark that resets all filters. Test RLS with <strong>View as</strong>.</li>
+    <li><strong>Publish the right way.</strong> Export the pages to PDF and take clean screenshots for the README. Do not use “Publish to web” for anything you didn't make public on purpose, and never share a real employer's data. A short screen recording (2 minutes) walking through the story is gold.</li>
+  </ol>
+  <h3>A repo layout that looks professional</h3>
+  <div class="output"><div class="out-bar">kettle-executive-dashboard/</div>
+<pre>README.md               the question, screenshots, measures explained, how to open it
+report/
+  kettle-executive.pbix (or the Power BI project files, if your version saves them)
+docs/
+  screenshots/          overview.png  stores.png  products.png
+  kettle-executive.pdf  exported from Power BI
+  measures.md           every DAX measure with one line on what it means
+  data-model.png        a screenshot of Model view
+data/                   (git-ignored) where the Project Brewery files go</pre></div>
+  <div class="block tip"><div class="bh">Make it easy for a busy reviewer</div>
+    <p>Most recruiters won't install Power BI to look at your work. Put the best screenshot at the very top of the README, then three bullet points of insights with numbers. If they only spend 30 seconds, those 30 seconds should sell you.</p>
+  </div>
+  <h3>Two resume bullets to adapt</h3>
+  <ul>
+    <li>Designed a [3]-page executive sales dashboard in Power BI over [106,000+] orders and [15] stores, with a star model, [N] DAX measures and row-level security by city, replacing [five] manual spreadsheets with one trusted view.</li>
+    <li>Surfaced [seasonal and store-level] insights, such as [the Diwali-week spike and the ramp-up of three new cafés], and presented them with accessible visuals, alt text and a [2-minute] video walkthrough.</li>
+  </ul>
+  <p>Replace every [bracket] with your own numbers and findings. Only claim what your report actually shows.</p>
+  <div class="block next">
+    <div><strong>Full brief: Executive Sales Dashboard in Power BI.</strong> Memo from Anika, milestones, hints, “done when” checks and stretch goals.</div>
+    <a class="btn primary" href="../projects.html#p-sales-dashboard">Open the brief in Project Brewery →</a>
+  </div>
+</section>
+
+<section id="recap">
+  <h2>What you practised</h2>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 200" role="img" aria-label="What you built: three CSV files became a four-table star model with four measures, which became an interactive, accessible report page answering where, when, what and how Kettle and Co. sells.">
+<defs><marker id="l7r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+<g font-size="12"><rect class="b-soft" x="10" y="40" width="150" height="110" rx="10"/><text x="24" y="64" font-weight="600">3 CSV files</text><text x="24" y="86" class="t-mono t-muted" font-size="10.5">orders-nov-2026</text><text x="24" y="102" class="t-mono t-muted" font-size="10.5">stores</text><text x="24" y="118" class="t-mono t-muted" font-size="10.5">menu</text>
+<rect class="b-blue" x="200" y="40" width="150" height="110" rx="10"/><text x="214" y="64" font-weight="600">Star model</text><text x="214" y="86" class="t-muted" font-size="11">+ Date table</text><text x="214" y="102" class="t-muted" font-size="11">3 relationships</text>
+<rect class="b-violet" x="390" y="40" width="150" height="110" rx="10"/><text x="404" y="64" font-weight="600">4 measures</text><text x="404" y="86" class="t-muted" font-size="11">revenue · orders</text><text x="404" y="102" class="t-muted" font-size="11">average · weekend</text>
+<rect class="b-green" x="580" y="40" width="130" height="110" rx="10"/><text x="594" y="64" font-weight="600">Report</text><text x="594" y="86" class="t-muted" font-size="11">where · when</text><text x="594" y="102" class="t-muted" font-size="11">what · how</text><text x="594" y="118" class="t-muted" font-size="11">accessible</text></g>
+<path class="ln-accent" d="M160 95 H196" marker-end="url(#l7r)"/><path class="ln-accent" d="M350 95 H386" marker-end="url(#l7r)"/><path class="ln-accent" d="M540 95 H576" marker-end="url(#l7r)"/>
+<text x="360" y="186" text-anchor="middle" class="t-muted" font-size="12.5">The same path scales from 3,466 rows to 3 billion: only the source changes.</text>
+</svg>
+  </figure>
+  <div class="block takeaway"><div class="bh">Takeaway</div>
+    <p>So, in one line: most of the real work happened <em>before</em> the first chart. Types in Power Query, a star model, a date table and four measures. That is why the visuals were so quick to build, and why they all agree with each other. Pretty charts are the easy part; a good model is the secret.</p>
+  </div>
+  <div class="block next">
+    <div><strong>Next: Chapter 09 · Beyond DP-900.</strong> You have now walked every stage of the data journey. In Chapter 09 I show you where each role goes next.</div>
+    <a class="btn primary" href="../modules/09-beyond-dp900.html">Open Chapter 09 →</a>
+  </div>
+</section>
+
+<nav class="page-nav">
+  <a href="../modules/08-visualising-data.html"><small>Previous</small>← Chapter 08 · Visualising Data</a>
+  <a class="next" href="../modules/09-beyond-dp900.html"><small>Next</small>Chapter 09 · Beyond DP-900 →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

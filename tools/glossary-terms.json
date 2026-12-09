@@ -105,11 +105,6 @@
   "modules/06-analytics.html#warehouse"
  ],
  [
-  "DuckDB",
-  "A free, small SQL database engine that runs on your own computer and can query CSV, JSON and Parquet files directly. Used in the labs.",
-  "labs/lab-01.html#ex-1-4"
- ],
- [
   "ELT",
   "Extract, load, transform: copy raw data into the target store first, then transform it there using the store’s own processing power.",
   "modules/02-core-concepts.html#pipelines"
@@ -642,61 +637,151 @@
  [
   "Pre-attentive attributes",
   "Visual properties the eye notices before conscious thought, such as position, length and colour. Good charts use them for the most important comparison.",
-  "modules/07-visualising-data.html#why"
+  "modules/08-visualising-data.html#why"
  ],
  [
   "Power BI",
   "Microsoft’s business intelligence product for connecting to data, modelling it and building interactive reports and dashboards.",
-  "modules/07-visualising-data.html#powerbi"
+  "modules/08-visualising-data.html#powerbi"
  ],
  [
   "Power Query",
   "The data-preparation tool inside Power BI and Excel that connects to sources and cleans and shapes data with recorded steps.",
-  "modules/07-visualising-data.html#powerbi"
+  "modules/08-visualising-data.html#powerbi"
  ],
  [
   "Semantic model",
   "The tables, relationships and measures behind a Power BI report (earlier called a dataset).",
-  "modules/07-visualising-data.html#model"
+  "modules/08-visualising-data.html#model"
  ],
  [
   "DAX",
   "Data Analysis Expressions: the formula language for measures and calculated columns in Power BI.",
-  "modules/07-visualising-data.html#dax"
+  "modules/08-visualising-data.html#dax"
  ],
  [
   "Measure",
   "A calculation evaluated when a visual is drawn, using whatever filters apply at that moment, such as Total Revenue.",
-  "modules/07-visualising-data.html#dax"
+  "modules/08-visualising-data.html#dax"
  ],
  [
   "Calculated column",
   "A column added to a table with a formula worked out row by row when data is refreshed, then stored.",
-  "modules/07-visualising-data.html#dax"
+  "modules/08-visualising-data.html#dax"
  ],
  [
   "Filter context",
   "The set of filters (from slicers, visuals and rows) active when a measure is calculated. It is why the same measure shows different numbers in different places.",
-  "modules/07-visualising-data.html#dax"
+  "modules/08-visualising-data.html#dax"
  ],
  [
   "Report and dashboard",
   "In Power BI, a report is one or more interactive pages built on one model; a dashboard is a single page of pinned tiles that can come from several reports.",
-  "modules/07-visualising-data.html#reports"
+  "modules/08-visualising-data.html#reports"
  ],
  [
   "Row-level security (RLS)",
   "Rules that filter which rows each user can see in a model, so a store manager sees only their own café.",
-  "modules/07-visualising-data.html#reports"
+  "modules/08-visualising-data.html#reports"
  ],
  [
   "Certification renewal",
   "Microsoft role-based and specialty certifications are renewed each year with a free online assessment; Fundamentals certifications do not expire.",
-  "modules/08-beyond-dp900.html#certifications"
+  "modules/09-beyond-dp900.html#certifications"
  ],
  [
   "Portfolio project",
   "A small, complete piece of work you publish, such as a repository with data, code, a write-up and a report, that shows what you can do.",
-  "modules/08-beyond-dp900.html#portfolio"
+  "modules/09-beyond-dp900.html#portfolio"
+ ],
+ [
+  "SQL Server Developer edition",
+  "The free edition of Microsoft SQL Server with every feature switched on, licensed for learning, development and testing but not for running a real business. The local labs use it: installed directly on Windows, or in a Docker container on macOS.",
+  "labs/lab-01.html#ex-1-4"
+ ],
+ [
+  "sqlcmd",
+  "Microsoft’s command-line tool for SQL Server and Azure SQL. You can type queries (ending each batch with <code>GO</code>) or run a whole script file with <code>-i build.sql</code>.",
+  "sql-cheat-sheet.html#around"
+ ],
+ [
+  "Docker container",
+  "A packaged, ready-to-run copy of a program and everything it needs, started with one command. On a Mac we run SQL Server inside a container because it does not install natively on macOS.",
+  "modules/00-before-you-begin.html#step-sql"
+ ],
+ [
+  "BULK INSERT",
+  "The T-SQL statement that loads a whole file, such as a CSV, into a table in one go. The file is read by the database server, so the server must be able to see the path.",
+  "sql-cheat-sheet.html#load"
+ ],
+ [
+  "Staging table",
+  "A temporary landing table, usually with every column stored as plain text, where raw data is loaded first so nothing is rejected. You then clean it into a properly typed table.",
+  "sql-cheat-sheet.html#load"
+ ],
+ [
+  "Management group",
+  "A folder above subscriptions in Azure. Policies and access set on a management group flow down to every subscription inside it, which is how big companies keep many subscriptions under the same rules.",
+  "modules/07-azure-data-services.html#hierarchy"
+ ],
+ [
+  "App Service plan",
+  "The set of virtual machines (size, region, price tier) that hosts one or more App Service apps. You pay for the plan, not per app, so several small apps can share one plan.",
+  "modules/07-azure-data-services.html#hierarchy"
+ ],
+ [
+  "Azure App Service",
+  "Microsoft’s managed service for running web apps and APIs: you deploy your code and Azure runs the servers, patching and scaling. It always runs on an App Service plan.",
+  "modules/07-azure-data-services.html#hierarchy"
+ ],
+ [
+  "Managed identity",
+  "An identity in Microsoft Entra ID that Azure gives to a service, such as a web app, so it can sign in to a database or Key Vault without any password stored in code or configuration.",
+  "modules/07-azure-data-services.html#how-they-talk"
+ ],
+ [
+  "Azure Key Vault",
+  "A secure safe for secrets, keys and certificates. Apps read connection strings and passwords from Key Vault at run time instead of keeping them in code.",
+  "modules/07-azure-data-services.html#how-they-talk"
+ ],
+ [
+  "Cache",
+  "A small, very fast store that keeps a copy of data you need again soon, such as a menu or a session, so the main database is not asked the same question a thousand times.",
+  "modules/07-azure-data-services.html#workflow-order"
+ ],
+ [
+  "Azure Cache for Redis",
+  "Microsoft’s managed Redis service: an in-memory key-value store for caching, sessions and short-lived data such as one-time passwords. Microsoft is moving customers to its successor, Azure Managed Redis; check the current documentation.",
+  "modules/07-azure-data-services.html#workflow-order"
+ ],
+ [
+  "Azure Front Door",
+  "A global entry point for web traffic that also caches content close to users, like a content delivery network (CDN), so menu images load quickly everywhere.",
+  "modules/07-azure-data-services.html#workflow-order"
+ ],
+ [
+  "Azure AI Search",
+  "A managed search service that indexes your data (for example the menu in Cosmos DB) so users can search by keyword, with typo tolerance and filters.",
+  "modules/07-azure-data-services.html#workflow-order"
+ ],
+ [
+  "Azure Service Bus",
+  "A managed message broker: one part of an app drops a message (“order 1042 is paid”) in a queue or topic and another part picks it up reliably, even if it was busy or offline.",
+  "modules/07-azure-data-services.html#confusing-pairs"
+ ],
+ [
+  "Azure IoT Hub",
+  "A managed service that connects, authenticates and manages millions of devices such as fridge sensors, and receives their telemetry. Unlike Event Hubs, it knows each device and can send commands back.",
+  "modules/07-azure-data-services.html#workflow-coldchain"
+ ],
+ [
+  "Azure Synapse Link",
+  "A feature that copies operational data (from Azure Cosmos DB, for example) into an analytical store automatically and in near real time, so analysts can query it without slowing the app down.",
+  "modules/07-azure-data-services.html#confusing-pairs"
+ ],
+ [
+  "Mirroring (Microsoft Fabric)",
+  "A Fabric feature that continuously replicates a database (such as Azure SQL Database or Cosmos DB) into OneLake as Delta tables, ready for analytics, without building a pipeline.",
+  "modules/07-azure-data-services.html#confusing-pairs"
  ]
 ]

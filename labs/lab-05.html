@@ -880,30 +880,60 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
   </div>
   <h3>Steps to extend it (one to two weeks)</h3>
   <ol>
-    <li><strong>Land the data like a pro.</strong> Use the dated-folder layout from Exercise 5.2 for <code>practice-files/datasets/app-events-2026-q4.jsonl.gz</code>, either in your storage account or in a local <code>lake/raw/events/</code> folder that mirrors it. Write down your layout rule in the README.</li>
-    <li><strong>Flatten the JSON.</strong> In DuckDB, <code>read_json_auto('…jsonl.gz')</code> reads it directly. Pull the nested fields (<code>device.os</code>, <code>device.app_version</code>, <code>user.city</code>, <code>error_code</code>) into flat columns and save the result as Parquet. Hint: about 270,000 events, so check your row count matches before you go further.</li>
+    <li><strong>Land the data like a pro.</strong> Use the dated-folder layout from Exercise 5.2 for <code>practice-files/datasets/app-events-2026-q4.zip</code> (one JSON Lines file inside, about 67 MB once unzipped), either in your storage account or in a local <code>lake/raw/events/</code> folder that mirrors it. Write down your layout rule in the README.</li>
+    <li><strong>Flatten the JSON in SQL Server.</strong> Unzip the file into your working folder (<code>C:kettle</code> or <code>~/kettle</code>) and load every line, as plain text, into a one-column staging table in a database such as <code>KettleBrewery</code>. Then use <code>OPENJSON … WITH (…)</code> to pull the nested fields (<code>device.os</code>, <code>device.app_version</code>, <code>user.city</code>, <code>error_code</code>, <code>amount_inr</code>) into a flat <code>app_events</code> table. The starter below does the hard part. Hint: about 270,000 events, so check your row count matches before you go further, and use <code>ISJSON(line) = 1</code> to catch any broken line.</li>
     <li><strong>Build the funnel.</strong> Count sessions at each step: <code>app_open</code> → <code>view_menu</code> → <code>add_to_cart</code> → <code>checkout_started</code> → <code>checkout_completed</code>. Show the drop-off at each step, by week. Hint: you'll find more sessions adding to cart than viewing the menu (think of a “reorder” button). Real data is like that. Decide whether a session must pass every step in order or simply reach it, and explain your choice in the README. Interviewers love that kind of thinking.</li>
     <li><strong>Find the bad release.</strong> Calculate the checkout failure rate (<code>checkout_failed</code> ÷ <code>checkout_started</code>) by OS, app version and day. One combination will stand out a lot. Find the dates it started and stopped, and which <code>error_code</code> dominates. I won't spoil the answer!</li>
     <li><strong>Bring Cosmos DB back in (optional, small).</strong> Load a sample of a few hundred events into your Cosmos DB container and compare the request charge of a query on the partition key with a cross-partition one. Put the RU numbers in a small table. It shows you understand <em>why</em> partition keys matter, not just the definition.</li>
     <li><strong>Write the incident memo.</strong> One page for Anika: what broke, when, how many checkouts failed, a rough ₹ estimate of lost orders (use <code>amount_inr</code> on the failed events), and a rule you'd alert on next time (for example “failure rate above X% for one version for an hour”).</li>
   </ol>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · starter for step 2 (Windows path; on a Mac use '/kettle/…')</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- 0. In your project database: CREATE DATABASE KettleBrewery; then USE it, and CREATE SCHEMA stg; once</span>
+<span class="c">-- 1. One line of JSON per row. FIELDTERMINATOR 0x0b (a character that never appears)</span>
+<span class="c">--    tells SQL Server "there are no columns here, keep the whole line together".</span>
+CREATE TABLE stg.app_events_raw (line NVARCHAR(MAX));
+BULK INSERT stg.app_events_raw FROM 'C:kettleapp-events-2026-q4.jsonl'
+WITH (FIELDTERMINATOR = '0x0b', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');
+
+<span class="c">-- 2. Flatten: one column per field, nested fields reached with a JSON path</span>
+SELECT j.*
+INTO dbo.app_events
+FROM stg.app_events_raw AS r
+CROSS APPLY OPENJSON(r.line) WITH (
+    event_id     VARCHAR(20)        '$.event_id',
+    event_type   VARCHAR(30)        '$.event_type',
+    ts           DATETIMEOFFSET(0)  '$.ts',               <span class="c">-- the Z at the end means UTC</span>
+    session_id   VARCHAR(20)        '$.session_id',
+    customer_id  VARCHAR(10)        '$.user.customer_id',
+    city         NVARCHAR(40)       '$.user.city',
+    os           VARCHAR(20)        '$.device.os',
+    app_version  VARCHAR(10)        '$.device.app_version',
+    error_code   VARCHAR(30)        '$.error_code',       <span class="c">-- NULL when the event has none</span>
+    amount_inr   INT                '$.amount_inr'
+) AS j
+WHERE ISJSON(r.line) = 1;
+
+<span class="c">-- 3. Store it column by column (the same idea as Parquet) so the funnel queries fly</span>
+CREATE CLUSTERED COLUMNSTORE INDEX cci_app_events ON dbo.app_events;
+SELECT COUNT(*) AS events FROM dbo.app_events;</pre></div>
+  <p class="muted">On a Mac (SQL Server on Linux in Docker), leave out <code>CODEPAGE = '65001'</code>; the file is plain ASCII. Load and flatten times vary a lot between laptops: expect anything from a few seconds to a couple of minutes.</p>
   <div class="block trap"><div class="bh">Cost and secrets</div><p>If you use Azure, keep the budget alert on and delete the resource group at the end of each session (Exercise 5.8). Never commit storage account keys, SAS links or Cosmos DB keys: keep them in a <code>.env</code> file listed in <code>.gitignore</code>.</p></div>
   <h3>Suggested repo layout</h3>
   <div class="output"><div class="out-bar">app-checkout-funnel/</div>
 <pre>app-checkout-funnel/
 ├── README.md                 problem, funnel chart, findings, how to run
 ├── sql/
-│   ├── 01_flatten_events.sql JSON → Parquet
+│   ├── 01_flatten_events.sql JSON lines → flat table + columnstore
 │   ├── 02_funnel.sql
 │   └── 03_release_health.sql failure rate by os × version × day
 ├── cosmos/ru-comparison.md   partition vs cross-partition charges
 ├── docs/
 │   ├── incident-memo.md      the one-page story for Anika
 │   └── funnel.png
-└── .gitignore                .env, lake/, *.parquet, *.duckdb</pre></div>
+└── .gitignore                .env, lake/, data/</pre></div>
   <h3>Résumé bullets (fill in your own numbers)</h3>
   <ul>
-    <li>Processed [270K] semi-structured app events (JSON) with DuckDB into a Parquet-backed checkout funnel, measuring step-by-step drop-off across [N] weeks and [M] app versions.</li>
+    <li>Processed [270K] semi-structured app events (JSON) in SQL Server with OPENJSON into a columnstore-indexed checkout funnel, measuring step-by-step drop-off across [N] weeks and [M] app versions.</li>
     <li>Identified a faulty mobile release whose checkout failure rate was [X]× the baseline over [N] days, estimated [₹Y] in lost orders, and proposed an alert threshold to catch it within an hour.</li>
   </ul>
   <div class="block next">
@@ -945,7 +975,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Data</th><th>Lab 01–02 (laptop)</th><th>Lab 04 (Azure)</th><th>Lab 05 (Azure)</th></tr></thead>
     <tbody>
-      <tr><td>Orders</td><td>CSV file, queried with DuckDB</td><td>Tables in Azure SQL Database</td><td>Raw copy in the lake, <code>raw/sales/…</code></td></tr>
+      <tr><td>Orders</td><td>CSV file, loaded into SQL Server on your laptop</td><td>Tables in Azure SQL Database</td><td>Raw copy in the lake, <code>raw/sales/…</code></td></tr>
       <tr><td>App events</td><td>JSON file</td><td>—</td><td>Documents in Cosmos DB, and raw copy in the lake</td></tr>
       <tr><td>Fridge readings</td><td>JSON Lines file</td><td>—</td><td>Raw copy in the lake, <code>raw/events/…</code></td></tr>
       <tr><td>Reviews</td><td>Text file</td><td>—</td><td>Blob in the lake, cool tier</td></tr>
@@ -956,7 +986,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
     <p>If you remember one thing from today, make it this: choosing a store is choosing how data will be read. Files went where files are cheap and organised. Events went where they can be queried in their own shape, split by the field the app asks about most. And every cloud lab ends the same way: delete the resource group.</p>
   </div>
   <div class="block tip"><div class="bh">Storing data: done · Next: using it</div>
-    <p>Look how far you've come. You now know where every kind of data lives. The last part of the handbook is about <em>using</em> it: Chapter 06 turns the raw lake into a lakehouse and warehouse with Microsoft Fabric and processes the fridge stream in real time; Chapter 07 builds a Power BI report on the cleaned orders; Chapter 08 maps the career and certification paths after DP-900.</p>
+    <p>Look how far you've come. You now know where every kind of data lives. The last part of the handbook is about <em>using</em> it: Chapter 06 turns the raw lake into a lakehouse and warehouse with Microsoft Fabric and processes the fridge stream in real time; Chapter 08 builds a Power BI report on the cleaned orders; Chapter 09 maps the career and certification paths after DP-900.</p>
   </div>
   <div class="block next">
     <div><strong>Keep the SQL handy.</strong> The <a href="../sql-cheat-sheet.html">SQL cheat sheet</a> collects every SQL statement from Labs 01–05 on one page. Next comes Chapter 06.</div>

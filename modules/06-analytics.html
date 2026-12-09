@@ -83,8 +83,8 @@
       </ul>
     </div>
     <div class="card"><h4>Practise it in</h4>
-      <p><a href="../labs/lab-06.html">Lab 06 · Build a Mini Lakehouse</a>: build bronze, silver and gold layers on your laptop with DuckDB and Parquet, model a star schema, answer eight head-office questions, then (optionally) repeat it in a Microsoft Fabric lakehouse.</p>
-      <p class="muted">You need DuckDB (<a href="../labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>) and <code>orders-nov-2026.csv</code> from the <a href="../practice-files.html">Practice files</a>.</p>
+      <p><a href="../labs/lab-06.html">Lab 06 · Build a Mini Lakehouse</a>: build bronze, silver and gold layers on your laptop in SQL Server, model a star schema, answer eight head-office questions, then (optionally) repeat it in a Microsoft Fabric lakehouse.</p>
+      <p class="muted">You need SQL Server (<a href="../labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>) and <code>orders-nov-2026.csv</code> from the <a href="../practice-files.html">Practice files</a>.</p>
     </div>
   </div>
 </section>
@@ -146,7 +146,7 @@
       <tr><td><strong>4 Process</strong></td><td>Remove duplicates, fix <code>Upi</code>, drop unknown stores, convert text dates to real timestamps.</td><td>Dev</td></tr>
       <tr><td><strong>5 Model</strong></td><td>Build <code>fact_sales</code> with <code>dim_store</code>, <code>dim_item</code>, <code>dim_date</code>, <code>dim_channel</code>.</td><td>Dev with Meera (an analytics engineer's job in bigger teams)</td></tr>
       <tr><td><strong>6 Serve</strong></td><td>Expose the model through a SQL endpoint and a Power BI semantic model with agreed measures such as “Revenue”.</td><td>Meera</td></tr>
-      <tr><td><strong>7 Visualise</strong></td><td>A sales report for Anika and Lin; a fridge alert on Sam's phone.</td><td>Meera (<a href="07-visualising-data.html">Chapter 07</a>)</td></tr>
+      <tr><td><strong>7 Visualise</strong></td><td>A sales report for Anika and Lin; a fridge alert on Sam's phone.</td><td>Meera (<a href="08-visualising-data.html">Chapter 08</a>)</td></tr>
     </tbody>
   </table></div>
 
@@ -642,7 +642,7 @@
   <div class="block def"><div class="bh">Definitions</div>
     <p>A <strong>Fabric lakehouse</strong> stores files and Delta tables in OneLake and automatically provides a read-only <strong>SQL analytics endpoint</strong> for querying its tables with T-SQL.</p>
     <p>A <strong>Fabric warehouse</strong> is a full T-SQL data warehouse (reads and writes) whose tables are also stored as Delta in OneLake.</p>
-    <p>A <strong>semantic model</strong> is the layer Power BI reports use: tables, relationships and business measures such as “Revenue” defined once for everyone (<a href="07-visualising-data.html">Chapter 07</a>).</p>
+    <p>A <strong>semantic model</strong> is the layer Power BI reports use: tables, relationships and business measures such as “Revenue” defined once for everyone (<a href="08-visualising-data.html">Chapter 08</a>).</p>
   </div>
 
   <h3>How Kettle &amp; Co. would use it</h3>
@@ -781,7 +781,7 @@
     <ul>
       <li>Describe common elements of large-scale analytics: data ingestion and processing (06.5), analytical data stores such as data warehouses, data lakes and lakehouses (06.3, 06.4), and platforms such as Microsoft Fabric and Azure Databricks (06.7, 06.8).</li>
       <li>Describe considerations for real-time data analytics: batch versus streaming and the services for real-time analytics (06.6, and <a href="02-core-concepts.html#batch-stream">Chapter 02</a>).</li>
-      <li>Data visualisation with Power BI completes this skill area in <a href="07-visualising-data.html">Chapter 07</a>.</li>
+      <li>How all these services connect inside one real app (and which one to pick when) is in <a href="07-azure-data-services.html">Chapter 07</a>; data visualisation with Power BI completes this skill area in <a href="08-visualising-data.html">Chapter 08</a>.</li>
     </ul>
     <p class="muted">Wording follows the DP-900 study guide at the time of writing. Check the current <a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-900" rel="noopener">study guide</a> for the live outline.</p>
   </div>
@@ -798,7 +798,7 @@
 
 <nav class="page-nav">
   <a href="../labs/lab-05.html"><small>Previous</small>← Lab 05 · Files, Lakes and Documents in Azure</a>
-  <a class="next" href="07-visualising-data.html"><small>Next</small>Chapter 07 · Visualising Data →</a>
+  <a class="next" href="07-azure-data-services.html"><small>Next</small>Chapter 07 · Azure Data Services, Connected →</a>
 </nav>
 
 </article>

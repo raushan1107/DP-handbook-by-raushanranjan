@@ -71,7 +71,21 @@
       </ul>
     </div>
   </div>
-  <p>Open the T-SQL script in your editor now and give it a quick skim. You'll recognise an old friend, the design from <a href="lab-03.html">Lab 03</a>: the four tables <code>stores</code>, <code>menu_items</code>, <code>orders</code> and <code>order_lines</code>, with primary keys, foreign keys and checks, followed by the 27 clean orders. Small differences are the T-SQL dialect: <code>NVARCHAR</code> for text that may hold any language, <code>BIT</code> for true/false (1/0), <code>DATETIME2</code> for timestamps and the <code>dbo.</code> prefix (the default <em>schema</em>, a namespace inside the database).</p>
+  <p>Open the T-SQL script in your editor now and give it a quick skim. You'll recognise an old friend, the design from <a href="lab-03.html">Lab 03</a>: the four tables <code>stores</code>, <code>menu_items</code>, <code>orders</code> and <code>order_lines</code>, with primary keys, foreign keys and checks, followed by the 27 clean orders. And it's the same language too: you already wrote T-SQL in Lab 03 (<code>NVARCHAR</code>, <code>BIT</code>, <code>DATETIME2</code>, the <code>dbo.</code> schema), so nothing here should look foreign. One small difference: this script lets SQL Server name the rules itself, so its error messages show generated names like <code>CK__order_lin__quant__…</code>. In Lab 03 you named yours, which is why your errors there read so nicely.</p>
+  <div class="block plain"><div class="bh">Same engine, different home</div>
+    <p>Here's the thing I want you to really feel today. <strong>Azure SQL Database is the SQL Server engine</strong>, the same one on your laptop, run for you by Microsoft. So most of what you learnt in Labs 01 to 03 travels with you unchanged. A few things change because the server now lives in a Microsoft datacentre instead of on your desk:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Same as your local SQL Server</th><th>Different in Azure SQL Database</th></tr></thead>
+      <tbody>
+        <tr><td>T-SQL: <code>SELECT</code>, <code>JOIN</code>, <code>TOP (n)</code>, <code>GROUP BY</code>, views, indexes</td><td><strong>No <code>BULK INSERT</code> from your own disk.</strong> The cloud server can't see <code>C:kettle</code>. You push data up from your laptop with a tool such as <code>bcp</code>, or load it from Azure Blob Storage.</td></tr>
+        <tr><td>Data types, keys, CHECK rules, NOT NULL</td><td><strong>A firewall decides who may even knock.</strong> Your laptop's public IP address must be allowed (Exercise 4.2), or nobody connects at all.</td></tr>
+        <tr><td>Transactions: <code>BEGIN</code>, <code>COMMIT</code>, <code>ROLLBACK</code></td><td><strong>No Windows authentication.</strong> You sign in with a SQL login or a Microsoft Entra ID account, and you usually create <em>contained database users</em> that live inside the database, instead of server-wide logins.</td></tr>
+        <tr><td>System views like <code>sys.objects</code> and <code>INFORMATION_SCHEMA</code></td><td><strong>One database per connection.</strong> <code>USE otherdb;</code> doesn't switch databases here: you choose the database when you connect.</td></tr>
+        <tr><td>VS Code with the mssql extension works for both</td><td><strong>Backups, patching and high availability are done for you</strong>, and you pay for the compute and storage you choose.</td></tr>
+      </tbody>
+    </table></div>
+    <p>So, in one line: the language stays, the housekeeping moves to Microsoft, and the network becomes your job.</p>
+  </div>
 </section>
 
 <!-- ===================== 4.1 ===================== -->
@@ -335,7 +349,7 @@
         <li>Wait for <em>“Your deployment is complete”</em> (usually a few minutes). Click <strong>Go to resource</strong>.</li>
       </ol>
 
-      <div class="block tip"><div class="bh">No free offer?</div><p>If no banner appears, your subscription may not be eligible or may already have used its free databases. Two choices: (1) in <strong>Compute + storage</strong> click <strong>Configure database</strong> and choose the smallest option (for example the <em>Basic</em> tier in the DTU model, or <em>General Purpose · Serverless</em> with the lowest maximum vCores and auto-pause on), relying on your budget alert and on deleting it at the end of the lab; or (2) do Exercises 4.3 and 4.4 against DuckDB on your laptop (Lab 03) and read the rest. Check the <a href="https://learn.microsoft.com/azure/azure-sql/database/free-offer" rel="noopener">free offer page</a> for current eligibility.</p></div>
+      <div class="block tip"><div class="bh">No free offer?</div><p>If no banner appears, your subscription may not be eligible or may already have used its free databases. Two choices: (1) in <strong>Compute + storage</strong> click <strong>Configure database</strong> and choose the smallest option (for example the <em>Basic</em> tier in the DTU model, or <em>General Purpose · Serverless</em> with the lowest maximum vCores and auto-pause on), relying on your budget alert and on deleting it at the end of the lab; or (2) run the script from Exercise 4.3 and the queries from 4.4 against your local SQL Server (Lab 03) in a new database, and read the rest. Because it is the same engine, the results are identical. Check the <a href="https://learn.microsoft.com/azure/azure-sql/database/free-offer" rel="noopener">free offer page</a> for current eligibility.</p></div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
@@ -488,22 +502,22 @@ SELECT (SELECT COUNT(*) FROM dbo.stores)      AS stores,
   <div class="ex-head">
     <span class="ex-num">Exercise 4.4 · Query</span>
     <h2>Ask Kettle &amp; Co.'s questions in the cloud</h2>
-    <p class="muted">We run head office's questions in T-SQL, spot how the dialect differs from DuckDB, and once again watch the database refuse bad data.</p>
+    <p class="muted">We run head office's questions in T-SQL, prove that the queries from your laptop run unchanged in the cloud, and once again watch the database refuse bad data.</p>
     <div class="hero-meta"><span class="chip">Query editor</span><span class="chip">T-SQL</span><span class="chip">20 minutes</span><span class="chip">Chapter 03 · SELECT and JOIN</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 130" role="img" aria-label="Same question, two dialects: DuckDB uses LIMIT 5 at the end of the query; T-SQL uses TOP 5 straight after SELECT. Everything else in the query is the same SQL.">
+      <div class="ex-illus"><svg viewBox="0 0 720 130" role="img" aria-label="Same question, same T-SQL: SQL Server on your laptop in Lab 03 and Azure SQL Database in Lab 04 both use TOP 5 straight after SELECT. The query is identical.">
         <rect class="b-surface" x="10" y="16" width="330" height="96" rx="10"/>
-        <text x="24" y="38" class="t-mono t-muted" font-size="11">DUCKDB · LAB 03</text>
-        <text x="24" y="62" class="t-mono" font-size="11.5">SELECT order_id, …</text><text x="24" y="80" class="t-mono" font-size="11.5">ORDER BY value DESC</text><text x="24" y="98" class="t-mono t-accent" font-size="11.5" font-weight="700">LIMIT 5;</text>
+        <text x="24" y="38" class="t-mono t-muted" font-size="11">SQL SERVER · YOUR LAPTOP · LAB 03</text>
+        <text x="24" y="62" class="t-mono" font-size="11.5">SELECT <tspan class="t-accent" font-weight="700">TOP (5)</tspan> order_id, …</text><text x="24" y="80" class="t-mono" font-size="11.5">ORDER BY value DESC;</text>
         <rect class="b-teal" x="380" y="16" width="330" height="96" rx="10"/>
         <text x="394" y="38" class="t-mono t-teal" font-size="11">T-SQL · AZURE SQL</text>
         <text x="394" y="62" class="t-mono" font-size="11.5">SELECT <tspan class="t-accent" font-weight="700">TOP (5)</tspan> order_id, …</text><text x="394" y="80" class="t-mono" font-size="11.5">ORDER BY value DESC;</text>
-        <text x="360" y="70" text-anchor="middle" font-size="18" class="t-muted">≈</text>
+        <text x="360" y="70" text-anchor="middle" font-size="18" class="t-muted">=</text>
       </svg></div>
-      <p>Here's the confidence boost I want you to get: your SQL skills travel to the cloud with only small dialect changes. And the constraints from Chapter 03 keep guarding the data here too.</p>
+      <p>Here's the confidence boost I want you to get: your SQL travels to the cloud with <em>no changes at all</em>, because it's the same engine. The queries you wrote against <code>localhost</code> in Lab 03 run here as they are. And the constraints from Chapter 03 keep guarding the data here too.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
@@ -523,7 +537,7 @@ SELECT (SELECT COUNT(*) FROM dbo.stores)      AS stores,
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q1 · the five most valuable orders</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c">-- TOP (5) is T-SQL's way of saying LIMIT 5. order_id breaks the tie at 360.</span>
+<pre><span class="c">-- TOP (5), exactly as in Lab 03. order_id breaks the tie at 360.</span>
 SELECT TOP (5)
        o.order_id, o.store_id, o.order_ts,
        ol.quantity * ol.unit_price_inr AS order_value_inr
@@ -617,7 +631,7 @@ The conflict occurred in database "kettledb", table "dbo.order_lines", column 'q
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>Incorrect syntax near 'LIMIT'</strong>: your fingers remembered DuckDB's <code>LIMIT</code>. Happens to everyone! T-SQL uses <code>TOP (n)</code> after <code>SELECT</code>.</li>
+        <li><strong>Incorrect syntax near 'LIMIT'</strong>: if you've used PostgreSQL or MySQL before, your fingers remembered their <code>LIMIT</code>. Happens to everyone! T-SQL uses <code>TOP (n)</code> after <code>SELECT</code>.</li>
         <li><strong>Invalid object name 'orders'</strong>: Exercise 4.3 did not finish, or you are connected to a different database. Rerun the check query from 4.3.</li>
         <li><strong>Q5 or Q6 succeeded</strong>: the constraints were not created, which means an edited script was run. Rerun the full original script from 4.3.</li>
         <li><strong>Ambiguous column name</strong>: a column exists in two joined tables; prefix it with the table alias, as in <code>o.order_id</code>.</li>
@@ -658,9 +672,8 @@ The conflict occurred in database "kettledb", table "dbo.order_lines", column 'q
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol class="steps">
-        <li>Open VS Code. Click the <strong>Extensions</strong> icon in the left bar (four squares) or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> on macOS).</li>
-        <li>Search <code>mssql</code>. Install <strong>SQL Server (mssql)</strong> published by <strong>Microsoft</strong>. A new <strong>SQL Server</strong> icon (a database cylinder) appears in the left bar.</li>
-        <li>Click that icon, then <strong>Add Connection</strong> (a <strong>+</strong> button). A connection form opens.</li>
+        <li>Open VS Code. You installed the <strong>SQL Server (mssql)</strong> extension in Lab 01, so you already have the <strong>SQL Server</strong> icon (a database cylinder) in the left bar, with your <code>localhost</code> connection in it. (No icon? Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>, or <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> on macOS, search <code>mssql</code> and install <strong>SQL Server (mssql)</strong> published by <strong>Microsoft</strong>.)</li>
+        <li>Click that icon, then <strong>Add Connection</strong> (a <strong>+</strong> button). A connection form opens. You're about to have two connections side by side: your laptop and the cloud. Same tool, same language.</li>
         <li>Fill in (field names vary slightly between versions):
           <ul>
             <li><strong>Server name</strong>: your full server name, e.g. <code>kettle-sql-rr1234.database.windows.net</code></li>
@@ -893,7 +906,7 @@ kettledb  1</pre></div>
   </div>
   <h3>Steps to extend it (one to two weeks)</h3>
   <ol>
-    <li><strong>Load a real volume.</strong> Clean a slice of the Project Brewery data in DuckDB first (for example one quarter of <code>practice-files/datasets/orders-2026.csv.gz</code> and <code>order-lines-2026.csv.gz</code>, plus <code>customers.csv.gz</code> and <code>stores-2026.csv</code>). Export it with DuckDB's <code>COPY … TO 'file.csv'</code>, then bulk-load it into Azure SQL. Hint: the portal Query editor is for small scripts; for thousands of rows use the <code>bcp</code> bulk copy tool or a short Python script. Check the current docs for the exact options.</li>
+    <li><strong>Load a real volume.</strong> Clean a slice of the Project Brewery data on your <em>local</em> SQL Server first (for example one quarter of <code>practice-files/datasets/orders-2026.zip</code> and <code>order-lines-2026.zip</code>, plus <code>customers.zip</code> and <code>stores-2026.csv</code>; unzip them into your working folder, then use the staging-table routine from Lab 03). Then push the clean tables up to Azure SQL. Remember, the cloud server can't <code>BULK INSERT</code> from your disk. Hint: the <code>bcp</code> bulk copy tool can export a table from <code>localhost</code> (<code>out</code>) and import it into Azure (<code>in</code>); the portal Query editor is only for small scripts. Check the current docs for the exact options.</li>
     <li><strong>Create users with least privilege.</strong> Make at least three database users or roles: an analyst who can only read, a store manager, and a loader that can only insert. Hint: look up contained database users and the built-in <code>db_datareader</code> role.</li>
     <li><strong>Add row-level security.</strong> Write a security policy so a store manager's login sees only orders for their own <code>store_id</code>. Prove it in the README with two screenshots: same query, two logins, different rows.</li>
     <li><strong>Mask the personal data.</strong> The customers file has fake emails and phones, which makes it perfect practice. Apply dynamic data masking to <code>email</code> and <code>phone</code>, and show that the analyst sees <code>aXXX@XXXX.com</code>-style values while an admin sees the real ones.</li>
@@ -920,10 +933,11 @@ kettledb  1</pre></div>
 │   ├── 02_users_roles.sql
 │   ├── 03_row_level_security.sql
 │   └── 04_masking.sql
-├── load/prepare.sql        DuckDB: clean + export the slice
+├── load/prepare.sql        local SQL Server: clean the slice
+├── load/push-to-azure.ps1  bcp out (localhost) → bcp in (Azure)
 ├── docs/screenshots/
 ├── .env.example            SQL_SERVER=  SQL_USER=  (no values)
-└── .gitignore              .env, *.csv, *.duckdb</pre></div>
+└── .gitignore              .env, *.csv, *.dat</pre></div>
   <h3>Résumé bullets (fill in your own numbers)</h3>
   <ul>
     <li>Deployed an Azure SQL Database for a [15]-store retail dataset ([N] orders), scripting setup and teardown with the Azure CLI and keeping monthly cost at [₹0 / ₹X] with budget alerts.</li>

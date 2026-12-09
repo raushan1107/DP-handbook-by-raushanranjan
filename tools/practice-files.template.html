@@ -23,7 +23,7 @@
   <div class="crumbs"><a href="index.html">Handbook</a> / <a href="index.html#keep">Part III · Keep</a> / Practice files</div>
   <span class="eyebrow">Part III · Keep</span>
   <h1>Practice Files</h1>
-  <p class="lead">Every lab uses these small files from Kettle &amp; Co., our fictional café chain. The first eight are the raw data; the rest are prepared from them for Phases 2 and 3. Download them all into <code>Documents/data-decoded/practice-files</code> before you start Lab 01; save <code>kettle-azure-sql.sql</code> in the same folder (<a href="modules/00-before-you-begin.html#step-files">setup step 2</a> explains how).</p>
+  <p class="lead">Every lab uses these small files from Kettle &amp; Co., our fictional café chain. The first eight are the raw data; the rest are prepared from them for Phases 2 and 3. Download them all into <code>Documents/data-decoded/practice-files</code> before you start Lab 01; save <code>kettle-azure-sql.sql</code> in the same folder (<a href="modules/00-before-you-begin.html#step-files">setup step 2</a> explains how). When a lab loads a file into SQL Server, it copies it into the database's own folder, <code>C:\kettle</code> on Windows or <code>~/kettle</code> on macOS, and tells you exactly when.</p>
   <div class="hero-meta"><span class="chip accent"><!--COUNT--> files</span><span class="chip">≈ 210 KB in total</span><span class="chip">All fictional</span><span class="chip">Safe for any tool</span></div>
   <hr class="rule">
 </header>
@@ -48,7 +48,7 @@
     <figcaption><b>The eight files by shape.</b> Chapter 01 explains these three shapes. Lab 01, Exercise 1.1 asks you to sort the files yourself before you look at this picture too closely.</figcaption>
   </figure>
   <div class="block safe"><div class="bh">All data is fictional</div><p>Kettle &amp; Co., its cafés, people, customers, suppliers and every number are invented for training. IP addresses in the web log come from ranges reserved for documentation. Use the files in any tool you like.</p></div>
-  <div class="block trainer"><div class="bh">Looking for the big files?</div><p>The year-sized datasets for portfolio projects (orders, customers, app events, fridge telemetry and more, about 7 MB compressed) live in <a href="practice-files/datasets/README.md">practice-files/datasets/</a>. <a href="projects.html#datasets">Project Brewery</a> explains each one and how to open the <code>.gz</code> files straight from DuckDB.</p></div>
+  <div class="block trainer"><div class="bh">Looking for the big files?</div><p>The year-sized datasets for portfolio projects (orders, customers, app events, fridge telemetry and more, about 7 MB compressed) live in <a href="practice-files/datasets/README.md">practice-files/datasets/</a>. Each big file comes as a <code>.zip</code>: double-click to unzip it (Explorer and Finder both can), because SQL Server cannot read compressed files. <a href="projects.html#datasets">Project Brewery</a> explains each one and how to load it into SQL Server.</p></div>
   <div class="block tip"><div class="bh">Opening a file in the browser instead of downloading it?</div><p>Some browsers show text files instead of saving them. Right-click <strong>Download</strong> and choose <strong>Save link as…</strong>, then keep the exact file name.</p></div>
 </section>
 

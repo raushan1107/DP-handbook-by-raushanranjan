@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="How Microsoft Azure data and storage services work together inside a real application: tenant, subscriptions, resource groups and App Service plans; how services call each other with managed identity and Key Vault; the full DP-900 service map; three end-to-end workflows (a food-ordering app from login to delivery, real-time cold-chain alerts, monthly reporting); the services students confuse; a decision guide and an activity pack.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<title>Chapter 07 · Azure Data Services, Connected | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-base=".." data-page="read">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Chapter 07">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#read">Part I · Read</a> / Chapter 07</div>
+  <span class="eyebrow">Chapter 07</span>
+  <h1>Azure Data Services, Connected</h1>
+  <p class="lead">Up to now we have met the Azure data services one at a time: Azure SQL in Chapter 04, Blob Storage and Cosmos DB in Chapter 05, the lakehouse and streaming in Chapter 06. Each one makes sense on its own. But here's the question my students always ask at this point: <em>“Sir, how do they all fit together in a real app?”</em> That is exactly what this chapter answers. I'll open up the Kettle &amp; Co. app and walk you through what happens behind the screen, from the moment a customer types their phone number to the moment the chai arrives at the door, and then all the way to Lin's monthly board report. By the end, Azure won't feel like a long list of product names any more. It will feel like one kitchen where every station has a job.</p>
+  <div class="hero-meta">
+    <span class="chip accent">Subscriptions and resource groups</span><span class="chip">App Service plan</span><span class="chip">Managed identity</span><span class="chip">Service map</span><span class="chip">Three real workflows</span><span class="chip">Confusing pairs</span><span class="chip">Activity pack</span>
+  </div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<!-- 07.1 -->
+<section id="gives-you">
+  <h2><span class="sec-num">07.1</span>What this chapter gives you</h2>
+  <p>Why should you care? Because nobody in a real job uses one data service on its own. A food-delivery app such as Swiggy or Zomato (I'm only using them as familiar examples; everything in this chapter is our own fictional design) quietly uses ten or more services for a single order: one to check your OTP, one to show the menu photos, one to hold your cart, one to take the money safely, one to tell the kitchen, one to track the rider, and more for the reports afterwards. When you can draw that picture, you understand the cloud. When you can explain <em>why</em> each piece is where it is, you are ready for interviews.</p>
+
+  <figure class="fig scene scroll">
+    <svg viewBox="0 0 760 270" role="img" aria-label="One tap on the Kettle and Co. app for a masala chai touches many Azure services behind the screen: identity, a cache, a relational database, a document database, blob storage, messaging and event streaming, functions, and finally Fabric and Power BI for reports. The chai arrives at the door.">
+      <defs><marker id="f71a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <!-- phone -->
+      <g transform="translate(24,40)">
+        <rect class="ill-paper" x="0" y="0" width="104" height="190" rx="16"/>
+        <rect class="b-accent" x="10" y="18" width="84" height="26" rx="6"/><text x="52" y="36" text-anchor="middle" class="t-accent" font-size="11" font-weight="600">Kettle app</text>
+        <rect class="b-soft" x="10" y="54" width="84" height="60" rx="6"/><text x="52" y="80" text-anchor="middle" font-size="11">Masala Chai</text><text x="52" y="98" text-anchor="middle" class="t-muted" font-size="11">₹60</text>
+        <rect class="solid-accent" x="16" y="128" width="72" height="28" rx="14"/><text x="52" y="147" text-anchor="middle" class="t-on" font-size="11.5">Order</text>
+        <text x="52" y="178" text-anchor="middle" class="t-muted" font-size="10">one tap</text>
+      </g>
+      <path class="ln-accent" d="M136 135 H172" marker-end="url(#f71a)"/>
+      <!-- cloud -->
+      <rect class="b-soft" x="180" y="22" width="420" height="226" rx="26"/>
+      <text x="390" y="46" text-anchor="middle" class="t-head" font-size="13" font-weight="600">Behind the screen: Azure</text>
+      <g font-size="11" text-anchor="middle">
+        <rect class="b-violet" x="196" y="62" width="122" height="34" rx="8"/><text x="257" y="84">Entra ID · sign-in</text>
+        <rect class="b-rose" x="329" y="62" width="122" height="34" rx="8"/><text x="390" y="84">Redis · OTP, cart</text>
+        <rect class="b-accent" x="462" y="62" width="122" height="34" rx="8"/><text x="523" y="84">Azure SQL · orders</text>
+        <rect class="b-teal" x="196" y="108" width="122" height="34" rx="8"/><text x="257" y="130">Cosmos DB · menu</text>
+        <rect class="b-teal" x="329" y="108" width="122" height="34" rx="8"/><text x="390" y="130">Blob · photos</text>
+        <rect class="b-blue" x="462" y="108" width="122" height="34" rx="8"/><text x="523" y="130">Functions · glue</text>
+        <rect class="b-amber" x="196" y="154" width="122" height="34" rx="8"/><text x="257" y="176">Service Bus · kitchen</text>
+        <rect class="b-amber" x="329" y="154" width="122" height="34" rx="8"/><text x="390" y="176">Event Hubs · GPS</text>
+        <rect class="b-green" x="462" y="154" width="122" height="34" rx="8"/><text x="523" y="176">Fabric · Power BI</text>
+      </g>
+      <text x="390" y="220" text-anchor="middle" class="t-muted" font-size="11.5">Each box does one job well. Together they make one order.</text>
+      <path class="ln-accent" d="M608 135 H644" marker-end="url(#f71a)"/>
+      <!-- chai at door -->
+      <g transform="translate(652,70)">
+        <path class="ill-paper" d="M10 40h60v50a16 16 0 0 1-16 16H26a16 16 0 0 1-16-16z"/>
+        <path class="ln" d="M70 52h10a10 10 0 0 1 0 22H70"/>
+        <path class="ln-dash" d="M28 30q-6-12 0-22M42 30q-6-12 0-22M56 30q-6-12 0-22"/>
+        <text x="40" y="132" text-anchor="middle" font-size="11.5" font-weight="600">Chai at the door</text>
+        <text x="40" y="150" text-anchor="middle" class="t-muted" font-size="10.5">28 minutes later</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.1 · One tap, many services.</b> The customer sees one button. Behind it, around ten Azure services each do one small job. Don't try to memorise this picture yet: by the end of the chapter you will be able to draw it yourself and explain every box.</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card"><h4>By the end you can</h4>
+      <ul>
+        <li>Explain tenant, management group, subscription, resource group, resource and region, and draw them as nested boxes.</li>
+        <li>Say what an App Service plan is and how several apps share it.</li>
+        <li>Explain how one Azure service safely calls another: managed identity, Key Vault, private endpoints.</li>
+        <li>Place every DP-900 data service on one map by the job it does.</li>
+        <li>Walk through three complete workflows and justify each storage choice.</li>
+        <li>Tell apart the services students mix up, especially Synapse Link and Stream Analytics.</li>
+        <li>Pick the right store for a new scenario, and defend your choice.</li>
+      </ul>
+    </div>
+    <div class="card t-teal"><h4>What you need first</h4>
+      <ul>
+        <li>Relational basics and Azure SQL (<a href="03-relational-sql.html">Chapter 03</a>, <a href="04-relational-azure.html">Chapter 04</a>).</li>
+        <li>Blob Storage, Data Lake and Cosmos DB (<a href="05-non-relational-azure.html">Chapter 05</a>).</li>
+        <li>Lakehouse, pipelines and real time (<a href="06-analytics.html">Chapter 06</a>).</li>
+        <li>No Azure account needed to read. <a href="../labs/lab-07.html">Lab 07</a> has an optional portal part.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="block plain"><div class="bh">In plain words</div>
+    <p>Think of Azure as a huge food court. Each stall (service) cooks one kind of thing really well: one does tea, one does dosa, one does desserts. A good app is like a smart order counter that sends each part of your order to the right stall and brings it all back on one tray. This chapter is about that counter: which stall gets which job, and why.</p>
+  </div>
+  <p>So, in one line: <strong>one app, many specialist services, each chosen for the shape and speed of its data.</strong></p>
+</section>
+
+<!-- 07.2 -->
+<section id="hierarchy">
+  <h2><span class="sec-num">07.2</span>Where things live: tenant, subscription, resource group, resource</h2>
+  <p>Why should you care? Because the first time you open the Azure portal, it feels like walking into a giant warehouse with no labels. Once you know the five levels of the building, you will never feel lost again. Every Azure thing you create, from a tiny storage account to a huge database, sits at an address in this hierarchy. Let me show you the ladder first, and then we'll put Kettle &amp; Co. on it.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 760 330" role="img" aria-label="The Azure hierarchy as a ladder of five levels with an everyday comparison for each: the Microsoft Entra tenant is the company's identity office; management groups are departments that share rules; subscriptions are billing accounts with limits; resource groups are labelled project boxes; resources are the actual services such as a database or a storage account.">
+      <defs><marker id="f72a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12.5">
+        <text x="20" y="24" class="t-muted" font-size="11.5">LEVEL</text><text x="300" y="24" class="t-muted" font-size="11.5">EVERYDAY COMPARISON</text><text x="560" y="24" class="t-muted" font-size="11.5">KETTLE &amp; CO. EXAMPLE</text>
+        <rect class="b-violet" x="20" y="36" width="250" height="46" rx="10"/><text x="34" y="56" font-weight="600">1 · Microsoft Entra tenant</text><text x="34" y="73" class="t-muted" font-size="11">who people and apps are</text>
+        <text x="300" y="56">The company's identity office:</text><text x="300" y="73" class="t-muted" font-size="11.5">every badge is issued here</text>
+        <text x="560" y="64" class="t-mono" font-size="11.5">kettleandco tenant</text>
+        <path class="ln" d="M60 82 V96" marker-end="url(#f72a)"/>
+        <rect class="b-blue" x="40" y="98" width="230" height="46" rx="10"/><text x="54" y="118" font-weight="600">2 · Management groups</text><text x="54" y="135" class="t-muted" font-size="11">shared rules (policies)</text>
+        <text x="300" y="118">Departments with house rules:</text><text x="300" y="135" class="t-muted" font-size="11.5">“only build in India regions”</text>
+        <text x="560" y="126" class="t-mono" font-size="11.5">mg-kettle</text>
+        <path class="ln" d="M80 144 V158" marker-end="url(#f72a)"/>
+        <rect class="b-amber" x="60" y="160" width="210" height="46" rx="10"/><text x="74" y="180" font-weight="600">3 · Subscriptions</text><text x="74" y="197" class="t-muted" font-size="11">billing + limits boundary</text>
+        <text x="300" y="180">A billing account or credit card:</text><text x="300" y="197" class="t-muted" font-size="11.5">every bill lands here</text>
+        <text x="560" y="180" class="t-mono" font-size="11.5">sub-kettle-prod</text><text x="560" y="197" class="t-mono" font-size="11.5">sub-kettle-dev</text>
+        <path class="ln" d="M100 206 V220" marker-end="url(#f72a)"/>
+        <rect class="b-teal" x="80" y="222" width="190" height="46" rx="10"/><text x="94" y="242" font-weight="600">4 · Resource groups</text><text x="94" y="259" class="t-muted" font-size="11">things that live and die together</text>
+        <text x="300" y="242">A labelled project box:</text><text x="300" y="259" class="t-muted" font-size="11.5">delete the box, everything inside goes</text>
+        <text x="560" y="242" class="t-mono" font-size="11.5">rg-kettle-app-prod</text><text x="560" y="259" class="t-mono" font-size="11.5">rg-kettle-data-prod</text>
+        <path class="ln" d="M120 268 V282" marker-end="url(#f72a)"/>
+        <rect class="b-accent" x="100" y="284" width="170" height="40" rx="10"/><text x="114" y="309" font-weight="600">5 · Resources</text>
+        <text x="300" y="301">The actual things you use</text><text x="300" y="317" class="t-muted" font-size="11.5">and pay for</text>
+        <text x="560" y="301" class="t-mono" font-size="11.5">sql-kettle-prod, stkettlemedia01…</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.2 · The Azure ladder.</b> Read it top to bottom, like a postal address: tenant, then management group, then subscription, then resource group, then the resource itself. Identity lives at the very top, money lives at the subscription, and day-to-day housekeeping happens at the resource group.</figcaption>
+  </figure>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>Microsoft Entra tenant</strong>: your organisation's own copy of Microsoft Entra ID (formerly Azure Active Directory), the directory of every user, group and app identity. One organisation usually has one tenant.</p>
+    <p><strong>Management group</strong>: a folder of subscriptions, used to apply the same rules (Azure Policy) and permissions to all of them at once.</p>
+    <p><strong>Subscription</strong>: an agreement to use Azure, tied to billing. Costs, quotas and limits are counted per subscription. Companies often keep production and development in separate subscriptions.</p>
+    <p><strong>Resource group</strong>: a logical container for resources that share a lifecycle. Delete a resource group and every resource inside it is deleted too. That's exactly why every lab in this book uses one.</p>
+    <p><strong>Resource</strong>: one instance of a service, such as one Azure SQL database, one storage account or one App Service.</p>
+    <p><strong>Region</strong>: the geography where a resource physically runs, for example Central India (Pune) or South India (Chennai). A resource group has a region for its own metadata, but it can hold resources from different regions.</p>
+  </div>
+
+  <h3>The Kettle &amp; Co. estate, drawn as nested boxes</h3>
+  <p>Now let's put Kettle &amp; Co. on the ladder. When I teach this, I draw it on the whiteboard as boxes inside boxes, because that is literally how Azure stores it. Dev and Tomás agreed one simple rule: <em>app things</em> in one resource group, <em>data things</em> in another, and everything for experiments in a separate development subscription, so a mistake there can never touch real orders.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 760 430" role="img" aria-label="Nested boxes: the Kettle and Co. tenant contains management group mg-kettle, which contains two subscriptions. The production subscription holds rg-kettle-app-prod with the App Service plan, API app, admin web app, function app, Redis cache, Key Vault and Front Door; and rg-kettle-data-prod with Azure SQL, Cosmos DB, a storage account, Event Hubs, IoT Hub, Stream Analytics and AI Search. The development subscription holds rg-kettle-dev. Each resource group carries tags such as env, owner and costcentre, and the bill for every resource flows up to its subscription.">
+      <defs><marker id="f73a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <rect class="b-violet" x="8" y="8" width="744" height="414" rx="16"/>
+      <text x="24" y="30" font-size="12" font-weight="600">Microsoft Entra tenant · kettleandco</text>
+      <rect class="b-surface" x="20" y="40" width="720" height="372" rx="14"/>
+      <text x="36" y="60" font-size="12" font-weight="600">Management group · mg-kettle</text><text x="250" y="60" class="t-muted" font-size="11">policy: allowed regions = Central India, South India</text>
+      <!-- prod subscription -->
+      <rect class="b-amber" x="32" y="72" width="530" height="328" rx="12"/>
+      <text x="46" y="92" font-size="12" font-weight="600">Subscription · sub-kettle-prod</text>
+      <!-- rg app -->
+      <rect class="b-surface" x="44" y="102" width="246" height="286" rx="10"/>
+      <text x="56" y="122" class="t-mono" font-size="11.5" font-weight="600">rg-kettle-app-prod</text>
+      <g font-size="10.5" class="t-mono">
+        <rect class="b-blue" x="56" y="132" width="222" height="70" rx="7"/><text x="64" y="149">asp-kettle-prod  (App Service plan)</text>
+        <rect class="b-soft" x="64" y="156" width="100" height="20" rx="4"/><text x="70" y="170">app-kettle-api</text>
+        <rect class="b-soft" x="170" y="156" width="100" height="20" rx="4"/><text x="176" y="170">app-kettle-admin</text>
+        <text x="64" y="194" class="t-muted">2 instances · Central India</text>
+        <rect class="b-blue" x="56" y="210" width="222" height="24" rx="6"/><text x="64" y="226">func-kettle-orders  (Function App)</text>
+        <rect class="b-rose" x="56" y="240" width="222" height="24" rx="6"/><text x="64" y="256">redis-kettle-prod  (cache)</text>
+        <rect class="b-violet" x="56" y="270" width="222" height="24" rx="6"/><text x="64" y="286">kv-kettle-prod  (Key Vault)</text>
+        <rect class="b-green" x="56" y="300" width="222" height="24" rx="6"/><text x="64" y="316">afd-kettle  (Front Door)</text>
+      </g>
+      <text x="56" y="346" class="t-muted" font-size="10.5">tags: env=prod · app=kettle-app</text>
+      <text x="56" y="362" class="t-muted" font-size="10.5">owner=dev · costcentre=digital</text>
+      <!-- rg data -->
+      <rect class="b-surface" x="302" y="102" width="248" height="286" rx="10"/>
+      <text x="314" y="122" class="t-mono" font-size="11.5" font-weight="600">rg-kettle-data-prod</text>
+      <g font-size="10.5" class="t-mono">
+        <rect class="b-accent" x="314" y="132" width="224" height="24" rx="6"/><text x="322" y="148">sql-kettle-prod / sqldb-orders</text>
+        <rect class="b-teal" x="314" y="162" width="224" height="24" rx="6"/><text x="322" y="178">cosmos-kettle-prod  (menu, reviews)</text>
+        <rect class="b-teal" x="314" y="192" width="224" height="24" rx="6"/><text x="322" y="208">stkettlemedia01  (storage account)</text>
+        <rect class="b-amber" x="314" y="222" width="224" height="24" rx="6"/><text x="322" y="238">evhns-kettle-prod  (Event Hubs)</text>
+        <rect class="b-amber" x="314" y="252" width="224" height="24" rx="6"/><text x="322" y="268">iot-kettle-prod  (IoT Hub)</text>
+        <rect class="b-amber" x="314" y="282" width="224" height="24" rx="6"/><text x="322" y="298">asa-kettle-fridge  (Stream Analytics)</text>
+        <rect class="b-green" x="314" y="312" width="224" height="24" rx="6"/><text x="322" y="328">srch-kettle-menu  (AI Search)</text>
+      </g>
+      <text x="314" y="362" class="t-muted" font-size="10.5">tags: env=prod · owner=tomas · costcentre=data</text>
+      <!-- dev subscription -->
+      <rect class="b-amber" x="574" y="72" width="154" height="200" rx="12"/>
+      <text x="586" y="92" font-size="12" font-weight="600">sub-kettle-dev</text>
+      <rect class="b-surface" x="586" y="102" width="130" height="156" rx="10"/>
+      <text x="596" y="122" class="t-mono" font-size="11" font-weight="600">rg-kettle-dev</text>
+      <text x="596" y="146" class="t-muted" font-size="10.5">small copies of</text><text x="596" y="162" class="t-muted" font-size="10.5">everything, with</text><text x="596" y="178" class="t-muted" font-size="10.5">fake data, for</text><text x="596" y="194" class="t-muted" font-size="10.5">testing new ideas</text>
+      <text x="596" y="226" class="t-muted" font-size="10.5">tags: env=dev</text>
+      <!-- bill -->
+      <rect class="b-soft" x="586" y="290" width="142" height="96" rx="10"/>
+      <text x="600" y="312" font-size="11.5" font-weight="600">Monthly bill</text>
+      <text x="600" y="330" class="t-muted" font-size="10.5">per subscription,</text><text x="600" y="346" class="t-muted" font-size="10.5">split by tag:</text><text x="600" y="362" class="t-mono" font-size="10.5">costcentre=data</text><text x="600" y="378" class="t-mono" font-size="10.5">costcentre=digital</text>
+      <path class="ln-dash" d="M562 340 H582" marker-end="url(#f73a)"/>
+    </svg>
+    <figcaption><b>Figure 7.3 · Kettle &amp; Co.'s Azure estate.</b> Boxes inside boxes: tenant, management group, subscriptions, resource groups, resources. App things and data things sit in separate resource groups, production and development in separate subscriptions. Tags such as <code>costcentre=data</code> let Lin split the monthly bill by team without opening a single resource.</figcaption>
+  </figure>
+
+  <div class="block tip"><div class="bh">Tip · names that explain themselves</div>
+    <p>Look at the names: <code>rg-</code> for resource group, <code>sql-</code> for a SQL server, <code>st</code> for storage, <code>kv-</code> for Key Vault, then the workload, then the environment. This pattern comes from Microsoft's Cloud Adoption Framework (<a href="https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-abbreviations" rel="noopener">resource abbreviations</a>). Storage account names are the odd one out: lowercase letters and numbers only, no hyphens, and unique across all of Azure, because the name becomes part of a web address. Good names save hours when something breaks at 2 a.m.</p>
+  </div>
+
+  <h3>The App Service plan: the kitchen you rent</h3>
+  <p>This one confuses almost everybody, so let me slow down. When Dev deploys the Kettle API to <strong>Azure App Service</strong>, the code needs a machine to run on. That machine is described by an <strong>App Service plan</strong>: which region, Windows or Linux, how big each machine is (the pricing tier) and how many copies run. Here's the bit people miss: <em>you pay for the plan, not for each app</em>. Several apps can share one plan, like several cooks sharing one rented kitchen.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 760 290" role="img" aria-label="An App Service plan drawn as a rented kitchen with two identical stoves, which are the instances. Two apps, the Kettle API and the admin website, run on both stoves. Scaling up means a bigger stove; scaling out means more stoves. A Function App on a consumption-style plan sits outside, waking only when called.">
+      <defs><marker id="f74a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <rect class="b-blue" x="14" y="14" width="470" height="262" rx="14"/>
+      <text x="30" y="38" font-size="13" font-weight="600">App Service plan · asp-kettle-prod</text>
+      <text x="30" y="56" class="t-muted" font-size="11.5">Linux · Premium tier · Central India · 2 instances</text>
+      <g font-size="11.5">
+        <rect class="b-surface" x="30" y="72" width="212" height="186" rx="10"/><text x="136" y="94" text-anchor="middle" font-weight="600">Instance 1 (a machine)</text>
+        <rect class="b-accent" x="46" y="108" width="180" height="40" rx="8"/><text x="136" y="133" text-anchor="middle" class="t-mono">app-kettle-api</text>
+        <rect class="b-teal" x="46" y="158" width="180" height="40" rx="8"/><text x="136" y="183" text-anchor="middle" class="t-mono">app-kettle-admin</text>
+        <text x="136" y="232" text-anchor="middle" class="t-muted" font-size="11">CPU and memory shared</text>
+        <rect class="b-surface" x="256" y="72" width="212" height="186" rx="10"/><text x="362" y="94" text-anchor="middle" font-weight="600">Instance 2 (a copy)</text>
+        <rect class="b-accent" x="272" y="108" width="180" height="40" rx="8"/><text x="362" y="133" text-anchor="middle" class="t-mono">app-kettle-api</text>
+        <rect class="b-teal" x="272" y="158" width="180" height="40" rx="8"/><text x="362" y="183" text-anchor="middle" class="t-mono">app-kettle-admin</text>
+        <text x="362" y="232" text-anchor="middle" class="t-muted" font-size="11">same apps, more capacity</text>
+      </g>
+      <g font-size="12">
+        <text x="510" y="40" font-weight="600">Two ways to grow</text>
+        <rect class="b-soft" x="510" y="52" width="236" height="54" rx="10"/><text x="524" y="74" font-weight="600">Scale up</text><text x="524" y="94" class="t-muted" font-size="11.5">bigger stove: a larger tier</text>
+        <rect class="b-soft" x="510" y="116" width="236" height="54" rx="10"/><text x="524" y="138" font-weight="600">Scale out</text><text x="524" y="158" class="t-muted" font-size="11.5">more stoves: more instances</text>
+        <rect class="b-blue" x="510" y="196" width="236" height="66" rx="10"/><text x="524" y="218" class="t-mono" font-size="11.5">func-kettle-orders</text><text x="524" y="236" class="t-muted" font-size="11">Function App, consumption-style plan:</text><text x="524" y="252" class="t-muted" font-size="11">wakes up only when an event arrives</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.4 · An App Service plan is the kitchen; apps are the cooks.</b> Both apps run on every instance of the plan, so adding an instance adds capacity for both. Azure Functions can also run on an App Service plan, but small event-driven jobs usually sit on a consumption-style plan that bills per execution (check the <a href="https://learn.microsoft.com/azure/azure-functions/functions-scale" rel="noopener">current hosting options</a>).</figcaption>
+  </figure>
+
+  <h3>The storage account: one address, five kinds of storage</h3>
+  <p>One more container you'll meet everywhere. A <strong>storage account</strong> (we created one in <a href="05-non-relational-azure.html#storage-account">Chapter 05</a>) isn't one kind of storage. It's a single name and address that gives you up to five services, each with its own web address. Remember this picture, because the order workflow uses two of them.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 760 250" role="img" aria-label="Storage account stkettlemedia01 contains Blob Storage with containers for menu photos and review photos, Data Lake Storage Gen2 which is Blob with folders switched on, Azure Files for a shared drive, Queue Storage for simple messages, and Table Storage for simple key-value rows. Each has its own web address ending in core.windows.net.">
+      <rect class="b-teal" x="12" y="12" width="736" height="226" rx="14"/>
+      <text x="28" y="36" font-size="13" font-weight="600">Storage account · stkettlemedia01</text>
+      <text x="300" y="36" class="t-muted" font-size="11.5">one name, one bill, one set of keys and network rules</text>
+      <g font-size="11.5">
+        <rect class="b-surface" x="28" y="52" width="136" height="170" rx="10"/><text x="96" y="74" text-anchor="middle" font-weight="600">Blob</text><text x="96" y="94" text-anchor="middle" class="t-muted" font-size="10.5">files of any kind</text><text x="40" y="122" class="t-mono" font-size="10.5">menu-photos/</text><text x="40" y="140" class="t-mono" font-size="10.5">review-photos/</text><text x="96" y="200" text-anchor="middle" class="t-mono t-muted" font-size="9.5">….blob.core…</text>
+        <rect class="b-surface" x="172" y="52" width="136" height="170" rx="10"/><text x="240" y="74" text-anchor="middle" font-weight="600">Data Lake Gen2</text><text x="240" y="94" text-anchor="middle" class="t-muted" font-size="10.5">Blob + real folders</text><text x="184" y="122" class="t-mono" font-size="10.5">raw/app/2026/…</text><text x="184" y="140" class="t-mono" font-size="10.5">raw/fridge/…</text><text x="240" y="200" text-anchor="middle" class="t-mono t-muted" font-size="9.5">….dfs.core…</text>
+        <rect class="b-surface" x="316" y="52" width="136" height="170" rx="10"/><text x="384" y="74" text-anchor="middle" font-weight="600">Files</text><text x="384" y="94" text-anchor="middle" class="t-muted" font-size="10.5">a shared drive</text><text x="328" y="122" class="t-mono" font-size="10.5">\\…\invoices</text><text x="384" y="200" text-anchor="middle" class="t-mono t-muted" font-size="9.5">….file.core…</text>
+        <rect class="b-surface" x="460" y="52" width="136" height="170" rx="10"/><text x="528" y="74" text-anchor="middle" font-weight="600">Queue</text><text x="528" y="94" text-anchor="middle" class="t-muted" font-size="10.5">simple to-do messages</text><text x="472" y="122" class="t-mono" font-size="10.5">resize-photo</text><text x="528" y="200" text-anchor="middle" class="t-mono t-muted" font-size="9.5">….queue.core…</text>
+        <rect class="b-surface" x="604" y="52" width="130" height="170" rx="10"/><text x="669" y="74" text-anchor="middle" font-weight="600">Table</text><text x="669" y="94" text-anchor="middle" class="t-muted" font-size="10.5">simple key-value rows</text><text x="616" y="122" class="t-mono" font-size="10.5">deviceSettings</text><text x="669" y="200" text-anchor="middle" class="t-mono t-muted" font-size="9.5">….table.core…</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.5 · Inside one storage account.</b> Blob holds the menu and review photos. Data Lake Storage Gen2 is the same Blob service with the <em>hierarchical namespace</em> switched on, which gives real folders for analytics. Files, Queue and Table are smaller helpers. Each service gets its own address, such as <code>https://stkettlemedia01.blob.core.windows.net</code>.</figcaption>
+  </figure>
+
+  <div class="try"><div class="bh">Try it now · 30 seconds</div>
+    <p>Kettle opens a new loyalty-points feature. Its API runs on the existing App Service plan, and its data goes in a new Azure SQL database. Which resource group gets the API, and which gets the database? <em>(The API goes in <code>rg-kettle-app-prod</code> on <code>asp-kettle-prod</code>, so no new plan and no new bill line for compute; the database goes in <code>rg-kettle-data-prod</code> on the existing <code>sql-kettle-prod</code> server.)</em></p>
+  </div>
+  <p>So, in one line: <strong>tenant for identity, subscription for money, resource group for housekeeping, resource for the actual work.</strong></p>
+</section>
+
+<!-- 07.3 -->
+<section id="how-they-talk">
+  <h2><span class="sec-num">07.3</span>How services talk to each other</h2>
+  <p>Why should you care? Because boxes on a diagram are easy; the arrows are where real systems break. Every arrow means one service calling another, and every call raises two questions: <em>how does the caller find the other service</em>, and <em>how does it prove it is allowed in?</em> Get this right and your app is fast and safe. Get it wrong and you end up with a database password pasted into code on GitHub. (I have seen that happen. More than once.)</p>
+
+  <h3>Finding each other: addresses and APIs</h3>
+  <p>Every Azure resource has an address on the network, usually a web address such as <code>sql-kettle-prod.database.windows.net</code> or <code>stkettlemedia01.blob.core.windows.net</code>. The Kettle API talks to these services through an <strong>SDK</strong> (a ready-made code library for your programming language) or directly through a <strong>REST API</strong> (plain web requests). Either way, it's just a request to an address, the same idea as your browser opening a web page.</p>
+
+  <h3>Proving who you are: from passwords to managed identity</h3>
+  <div class="compare">
+    <div class="weak"><h4>The old way: a connection string with a password</h4><ul><li>A long text with server, user name and password, kept in a config file.</li><li>Anyone who sees the file can open the database.</li><li>Passwords must be changed by hand, everywhere, on time.</li><li>It ends up in screenshots, chats and Git history.</li></ul></div>
+    <div class="strong"><h4>The better way: managed identity</h4><ul><li>Azure gives the App Service its own identity in Microsoft Entra ID, like an employee badge.</li><li>The app asks Entra for a short-lived token; no password exists anywhere in the code.</li><li>Tomás grants that identity exactly the rights it needs, for example read and write on <code>sqldb-orders</code> only.</li><li>Tokens expire on their own, so a leaked token stops working soon.</li></ul></div>
+  </div>
+  <p>Some secrets can't be replaced by an identity, for example the API key that a third-party SMS provider or payment gateway gives you. Those go into <strong>Azure Key Vault</strong>: a locked cupboard for secrets, keys and certificates. And here's the neat part: the app opens Key Vault with its managed identity too. No password to get the password.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 780 360" role="img" aria-label="A call sequence. 1: the customer's phone asks the Kettle API for my orders. 2: the API asks Microsoft Entra ID for a token using its managed identity. 3: Entra returns a short-lived token. 4: the API asks Key Vault for the SMS provider key using that token. 5: Key Vault returns the secret. 6: the API queries Azure SQL using a token, with no password. 7: Azure SQL returns the rows. 8: the API sends the orders back to the phone.">
+      <defs><marker id="f76a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker><marker id="f76b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="11.5" text-anchor="middle">
+        <rect class="b-soft" x="30" y="16" width="110" height="40" rx="8"/><text x="85" y="41" font-weight="600">Phone app</text>
+        <rect class="b-blue" x="180" y="16" width="130" height="40" rx="8"/><text x="245" y="34" font-weight="600">Kettle API</text><text x="245" y="49" class="t-muted" font-size="10">App Service</text>
+        <rect class="b-violet" x="350" y="16" width="120" height="40" rx="8"/><text x="410" y="34" font-weight="600">Entra ID</text><text x="410" y="49" class="t-muted" font-size="10">issues tokens</text>
+        <rect class="b-violet" x="510" y="16" width="110" height="40" rx="8"/><text x="565" y="34" font-weight="600">Key Vault</text><text x="565" y="49" class="t-muted" font-size="10">secrets</text>
+        <rect class="b-accent" x="660" y="16" width="110" height="40" rx="8"/><text x="715" y="34" font-weight="600">Azure SQL</text><text x="715" y="49" class="t-muted" font-size="10">sqldb-orders</text>
+      </g>
+      <g class="ln-dash"><path d="M85 56V346"/><path d="M245 56V346"/><path d="M410 56V346"/><path d="M565 56V346"/><path d="M715 56V346"/></g>
+      <g font-size="11">
+        <path class="ln-accent" d="M85 88H241" marker-end="url(#f76b)"/><text x="94" y="82">1 · GET my orders</text>
+        <path class="ln" d="M245 122H406" marker-end="url(#f76a)"/><text x="254" y="116">2 · token please (managed identity)</text>
+        <path class="ln" d="M410 154H249" marker-end="url(#f76a)"/><text x="262" y="148">3 · token, valid ~1 hour</text>
+        <path class="ln" d="M245 188H561" marker-end="url(#f76a)"/><text x="300" y="182">4 · get secret “sms-provider-key” + token</text>
+        <path class="ln" d="M565 220H249" marker-end="url(#f76a)"/><text x="330" y="214">5 · the secret value</text>
+        <path class="ln" d="M245 256H711" marker-end="url(#f76a)"/><text x="400" y="250">6 · SELECT … WHERE customer_id = … + token, no password</text>
+        <path class="ln" d="M715 290H249" marker-end="url(#f76a)"/><text x="470" y="284">7 · rows</text>
+        <path class="ln-accent" d="M245 326H89" marker-end="url(#f76b)"/><text x="100" y="320">8 · JSON list of orders</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.6 · One request, eight arrows.</b> Read it top to bottom. The API never holds a database password: it proves who it is with a token from Microsoft Entra ID (steps 2–3) and uses that token for Key Vault and Azure SQL. In real apps tokens are cached and reused, so steps 2–3 don't happen on every request. Learn more about <a href="https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview" rel="noopener">managed identities</a> and <a href="https://learn.microsoft.com/azure/key-vault/general/overview" rel="noopener">Key Vault</a>.</figcaption>
+  </figure>
+
+  <h3>Keeping the traffic private: virtual networks and private endpoints</h3>
+  <p>By default, many Azure data services listen on a public internet address (protected by a firewall and sign-in, but still public). Big companies prefer the database to have no public door at all. Picture a private corridor inside the building that only staff can walk through. In Azure that corridor is a <strong>virtual network (VNet)</strong>, and a <strong>private endpoint</strong> gives a service such as Azure SQL a private address inside it. Then you switch the public door off.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 780 280" role="img" aria-label="Customers on the internet reach Azure Front Door, which forwards to the Kettle API on App Service. The API is connected into a virtual network. Inside the virtual network, private endpoints give Azure SQL, Cosmos DB, the storage account and Key Vault private addresses. The data services have public network access switched off.">
+      <defs><marker id="f77a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="11.5">
+        <rect class="b-soft" x="12" y="104" width="110" height="60" rx="10"/><text x="67" y="130" text-anchor="middle" font-weight="600">Customers</text><text x="67" y="148" text-anchor="middle" class="t-muted" font-size="10.5">internet</text>
+        <path class="ln" d="M122 134H150" marker-end="url(#f77a)"/>
+        <rect class="b-green" x="154" y="104" width="110" height="60" rx="10"/><text x="209" y="130" text-anchor="middle" font-weight="600">Front Door</text><text x="209" y="148" text-anchor="middle" class="t-muted" font-size="10.5">public entrance</text>
+        <path class="ln" d="M264 134H292" marker-end="url(#f77a)"/>
+        <rect class="b-blue" x="296" y="104" width="120" height="60" rx="10"/><text x="356" y="130" text-anchor="middle" font-weight="600">Kettle API</text><text x="356" y="148" text-anchor="middle" class="t-muted" font-size="10.5">VNet integration</text>
+        <rect class="b-surface" x="436" y="14" width="330" height="252" rx="14"/>
+        <text x="452" y="36" font-weight="600">Virtual network · vnet-kettle-prod</text>
+        <text x="452" y="54" class="t-muted" font-size="10.5">subnet: snet-private-endpoints</text>
+        <path class="ln" d="M416 134H448" marker-end="url(#f77a)"/>
+        <g class="t-mono" font-size="10.5">
+          <rect class="b-accent" x="452" y="66" width="140" height="40" rx="7"/><text x="462" y="84">pe-sql → Azure SQL</text><text x="462" y="99" class="t-muted">10.1.2.4</text>
+          <rect class="b-teal" x="608" y="66" width="146" height="40" rx="7"/><text x="618" y="84">pe-cosmos → Cosmos</text><text x="618" y="99" class="t-muted">10.1.2.5</text>
+          <rect class="b-teal" x="452" y="116" width="140" height="40" rx="7"/><text x="462" y="134">pe-blob → storage</text><text x="462" y="149" class="t-muted">10.1.2.6</text>
+          <rect class="b-violet" x="608" y="116" width="146" height="40" rx="7"/><text x="618" y="134">pe-kv → Key Vault</text><text x="618" y="149" class="t-muted">10.1.2.7</text>
+        </g>
+        <rect class="b-rose" x="452" y="178" width="302" height="72" rx="10"/>
+        <text x="466" y="200" font-weight="600">Public network access: Disabled</text>
+        <text x="466" y="220" class="t-muted" font-size="11">on Azure SQL, Cosmos DB, storage, Key Vault.</text>
+        <text x="466" y="238" class="t-muted" font-size="11">Only traffic inside the VNet gets in.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.7 · A private corridor for data.</b> Customers only ever reach the front entrance (Azure Front Door) and the API. The API reaches the data services through private endpoints with private IP addresses, and the data services refuse anything from the public internet. Read more about <a href="https://learn.microsoft.com/azure/private-link/private-endpoint-overview" rel="noopener">private endpoints</a>.</figcaption>
+  </figure>
+
+  <div class="block trap"><div class="bh">Common trap</div>
+    <p>“It's behind a private endpoint, so it's secure.” Not quite! The network decides <em>who can knock on the door</em>; identity and permissions decide <em>who can open it</em>. You need both. A student once locked down the network beautifully and then gave the app full admin rights on every database. One bug in the app, and everything was exposed from the inside.</p>
+  </div>
+  <p>So, in one line: <strong>call by address, prove who you are with managed identity, keep unavoidable secrets in Key Vault, and keep data traffic in a private network.</strong></p>
+</section>
+
+<!-- 07.4 -->
+<section id="service-map">
+  <h2><span class="sec-num">07.4</span>The service map: every data service by the job it does</h2>
+  <p>Why should you care? Because DP-900 asks about more than twenty service names, and memorising them as a list is pure pain. Sorting them by <em>job</em> makes them easy. I tell my batches: don't ask “what is Cosmos DB?”, ask “which job does Cosmos DB do in the kitchen?”. Here is the whole kitchen on one page.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 780 470" role="img" aria-label="Azure data services grouped into eight jobs. Keep transactions: Azure SQL Database, SQL Managed Instance, SQL Server on Azure VMs, Azure Database for PostgreSQL and MySQL. Keep flexible data: Cosmos DB with its APIs, Table Storage. Keep files: Blob Storage, Data Lake Storage Gen2, Azure Files. Remember for seconds: Azure Cache for Redis or Azure Managed Redis. Move data: Data Factory, Fabric pipelines, mirroring. Stream events: Event Hubs, IoT Hub, Stream Analytics, Fabric Real-Time Intelligence. Analyse: Microsoft Fabric, Azure Synapse Analytics, Azure Databricks, Azure Data Explorer. Find, govern and show: Azure AI Search, Microsoft Purview, Power BI.">
+      <g font-size="11.5">
+        <!-- row 1 -->
+        <rect class="b-accent" x="10" y="10" width="182" height="214" rx="12"/><text x="24" y="34" font-weight="600" font-size="12.5">Keep transactions</text><text x="24" y="52" class="t-muted" font-size="10.5">tables, keys, ACID</text>
+        <g class="t-mono" font-size="10.5"><text x="24" y="80">Azure SQL Database</text><text x="24" y="100">SQL Managed Instance</text><text x="24" y="120">SQL Server on Azure VMs</text><text x="24" y="140">Azure Database for</text><text x="24" y="156">  PostgreSQL / MySQL</text></g>
+        <text x="24" y="186" class="t-muted" font-size="10.5">Kettle: orders, payments,</text><text x="24" y="202" class="t-muted" font-size="10.5">customer accounts</text>
+
+        <rect class="b-teal" x="202" y="10" width="182" height="214" rx="12"/><text x="216" y="34" font-weight="600" font-size="12.5">Keep flexible data</text><text x="216" y="52" class="t-muted" font-size="10.5">JSON, key-value, graph</text>
+        <g class="t-mono" font-size="10.5"><text x="216" y="80">Azure Cosmos DB</text><text x="216" y="100">  for NoSQL, MongoDB,</text><text x="216" y="116">  Cassandra, Gremlin,</text><text x="216" y="132">  and Table APIs</text><text x="216" y="156">Table Storage</text></g>
+        <text x="216" y="186" class="t-muted" font-size="10.5">Kettle: menu catalogue,</text><text x="216" y="202" class="t-muted" font-size="10.5">reviews, rider positions</text>
+
+        <rect class="b-teal" x="394" y="10" width="182" height="214" rx="12"/><text x="408" y="34" font-weight="600" font-size="12.5">Keep files</text><text x="408" y="52" class="t-muted" font-size="10.5">photos, logs, raw data</text>
+        <g class="t-mono" font-size="10.5"><text x="408" y="80">Blob Storage</text><text x="408" y="100">Data Lake Storage Gen2</text><text x="408" y="120">Azure Files</text></g>
+        <text x="408" y="186" class="t-muted" font-size="10.5">Kettle: menu photos,</text><text x="408" y="202" class="t-muted" font-size="10.5">raw app and fridge files</text>
+
+        <rect class="b-rose" x="586" y="10" width="184" height="214" rx="12"/><text x="600" y="34" font-weight="600" font-size="12.5">Remember for seconds</text><text x="600" y="52" class="t-muted" font-size="10.5">in-memory cache</text>
+        <g class="t-mono" font-size="10.5"><text x="600" y="80">Azure Cache for Redis</text><text x="600" y="100">Azure Managed Redis</text></g>
+        <text x="600" y="130" class="t-muted" font-size="10.5">(Microsoft is moving</text><text x="600" y="146" class="t-muted" font-size="10.5">customers to Managed</text><text x="600" y="162" class="t-muted" font-size="10.5">Redis: check docs)</text>
+        <text x="600" y="186" class="t-muted" font-size="10.5">Kettle: OTPs, carts,</text><text x="600" y="202" class="t-muted" font-size="10.5">hot menu, sessions</text>
+        <!-- row 2 -->
+        <rect class="b-blue" x="10" y="236" width="182" height="224" rx="12"/><text x="24" y="260" font-weight="600" font-size="12.5">Move data</text><text x="24" y="278" class="t-muted" font-size="10.5">copy, schedule, transform</text>
+        <g class="t-mono" font-size="10.5"><text x="24" y="306">Azure Data Factory</text><text x="24" y="326">Fabric Data Factory</text><text x="24" y="342">  (pipelines, dataflows)</text><text x="24" y="362">Fabric mirroring</text><text x="24" y="382">Azure Synapse Link</text></g>
+        <text x="24" y="414" class="t-muted" font-size="10.5">Kettle: nightly copies,</text><text x="24" y="430" class="t-muted" font-size="10.5">SQL → lakehouse</text>
+
+        <rect class="b-amber" x="202" y="236" width="182" height="224" rx="12"/><text x="216" y="260" font-weight="600" font-size="12.5">Stream events</text><text x="216" y="278" class="t-muted" font-size="10.5">continuous, in seconds</text>
+        <g class="t-mono" font-size="10.5"><text x="216" y="306">Azure Event Hubs</text><text x="216" y="326">Azure IoT Hub</text><text x="216" y="346">Azure Stream Analytics</text><text x="216" y="366">Fabric Real-Time</text><text x="216" y="382">  Intelligence</text></g>
+        <text x="216" y="414" class="t-muted" font-size="10.5">Kettle: app clicks, rider</text><text x="216" y="430" class="t-muted" font-size="10.5">GPS, fridge sensors</text>
+
+        <rect class="b-green" x="394" y="236" width="182" height="224" rx="12"/><text x="408" y="260" font-weight="600" font-size="12.5">Analyse</text><text x="408" y="278" class="t-muted" font-size="10.5">history, at scale</text>
+        <g class="t-mono" font-size="10.5"><text x="408" y="306">Microsoft Fabric</text><text x="408" y="326">Azure Synapse Analytics</text><text x="408" y="346">Azure Databricks</text><text x="408" y="366">Azure Data Explorer</text></g>
+        <text x="408" y="414" class="t-muted" font-size="10.5">Kettle: lakehouse, star</text><text x="408" y="430" class="t-muted" font-size="10.5">schema, fridge history</text>
+
+        <rect class="b-violet" x="586" y="236" width="184" height="224" rx="12"/><text x="600" y="260" font-weight="600" font-size="12.5">Find, govern, show</text><text x="600" y="278" class="t-muted" font-size="10.5">search, catalogue, reports</text>
+        <g class="t-mono" font-size="10.5"><text x="600" y="306">Azure AI Search</text><text x="600" y="326">Microsoft Purview</text><text x="600" y="346">Power BI</text></g>
+        <text x="600" y="414" class="t-muted" font-size="10.5">Kettle: menu search box,</text><text x="600" y="430" class="t-muted" font-size="10.5">data catalogue, reports</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.8 · The whole kitchen on one page.</b> Eight jobs, and every DP-900 data service sits under one of them. When a new scenario lands on your desk, start by asking “which jobs does this need?”, then pick the service under each job. Services move and get renamed over time, so always check Microsoft Learn for the current name.</figcaption>
+  </figure>
+
+  <div class="block plain"><div class="bh">In plain words: how the labs fit in</div>
+    <p>In the labs of this book you practise on <strong>SQL Server</strong>, installed on your own laptop (or in Docker on a Mac). That is the same database engine family as Azure SQL Database and SQL Managed Instance: the same T-SQL language, the same tables, keys and transactions. So everything you type in the labs carries straight over to the “Keep transactions” box above. The cloud just takes the patching, backups and hardware off your hands (remember PaaS from <a href="04-relational-azure.html#service-models">Chapter 04</a>).</p>
+  </div>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Service</th><th>Its one job, in plain words</th><th>Kettle &amp; Co. uses it for</th><th>Where we met it</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Azure SQL Database</strong></td><td>A managed relational database: tables, joins, transactions</td><td>Orders, payments, customer accounts</td><td><a href="04-relational-azure.html#azure-sql">Ch 04</a></td></tr>
+      <tr><td><strong>SQL Managed Instance</strong></td><td>Nearly all of SQL Server, managed, for moving existing apps</td><td>Not used: Kettle had no old servers to move</td><td><a href="04-relational-azure.html#azure-sql">Ch 04</a></td></tr>
+      <tr><td><strong>Azure Database for PostgreSQL / MySQL</strong></td><td>Managed open-source relational databases</td><td>An option if the app team prefers open source</td><td><a href="04-relational-azure.html#open-source">Ch 04</a></td></tr>
+      <tr><td><strong>Azure Cosmos DB</strong></td><td>A global, flexible, very fast document (and more) database</td><td>Menu catalogue, reviews, latest rider positions</td><td><a href="05-non-relational-azure.html#cosmos">Ch 05</a></td></tr>
+      <tr><td><strong>Blob Storage / Data Lake Gen2</strong></td><td>Cheap storage for any file; Gen2 adds folders for analytics</td><td>Photos; raw app, fridge and order files</td><td><a href="05-non-relational-azure.html#blob">Ch 05</a></td></tr>
+      <tr><td><strong>Azure Cache for Redis</strong></td><td>Keeps small data in memory for very fast reads, often for seconds or minutes</td><td>OTP codes, carts, the most-viewed menu</td><td>This chapter</td></tr>
+      <tr><td><strong>Event Hubs</strong></td><td>A huge, fast intake pipe for streams of events</td><td>App clicks, rider GPS pings</td><td><a href="06-analytics.html#real-time">Ch 06</a></td></tr>
+      <tr><td><strong>IoT Hub</strong></td><td>Event intake that also knows and manages each device</td><td>The 30 café fridges</td><td>This chapter</td></tr>
+      <tr><td><strong>Stream Analytics</strong></td><td>Runs a SQL-like query on a stream, non-stop</td><td>“Fridge above 5 °C for 10 minutes” alerts</td><td><a href="06-analytics.html#real-time">Ch 06</a></td></tr>
+      <tr><td><strong>Data Factory / Fabric pipelines</strong></td><td>Copies and transforms data on a schedule</td><td>Nightly loads into the lakehouse</td><td><a href="06-analytics.html#ingest">Ch 06</a></td></tr>
+      <tr><td><strong>Microsoft Fabric</strong></td><td>One analytics product: lakehouse, warehouse, real time, Power BI</td><td>Bronze, silver, gold; board reports</td><td><a href="06-analytics.html#fabric">Ch 06</a></td></tr>
+      <tr><td><strong>Azure AI Search</strong></td><td>A search engine for your own data</td><td>The “search the menu” box</td><td>This chapter</td></tr>
+      <tr><td><strong>Microsoft Purview</strong></td><td>Catalogues, labels and traces data</td><td>Knowing where customer phone numbers live</td><td><a href="06-analytics.html#governance">Ch 06</a></td></tr>
+      <tr><td><strong>Power BI</strong></td><td>Reports and dashboards</td><td>Lin's board report, Anika's daily view</td><td><a href="08-visualising-data.html">Ch 08</a></td></tr>
+    </tbody>
+  </table></div>
+  <p>So, in one line: <strong>sort services by job, and a list of twenty names becomes eight easy boxes.</strong></p>
+</section>
+
+<!-- 07.5 -->
+<section id="workflow-order">
+  <h2><span class="sec-num">07.5</span>Workflow 1 · The Kettle app: from login to chai at the door</h2>
+  <p>Why should you care? Because this is the example that makes everything click. Every food-delivery or shopping app you have ever used works roughly like this. Once you can walk through it, you can walk through any of them in an interview. Meet the cast: <strong>Priya</strong>, a (fictional) customer in Pune, orders one Masala Chai (₹60) and one Kashmiri Kahwa (₹110) from the S03 café. Let's follow her order through Azure.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 900 590" role="img" aria-label="Architecture of the Kettle and Co. app. On the left are the customer app, the kitchen tablet and the rider app. The customer app goes through Azure Front Door to the App Service plan running the Kettle API and admin site. Azure Functions handle payment webhooks, kitchen tickets and rider positions. On the right, a shared line connects the API and Functions to Entra External ID, Redis, Azure SQL, Cosmos DB, Blob Storage, AI Search, Service Bus, Event Hubs and Key Vault, each labelled with the steps that use it. Front Door also serves photos straight from Blob Storage. The rider app streams GPS into Event Hubs, and Service Bus delivers tickets to the kitchen tablet through a function. At the bottom, mirroring and capture copy data into a Microsoft Fabric lakehouse that feeds Power BI.">
+      <defs><marker id="f79a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker><marker id="f79b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="11.5">
+        <!-- apps -->
+        <rect class="b-soft" x="10" y="50" width="120" height="110" rx="14"/><text x="70" y="78" text-anchor="middle" font-weight="600">Customer app</text><text x="70" y="98" text-anchor="middle" class="t-muted" font-size="10.5">Priya's phone</text><text x="70" y="128" text-anchor="middle" class="t-muted" font-size="10.5">steps 1–7, 9–11</text>
+        <rect class="b-soft" x="10" y="240" width="120" height="70" rx="14"/><text x="70" y="268" text-anchor="middle" font-weight="600">Kitchen tablet</text><text x="70" y="288" text-anchor="middle" class="t-muted" font-size="10.5">S03 café · step 8</text>
+        <rect class="b-soft" x="10" y="370" width="120" height="70" rx="14"/><text x="70" y="398" text-anchor="middle" font-weight="600">Rider app</text><text x="70" y="418" text-anchor="middle" class="t-muted" font-size="10.5">GPS · step 9</text>
+        <!-- front door -->
+        <rect class="b-green" x="170" y="64" width="120" height="58" rx="10"/><text x="230" y="88" text-anchor="middle" font-weight="600">Front Door</text><text x="230" y="106" text-anchor="middle" class="t-muted" font-size="10.5">entrance + CDN</text>
+        <path class="ln-accent" d="M130 93H166" marker-end="url(#f79b)"/>
+        <path class="ln-accent" d="M290 93H316" marker-end="url(#f79b)"/>
+        <!-- plan -->
+        <rect class="b-blue" x="320" y="40" width="200" height="250" rx="12"/>
+        <text x="334" y="62" font-weight="600">App Service plan</text><text x="334" y="78" class="t-mono t-muted" font-size="10">asp-kettle-prod</text>
+        <rect class="b-accent" x="336" y="92" width="168" height="72" rx="8"/><text x="420" y="116" text-anchor="middle" class="t-mono" font-weight="600">app-kettle-api</text><text x="420" y="136" text-anchor="middle" class="t-muted" font-size="10.5">login, menu, cart,</text><text x="420" y="152" text-anchor="middle" class="t-muted" font-size="10.5">orders, reviews</text>
+        <rect class="b-teal" x="336" y="176" width="168" height="52" rx="8"/><text x="420" y="198" text-anchor="middle" class="t-mono" font-weight="600">app-kettle-admin</text><text x="420" y="216" text-anchor="middle" class="t-muted" font-size="10.5">menu editing (Anika)</text>
+        <text x="420" y="268" text-anchor="middle" class="t-muted" font-size="10.5">managed identity · no passwords</text>
+        <!-- functions -->
+        <rect class="b-blue" x="320" y="306" width="200" height="134" rx="12"/>
+        <text x="334" y="328" font-weight="600">Azure Functions</text><text x="334" y="344" class="t-mono t-muted" font-size="10">func-kettle-orders</text>
+        <g class="t-mono" font-size="10.5"><text x="336" y="368">payment-webhook</text><text x="336" y="388">kitchen-ticket</text><text x="336" y="408">rider-position</text><text x="336" y="428">notify-customer</text></g>
+        <!-- kitchen link -->
+        <path class="ln" d="M320 380H250V275H134" marker-end="url(#f79a)"/>
+        <!-- rider link to event hubs -->
+        <path class="ln" d="M70 440V470H552V382H560" marker-end="url(#f79a)"/>
+        <text x="200" y="463" class="t-muted" font-size="10.5">GPS ping every few seconds</text>
+        <!-- bus -->
+        <path class="ln" d="M520 160H540" /><path class="ln" d="M520 360H540"/>
+        <path class="ln-accent" d="M540 40V448"/>
+        <g class="ln"><path d="M540 62H556"/><path d="M540 108H556"/><path d="M540 154H556"/><path d="M540 200H556"/><path d="M540 292H556"/><path d="M540 338H556"/><path d="M540 430H556"/></g>
+        <!-- front door to blob -->
+        <path class="ln-dash" d="M230 64V24H553V246H556" marker-end="url(#f79a)"/>
+        <text x="300" y="18" class="t-muted" font-size="10.5">photos served from Blob through Front Door, cached near Priya</text>
+        <!-- services -->
+        <g font-size="11">
+          <rect class="b-violet" x="560" y="40" width="320" height="42" rx="8"/><text x="574" y="66" font-weight="600">Entra External ID · tokens</text><text x="866" y="66" text-anchor="end" class="t-mono t-muted" font-size="10">step 2</text>
+          <rect class="b-rose" x="560" y="86" width="320" height="42" rx="8"/><text x="574" y="112" font-weight="600">Redis · OTP codes, carts, hot menu</text><text x="866" y="112" text-anchor="end" class="t-mono t-muted" font-size="10">1 · 2 · 3 · 6</text>
+          <rect class="b-accent" x="560" y="132" width="320" height="42" rx="8"/><text x="574" y="158" font-weight="600">Azure SQL · customers, orders, payments</text><text x="866" y="158" text-anchor="end" class="t-mono t-muted" font-size="10">2 · 7 · 10</text>
+          <rect class="b-teal" x="560" y="178" width="320" height="42" rx="8"/><text x="574" y="204" font-weight="600">Cosmos DB · menu, reviews, rider positions</text><text x="866" y="204" text-anchor="end" class="t-mono t-muted" font-size="10">3 · 9 · 11</text>
+          <rect class="b-teal" x="560" y="224" width="320" height="42" rx="8"/><text x="574" y="250" font-weight="600">Blob Storage · menu and review photos</text><text x="866" y="250" text-anchor="end" class="t-mono t-muted" font-size="10">4 · 11</text>
+          <rect class="b-green" x="560" y="270" width="320" height="42" rx="8"/><text x="574" y="296" font-weight="600">AI Search · “ginger”, “chai”, “kahwa”</text><text x="866" y="296" text-anchor="end" class="t-mono t-muted" font-size="10">5</text>
+          <rect class="b-amber" x="560" y="316" width="320" height="42" rx="8"/><text x="574" y="342" font-weight="600">Service Bus · kitchen tickets</text><text x="866" y="342" text-anchor="end" class="t-mono t-muted" font-size="10">8</text>
+          <rect class="b-amber" x="560" y="362" width="320" height="42" rx="8"/><text x="574" y="388" font-weight="600">Event Hubs · GPS pings, app clicks</text><text x="866" y="388" text-anchor="end" class="t-mono t-muted" font-size="10">9 · 12</text>
+          <rect class="b-violet" x="560" y="408" width="320" height="42" rx="8"/><text x="574" y="434" font-weight="600">Key Vault · SMS and payment API keys</text><text x="866" y="434" text-anchor="end" class="t-mono t-muted" font-size="10">1 · 7</text>
+        </g>
+        <!-- analytics band -->
+        <path class="ln-dash" d="M720 450V500" marker-end="url(#f79a)"/>
+        <text x="728" y="482" class="t-muted" font-size="10.5">step 12 · mirroring, capture, pipelines</text>
+        <rect class="b-green" x="300" y="504" width="460" height="74" rx="12"/>
+        <text x="316" y="528" font-weight="600">Microsoft Fabric · OneLake lakehouse</text>
+        <text x="316" y="548" class="t-muted" font-size="10.5">bronze → silver → gold, next to the app, never inside it</text>
+        <text x="316" y="566" class="t-muted" font-size="10.5">(Chapter 06, Lab 06)</text>
+        <path class="ln" d="M760 541H790" marker-end="url(#f79a)"/>
+        <rect class="b-surface" x="794" y="510" width="96" height="62" rx="10"/><text x="842" y="537" text-anchor="middle" font-weight="600">Power BI</text><text x="842" y="555" text-anchor="middle" class="t-muted" font-size="10">Lin, Anika</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.9 · The Kettle app, end to end.</b> Apps on the left, compute in the middle, data services on the right, analytics underneath. The accent line is a shared “bus”: the API and the functions can reach every data service through it (with managed identity and private endpoints, as in 07.3). The small numbers show which of the twelve steps in the table below use each service. Notice the analytics band sits <em>next to</em> the live app: reports never slow down Priya's order.</figcaption>
+  </figure>
+
+  <h3>Steps 1–2 · Logging in with phone and OTP</h3>
+  <p>Let's zoom into the very first thing Priya does. She types her phone number and taps <strong>Send OTP</strong>. Where should a one-time password live? Think about it: it's tiny, it must be checked within seconds, and it should vanish after five minutes. Putting that in the main database would be like writing a token number in the permanent accounts ledger. So we keep it in <strong>Redis</strong>, an in-memory store that can forget a key automatically after a set time (this is called a <em>TTL</em>, time to live).</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 800 400" role="img" aria-label="Login sequence with six lanes: phone, Kettle API, Redis, SMS service, Azure SQL and identity service. 1: phone asks the API to send an OTP. 2: the API stores a hashed code in Redis with a five-minute expiry. 3: the API asks the SMS service to send the code. 4: the SMS arrives on the phone. 5: the phone sends the code back. 6: the API reads and deletes the code from Redis. 7: the API finds or creates the customer row in Azure SQL. 8: the identity service issues tokens. 9: the phone receives an access token and a refresh token.">
+      <defs><marker id="f710a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="11" text-anchor="middle">
+        <rect class="b-soft" x="20" y="14" width="100" height="38" rx="8"/><text x="70" y="38" font-weight="600">Phone</text>
+        <rect class="b-blue" x="150" y="14" width="100" height="38" rx="8"/><text x="200" y="38" font-weight="600">Kettle API</text>
+        <rect class="b-rose" x="280" y="14" width="100" height="38" rx="8"/><text x="330" y="38" font-weight="600">Redis</text>
+        <rect class="b-soft" x="410" y="14" width="100" height="38" rx="8"/><text x="460" y="31" font-weight="600">SMS service</text><text x="460" y="45" class="t-muted" font-size="9.5">e.g. Communication Services</text>
+        <rect class="b-accent" x="540" y="14" width="100" height="38" rx="8"/><text x="590" y="38" font-weight="600">Azure SQL</text>
+        <rect class="b-violet" x="670" y="14" width="110" height="38" rx="8"/><text x="725" y="31" font-weight="600">Identity</text><text x="725" y="45" class="t-muted" font-size="9.5">token service</text>
+      </g>
+      <g class="ln-dash"><path d="M70 52V390"/><path d="M200 52V390"/><path d="M330 52V390"/><path d="M460 52V390"/><path d="M590 52V390"/><path d="M725 52V390"/></g>
+      <g font-size="10.5">
+        <path class="ln" d="M70 82H196" marker-end="url(#f710a)"/><text x="76" y="76">1 · send OTP, +91 98•••••10</text>
+        <path class="ln" d="M200 116H326" marker-end="url(#f710a)"/><text x="206" y="110" class="t-mono">2 · SET otp:+9198…10</text><text x="340" y="120" class="t-muted">hashed code, expires in 300 s</text>
+        <path class="ln" d="M200 150H456" marker-end="url(#f710a)"/><text x="232" y="144">3 · “Your Kettle code is 482913”</text>
+        <path class="ln-dash" d="M460 180H74" marker-end="url(#f710a)"/><text x="230" y="174">4 · SMS arrives</text>
+        <path class="ln" d="M70 214H196" marker-end="url(#f710a)"/><text x="76" y="208">5 · verify 482913</text>
+        <path class="ln" d="M200 248H326" marker-end="url(#f710a)"/><text x="206" y="242" class="t-mono">6 · GET then DEL</text><text x="340" y="252" class="t-muted">a code works only once</text>
+        <path class="ln" d="M200 284H586" marker-end="url(#f710a)"/><text x="330" y="278">7 · find or create customer by phone (unique)</text>
+        <path class="ln" d="M200 318H721" marker-end="url(#f710a)"/><text x="400" y="312">8 · issue tokens for customer C17623</text>
+        <path class="ln" d="M200 356H74" marker-end="url(#f710a)"/><text x="84" y="350">9 · access + refresh token</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.10 · Logging in with OTP.</b> Redis keeps the code for five minutes and forgets it on its own; Azure SQL keeps the customer for years. Two very different lifetimes, two different stores. Some apps hand the whole sign-in, OTP included, to an identity service such as <a href="https://learn.microsoft.com/entra/external-id/" rel="noopener">Microsoft Entra External ID</a>; others build the flow themselves, like this one. Check the current docs for which sign-in methods are supported.</figcaption>
+  </figure>
+
+  <div class="block safe"><div class="bh">Safe practice</div>
+    <p>Notice step 2 stores a <em>hash</em> of the code, not the code itself, and step 6 deletes it after one use. Real apps also limit attempts (say, five tries per number per hour) so nobody can guess codes. And the SMS provider's API key? In Key Vault, read with managed identity. Never in the code.</p>
+  </div>
+
+  <h3>Steps 3–6 · Menu, photos, search and cart</h3>
+  <p>Priya is in. Now the app shows the S03 menu. Here's a question I love asking in class: <em>“Why is the menu in Cosmos DB when the orders are in Azure SQL?”</em> Because a menu is read thousands of times for every one time it changes, every café has slightly different items, and each item carries nested options (sizes, sugar level, add-ons) that fit naturally as one JSON document. One document per café menu, partitioned by store id, read in milliseconds. The photos are files, so they live in Blob Storage, and Front Door caches them close to Priya so they load fast. When she types “ginger” into the search box, Azure AI Search answers, because it understands typos, partial words and ranking, which a database <code>WHERE name LIKE '%ginger%'</code> does badly.</p>
+  <p>Then she adds two items to her cart. The cart changes on every tap and is worthless if she never checks out, so it goes into Redis with an expiry of a day. Only when she pays does anything become permanent.</p>
+
+  <div class="block tip"><div class="bh">Tip · there's more than one right answer</div>
+    <p>Could the menu live in Azure SQL instead? Absolutely. For twelve cafés, a few tables would do fine, and many real apps do exactly that. We use Cosmos DB here to show what it's good at. In interviews, “it depends, and here's what it depends on” is a strong answer, as long as you then say what it depends on: shape, scale, speed and team skills.</p>
+  </div>
+
+  <h3>Steps 7–8 · Placing the order and paying</h3>
+  <p>This is the moment where mistakes cost real money, so we bring in the strictest store we have. Remember the transaction story from Chapter 02? Here it is, live.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 860 410" role="img" aria-label="Order and payment sequence with seven lanes: phone, Kettle API, Azure SQL, payment gateway, payment-webhook function, Service Bus and kitchen tablet. 1: the phone places the order with an idempotency key. 2: the API writes the order and its lines in one transaction with status awaiting payment. 3: the API asks the payment gateway to create a payment of 170 rupees. 4: the phone completes the payment in the UPI app. 5: the gateway calls the webhook function to say paid. 6: the function updates the order status to paid, safely even if called twice. 7: the function puts a ticket message on Service Bus. 8: the kitchen tablet receives the ticket.">
+      <defs><marker id="f711a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="10.5" text-anchor="middle">
+        <rect class="b-soft" x="14" y="14" width="96" height="38" rx="8"/><text x="62" y="38" font-weight="600">Phone</text>
+        <rect class="b-blue" x="132" y="14" width="96" height="38" rx="8"/><text x="180" y="38" font-weight="600">Kettle API</text>
+        <rect class="b-accent" x="250" y="14" width="96" height="38" rx="8"/><text x="298" y="38" font-weight="600">Azure SQL</text>
+        <rect class="b-soft" x="368" y="14" width="110" height="38" rx="8"/><text x="423" y="31" font-weight="600">Payment</text><text x="423" y="45" class="t-muted" font-size="9.5">gateway (3rd party)</text>
+        <rect class="b-blue" x="500" y="14" width="110" height="38" rx="8"/><text x="555" y="31" font-weight="600">Function</text><text x="555" y="45" class="t-muted" font-size="9.5">payment-webhook</text>
+        <rect class="b-amber" x="632" y="14" width="96" height="38" rx="8"/><text x="680" y="38" font-weight="600">Service Bus</text>
+        <rect class="b-soft" x="750" y="14" width="96" height="38" rx="8"/><text x="798" y="38" font-weight="600">Kitchen</text>
+      </g>
+      <g class="ln-dash"><path d="M62 52V400"/><path d="M180 52V400"/><path d="M298 52V400"/><path d="M423 52V400"/><path d="M555 52V400"/><path d="M680 52V400"/><path d="M798 52V400"/></g>
+      <g font-size="10.5">
+        <path class="ln" d="M62 84H176" marker-end="url(#f711a)"/><text x="68" y="78">1 · place order</text><text x="68" y="100" class="t-mono t-muted" font-size="9.5">key K-7f3a</text>
+        <path class="ln" d="M180 128H294" marker-end="url(#f711a)"/><text x="186" y="122">2 · one transaction</text>
+        <rect class="b-accent" x="306" y="112" width="250" height="58" rx="6"/>
+        <g class="t-mono" font-size="9.5"><text x="314" y="128">BEGIN TRAN</text><text x="314" y="142">INSERT orders (600123, 'awaiting_payment')</text><text x="314" y="156">INSERT order_lines (2 rows)  COMMIT</text></g>
+        <path class="ln" d="M180 196H419" marker-end="url(#f711a)"/><text x="190" y="190">3 · create payment ₹170 for 600123</text>
+        <path class="ln-dash" d="M423 226H66" marker-end="url(#f711a)"/><text x="190" y="220">4 · Priya pays in her UPI app</text>
+        <path class="ln" d="M423 262H551" marker-end="url(#f711a)"/><text x="428" y="256">5 · webhook: paid</text>
+        <path class="ln" d="M555 296H302" marker-end="url(#f711a)"/><text x="330" y="290">6 · UPDATE status = 'paid'</text><text x="330" y="312" class="t-mono t-muted" font-size="9.5">WHERE status = 'awaiting_payment'</text>
+        <path class="ln" d="M555 340H676" marker-end="url(#f711a)"/><text x="562" y="334">7 · ticket 600123</text>
+        <path class="ln" d="M680 374H794" marker-end="url(#f711a)"/><text x="688" y="368">8 · new ticket!</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.11 · Ordering and paying.</b> The order and its lines are written in one transaction (all or nothing). Payment confirmation arrives separately through a webhook, and the update only changes an order that is still waiting, so if the gateway calls twice, nothing happens twice. Then Service Bus carries the ticket to the kitchen reliably, even if the tablet was briefly offline.</figcaption>
+  </figure>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>Idempotency</strong>: doing something twice has the same effect as doing it once. Payment systems retry, networks drop replies and customers double-tap. An <em>idempotency key</em> (like <code>K-7f3a</code>) lets the API recognise “I've already created this order” instead of charging Priya twice.</p>
+    <p><strong>Webhook</strong>: a web address you give another system so it can call <em>you</em> when something happens, such as “payment succeeded”.</p>
+    <p><strong>Azure Service Bus</strong>: a reliable message queue for business messages that must be processed exactly once by one receiver (a kitchen ticket). Not a DP-900 data store, but you'll see it next to them in every real design.</p>
+  </div>
+
+  <h3>Steps 9–12 · Tracking, delivery, review and the next morning</h3>
+  <p>The rider's phone sends its GPS position every few seconds. Across all riders that's a steady stream of small events, which is exactly what <strong>Event Hubs</strong> is built to swallow. A small function reads the stream and keeps only the <em>latest</em> position per order in Cosmos DB (or Redis), because Priya's map only needs “where is my rider now?”, not every ping since lunch. When the rider taps <strong>Delivered</strong>, the API updates the order row in Azure SQL, which stays the official record. Priya rates her chai and attaches a photo: the review is a JSON document in Cosmos DB, the photo is a file in Blob Storage.</p>
+  <p>And overnight? Copies of the orders, menu and events flow into the Fabric lakehouse through mirroring, Event Hubs capture and pipelines. Meera's reports read <em>those</em> copies, so a heavy query at 9 a.m. never slows down a customer paying at 9 a.m.</p>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Step</th><th>What Priya sees</th><th>Service(s)</th><th>Data read or written</th><th>Why this store</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Types phone, taps “Send OTP”</td><td>API, Redis, SMS service, Key Vault</td><td>Writes hashed OTP with a 5-minute expiry</td><td>Tiny, short-lived, must be instant; Redis forgets it automatically</td></tr>
+      <tr><td>2</td><td>Enters the code, she's in</td><td>API, Redis, Azure SQL, identity service</td><td>Reads and deletes OTP; finds or creates the customer row; issues tokens</td><td>Accounts are structured and need a unique phone number: relational</td></tr>
+      <tr><td>3</td><td>Menu for S03 appears</td><td>API, Cosmos DB (hot copy in Redis)</td><td>Reads one menu document, partition key <code>S03</code></td><td>Read-heavy, nested options, differs per café: JSON documents</td></tr>
+      <tr><td>4</td><td>Photos load</td><td>Front Door, Blob Storage</td><td>Reads <code>menu-photos/masala-chai.webp</code></td><td>Files belong in Blob; Front Door caches them near the user</td></tr>
+      <tr><td>5</td><td>Searches “ginger”</td><td>Azure AI Search</td><td>Queries an index built from the Cosmos DB menu</td><td>Typos, partial words and ranking: a search engine's job</td></tr>
+      <tr><td>6</td><td>Adds two items to the cart</td><td>API, Redis</td><td>Writes the cart with a 24-hour expiry</td><td>Changes on every tap; not worth keeping unless she pays</td></tr>
+      <tr><td>7</td><td>Taps “Pay ₹170”, pays by UPI</td><td>API, Azure SQL, payment gateway, Function</td><td>One transaction for order + lines; status updated by webhook</td><td>Money: ACID, constraints, idempotency</td></tr>
+      <tr><td>8</td><td>“Your order is being prepared”</td><td>Service Bus, Function, kitchen tablet</td><td>One ticket message per order</td><td>Reliable hand-over, retries, one receiver</td></tr>
+      <tr><td>9</td><td>Watches the rider on a map</td><td>Event Hubs, Function, Cosmos DB or Redis</td><td>GPS pings in; latest position per order kept</td><td>High-volume stream in, only the latest value read out</td></tr>
+      <tr><td>10</td><td>“Delivered”</td><td>API, Azure SQL</td><td>Order status and delivery time updated</td><td>The order row is the system of record</td></tr>
+      <tr><td>11</td><td>Rates 5 stars, adds a photo</td><td>API, Cosmos DB, Blob Storage</td><td>Review document; photo file</td><td>Free text and optional fields: documents; images: files</td></tr>
+      <tr><td>12</td><td>Nothing (it's the next morning)</td><td>Mirroring, Event Hubs capture, pipelines, Fabric, Power BI</td><td>Copies of orders, menu, reviews and events</td><td>Analytics on copies never slows the live app</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="block imagine"><div class="bh">Imagine this</div>
+    <p>Diwali evening. Orders jump to five times the normal rate. Which boxes need to grow? The App Service plan scales out (more stoves). Redis and Cosmos DB absorb the menu and cart reads. Event Hubs takes the extra GPS pings in its stride. Azure SQL only sees the actual orders, a much smaller number than the taps. Spreading the work by job is exactly what lets each part scale on its own.</p>
+  </div>
+  <p>So, in one line: <strong>short-lived things in Redis, money in Azure SQL, flexible reads in Cosmos DB, files in Blob, streams in Event Hubs, reports on copies.</strong></p>
+</section>
+
+<!-- 07.6 -->
+<section id="workflow-coldchain">
+  <h2><span class="sec-num">07.6</span>Workflow 2 · Cold chain: from a fridge sensor to Sam's phone</h2>
+  <p>Why should you care? Because the order workflow was about <em>people</em> tapping buttons; this one is about <em>machines</em> talking non-stop. Kettle &amp; Co. has two fridges in every café, full of milk, paneer and sandwiches. If a fridge warms up overnight, Sam throws away stock in the morning, or worse, sells it. Every fridge has a small sensor that sends its temperature regularly, around the clock. Nobody wants to stare at those numbers. We want the cloud to watch them and shout only when something is wrong.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 880 470" role="img" aria-label="Cold-chain architecture. Fridge sensors send temperature messages to IoT Hub, which knows each device. IoT Hub routes a raw copy of every message to Data Lake Storage Gen2, the cold path. Stream Analytics reads the stream from IoT Hub and runs a ten-minute window query. Its outputs go to an alert function that messages Sam's phone, to Cosmos DB or Azure Data Explorer as the hot store, and to a live dashboard. A second lane shows the Fabric alternative: eventstream into an eventhouse with a KQL database, and Activator sending the alert.">
+      <defs><marker id="f712a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker><marker id="f712b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="11.5">
+        <!-- fridges -->
+        <g transform="translate(14,60)">
+          <rect class="ill-paper" x="0" y="0" width="70" height="120" rx="8"/><path class="ln" d="M0 46H70"/><rect class="b-accent" x="52" y="10" width="12" height="12" rx="3"/>
+          <rect class="ill-paper" x="80" y="0" width="70" height="120" rx="8"/><path class="ln" d="M80 46H150"/><rect class="b-accent" x="132" y="10" width="12" height="12" rx="3"/>
+          <text x="75" y="142" text-anchor="middle" font-weight="600">Café fridges</text>
+          <text x="75" y="160" text-anchor="middle" class="t-mono t-muted" font-size="10">FR-S03-01, FR-S03-02 …</text>
+          <text x="75" y="178" text-anchor="middle" class="t-muted" font-size="10.5">2 per café, all day</text>
+        </g>
+        <path class="ln-accent" d="M168 120H206" marker-end="url(#f712b)"/>
+        <text x="172" y="112" class="t-mono t-muted" font-size="9.5">JSON</text>
+        <!-- iot hub -->
+        <rect class="b-amber" x="210" y="70" width="150" height="100" rx="12"/><text x="285" y="96" text-anchor="middle" font-weight="600">IoT Hub</text>
+        <text x="285" y="116" text-anchor="middle" class="t-muted" font-size="10.5">knows every device,</text><text x="285" y="132" text-anchor="middle" class="t-muted" font-size="10.5">per-device keys,</text><text x="285" y="148" text-anchor="middle" class="t-muted" font-size="10.5">can send commands back</text>
+        <!-- cold path -->
+        <path class="ln-dash" d="M285 170V300" marker-end="url(#f712a)"/>
+        <text x="294" y="240" class="t-muted" font-size="10.5">route: raw copy</text>
+        <rect class="b-teal" x="200" y="304" width="170" height="64" rx="10"/><text x="285" y="328" text-anchor="middle" font-weight="600">Data Lake Gen2</text><text x="285" y="346" text-anchor="middle" class="t-mono t-muted" font-size="9.5">raw/fridge/2026/11/…</text><text x="285" y="360" text-anchor="middle" class="t-muted" font-size="10">cold path · keep everything</text>
+        <path class="ln-accent" d="M360 120H398" marker-end="url(#f712b)"/>
+        <!-- stream analytics -->
+        <rect class="b-amber" x="402" y="40" width="250" height="160" rx="12"/><text x="527" y="64" text-anchor="middle" font-weight="600">Stream Analytics job</text>
+        <rect class="b-surface" x="414" y="76" width="226" height="112" rx="8"/>
+        <g class="t-mono" font-size="9.5"><text x="422" y="94">SELECT device_id,</text><text x="422" y="108">  AVG(temp_c) AS avg_temp</text><text x="422" y="122">INTO alerts FROM fridges</text><text x="422" y="136">  TIMESTAMP BY ts</text><text x="422" y="150">GROUP BY device_id,</text><text x="422" y="164">  TumblingWindow(minute, 10)</text><text x="422" y="178">HAVING AVG(temp_c) &gt; 5</text></g>
+        <!-- outputs -->
+        <path class="ln-accent" d="M652 80H690" marker-end="url(#f712b)"/>
+        <rect class="b-rose" x="694" y="40" width="176" height="74" rx="10"/><text x="782" y="64" text-anchor="middle" font-weight="600">Alert</text><text x="782" y="82" text-anchor="middle" class="t-muted" font-size="10.5">Function or Logic App</text><text x="782" y="100" text-anchor="middle" class="t-muted" font-size="10.5">→ SMS / Teams to Sam</text>
+        <path class="ln" d="M652 150H690" marker-end="url(#f712a)"/>
+        <rect class="b-teal" x="694" y="124" width="176" height="74" rx="10"/><text x="782" y="148" text-anchor="middle" font-weight="600">Hot store</text><text x="782" y="166" text-anchor="middle" class="t-muted" font-size="10.5">Cosmos DB or</text><text x="782" y="184" text-anchor="middle" class="t-muted" font-size="10.5">Azure Data Explorer</text>
+        <path class="ln" d="M782 198V226" marker-end="url(#f712a)"/>
+        <rect class="b-violet" x="694" y="230" width="176" height="60" rx="10"/><text x="782" y="254" text-anchor="middle" font-weight="600">Live dashboard</text><text x="782" y="272" text-anchor="middle" class="t-muted" font-size="10.5">Anika's ops screen</text>
+        <!-- phone -->
+        <text x="527" y="232" text-anchor="middle" class="t-muted" font-size="10.5">hot path · seconds to act</text>
+        <!-- fabric lane -->
+        <rect class="b-soft" x="14" y="392" width="856" height="68" rx="12"/>
+        <text x="30" y="414" font-weight="600">The same job in Microsoft Fabric (Real-Time Intelligence)</text>
+        <g font-size="11">
+          <rect class="b-green" x="30" y="424" width="150" height="28" rx="6"/><text x="105" y="443" text-anchor="middle">Eventstream</text>
+          <path class="ln" d="M180 438H214" marker-end="url(#f712a)"/>
+          <rect class="b-green" x="218" y="424" width="200" height="28" rx="6"/><text x="318" y="443" text-anchor="middle">Eventhouse (KQL database)</text>
+          <path class="ln" d="M418 438H452" marker-end="url(#f712a)"/>
+          <rect class="b-green" x="456" y="424" width="150" height="28" rx="6"/><text x="531" y="443" text-anchor="middle">Activator rule</text>
+          <path class="ln" d="M606 438H640" marker-end="url(#f712a)"/>
+          <rect class="b-green" x="644" y="424" width="210" height="28" rx="6"/><text x="749" y="443" text-anchor="middle">Teams / email + RT dashboard</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.12 · Cold chain, end to end.</b> Two paths leave IoT Hub. The <em>hot path</em> (Stream Analytics) looks at the last ten minutes and shouts within seconds. The <em>cold path</em> (Data Lake) quietly keeps every reading for later analysis. The bottom lane shows the same idea built inside Microsoft Fabric. Product names in real-time analytics move fast, so check <a href="https://learn.microsoft.com/azure/stream-analytics/stream-analytics-introduction" rel="noopener">Stream Analytics</a> and <a href="https://learn.microsoft.com/fabric/real-time-intelligence/overview" rel="noopener">Fabric Real-Time Intelligence</a> for the current picture.</figcaption>
+  </figure>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>Hot path</strong>: the fast lane. It processes data within seconds, keeps only what's needed to act now, and raises alerts.</p>
+    <p><strong>Cold path</strong>: the slow lane. It stores every raw message cheaply for history, audits and later analysis, such as “which fridge has been slowly getting warmer all year?”.</p>
+    <p><strong>Tumbling window</strong>: chopping a stream into back-to-back, non-overlapping time slices (10:00–10:10, 10:10–10:20…) and calculating something for each slice, such as an average.</p>
+  </div>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Step</th><th>What happens</th><th>Service</th><th>Data</th><th>Why here</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Sensor in fridge FR-S03-01 reads 4.1 °C</td><td>Device</td><td><code>{"device_id":"FR-S03-01","ts":"…","temp_c":4.1}</code></td><td>Small JSON message, sent on a schedule</td></tr>
+      <tr><td>2</td><td>Message accepted only from a known device</td><td>IoT Hub</td><td>Checks the device's own key</td><td>Device identity and two-way control (Event Hubs alone has neither)</td></tr>
+      <tr><td>3</td><td>Raw copy saved</td><td>IoT Hub routing → Data Lake Gen2</td><td>Files by date</td><td>Cheap, complete history: the cold path</td></tr>
+      <tr><td>4</td><td>Ten-minute average calculated per fridge</td><td>Stream Analytics</td><td>Window results</td><td>A query that runs forever on moving data</td></tr>
+      <tr><td>5</td><td>Average above 5 °C → alert</td><td>Function or Logic App</td><td>One alert message</td><td>Turns a row into a phone notification</td></tr>
+      <tr><td>6</td><td>Latest values kept for the dashboard</td><td>Cosmos DB or Data Explorer</td><td>Recent readings per device</td><td>Fast reads for “now” and “last 24 hours”</td></tr>
+      <tr><td>7</td><td>Monthly fridge-health review</td><td>Fabric lakehouse, Power BI</td><td>All raw files from the lake</td><td>Long-term patterns need all the history</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="block trap"><div class="bh">Common trap</div>
+    <p>Alerting on a single reading. A door opened for a delivery can push one reading to 9 °C for a minute, and Sam gets a panic message for nothing. That's why the query averages over a <em>window</em>. Good alerts are boring: they fire rarely, and when they fire, they matter.</p>
+  </div>
+  <p>So, in one line: <strong>IoT Hub to take messages in, Stream Analytics to watch them, a function to shout, a lake to remember.</strong></p>
+</section>
+
+<!-- 07.7 -->
+<section id="workflow-reporting">
+  <h2><span class="sec-num">07.7</span>Workflow 3 · From a day of sales to the monthly board report</h2>
+  <p>Why should you care? Because this is where most data jobs actually are. The order workflow <em>creates</em> data; this one turns it into decisions. On 1 December, Lin opens the board report and sees November: 3,466 orders, ₹5,91,020 in revenue, and Mumbai leading the cities. Let me show you every hop that number took to get there.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 880 400" role="img" aria-label="Reporting architecture. Sources are Azure SQL with orders and customers, Cosmos DB with menu and reviews, and Event Hubs with app events. Fabric mirroring copies Azure SQL and Cosmos DB into OneLake continuously; an eventstream lands app events; a nightly pipeline brings supplier files. In the lakehouse, data flows bronze to silver to gold, where gold is a star schema. A semantic model with measures sits on gold, and Power BI reports serve Lin and Anika with row-level security per city. Microsoft Purview spans everything for catalogue and lineage.">
+      <defs><marker id="f713a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="11.5">
+        <text x="14" y="24" class="t-muted" font-size="11">SOURCES (the live app)</text>
+        <rect class="b-accent" x="14" y="34" width="150" height="56" rx="10"/><text x="89" y="58" text-anchor="middle" font-weight="600">Azure SQL</text><text x="89" y="76" text-anchor="middle" class="t-muted" font-size="10.5">orders, customers</text>
+        <rect class="b-teal" x="14" y="104" width="150" height="56" rx="10"/><text x="89" y="128" text-anchor="middle" font-weight="600">Cosmos DB</text><text x="89" y="146" text-anchor="middle" class="t-muted" font-size="10.5">menu, reviews</text>
+        <rect class="b-amber" x="14" y="174" width="150" height="56" rx="10"/><text x="89" y="198" text-anchor="middle" font-weight="600">Event Hubs</text><text x="89" y="216" text-anchor="middle" class="t-muted" font-size="10.5">app events</text>
+        <rect class="b-soft" x="14" y="244" width="150" height="56" rx="10"/><text x="89" y="268" text-anchor="middle" font-weight="600">Supplier files</text><text x="89" y="286" text-anchor="middle" class="t-muted" font-size="10.5">CSV / XML, daily</text>
+        <text x="186" y="24" class="t-muted" font-size="11">GET IT IN</text>
+        <path class="ln" d="M164 62H250" marker-end="url(#f713a)"/><path class="ln" d="M164 132H250" marker-end="url(#f713a)"/>
+        <text x="172" y="98" class="t-muted" font-size="10">mirroring</text>
+        <path class="ln" d="M164 202H250" marker-end="url(#f713a)"/><text x="172" y="194" class="t-muted" font-size="10">eventstream</text>
+        <path class="ln" d="M164 272H250" marker-end="url(#f713a)"/><text x="172" y="264" class="t-muted" font-size="10">pipeline 02:00</text>
+        <!-- lakehouse -->
+        <rect class="b-green" x="254" y="34" width="380" height="266" rx="14"/>
+        <text x="270" y="56" font-weight="600">Microsoft Fabric · OneLake lakehouse</text>
+        <rect class="b-surface" x="270" y="70" width="104" height="216" rx="10"/><text x="322" y="92" text-anchor="middle" font-weight="600">Bronze</text><text x="322" y="112" text-anchor="middle" class="t-muted" font-size="10.5">as it arrived</text><text x="322" y="128" text-anchor="middle" class="t-muted" font-size="10.5">never edited</text>
+        <path class="ln" d="M374 178H392" marker-end="url(#f713a)"/>
+        <rect class="b-surface" x="396" y="70" width="104" height="216" rx="10"/><text x="448" y="92" text-anchor="middle" font-weight="600">Silver</text><text x="448" y="112" text-anchor="middle" class="t-muted" font-size="10.5">cleaned,</text><text x="448" y="128" text-anchor="middle" class="t-muted" font-size="10.5">de-duplicated</text>
+        <path class="ln" d="M500 178H518" marker-end="url(#f713a)"/>
+        <rect class="b-surface" x="522" y="70" width="100" height="216" rx="10"/><text x="572" y="92" text-anchor="middle" font-weight="600">Gold</text><text x="572" y="112" text-anchor="middle" class="t-muted" font-size="10.5">star schema</text>
+        <g class="t-mono" font-size="9.5"><text x="532" y="140">fact_sales</text><text x="532" y="158">dim_store</text><text x="532" y="176">dim_item</text><text x="532" y="194">dim_date</text><text x="532" y="212">dim_channel</text></g>
+        <!-- semantic + bi -->
+        <path class="ln" d="M634 168H660" marker-end="url(#f713a)"/>
+        <rect class="b-violet" x="664" y="104" width="100" height="128" rx="10"/><text x="714" y="128" text-anchor="middle" font-weight="600">Semantic</text><text x="714" y="144" text-anchor="middle" font-weight="600">model</text><text x="714" y="168" text-anchor="middle" class="t-mono t-muted" font-size="9.5">Revenue</text><text x="714" y="184" text-anchor="middle" class="t-mono t-muted" font-size="9.5">Avg order</text><text x="714" y="200" text-anchor="middle" class="t-mono t-muted" font-size="9.5">Orders</text>
+        <path class="ln" d="M764 168H786" marker-end="url(#f713a)"/>
+        <rect class="b-surface" x="790" y="104" width="80" height="128" rx="10"/><text x="830" y="128" text-anchor="middle" font-weight="600">Power BI</text><text x="830" y="150" text-anchor="middle" class="t-muted" font-size="10">board pack</text><text x="830" y="170" text-anchor="middle" class="t-muted" font-size="10">Lin, Anika</text><text x="830" y="196" text-anchor="middle" class="t-muted" font-size="10">RLS: city</text><text x="830" y="212" text-anchor="middle" class="t-muted" font-size="10">managers</text>
+        <!-- purview -->
+        <rect class="b-soft" x="14" y="320" width="856" height="66" rx="12"/>
+        <text x="30" y="344" font-weight="600">Microsoft Purview · runs underneath everything</text>
+        <text x="30" y="366" class="t-muted" font-size="11">catalogue (what data exists), lineage (where this number came from), sensitivity labels (phone numbers = confidential)</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.13 · From live data to the board report.</b> The live app's stores on the left are <em>sources</em>. Mirroring keeps a near-real-time copy of Azure SQL and Cosmos DB in OneLake without any code, an eventstream lands the app events, and a pipeline fetches supplier files. Then the medallion layers you built in <a href="../labs/lab-06.html">Lab 06</a> take over, and <a href="08-visualising-data.html">Chapter 08</a> turns gold into the report.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Step</th><th>What happens</th><th>Service</th><th>Why this way</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Orders keep arriving all day in Azure SQL</td><td>Azure SQL Database</td><td>The system of record stays fast and transactional</td></tr>
+      <tr><td>2</td><td>A replica of the order tables is kept in OneLake</td><td>Fabric mirroring</td><td>No code, near real time, and no heavy queries on the live database</td></tr>
+      <tr><td>3</td><td>Supplier files land at 02:00</td><td>Fabric Data Factory pipeline</td><td>Scheduled copy from places that can't be mirrored</td></tr>
+      <tr><td>4</td><td>Duplicates removed, dates fixed, unknown stores flagged</td><td>Notebook or dataflow → silver</td><td>Clean once, reuse everywhere (<a href="06-analytics.html#lakehouse">Chapter 06</a>)</td></tr>
+      <tr><td>5</td><td>Star schema built</td><td>Lakehouse or warehouse → gold</td><td>Questions become simple joins around one clear grain</td></tr>
+      <tr><td>6</td><td>“Revenue” defined once</td><td>Semantic model</td><td>Every report shows the same ₹5,91,020</td></tr>
+      <tr><td>7</td><td>Board report and city views</td><td>Power BI with row-level security</td><td>Each city manager sees only their city</td></tr>
+      <tr><td>8</td><td>Auditor asks “where did this number come from?”</td><td>Microsoft Purview lineage</td><td>The path from table to tile is recorded</td></tr>
+    </tbody>
+  </table></div>
+  <p>So, in one line: <strong>never report on the live app; copy, clean, model, then show.</strong></p>
+</section>
+
+<!-- 07.8 -->
+<section id="confusing-pairs">
+  <h2><span class="sec-num">07.8</span>The services everyone mixes up</h2>
+  <p>Why should you care? Because these are the exact pairs that DP-900 questions (and interviewers) love to swap around. Every batch I teach, the same confusions come up, so I've put them side by side. For each pair, ask the same three questions: <em>what kind of thing is it, what goes in, and what comes out?</em></p>
+
+  <h3>Azure Synapse Link and Fabric mirroring: automatic copies for analytics</h3>
+  <p>Let me start with the one students find most mysterious. Synapse Link isn't a database and it isn't a pipeline you build. It's a <strong>built-in link</strong> you switch on, which keeps an analytics-friendly copy of your live operational data up to date, automatically. Think of a café that keeps a running photocopy of every bill in a separate file for the accountant, so the accountant never has to stand at the busy counter.</p>
+  <ul>
+    <li><strong>What kind of thing:</strong> a replication feature, switched on, not coded.</li>
+    <li><strong>What goes in:</strong> changes in an operational database, such as Cosmos DB (Synapse Link for Cosmos DB, via its column-oriented <em>analytical store</em>) or Azure SQL / SQL Server (Synapse Link for SQL).</li>
+    <li><strong>What comes out:</strong> a near-real-time copy you can query with analytics engines, without slowing down the live database.</li>
+    <li><strong>When:</strong> you want fresh analytics on operational data with no ETL to build or maintain.</li>
+  </ul>
+  <p>At the time of writing, Microsoft points new projects to <strong>mirroring in Microsoft Fabric</strong>, which does the same job and lands the copy in OneLake as Delta tables. Mirroring supports sources such as Azure SQL Database and Cosmos DB, among others. So: learn Synapse Link as the idea, build with mirroring, and check the current <a href="https://learn.microsoft.com/fabric/mirroring/overview" rel="noopener">mirroring</a> and <a href="https://learn.microsoft.com/azure/cosmos-db/synapse-link" rel="noopener">Synapse Link</a> pages before you choose.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 780 300" role="img" aria-label="Two ways to get data into analytics. Top lane, replicate: an operational database such as Azure SQL or Cosmos DB is copied automatically and continuously by Synapse Link or Fabric mirroring into an analytics copy, as is, with no code. Bottom lane, pipeline: several sources such as files, APIs and databases are copied on a schedule by Data Factory, transformed on the way, and loaded into the destination.">
+      <defs><marker id="f714a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker><marker id="f714b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="11.5">
+        <text x="14" y="24" font-weight="600">Replicate · Synapse Link / Fabric mirroring</text>
+        <rect class="b-accent" x="14" y="38" width="170" height="70" rx="10"/><text x="99" y="66" text-anchor="middle" font-weight="600">Live database</text><text x="99" y="86" text-anchor="middle" class="t-muted" font-size="10.5">Azure SQL, Cosmos DB</text>
+        <path class="ln-accent" d="M184 73H360" marker-end="url(#f714b)"/>
+        <text x="200" y="64" font-size="10.5">every change, automatically</text><text x="200" y="94" class="t-muted" font-size="10.5">no code, copied as is</text>
+        <rect class="b-green" x="364" y="38" width="200" height="70" rx="10"/><text x="464" y="66" text-anchor="middle" font-weight="600">Analytics copy</text><text x="464" y="86" text-anchor="middle" class="t-muted" font-size="10.5">near real time</text>
+        <rect class="b-soft" x="584" y="38" width="182" height="70" rx="10"/><text x="598" y="62" font-size="10.5">Good for: fresh numbers</text><text x="598" y="80" font-size="10.5">from one database, with</text><text x="598" y="98" font-size="10.5">zero ETL to maintain</text>
+
+        <text x="14" y="160" font-weight="600">Pipeline · Azure Data Factory / Fabric Data Factory</text>
+        <rect class="b-soft" x="14" y="174" width="170" height="110" rx="10"/><text x="99" y="198" text-anchor="middle" font-weight="600">Many sources</text><text x="99" y="220" text-anchor="middle" class="t-muted" font-size="10.5">supplier files (SFTP)</text><text x="99" y="238" text-anchor="middle" class="t-muted" font-size="10.5">partner APIs</text><text x="99" y="256" text-anchor="middle" class="t-muted" font-size="10.5">other databases</text>
+        <path class="ln" d="M184 229H226" marker-end="url(#f714a)"/>
+        <rect class="b-blue" x="230" y="194" width="130" height="70" rx="10"/><text x="295" y="220" text-anchor="middle" font-weight="600">Copy + transform</text><text x="295" y="240" text-anchor="middle" class="t-muted" font-size="10.5">on a schedule</text><text x="295" y="256" text-anchor="middle" class="t-mono t-muted" font-size="10">daily 02:00</text>
+        <path class="ln" d="M360 229H402" marker-end="url(#f714a)"/>
+        <rect class="b-green" x="406" y="194" width="158" height="70" rx="10"/><text x="485" y="224" text-anchor="middle" font-weight="600">Destination</text><text x="485" y="244" text-anchor="middle" class="t-muted" font-size="10.5">lakehouse, warehouse</text>
+        <rect class="b-soft" x="584" y="194" width="182" height="70" rx="10"/><text x="598" y="218" font-size="10.5">Good for: many sources,</text><text x="598" y="236" font-size="10.5">reshaping on the way,</text><text x="598" y="254" font-size="10.5">batch timing you control</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.14 · Replicate or pipeline?</b> Replication (Synapse Link, Fabric mirroring) keeps an automatic copy of one operational database. A pipeline (Data Factory) is a scheduled job you design to fetch from many places and reshape the data on the way. Kettle uses both: mirroring for Azure SQL and Cosmos DB, a pipeline for supplier files.</figcaption>
+  </figure>
+
+  <h3>Azure Stream Analytics: a query that never stops</h3>
+  <p>Now the other famous one. Students often think Stream Analytics <em>stores</em> streaming data. It doesn't. It's a <strong>fully managed stream-processing engine</strong>: you write a SQL-like query, start the job, and it runs on the moving data, non-stop, sending results somewhere else. Picture a tea taster standing at the conveyor belt, tasting every cup as it passes and shouting the moment one is too cold. The taster doesn't keep the cups; the belt carries them on.</p>
+  <ul>
+    <li><strong>What kind of thing:</strong> a PaaS service where you run a <em>job</em> (one query, running continuously).</li>
+    <li><strong>What goes in:</strong> streams from Event Hubs or IoT Hub, plus optional slow-changing <em>reference data</em> from Blob Storage (such as the list of stores).</li>
+    <li><strong>What it does:</strong> filters, joins and aggregates over time windows (tumbling, hopping, sliding, session).</li>
+    <li><strong>What comes out:</strong> results sent to outputs such as Azure SQL, Cosmos DB, Blob/Data Lake, Power BI, Azure Functions, Service Bus or another Event Hub.</li>
+    <li><strong>When:</strong> you must act on events within seconds (alerts, live counts, fraud checks). For storing and exploring huge volumes of streaming history, use a store such as Azure Data Explorer or a Fabric eventhouse.</li>
+  </ul>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 780 250" role="img" aria-label="Stream Analytics drawn as inputs, a job and outputs. Inputs: Event Hubs, IoT Hub, and reference data from Blob Storage. The job runs a SQL-like query over time windows. Outputs: Azure SQL, Cosmos DB, Data Lake, Power BI, Azure Functions and Service Bus. Nothing is stored inside the job itself.">
+      <defs><marker id="f715a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="11.5">
+        <text x="14" y="24" class="t-muted" font-size="11">INPUTS</text>
+        <rect class="b-amber" x="14" y="34" width="170" height="44" rx="8"/><text x="99" y="61" text-anchor="middle">Event Hubs (stream)</text>
+        <rect class="b-amber" x="14" y="88" width="170" height="44" rx="8"/><text x="99" y="115" text-anchor="middle">IoT Hub (stream)</text>
+        <rect class="b-teal" x="14" y="142" width="170" height="44" rx="8"/><text x="99" y="163" text-anchor="middle">Blob: reference data</text><text x="99" y="179" text-anchor="middle" class="t-muted" font-size="10">e.g. stores.csv</text>
+        <path class="ln" d="M184 56L270 100" marker-end="url(#f715a)"/><path class="ln" d="M184 110H270" marker-end="url(#f715a)"/><path class="ln" d="M184 164L270 120" marker-end="url(#f715a)"/>
+        <rect class="b-amber" x="274" y="50" width="230" height="130" rx="12"/><text x="389" y="76" text-anchor="middle" font-weight="600">Stream Analytics job</text>
+        <text x="389" y="100" text-anchor="middle" class="t-muted" font-size="10.5">SQL-like query, runs non-stop</text>
+        <text x="389" y="122" text-anchor="middle" class="t-mono" font-size="10">TumblingWindow · HoppingWindow</text><text x="389" y="140" text-anchor="middle" class="t-mono" font-size="10">SlidingWindow · SessionWindow</text>
+        <text x="389" y="166" text-anchor="middle" class="t-muted" font-size="10.5">stores nothing itself</text>
+        <path class="ln" d="M504 90H590" marker-end="url(#f715a)"/><path class="ln" d="M504 140H590" marker-end="url(#f715a)"/>
+        <text x="594" y="24" class="t-muted" font-size="11">OUTPUTS</text>
+        <g font-size="11"><rect class="b-accent" x="594" y="34" width="172" height="28" rx="6"/><text x="604" y="53">Azure SQL · Cosmos DB</text>
+        <rect class="b-teal" x="594" y="68" width="172" height="28" rx="6"/><text x="604" y="87">Blob / Data Lake</text>
+        <rect class="b-violet" x="594" y="102" width="172" height="28" rx="6"/><text x="604" y="121">Power BI (live tiles)</text>
+        <rect class="b-blue" x="594" y="136" width="172" height="28" rx="6"/><text x="604" y="155">Azure Functions</text>
+        <rect class="b-amber" x="594" y="170" width="172" height="28" rx="6"/><text x="604" y="189">Service Bus · Event Hubs</text></g>
+        <text x="14" y="232" class="t-muted" font-size="10.5">In Fabric, an eventstream with transformations and an Activator rule plays a similar role.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.15 · Stream Analytics: in, process, out.</b> Streams flow in, a query watches them through time windows, and results flow out to wherever someone needs them. It is the tea taster at the conveyor belt, not the cupboard. See the <a href="https://learn.microsoft.com/azure/stream-analytics/stream-analytics-introduction" rel="noopener">Stream Analytics overview</a>.</figcaption>
+  </figure>
+
+  <h3>The rest of the usual suspects</h3>
+  <div class="grid g2">
+    <div class="card t-amber"><h4>Event Hubs vs IoT Hub</h4><p><strong>Event Hubs</strong> is a giant intake pipe for any events: app clicks, logs, GPS. <strong>IoT Hub</strong> is an intake pipe that also <em>knows each device</em>: its identity, its own key, and a way to send commands back (“recalibrate”). Phones and servers → Event Hubs. Physical devices you manage → IoT Hub.</p></div>
+    <div class="card t-amber"><h4>Event Hubs vs Service Bus</h4><p><strong>Event Hubs</strong>: millions of small facts (“rider is here”), read by many readers, each at its own pace. <strong>Service Bus</strong>: important business messages (“make order 600123”) that must be handled once by one receiver, in order if needed, with retries. Telemetry → Event Hubs. Tasks → Service Bus.</p></div>
+    <div class="card t-teal"><h4>Blob vs Data Lake Gen2 vs Files</h4><p><strong>Blob</strong>: files for apps and the web (photos, PDFs). <strong>Data Lake Storage Gen2</strong>: the same Blob service with real folders and folder-level permissions, built for analytics. <strong>Azure Files</strong>: a shared network drive that servers and PCs map like a normal drive letter.</p></div>
+    <div class="card t-teal"><h4>Cosmos DB vs Table Storage</h4><p>Both can store key-value rows. <strong>Table Storage</strong> is the simple, very cheap option inside a storage account. <strong>Cosmos DB</strong> adds global distribution, low latency backed by service-level agreements, automatic indexing and rich queries over JSON. Small and simple → Table. Big, global, demanding → Cosmos DB (it even has a Table API for an easy move up).</p></div>
+    <div class="card t-accent"><h4>Azure SQL Database vs Managed Instance vs SQL Server on a VM</h4><p><strong>SQL Database</strong>: a single managed database, the least to manage, great for new apps. <strong>Managed Instance</strong>: almost the whole SQL Server instance (SQL Agent jobs, cross-database queries), managed, for moving existing apps with few changes. <strong>SQL Server on an Azure VM</strong>: you get the whole machine, and the whole job of patching it. More control, more work (<a href="04-relational-azure.html#choose">Chapter 04</a>).</p></div>
+    <div class="card t-rose"><h4>Redis cache vs a database</h4><p>Redis keeps data <em>in memory</em>, so reads take well under a millisecond, and keys can expire on their own. A database keeps data <em>safely on disk</em> for years. Use Redis to make things fast or to hold short-lived things (OTPs, carts, sessions); never as the only home of data you can't afford to lose.</p></div>
+    <div class="card t-green"><h4>Fabric vs Synapse vs Databricks</h4><p>All three do large-scale analytics. <strong>Microsoft Fabric</strong> is the all-in-one SaaS product on OneLake that Microsoft recommends for new projects. <strong>Azure Synapse Analytics</strong> is the earlier PaaS service, still running in many companies. <strong>Azure Databricks</strong> is a Spark-first lakehouse platform loved by code-first teams (<a href="06-analytics.html#databricks-synapse">Chapter 06</a>).</p></div>
+    <div class="card t-violet"><h4>Entra ID vs Entra External ID</h4><p><strong>Microsoft Entra ID</strong> signs in your <em>staff</em> and your apps' managed identities. <strong>Microsoft Entra External ID</strong> signs in your <em>customers</em>, like Priya. Same family, different audiences. At the time of writing, Microsoft offers External ID instead of Azure AD B2C to new customers: check the docs.</p></div>
+  </div>
+  <p>So, in one line: <strong>ask what kind of thing it is, what goes in and what comes out, and the confusion disappears.</strong></p>
+</section>
+
+<!-- 07.9 -->
+<section id="choose">
+  <h2><span class="sec-num">07.9</span>Choosing the right store: a decision guide</h2>
+  <p>Why should you care? Because in every design discussion, someone eventually says “so where do we put this?”, and you want to be the calm person with a method. Here's mine. I ask these questions in this order, and the first “yes” usually wins. Real systems need several stores, so you run the questions once for <em>each kind of data</em>, not once for the whole app.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 780 430" role="img" aria-label="A decision guide asked in order for each kind of data. Is it a file such as a photo, PDF or raw export? Then Blob Storage, Data Lake Gen2 for analytics, or Azure Files for a shared drive. Is it a never-ending stream of events? Then Event Hubs or IoT Hub, with Stream Analytics to act on it. Is it needed only for seconds or minutes and read very often? Then Redis. Is it money or strict rules with relationships and transactions? Then Azure SQL, or PostgreSQL or MySQL, or Managed Instance for existing SQL Server apps. Is it flexible JSON at large or global scale with very fast lookups? Then Cosmos DB, or Table Storage if simple and cheap. Is it questions over lots of history? Then a Fabric lakehouse or warehouse. Is it a search box? Then Azure AI Search.">
+      <defs><marker id="f716a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker><marker id="f716b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="11.5">
+        <rect class="b-soft" x="14" y="12" width="360" height="44" rx="22"/><text x="194" y="39" text-anchor="middle">1 · Is it a file? (photo, PDF, raw export)</text>
+        <path class="ln-accent" d="M374 34H420" marker-end="url(#f716b)"/><text x="384" y="28" class="t-accent" font-size="10">yes</text>
+        <rect class="b-teal" x="424" y="12" width="342" height="44" rx="10"/><text x="436" y="31" font-weight="600">Blob Storage</text><text x="436" y="48" class="t-muted" font-size="10.5">Data Lake Gen2 for analytics · Azure Files for a shared drive</text>
+        <path class="ln" d="M194 56V70" marker-end="url(#f716a)"/><text x="200" y="67" class="t-muted" font-size="10">no</text>
+
+        <rect class="b-soft" x="14" y="72" width="360" height="44" rx="22"/><text x="194" y="99" text-anchor="middle">2 · A never-ending stream of events?</text>
+        <path class="ln-accent" d="M374 94H420" marker-end="url(#f716b)"/><text x="384" y="88" class="t-accent" font-size="10">yes</text>
+        <rect class="b-amber" x="424" y="72" width="342" height="44" rx="10"/><text x="436" y="91" font-weight="600">Event Hubs or IoT Hub</text><text x="436" y="108" class="t-muted" font-size="10.5">+ Stream Analytics to act on it within seconds</text>
+        <path class="ln" d="M194 116V130" marker-end="url(#f716a)"/>
+
+        <rect class="b-soft" x="14" y="132" width="360" height="44" rx="22"/><text x="194" y="159" text-anchor="middle">3 · Needed for seconds or minutes, read a lot?</text>
+        <path class="ln-accent" d="M374 154H420" marker-end="url(#f716b)"/><text x="384" y="148" class="t-accent" font-size="10">yes</text>
+        <rect class="b-rose" x="424" y="132" width="342" height="44" rx="10"/><text x="436" y="151" font-weight="600">Redis cache</text><text x="436" y="168" class="t-muted" font-size="10.5">OTPs, carts, sessions, hot copies of slow data</text>
+        <path class="ln" d="M194 176V190" marker-end="url(#f716a)"/>
+
+        <rect class="b-soft" x="14" y="192" width="360" height="44" rx="22"/><text x="194" y="219" text-anchor="middle">4 · Money, strict rules, relationships?</text>
+        <path class="ln-accent" d="M374 214H420" marker-end="url(#f716b)"/><text x="384" y="208" class="t-accent" font-size="10">yes</text>
+        <rect class="b-accent" x="424" y="192" width="342" height="44" rx="10"/><text x="436" y="211" font-weight="600">Azure SQL Database</text><text x="436" y="228" class="t-muted" font-size="10.5">or PostgreSQL / MySQL · Managed Instance for old SQL apps</text>
+        <path class="ln" d="M194 236V250" marker-end="url(#f716a)"/>
+
+        <rect class="b-soft" x="14" y="252" width="360" height="44" rx="22"/><text x="194" y="279" text-anchor="middle">5 · Flexible JSON, huge or global, fast lookups?</text>
+        <path class="ln-accent" d="M374 274H420" marker-end="url(#f716b)"/><text x="384" y="268" class="t-accent" font-size="10">yes</text>
+        <rect class="b-teal" x="424" y="252" width="342" height="44" rx="10"/><text x="436" y="271" font-weight="600">Cosmos DB</text><text x="436" y="288" class="t-muted" font-size="10.5">or Table Storage if simple key-value and cheap</text>
+        <path class="ln" d="M194 296V310" marker-end="url(#f716a)"/>
+
+        <rect class="b-soft" x="14" y="312" width="360" height="44" rx="22"/><text x="194" y="339" text-anchor="middle">6 · Questions over lots of history?</text>
+        <path class="ln-accent" d="M374 334H420" marker-end="url(#f716b)"/><text x="384" y="328" class="t-accent" font-size="10">yes</text>
+        <rect class="b-green" x="424" y="312" width="342" height="44" rx="10"/><text x="436" y="331" font-weight="600">Fabric lakehouse or warehouse</text><text x="436" y="348" class="t-muted" font-size="10.5">(or Synapse, Databricks) · Data Explorer for logs and time series</text>
+        <path class="ln" d="M194 356V370" marker-end="url(#f716a)"/>
+
+        <rect class="b-soft" x="14" y="372" width="360" height="44" rx="22"/><text x="194" y="399" text-anchor="middle">7 · A search box over your own data?</text>
+        <path class="ln-accent" d="M374 394H420" marker-end="url(#f716b)"/><text x="384" y="388" class="t-accent" font-size="10">yes</text>
+        <rect class="b-violet" x="424" y="372" width="342" height="44" rx="10"/><text x="436" y="391" font-weight="600">Azure AI Search</text><text x="436" y="408" class="t-muted" font-size="10.5">indexes data that lives in one of the stores above</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 7.16 · Seven questions, asked in order.</b> Run them for each kind of data in your app: the photos, the events, the carts, the orders, the menu, the history, the search box. The first “yes” is usually your answer. When two answers seem right, prefer the simpler, cheaper one until a real need pushes you up.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Data shape</th><th>Speed needed</th><th>Scale</th><th>Good first choice</th></tr></thead>
+    <tbody>
+      <tr><td>Tables with relationships, money</td><td>Instant reads and writes, strict consistency</td><td>Gigabytes to a few terabytes</td><td>Azure SQL Database (PostgreSQL / MySQL if the team prefers open source)</td></tr>
+      <tr><td>An existing SQL Server application</td><td>As today</td><td>As today</td><td>SQL Managed Instance (or SQL Server on a VM for full control)</td></tr>
+      <tr><td>JSON documents with varying fields</td><td>Milliseconds, worldwide</td><td>Large and growing fast</td><td>Azure Cosmos DB</td></tr>
+      <tr><td>Simple key-value rows</td><td>Fast</td><td>Large, cost matters most</td><td>Table Storage</td></tr>
+      <tr><td>Tiny, temporary values</td><td>Under a millisecond</td><td>Small (fits in memory)</td><td>Redis cache</td></tr>
+      <tr><td>Files: images, video, PDFs</td><td>Seconds is fine</td><td>Any</td><td>Blob Storage (+ Front Door to serve them)</td></tr>
+      <tr><td>Raw files for analytics</td><td>Batch</td><td>Terabytes to petabytes</td><td>Data Lake Storage Gen2 / OneLake</td></tr>
+      <tr><td>Events and telemetry</td><td>Seconds</td><td>Thousands to millions per second</td><td>Event Hubs or IoT Hub (+ Stream Analytics)</td></tr>
+      <tr><td>Logs and time series to explore</td><td>Seconds per query</td><td>Very large</td><td>Azure Data Explorer or a Fabric eventhouse</td></tr>
+      <tr><td>History for reports and models</td><td>Minutes to hours</td><td>Large</td><td>Fabric lakehouse or warehouse</td></tr>
+      <tr><td>Text people search</td><td>Milliseconds</td><td>Any</td><td>Azure AI Search</td></tr>
+    </tbody>
+  </table></div>
+  <p>So, in one line: <strong>one question at a time, one kind of data at a time, simplest store that does the job.</strong></p>
+</section>
+
+<!-- 07.10 -->
+<section id="activity">
+  <h2><span class="sec-num">07.10</span>Activity pack: you are the architect</h2>
+  <p>Why should you care? Because reading about architecture is like reading about swimming. You have to get in the water. Here are eight short scenarios, the same kind I hand out on the last day of a batch. For each one, grab a paper and write: <em>(1) the kinds of data, (2) the store for each, (3) one sentence of why</em>. Then open my answer and compare. Don't worry if yours is different: if you can defend it, it may be just as good.</p>
+
+  <div class="grid g2">
+    <div class="card"><h4>1 · Hospital appointments</h4><p>A hospital chain lets patients book doctor slots online, get SMS reminders and download lab reports as PDFs. Two patients must never get the same slot.</p>
+      <details><summary>Show Raushan's answer</summary><p><strong>Azure SQL Database</strong> for patients, doctors and slots: a unique constraint on (doctor, slot time) plus a transaction makes double booking impossible. <strong>Blob Storage</strong> for lab-report PDFs, opened through short-lived links. Reminder jobs via a <strong>Function</strong> on a schedule, SMS key in <strong>Key Vault</strong>. This is health data, so private endpoints, encryption and <strong>Purview</strong> sensitivity labels are not optional. Reports for management from a <strong>Fabric</strong> copy, never the live database.</p></details></div>
+    <div class="card"><h4>2 · Cricket live-score app</h4><p>One scorer per match enters every ball. Up to millions of fans refresh the score every few seconds during a big match. Fans also read ball-by-ball commentary.</p>
+      <details><summary>Show Raushan's answer</summary><p>Writes are tiny, reads are enormous, so this is a <strong>caching</strong> problem. The scorer's updates go to <strong>Azure SQL</strong> or <strong>Cosmos DB</strong> (the record), and the latest score is pushed into <strong>Redis</strong>, with <strong>Front Door</strong> caching the score API for a second or two. Ball events flow through <strong>Event Hubs</strong> for live stats; commentary documents live in <strong>Cosmos DB</strong>. Career statistics come from the <strong>lakehouse</strong>. The App Service plan scales out on match days.</p></details></div>
+    <div class="card"><h4>3 · College results portal</h4><p>On results day, 50,000 students log in at 10 a.m. to see marks for each subject and download a mark sheet. Results never change after publishing.</p>
+      <details><summary>Show Raushan's answer</summary><p>Marks are structured (student, subject, marks), so <strong>Azure SQL Database</strong> is the record. But nothing changes after 10 a.m., so do the hard work <em>before</em>: generate every mark-sheet PDF the night before into <strong>Blob Storage</strong>, and warm <strong>Redis</strong> with each student's result. On the day, the portal reads from Redis and links to Blob through <strong>Front Door</strong>; the database barely notices. My favourite trick: precompute anything that is read many times and never changes.</p></details></div>
+    <div class="card"><h4>4 · Ride-hailing</h4><p>Drivers' phones send location every 3 seconds. Riders book trips, see nearby drivers, pay and rate. Prices rise when demand is high in an area.</p>
+      <details><summary>Show Raushan's answer</summary><p>Driver locations: <strong>Event Hubs</strong> in, latest position per driver in <strong>Redis</strong> (it has geo commands for “drivers within 2 km”) or <strong>Cosmos DB</strong>. Trips, fares and payments: <strong>Azure SQL</strong> (money!). Surge pricing: <strong>Stream Analytics</strong> counting requests against free drivers per area in five-minute windows. Ratings: <strong>Cosmos DB</strong>. Trip history for planning: <strong>lakehouse</strong>. It's Workflow 1's rider tracking, scaled up.</p></details></div>
+    <div class="card"><h4>5 · E-commerce product photos</h4><p>An online shop with 200,000 products. Sellers upload photos; the site shows them in three sizes. Shoppers filter by brand, size and colour, and search by keyword.</p>
+      <details><summary>Show Raushan's answer</summary><p>Original photos into <strong>Blob Storage</strong>; an upload puts a message on a <strong>Queue</strong>, and a <strong>Function</strong> creates the three sizes back into Blob; <strong>Front Door</strong> serves them. Product catalogue (different attributes per category) as documents in <strong>Cosmos DB</strong>. Keyword search and filters through <strong>Azure AI Search</strong>, indexed from Cosmos DB. Orders and stock in <strong>Azure SQL</strong>.</p></details></div>
+    <div class="card"><h4>6 · Bank card fraud alerts</h4><p>Every card swipe must be checked within seconds. Example rule: the same card used in two cities 500 km apart within 10 minutes. The bank already runs SQL Server.</p>
+      <details><summary>Show Raushan's answer</summary><p>Swipes stream into <strong>Event Hubs</strong>; <strong>Stream Analytics</strong> applies the window rule (and can call a machine-learning model) and sends suspicious swipes to a <strong>Function</strong> that alerts the customer and the fraud team via <strong>Service Bus</strong>. The account system of record stays relational: <strong>SQL Managed Instance</strong> is a natural home for an existing SQL Server estate. Swipe history lands in the <strong>lakehouse</strong> to train better models. Network locked down with private endpoints.</p></details></div>
+    <div class="card"><h4>7 · IoT farm sensors</h4><p>500 farms with soil-moisture sensors and remote-controlled water pumps. Internet is patchy. The agronomist wants alerts and a year of history per field.</p>
+      <details><summary>Show Raushan's answer</summary><p><strong>IoT Hub</strong>, because we must know each device and send commands back (“pump on”). It's Workflow 2 again: <strong>Stream Analytics</strong> for “moisture below threshold for 30 minutes” alerts, raw messages to <strong>Data Lake Gen2</strong>, recent readings in <strong>Azure Data Explorer</strong> or a Fabric eventhouse for fast time-series charts. Device settings per sensor: <strong>Table Storage</strong> is cheap and enough.</p></details></div>
+    <div class="card"><h4>8 · A chat app (like WhatsApp)</h4><p>One-to-one and group chats, photos and voice notes, “online” and “typing…” indicators, users in many countries.</p>
+      <details><summary>Show Raushan's answer</summary><p>Messages: <strong>Cosmos DB</strong>, partitioned by conversation id, because writes are huge, worldwide, and every read is “messages for this chat”. Photos and voice notes: <strong>Blob Storage</strong>. “Online” and “typing…”: <strong>Redis</strong>, because they last seconds. User accounts: <strong>Azure SQL</strong> or Cosmos DB. Pushing messages live to phones needs a real-time messaging service (such as Azure Web PubSub), which is beyond DP-900 but good to name in an interview.</p></details></div>
+  </div>
+
+  <div class="block tip"><div class="bh">Want the full hands-on version?</div>
+    <p><a href="../labs/lab-07.html">Lab 07 · The Architect's Desk</a> turns this into a proper exercise: you design an architecture for a brief, draw it, defend each store, and (optionally) build the skeleton in the Azure portal.</p>
+  </div>
+</section>
+
+<!-- from the trainer -->
+<section id="from-the-trainer">
+  <h2>From the trainer</h2>
+  <div class="block voice"><div class="voice-head"><span class="avatar" aria-hidden="true">RR</span><div><b>From the trainer · Raushan Ranjan (MCT)</b><span>The whiteboard test</span></div></div>
+    <p>On the last day of my data batches, I clean the whiteboard, hand someone the marker and say: “Draw me a food-delivery app. Ten minutes. Boxes for jobs, arrows for calls, and you must tell me <em>why</em> each box is where it is.” The first time, people freeze. By the third try, they're arguing happily about whether the cart belongs in Redis or Cosmos DB. That argument is the moment I know they've got it.</p>
+    <p>So here's my request to you. Close this page, take a blank paper, and draw Figure 7.9 from memory. It doesn't need to be pretty. If you can draw it and defend every box, you understand Azure data services better than many people who have passed the exam. And trust me, interviewers can tell the difference in about two minutes.</p>
+  </div>
+</section>
+
+<!-- 07.11 -->
+<section id="self-check">
+  <h2><span class="sec-num">07.11</span>Self-check</h2>
+  <div class="quiz">
+    <p class="q">Priya taps “Send OTP”. Where should the one-time code live?</p>
+    <button class="quiz-option" data-correct="false" data-why="It would work, but a permanent, disk-based ledger is the wrong home for a value that must vanish in five minutes. You'd also need a clean-up job for expired codes.">In a table in Azure SQL Database.</button>
+    <button class="quiz-option" data-correct="true" data-why="Redis keeps it in memory for instant checks, and a TTL makes it disappear automatically after five minutes. Short-lived, tiny, fast: exactly Redis's job.">In Redis, with a five-minute expiry (TTL).</button>
+    <button class="quiz-option" data-correct="false" data-why="Blob Storage is for files. Writing a file per OTP would be slow and clumsy, and nothing would expire it.">As a small file in Blob Storage.</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">Kettle runs its API and admin website on <code>asp-kettle-prod</code>. What is the compute billed for?</p>
+    <button class="quiz-option" data-correct="false" data-why="Apps on the same plan share its machines; there's no separate compute bill per app.">Each app separately, by the hour.</button>
+    <button class="quiz-option" data-correct="true" data-why="You pay for the App Service plan: its tier and number of instances. Every app on it shares that capacity.">The App Service plan: its tier and number of instances.</button>
+    <button class="quiz-option" data-correct="false" data-why="A resource group is only a container. It has no cost of its own.">The resource group they sit in.</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">Dev deletes the resource group <code>rg-kettle-dev</code>. What happens?</p>
+    <button class="quiz-option" data-correct="true" data-why="A resource group's resources share its lifecycle: deleting the group deletes everything inside it. That's why labs put everything in one group, and why production groups often get a delete lock.">Every resource inside it is deleted too.</button>
+    <button class="quiz-option" data-correct="false" data-why="Resources can't exist without a resource group; they are not moved anywhere automatically.">The resources move to a default resource group.</button>
+    <button class="quiz-option" data-correct="false" data-why="A subscription contains resource groups, not the other way round. Deleting a group never deletes its subscription.">The development subscription is deleted.</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">Sam needs a message within seconds when a fridge's ten-minute average passes 5 °C. Which pair fits best?</p>
+    <button class="quiz-option" data-correct="false" data-why="A scheduled pipeline runs in batches; Sam would hear about it hours later.">Data Factory with a nightly pipeline.</button>
+    <button class="quiz-option" data-correct="false" data-why="Synapse Link and mirroring keep analytics copies of databases. They don't watch streams or raise alerts.">Azure Synapse Link with a Power BI report.</button>
+    <button class="quiz-option" data-correct="true" data-why="IoT Hub takes the device messages in (and knows each fridge); Stream Analytics runs the windowed query continuously and sends the result to a function that alerts Sam.">IoT Hub with Stream Analytics.</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">What does Fabric mirroring (or Azure Synapse Link) do for Kettle's Azure SQL orders?</p>
+    <button class="quiz-option" data-correct="true" data-why="It replicates the operational data automatically into an analytics copy, so reports are fresh and the live database isn't slowed down. No pipeline to build.">Keeps a near-real-time analytics copy, automatically, without slowing the live database.</button>
+    <button class="quiz-option" data-correct="false" data-why="That's Stream Analytics: windowed queries on moving events.">Runs windowed queries on streaming events.</button>
+    <button class="quiz-option" data-correct="false" data-why="It doesn't back up or restore the database; backups are a separate, built-in feature of Azure SQL.">Takes nightly backups for disaster recovery.</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">What's the safest way for the Kettle API to connect to Azure SQL?</p>
+    <button class="quiz-option" data-correct="false" data-why="Anyone who sees the file (or the Git history) gets the database. This is the classic leak.">A connection string with the admin password in a config file.</button>
+    <button class="quiz-option" data-correct="true" data-why="The app gets tokens from Microsoft Entra ID with no password anywhere, and it's granted only the rights it needs. Add a private endpoint for the network side.">Managed identity, with only the permissions it needs.</button>
+    <button class="quiz-option" data-correct="false" data-why="Opening the firewall widens who can knock; it does nothing for who may enter, and makes things worse.">Open the database firewall to all addresses so it always connects.</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="selfcheck">
+    <details><summary>What's the difference between a subscription and a resource group?</summary><p>A subscription is the billing and limits boundary: costs and quotas are counted there. A resource group is a container inside a subscription for resources that share a lifecycle: you deploy, manage, tag and delete them together.</p></details>
+    <details><summary>Why do OTPs and carts go to Redis, but orders to Azure SQL?</summary><p>OTPs and carts are tiny, short-lived and read constantly; Redis serves them from memory and expires them automatically. Orders involve money and must survive for years with strict rules, so they need a durable, transactional relational database.</p></details>
+    <details><summary>In one sentence each: Event Hubs, IoT Hub, Stream Analytics.</summary><p>Event Hubs ingests huge streams of events from apps and services. IoT Hub ingests device messages while also managing each device's identity and allowing commands back. Stream Analytics runs a continuous SQL-like query over those streams and sends results to outputs; it stores nothing itself.</p></details>
+    <details><summary>What is a private endpoint, and why isn't it enough on its own?</summary><p>It gives a service such as Azure SQL a private IP address inside your virtual network, so you can turn public access off. It controls who can reach the service, not what they may do once connected, so you still need managed identity and least-privilege permissions.</p></details>
+    <details><summary>Why should reports read a lakehouse copy instead of the live database?</summary><p>Heavy analytical queries compete with customers' transactions and can slow the app. A copy (via mirroring or pipelines) can be cleaned, modelled into a star schema and queried freely, while the live database stays fast.</p></details>
+  </div>
+
+  <div class="card t-accent"><h4>Maps to DP-900: all four skill areas, connected</h4>
+    <ul>
+      <li>Core data concepts: transactional versus analytical workloads, batch versus streaming (07.5–07.7, and <a href="02-core-concepts.html">Chapter 02</a>).</li>
+      <li>Relational data on Azure: the Azure SQL family and open-source databases, and when to choose each (07.4, 07.8).</li>
+      <li>Non-relational data on Azure: Blob, Data Lake, Files, Table Storage and Cosmos DB in real roles (07.2, 07.5, 07.8).</li>
+      <li>Analytics workloads: ingestion, real-time analytics, Fabric and Power BI in context (07.6, 07.7).</li>
+    </ul>
+    <p class="muted">Redis, Service Bus, Key Vault, Front Door and AI Search are not DP-900 exam topics, but they appear next to data services in every real design. Check the current <a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-900" rel="noopener">study guide</a> for the live outline.</p>
+  </div>
+
+  <div class="block takeaway"><div class="bh">Mindset takeaway</div>
+    <p>If you remember only one thing from me today, let it be this: there is no single “best database”. There is the right store for each kind of data in your app. Short-lived things in memory, money in a relational database, flexible reads in documents, files in Blob, streams through a hub, reports on copies. Ask what kind of data it is, how fast and how much, and the picture draws itself.</p>
+  </div>
+
+  <div class="block next">
+    <div><strong>Now be the architect.</strong> Lab 07 hands you a real-looking brief and a blank page. You'll design, draw and defend an architecture, and optionally build its skeleton in the Azure portal.</div>
+    <a class="btn primary" href="../labs/lab-07.html">Open Lab 07 →</a>
+  </div>
+</section>
+
+<nav class="page-nav">
+  <a href="../labs/lab-06.html"><small>Previous</small>← Lab 06 · Build a Mini Lakehouse</a>
+  <a class="next" href="../labs/lab-07.html"><small>Next</small>Lab 07 · The Architect’s Desk →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

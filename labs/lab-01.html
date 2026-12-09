@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Hands-on lab: classify real-looking data files, open a CSV in a text editor and a spreadsheet, read JSON, install DuckDB and query CSV, JSON and Parquet files with SQL. Lab 01 of Data, Decoded.">
+<meta name="description" content="Hands-on lab: classify real-looking data files, open a CSV in a text editor and a spreadsheet, read JSON, install SQL Server Developer edition with VS Code, and query CSV, JSON and JSON Lines with T-SQL. Lab 01 of Data, Decoded.">
 <meta name="author" content="Raushan Ranjan">
 <meta name="theme-color" content="#0b6a8f">
 <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
@@ -23,8 +23,8 @@
   <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Lab 01</div>
   <span class="eyebrow">Workbook · Lab 01</span>
   <h1>Meet Kettle &amp; Co.'s Data</h1>
-  <p class="lead">Welcome to your first lab! This is the hands-on side of <a href="../modules/01-what-is-data.html">Chapter 01</a>, and I'll be with you the whole way. Together we'll sort eight real-looking files by shape and source, open a CSV two ways and catch its problems, take a JSON document apart, and then install a free little tool called DuckDB and ask our very first questions in SQL. Grab a chai. Let's go.</p>
-  <div class="hero-meta"><span class="chip accent">5 exercises</span><span class="chip">About 90 minutes</span><span class="chip">Fictional files</span><span class="chip">Windows · macOS · Linux</span><span class="chip">Expected result for each</span></div>
+  <p class="lead">Welcome to your first lab! This is the hands-on side of <a href="../modules/01-what-is-data.html">Chapter 01</a>, and I'll be with you the whole way. Together we'll sort eight real-looking files by shape and source, open a CSV two ways and catch its problems, take a JSON document apart, and then install a real database server, SQL Server, and ask our very first questions in SQL. Grab a chai. Let's go.</p>
+  <div class="hero-meta"><span class="chip accent">5 exercises</span><span class="chip">About 2 hours</span><span class="chip">Fictional files</span><span class="chip">Windows · macOS · Linux</span><span class="chip">Expected result for each</span></div>
   <hr class="rule">
 </header>
 
@@ -54,18 +54,18 @@
 <section id="before">
   <h2>Before you start</h2>
   <h3>1 · Make a working folder</h3>
-  <p>First, a home for your files. I want you to make <em>one</em> folder and use it for every lab in this handbook. That way, every command I give you points to the same place, and nobody spends twenty minutes hunting for a file. (Trust me, I've seen it happen in class many times.)</p>
+  <p>First, a home for your files. I want you to make <em>one</em> folder and use it for every lab in this handbook. I put it right at the top of the drive, <code>C:\kettle</code> on Windows and <code>kettle</code> in your home folder on a Mac, because the database server we install in Exercise 1.4 needs a short, simple path it is allowed to read. That way, every command I give you points to the same place, and nobody spends twenty minutes hunting for a file. (Trust me, I've seen it happen in class many times.)</p>
   <div class="routes">
     <div role="tablist" aria-label="Create the working folder">
       <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button>
     </div>
-    <div role="tabpanel"><ol><li>Open <strong>File Explorer</strong> (press <kbd>Windows</kbd> + <kbd>E</kbd>).</li><li>Click <strong>Documents</strong> in the left pane.</li><li>Right-click an empty area › <strong>New</strong> › <strong>Folder</strong>, and name it <code>data-decoded</code> (all lower case, with the hyphen).</li></ol><p>Full path: <code>C:\Users\<em>your-name</em>\Documents\data-decoded</code></p></div>
-    <div role="tabpanel" hidden><ol><li>Open <strong>Finder</strong> and click <strong>Documents</strong> in the sidebar.</li><li>Choose <strong>File</strong> › <strong>New Folder</strong> (<kbd>Shift</kbd> + <kbd>Cmd</kbd> + <kbd>N</kbd>), and name it <code>data-decoded</code>.</li></ol><p>Full path: <code>/Users/<em>your-name</em>/Documents/data-decoded</code></p></div>
-    <div role="tabpanel" hidden><p>In a terminal run <code>mkdir -p ~/Documents/data-decoded</code>.</p></div>
+    <div role="tabpanel"><ol><li>Open <strong>File Explorer</strong> (press <kbd>Windows</kbd> + <kbd>E</kbd>).</li><li>Click <strong>This PC</strong> in the left pane, then double-click <strong>Local Disk (C:)</strong>.</li><li>Right-click an empty area › <strong>New</strong> › <strong>Folder</strong>, and name it <code>kettle</code> (all lower case).</li></ol><p>Full path: <code>C:\kettle</code></p></div>
+    <div role="tabpanel" hidden><ol><li>Open <strong>Finder</strong> and choose <strong>Go</strong> › <strong>Home</strong> (<kbd>Shift</kbd> + <kbd>Cmd</kbd> + <kbd>H</kbd>).</li><li>Choose <strong>File</strong> › <strong>New Folder</strong> (<kbd>Shift</kbd> + <kbd>Cmd</kbd> + <kbd>N</kbd>), and name it <code>kettle</code>.</li></ol><p>Full path: <code>/Users/<em>your-name</em>/kettle</code>, written <code>~/kettle</code> for short.</p></div>
+    <div role="tabpanel" hidden><p>In a terminal run <code>mkdir -p ~/kettle</code>.</p></div>
   </div>
 
   <h3>2 · Download the eight practice files into it</h3>
-  <p>Now let's fill that folder. Click each <strong>Download</strong> link and save the file into <code>data-decoded</code>. If your browser drops everything into <em>Downloads</em> on its own, no problem: just move the files across afterwards. One small request: keep the file names exactly as they are, because my commands use those names.</p>
+  <p>Now let's fill that folder. Click each <strong>Download</strong> link and save the file into your <code>kettle</code> folder. If your browser drops everything into <em>Downloads</em> on its own, no problem: just move the files across afterwards. One small request: keep the file names exactly as they are, because my commands use those names.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>File</th><th>What it is</th><th>Download</th></tr></thead>
     <tbody>
@@ -85,7 +85,7 @@
   <div class="grid g3">
     <div class="card t-teal"><h4>A text editor</h4><p>Notepad (Windows) or TextEdit (macOS) is honestly enough. <a href="https://code.visualstudio.com/" rel="noopener">VS Code</a> is free and nicer, and it's what I use. Exercises 1.1–1.3.</p></div>
     <div class="card t-amber"><h4>A spreadsheet</h4><p>Microsoft Excel, LibreOffice Calc (free) or Google Sheets (free, in the browser). Exercise 1.2.</p></div>
-    <div class="card t-accent"><h4>DuckDB</h4><p>A small free program that runs SQL on files. Don't worry about it yet: we'll install it together in Exercise 1.4, step by step.</p></div>
+    <div class="card t-accent"><h4>SQL Server + VS Code</h4><p>Microsoft's free <strong>Developer edition</strong> of SQL Server, plus the <strong>SQL Server (mssql)</strong> extension for VS Code. Don't worry about it yet: we'll install both together in Exercise 1.4, step by step. Mac users will run it in Docker; I'll show you how.</p></div>
   </div>
 </section>
 
@@ -121,7 +121,7 @@
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>All eight files from <a href="#before">Before you start</a>, saved in your <code>data-decoded</code> folder.</p>
+      <p>All eight files from <a href="#before">Before you start</a>, saved in your <code>kettle</code> folder.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
@@ -130,9 +130,9 @@
         <div role="tablist" aria-label="Open a file in a text editor">
           <button role="tab" type="button">Windows (Notepad)</button><button role="tab" type="button">macOS (TextEdit)</button><button role="tab" type="button">VS Code</button>
         </div>
-        <div role="tabpanel"><ol><li>In File Explorer, open <code>Documents\data-decoded</code>.</li><li>Right-click <code>orders.csv</code> › <strong>Open with</strong> › <strong>Notepad</strong>. (On Windows 11 you may need <strong>Show more options</strong> first.) Do <em>not</em> double-click: that opens Excel.</li><li>Repeat for each file.</li></ol></div>
-        <div role="tabpanel" hidden><ol><li>In Finder, open <code>Documents/data-decoded</code>.</li><li>Right-click (or <kbd>Ctrl</kbd>-click) <code>orders.csv</code> › <strong>Open With</strong> › <strong>TextEdit</strong>.</li><li>Repeat for each file.</li></ol></div>
-        <div role="tabpanel" hidden><ol><li>Open VS Code, choose <strong>File</strong> › <strong>Open Folder…</strong>, select <code>data-decoded</code>, click <strong>Select Folder</strong> (Windows) or <strong>Open</strong> (macOS). If asked whether you trust the authors, choose <strong>Yes</strong>: these are your own files.</li><li>Click each file in the <strong>Explorer</strong> panel on the left to open it.</li></ol></div>
+        <div role="tabpanel"><ol><li>In File Explorer, open <code>C:\kettle</code>.</li><li>Right-click <code>orders.csv</code> › <strong>Open with</strong> › <strong>Notepad</strong>. (On Windows 11 you may need <strong>Show more options</strong> first.) Do <em>not</em> double-click: that opens Excel.</li><li>Repeat for each file.</li></ol></div>
+        <div role="tabpanel" hidden><ol><li>In Finder, open your <code>kettle</code> folder.</li><li>Right-click (or <kbd>Ctrl</kbd>-click) <code>orders.csv</code> › <strong>Open With</strong> › <strong>TextEdit</strong>.</li><li>Repeat for each file.</li></ol></div>
+        <div role="tabpanel" hidden><ol><li>Open VS Code, choose <strong>File</strong> › <strong>Open Folder…</strong>, select your <code>kettle</code> folder, click <strong>Select Folder</strong> (Windows) or <strong>Open</strong> (macOS). If asked whether you trust the authors, choose <strong>Yes</strong>: these are your own files.</li><li>Click each file in the <strong>Explorer</strong> panel on the left to open it.</li></ol></div>
       </div>
       <p>For each file, copy this table into a notebook or a document and fill in the three blank columns. Guess if you're unsure. A wrong guess you can fix teaches you more than a blank.</p>
       <div class="table-wrap"><table>
@@ -252,7 +252,7 @@
         <div role="tablist" aria-label="Import the CSV into a spreadsheet">
           <button role="tab" type="button">Excel (Windows / Mac)</button><button role="tab" type="button">LibreOffice Calc</button><button role="tab" type="button">Google Sheets</button>
         </div>
-        <div role="tabpanel"><ol><li>Open Excel and create a <strong>Blank workbook</strong>.</li><li>On the <strong>Data</strong> tab choose <strong>From Text/CSV</strong> (in some versions: <strong>Get Data</strong> › <strong>From File</strong> › <strong>From Text/CSV</strong>).</li><li>Select <code>orders.csv</code> in <code>data-decoded</code> and click <strong>Import</strong>.</li><li>In the preview window check: <strong>File Origin</strong> = <em>65001: Unicode (UTF-8)</em>, <strong>Delimiter</strong> = <em>Comma</em>. Look at how the <code>order_ts</code> column is shown in the preview.</li><li>Click <strong>Load</strong>. The data appears as a green-striped table on a new sheet.</li></ol></div>
+        <div role="tabpanel"><ol><li>Open Excel and create a <strong>Blank workbook</strong>.</li><li>On the <strong>Data</strong> tab choose <strong>From Text/CSV</strong> (in some versions: <strong>Get Data</strong> › <strong>From File</strong> › <strong>From Text/CSV</strong>).</li><li>Select <code>orders.csv</code> in your <code>kettle</code> folder and click <strong>Import</strong>.</li><li>In the preview window check: <strong>File Origin</strong> = <em>65001: Unicode (UTF-8)</em>, <strong>Delimiter</strong> = <em>Comma</em>. Look at how the <code>order_ts</code> column is shown in the preview.</li><li>Click <strong>Load</strong>. The data appears as a green-striped table on a new sheet.</li></ol></div>
         <div role="tabpanel" hidden><ol><li>Open LibreOffice Calc. Choose <strong>File</strong> › <strong>Open…</strong> and select <code>orders.csv</code>.</li><li>The <strong>Text Import</strong> window appears. Set <strong>Character set</strong> to <em>Unicode (UTF-8)</em>, tick <strong>Separated by</strong> › <em>Comma</em> only.</li><li>Click <strong>OK</strong>.</li></ol></div>
         <div role="tabpanel" hidden><ol><li>Go to <a href="https://sheets.new" rel="noopener">sheets.new</a> (signs you in to a new blank sheet).</li><li>Choose <strong>File</strong> › <strong>Import</strong> › <strong>Upload</strong> › <strong>Browse</strong>, and select <code>orders.csv</code>.</li><li>Set <strong>Import location</strong> = <em>Replace current sheet</em>, <strong>Separator type</strong> = <em>Comma</em>.</li><li>Click <strong>Import data</strong>.</li></ol></div>
       </div>
@@ -364,7 +364,7 @@
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <p>None. Paper first. In Exercise 1.5 I'll let DuckDB read this file for you.</p>
+      <p>None. Paper first. In Exercise 1.5 I'll let SQL Server read this file for you.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -427,183 +427,299 @@
 <!-- ===================== 1.4 ===================== -->
 <section class="ex" id="ex-1-4">
   <div class="ex-head">
-    <span class="ex-num">Exercise 1.4 · Install DuckDB</span>
-    <h2>Install DuckDB and ask your first questions</h2>
-    <p class="muted">Install one small free program, point it at <code>orders.csv</code>, and find every problem from Exercise 1.2 with a line of SQL. This is the moment it all clicks.</p>
-    <div class="hero-meta"><span class="chip">orders.csv · stores.csv</span><span class="chip">25 minutes</span><span class="chip">First SQL</span></div>
+    <span class="ex-num">Exercise 1.4 · Install SQL Server</span>
+    <h2>Install SQL Server and ask your first questions</h2>
+    <p class="muted">Install a real database server on your own computer, connect to it from VS Code, load <code>orders.csv</code> into it, and find every problem from Exercise 1.2 with a line of SQL. This is the moment it all clicks.</p>
+    <div class="hero-meta"><span class="chip">orders.csv · stores.csv</span><span class="chip">45 minutes (most of it is the installer)</span><span class="chip">First SQL</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 200" role="img" aria-label="A terminal window running DuckDB. The user types a SQL question about orders.csv and DuckDB reads the file directly and prints a small result table.">
+      <div class="ex-illus"><svg viewBox="0 0 720 200" role="img" aria-label="orders.csv is loaded into a SQL Server database called KettleLab. In VS Code the user types a SQL question about the orders table and SQL Server returns a small result grid showing 31 rows.">
         <defs><marker id="l14a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
-        <g transform="translate(20,40)"><path class="ill-paper" d="M0 0h60l18 18v86H0z"/><path class="ill-line" d="M12 34h54M12 48h46M12 62h54M12 76h40"/><text x="39" y="124" text-anchor="middle" class="t-mono" font-size="11">orders.csv</text></g>
-        <path class="ln-accent" d="M112 100 H160" marker-end="url(#l14a)"/>
-        <text x="136" y="90" text-anchor="middle" class="t-muted" font-size="10.5">reads</text>
-        <rect x="170" y="14" width="540" height="176" rx="10" fill="#171b26"/>
-        <circle cx="188" cy="30" r="5" fill="#f0627a"/><circle cx="204" cy="30" r="5" fill="#f5c46b"/><circle cx="220" cy="30" r="5" fill="#6fd08c"/>
-        <text x="440" y="34" text-anchor="middle" font-size="11" fill="#a9b1c4" font-family="JetBrains Mono, monospace">Terminal · duckdb</text>
+        <g transform="translate(14,46)"><path class="ill-paper" d="M0 0h56l16 16v80H0z"/><path class="ill-line" d="M10 32h50M10 46h42M10 60h50M10 74h36"/><text x="36" y="114" text-anchor="middle" class="t-mono" font-size="10.5">orders.csv</text></g>
+        <path class="ln-accent" d="M92 96 H124" marker-end="url(#l14a)"/>
+        <text x="108" y="86" text-anchor="middle" class="t-muted" font-size="9.5">load</text>
+        <g transform="translate(130,52)">
+          <path class="b-accent" d="M0 12 V84 A44 12 0 0 0 88 84 V12"/>
+          <ellipse class="b-accent" cx="44" cy="12" rx="44" ry="12"/>
+          <text x="44" y="52" text-anchor="middle" class="t-head" font-size="12">SQL Server</text>
+          <text x="44" y="70" text-anchor="middle" class="t-mono" font-size="10">KettleLab</text>
+        </g>
+        <path class="ln-accent" d="M222 96 H252" marker-end="url(#l14a)"/>
+        <text x="237" y="86" text-anchor="middle" class="t-muted" font-size="9.5">ask</text>
+        <rect x="258" y="14" width="452" height="176" rx="10" fill="#171b26"/>
+        <circle cx="276" cy="30" r="5" fill="#f0627a"/><circle cx="292" cy="30" r="5" fill="#f5c46b"/><circle cx="308" cy="30" r="5" fill="#6fd08c"/>
+        <text x="500" y="34" text-anchor="middle" font-size="11" fill="#a9b1c4" font-family="JetBrains Mono, monospace">VS Code · SQLQuery_1.sql · KettleLab</text>
         <g font-family="JetBrains Mono, monospace" font-size="12">
-          <text x="186" y="62" fill="#6fd08c">D</text><text x="200" y="62" fill="#eef0f6">SELECT count(*) AS row_count FROM 'orders.csv';</text>
-          <text x="186" y="86" fill="#b7c0d4">┌───────────┐</text>
-          <text x="186" y="104" fill="#b7c0d4">│ row_count │</text>
-          <text x="186" y="122" fill="#b7c0d4">├───────────┤</text>
-          <text x="186" y="140" fill="#eef0f6">│        31 │</text>
-          <text x="186" y="158" fill="#b7c0d4">└───────────┘</text>
-          <text x="186" y="180" fill="#6fd08c">D</text><text x="200" y="180" fill="#eef0f6">▌</text>
+          <text x="276" y="64" fill="#eef0f6">SELECT COUNT(*) AS row_count</text>
+          <text x="276" y="82" fill="#eef0f6">FROM stg.orders;</text>
+          <text x="276" y="110" fill="#a9b1c4" font-size="10.5">Results</text>
+          <rect x="276" y="118" width="160" height="22" fill="#232a3b"/><text x="286" y="133" fill="#b7c0d4">row_count</text>
+          <rect x="276" y="140" width="160" height="22" fill="#1d2331"/><text x="286" y="155" fill="#eef0f6">31</text>
+          <text x="460" y="155" fill="#6fd08c" font-size="10.5">(1 row affected)</text>
         </g>
       </svg></div>
-      <p>Today you get a real data tool running on your own computer and write your very first SQL. Exciting! Quick introductions first. <strong>SQL</strong> (Structured Query Language, said “S-Q-L” or “sequel”) is the language for asking questions of structured data. It is used by almost every database you will meet, including Azure SQL and Microsoft Fabric. <strong>DuckDB</strong> is a free, open-source database that runs SQL straight on CSV, JSON and Parquet files, with nothing else to set up.</p>
+      <p>Today you get a real database server running on your own computer and write your very first SQL. Exciting! Quick introductions first. <strong>SQL</strong> (Structured Query Language, said “S-Q-L” or “sequel”) is the language for asking questions of structured data. Almost every database you will meet speaks it, including Azure SQL and Microsoft Fabric. <strong>SQL Server</strong> is Microsoft's database server, the same engine that runs inside Azure SQL Database. Its free <strong>Developer edition</strong> has every feature and is meant exactly for learning and testing (not for running a real business). And <strong>VS Code</strong> with the <strong>SQL Server (mssql)</strong> extension is the window where you type SQL and see the answers, on Windows and macOS alike.</p>
+      <div class="block trainer"><div class="bh">Why a real server, not a toy?</div><p>I could give you a tiny tool that reads a file in one line. But you're not here for toys. The server you install today speaks <strong>T-SQL</strong>, the same dialect as Azure SQL Database in Lab 04, it's on job descriptions everywhere, and everything you learn on it carries straight to the cloud. Yes, the install takes a little patience. Make a chai while it runs. It's worth it.</p></div>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>orders.csv</code> and <code>stores.csv</code> in your <code>data-decoded</code> folder.</p>
+      <p><code>orders.csv</code> and <code>stores.csv</code> in your working folder: <code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS and Linux.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Steps: install DuckDB and open it in your folder</h3>
+      <h3>Steps: install SQL Server, then connect from VS Code</h3>
       <div class="block def"><div class="bh">What is a terminal?</div><p>Don't panic, it's friendlier than it looks. A <strong>terminal</strong> is simply a window where you type commands instead of clicking. On Windows it is called <strong>PowerShell</strong> (inside the <em>Terminal</em> app); on macOS it is the <strong>Terminal</strong> app. You type a command, press <kbd>Enter</kbd>, and it prints a reply.</p></div>
+
+      <h4>3a · Install the database server</h4>
       <div class="routes">
-        <div role="tablist" aria-label="Install DuckDB">
+        <div role="tablist" aria-label="Install SQL Server">
           <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button>
         </div>
         <div role="tabpanel">
           <ol>
-            <li>Press <kbd>Windows</kbd>, type <code>Terminal</code> and press <kbd>Enter</kbd>. A window opens with a line ending in <code>&gt;</code>, for example <code>PS C:\Users\you&gt;</code>. (On older Windows 10, search for <code>PowerShell</code> instead.)</li>
-            <li>Type the install command below and press <kbd>Enter</kbd>. If asked to accept the source agreements, type <code>Y</code> and press <kbd>Enter</kbd>. If Windows asks “Do you want to allow this app to make changes?”, click <strong>Yes</strong>.</li>
-            <li>When it says <em>Successfully installed</em>, <strong>close the terminal window and open a new one</strong>. I know it feels silly, but the new window is what lets Windows find the program. Skipping this is the number one reason people tell me "it didn't install".</li>
-            <li>Check the install, then move into your folder and start DuckDB with the commands below.</li>
+            <li>Open the official <a href="https://www.microsoft.com/sql-server/sql-server-downloads" rel="noopener">SQL Server downloads page</a>. Find the free <strong>Developer</strong> edition and click its download button. (Newer installers may call it <em>Standard Developer</em> or <em>Enterprise Developer</em>: either is fine. Do <strong>not</strong> pick an evaluation edition, which expires.)</li>
+            <li>Run the small file you downloaded. If Windows asks “Do you want to allow this app to make changes?”, click <strong>Yes</strong>.</li>
+            <li>Choose the installation type <strong>Basic</strong>. Accept the licence terms, keep the suggested install location, and click <strong>Install</strong>.</li>
+            <li>Now wait. It downloads and installs for about 10 to 20 minutes. Perfect chai time.</li>
+            <li>When it finishes you see a summary with <strong>Instance name: MSSQLSERVER</strong>. That means the default instance, which you reach simply as <code>localhost</code>. Click <strong>Close</strong>. (You don't need SSMS for this handbook; it's optional.)</li>
+            <li>SQL Server now starts automatically every time Windows starts. Nothing else to do.</li>
           </ol>
-          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c"># 1. install (needs internet; takes under a minute)</span>
-<span class="p">PS&gt; </span>winget install DuckDB.cli
-<span class="c"># 2. close this window, open a new Terminal, then check it works</span>
-<span class="p">PS&gt; </span>duckdb --version
-<span class="c"># 3. go to your working folder</span>
-<span class="p">PS&gt; </span>cd "$HOME\Documents\data-decoded"
-<span class="c"># 4. start DuckDB</span>
-<span class="p">PS&gt; </span>duckdb</pre></div>
-          <p class="muted">Folder somewhere else? In File Explorer, hold <kbd>Shift</kbd>, right-click the folder › <strong>Copy as path</strong>, then type <code>cd </code> (with a space) and paste with <kbd>Ctrl</kbd> + <kbd>V</kbd>.</p>
         </div>
         <div role="tabpanel" hidden>
+          <p>SQL Server doesn't install directly on macOS, so we run Microsoft's official Linux version inside <strong>Docker</strong>, a free tool that runs small self-contained “containers”. Sounds fancy; it's three steps.</p>
           <ol>
-            <li>Open <strong>Terminal</strong>: press <kbd>Cmd</kbd> + <kbd>Space</kbd>, type <code>Terminal</code>, press <kbd>Enter</kbd>.</li>
-            <li>DuckDB installs with <a href="https://brew.sh" rel="noopener">Homebrew</a>, a free package manager. If <code>brew --version</code> prints “command not found”, install Homebrew first by following the one-line instruction on brew.sh, then come back.</li>
-            <li>Run the commands below.</li>
+            <li>Install <a href="https://www.docker.com/products/docker-desktop/" rel="noopener">Docker Desktop</a> (free for personal and learning use) and open it once, so the whale icon appears in the menu bar.</li>
+            <li><strong>Apple silicon Mac (M1, M2, M3, M4…)?</strong> In Docker Desktop open <strong>Settings › General</strong> and turn on <strong>Use Rosetta for x86_64/amd64 emulation on Apple Silicon</strong>, then <strong>Apply &amp; restart</strong>. (At the time of writing, the SQL Server image needs this on Apple silicon. Intel Macs can skip it.)</li>
+            <li>Open <strong>Terminal</strong> and run the commands below. The first line makes the working folder (skip it if you already have <code>~/kettle</code>); the second downloads SQL Server and starts it, sharing <code>~/kettle</code> with it as <code>/kettle</code>.</li>
           </ol>
           <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c"># 1. install</span>
-<span class="p">$ </span>brew install duckdb
-<span class="c"># 2. check it works</span>
-<span class="p">$ </span>duckdb --version
-<span class="c"># 3. go to your working folder</span>
-<span class="p">$ </span>cd ~/Documents/data-decoded
-<span class="c"># 4. start DuckDB</span>
-<span class="p">$ </span>duckdb</pre></div>
-          <p class="muted">Folder somewhere else? Type <code>cd </code> (with a space), then drag the folder from Finder into the Terminal window and press <kbd>Enter</kbd>.</p>
+<pre><span class="c"># 1. the working folder (Lab 01 "Before you start" may already have made it)</span>
+<span class="p">$ </span>mkdir -p ~/kettle
+<span class="c"># 2. download and start SQL Server in a container called kettle-sql</span>
+<span class="p">$ </span>docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Kettle#Chai2026" -p 1433:1433 --name kettle-sql -v ~/kettle:/kettle -d mcr.microsoft.com/mssql/server:2022-latest
+<span class="c"># 3. wait about 30 seconds, then check it is ready</span>
+<span class="p">$ </span>docker logs kettle-sql | grep "ready for client connections"</pre></div>
+          <p>When step 3 prints a line ending in <em>SQL Server is now ready for client connections</em>, you're done. If it prints nothing, wait another 30 seconds and run it again.</p>
+          <div class="block trap"><div class="bh">About that password</div><p><code>Kettle#Chai2026</code> is a practice password for a container on your own laptop, nothing more. Never reuse it for anything real, and never put a real password in a lab, a screenshot or a GitHub repo.</p></div>
+          <p class="muted">After a restart, start the container again with <code>docker start kettle-sql</code> (or press ▶ next to it in Docker Desktop).</p>
         </div>
         <div role="tabpanel" hidden>
-          <p>Follow the command-line instructions for your distribution on the official page, <a href="https://duckdb.org/docs/installation/" rel="noopener">duckdb.org/docs/installation</a> (choose <em>Command line</em> and your platform). Then:</p>
-          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">bash · Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">$ </span>duckdb --version
-<span class="p">$ </span>cd ~/Documents/data-decoded
-<span class="p">$ </span>duckdb</pre></div>
+          <p>Use the same container as macOS: install Docker Engine for your distribution, then run the commands from the macOS tab (<code>mkdir -p ~/kettle</code>, the <code>docker run …</code> line and the <code>docker logs</code> check). You may need <code>sudo</code> in front of <code>docker</code> unless your user is in the <code>docker</code> group. Microsoft also publishes native packages for some distributions on the official installation pages, but the container keeps every lab path identical, so I recommend it.</p>
         </div>
       </div>
-      <div class="output"><div class="out-bar">What you should see</div>
-<pre>v1.x.x (a version number and a code; yours may be newer)
 
-DuckDB v1.x.x …
-Enter ".help" for usage hints.
-Connected to a transient in-memory database.
-Use ".open FILENAME" to reopen on a persistent database.
-D </pre></div>
-      <p>The <code>D</code> at the start of the line is DuckDB's prompt: it is waiting for SQL. Everything in step 4 is typed after that <code>D</code>. Each SQL statement ends with a semicolon <code>;</code> and runs when you press <kbd>Enter</kbd>. If you see that <code>D</code>, take a moment: you've just installed a database. Well done!</p>
+      <h4>3b · Install VS Code and the SQL Server extension</h4>
+      <ol>
+        <li>Install <a href="https://code.visualstudio.com/" rel="noopener">Visual Studio Code</a> if you don't have it yet, and open it.</li>
+        <li>Open the <strong>Extensions</strong> view: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> on Windows, <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> on macOS.</li>
+        <li>Search for <code>mssql</code>. Install <strong>SQL Server (mssql)</strong>, published by <strong>Microsoft</strong> (check the publisher name, there are look-alikes).</li>
+        <li>A new database icon appears in the bar on the far left: that's the <strong>SQL Server</strong> view.</li>
+      </ol>
+
+      <h4>3c · Connect to your server</h4>
+      <p>In the SQL Server view click <strong>Add Connection</strong> (the <strong>+</strong> button). Fill in the form like this, then click <strong>Connect</strong>. Field names move around a little between extension versions; the values are what matter.</p>
+      <div class="routes">
+        <div role="tablist" aria-label="Connection details">
+          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (container)</button>
+        </div>
+        <div role="tabpanel">
+          <div class="table-wrap"><table>
+            <thead><tr><th>Field</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td>Server name</td><td><code>localhost</code></td></tr>
+              <tr><td>Authentication type</td><td><strong>Windows Authentication</strong> (some versions say <em>Integrated</em>)</td></tr>
+              <tr><td>Trust server certificate</td><td><strong>Ticked</strong> (your local server uses a self-signed certificate)</td></tr>
+              <tr><td>Database</td><td>leave empty (default)</td></tr>
+              <tr><td>Profile name</td><td><code>Kettle local</code></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div role="tabpanel" hidden>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Field</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td>Server name</td><td><code>localhost,1433</code> (a comma, not a colon)</td></tr>
+              <tr><td>Authentication type</td><td><strong>SQL Login</strong></td></tr>
+              <tr><td>User name / Password</td><td><code>sa</code> / <code>Kettle#Chai2026</code></td></tr>
+              <tr><td>Trust server certificate</td><td><strong>Ticked</strong></td></tr>
+              <tr><td>Database</td><td>leave empty (default)</td></tr>
+              <tr><td>Profile name</td><td><code>Kettle local</code></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+      <ol>
+        <li>Your connection <strong>Kettle local</strong> appears in the SQL Server view with a green dot. Right-click it and choose <strong>New Query</strong>. An empty editor tab opens, already connected.</li>
+        <li>Type <code>SELECT @@VERSION;</code> and run it: click the <strong>▷ Run</strong> (Execute) button at the top right of the editor, or press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> (<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> on macOS).</li>
+      </ol>
+      <div class="output"><div class="out-bar">What you should see (one cell in the Results grid; your numbers will differ)</div>
+<pre>Microsoft SQL Server 2022 (RTM-CUxx) (KBxxxxxxx) - 16.0.xxxx.x (X64)
+  … Developer Edition (64-bit) on Windows 11 …        &lt;- Windows
+  … Developer Edition (64-bit) on Linux (Ubuntu …)     &lt;- the container</pre></div>
+      <p>The words that matter are <strong>Developer Edition</strong>. If you installed a newer version you will see 2025 and a different build number: perfect too. If you see that line, take a moment: you've just installed and connected to a real database server. Well done!</p>
+
+      <h4>3d · Optional: the same check from the command line</h4>
+      <p>Later projects use <strong>sqlcmd</strong>, Microsoft's command-line tool, to run whole <code>.sql</code> files. Install it now if you like; it takes a minute.</p>
+      <div class="routes">
+        <div role="tablist" aria-label="Install sqlcmd">
+          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button>
+        </div>
+        <div role="tabpanel">
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">PS&gt; </span>winget install sqlcmd
+<span class="c"># close this window, open a new Terminal, then:</span>
+<span class="p">PS&gt; </span>sqlcmd -S localhost -E -C -Q "SELECT @@VERSION"</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">$ </span>brew install sqlcmd
+<span class="p">$ </span>sqlcmd -S localhost,1433 -U sa -P "Kettle#Chai2026" -C -Q "SELECT @@VERSION"</pre></div>
+          <p class="muted">No Homebrew? Install it first from <a href="https://brew.sh" rel="noopener">brew.sh</a>, or skip this optional step.</p>
+        </div>
+      </div>
+      <p class="muted"><code>-E</code> means “log in as me (Windows)”, <code>-U</code> and <code>-P</code> give a SQL login, <code>-C</code> trusts the local self-signed certificate and <code>-Q</code> runs one query and exits.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
-      <h3>Commands: your first questions</h3>
-      <p>Right, let's ask some questions. Type (or copy and paste) each query, press <kbd>Enter</kbd>, and compare with the output. I recommend typing at least the first one yourself: your fingers learn SQL faster than your eyes do. In a SQL query, the file name in single quotes <code>'orders.csv'</code> is treated as a table.</p>
+      <h3>Commands: load the files, then ask your first questions</h3>
+      <p>Right, let's ask some questions. Type (or copy and paste) each box into your query editor and run it. I recommend typing at least one yourself: your fingers learn SQL faster than your eyes do. Two things to know about the editor: if you <strong>select</strong> some lines and press Run, only those lines run; with nothing selected, the whole editor runs.</p>
 
-      <h4>4a · Look at the first five rows</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>SELECT * FROM 'orders.csv' LIMIT 5;</pre></div>
-      <p><code>SELECT *</code> means “all columns”; <code>LIMIT 5</code> means “only the first five rows”. If your window is narrow, DuckDB hides middle columns and shows <code>…</code>. Nothing is broken: widen the window or just ignore it.</p>
+      <h4>4a · Create a database and load the two files</h4>
+      <p>A database server can hold many databases. We'll make one called <code>KettleLab</code> for Labs 01 and 02, with a <strong>schema</strong> (a named folder inside the database) called <code>stg</code>, short for <em>staging</em>. Here's my golden rule for files you didn't create: <strong>load everything as text first, trust nothing, then check</strong>. So every column in the staging tables is <code>NVARCHAR</code> (text). Only the file path differs between Windows and the container, so pick your tab.</p>
+      <div class="routes">
+        <div role="tablist" aria-label="Load the files">
+          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (container)</button>
+        </div>
+        <div role="tabpanel">
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- 1. a database of our own, and a staging schema inside it</span>
+CREATE DATABASE KettleLab;
+GO
+USE KettleLab;
+GO
+CREATE SCHEMA stg;
+GO
+<span class="c">-- 2. two all-text staging tables, one column per CSV column, same order</span>
+CREATE TABLE stg.orders (
+    order_id NVARCHAR(50), order_ts NVARCHAR(50), store_id NVARCHAR(50),
+    channel NVARCHAR(50), item_id NVARCHAR(50), quantity NVARCHAR(50),
+    unit_price_inr NVARCHAR(50), payment_method NVARCHAR(50), customer_id NVARCHAR(50));
+CREATE TABLE stg.stores (
+    store_id NVARCHAR(50), store_name NVARCHAR(100), city NVARCHAR(50),
+    opened_on NVARCHAR(50), seats NVARCHAR(50), has_drive_thru NVARCHAR(50));
+<span class="c">-- 3. load the files (FIRSTROW = 2 skips the header line)</span>
+BULK INSERT stg.orders FROM 'C:\kettle\orders.csv'
+  WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');
+BULK INSERT stg.stores FROM 'C:\kettle\stores.csv'
+  WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · container</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- 1. a database of our own, and a staging schema inside it</span>
+CREATE DATABASE KettleLab;
+GO
+USE KettleLab;
+GO
+CREATE SCHEMA stg;
+GO
+<span class="c">-- 2. two all-text staging tables, one column per CSV column, same order</span>
+CREATE TABLE stg.orders (
+    order_id NVARCHAR(50), order_ts NVARCHAR(50), store_id NVARCHAR(50),
+    channel NVARCHAR(50), item_id NVARCHAR(50), quantity NVARCHAR(50),
+    unit_price_inr NVARCHAR(50), payment_method NVARCHAR(50), customer_id NVARCHAR(50));
+CREATE TABLE stg.stores (
+    store_id NVARCHAR(50), store_name NVARCHAR(100), city NVARCHAR(50),
+    opened_on NVARCHAR(50), seats NVARCHAR(50), has_drive_thru NVARCHAR(50));
+<span class="c">-- 3. load the files: ~/kettle on your Mac is /kettle inside the container</span>
+BULK INSERT stg.orders FROM '/kettle/orders.csv'
+  WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a');
+BULK INSERT stg.stores FROM '/kettle/stores.csv'
+  WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a');</pre></div>
+          <p class="muted">No <code>CODEPAGE</code> here: SQL Server on Linux doesn't accept that option. Our small files are plain ASCII, so nothing is lost.</p>
+        </div>
+      </div>
+      <div class="output"><div class="out-bar">What you should see (Messages tab)</div>
+<pre>Commands completed successfully.
+(31 rows affected)
+(12 rows affected)</pre></div>
+      <p><code>GO</code> is not SQL: it tells the editor “send everything above as one batch, then carry on”. Some statements, like <code>CREATE SCHEMA</code>, insist on being first in their batch. <code>0x0a</code> is the line-break character our files use. And notice: 31 rows, not 30. Hold that thought.</p>
+      <div class="block tip"><div class="bh">Which database am I in?</div><p>Every query editor tab remembers its own database. The <code>USE KettleLab;</code> line switched this tab. If you open a <em>new</em> query tab later, run <code>USE KettleLab;</code> first (or pick <strong>KettleLab</strong> in the database selector the extension shows for that editor), otherwise SQL Server looks in <code>master</code> and says it can't find <code>stg.orders</code>.</p></div>
 
-      <h4>4b · What types did DuckDB detect?</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>DESCRIBE SELECT * FROM 'orders.csv';</pre></div>
-      <div class="output"><div class="out-bar">Expected output (columns shown: name and type)</div>
-<pre>┌────────────────┬─────────────┬─────────┬───┐
-│  column_name   │ column_type │  null   │ … │
-├────────────────┼─────────────┼─────────┼───┤
-│ order_id       │ BIGINT      │ YES     │ … │
-│ order_ts       │ VARCHAR     │ YES     │ … │
-│ store_id       │ VARCHAR     │ YES     │ … │
-│ channel        │ VARCHAR     │ YES     │ … │
-│ item_id        │ VARCHAR     │ YES     │ … │
-│ quantity       │ BIGINT      │ YES     │ … │
-│ unit_price_inr │ BIGINT      │ YES     │ … │
-│ payment_method │ VARCHAR     │ YES     │ … │
-│ customer_id    │ VARCHAR     │ YES     │ … │
-└────────────────┴─────────────┴─────────┴───┘</pre></div>
-      <p><code>BIGINT</code> is a whole number, <code>VARCHAR</code> is text. Look at <code>order_ts</code>: it is <strong>VARCHAR (text), not a timestamp</strong>. One row (10020) is written <code>02/11/2026 09:55</code>, so DuckDB could not treat the whole column as dates. Read that again, because it's a big lesson: one inconsistent value changed the type of the entire column.</p>
+      <h4>4b · Look at the first five rows</h4>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT TOP (5) * FROM stg.orders ORDER BY order_id;</pre></div>
+      <p><code>SELECT *</code> means “all columns”; <code>TOP (5)</code> means “only the first five rows”; <code>ORDER BY order_id</code> decides <em>which</em> five. (Without ORDER BY, a database is allowed to return rows in any order it likes. Surprising, but true.)</p>
 
-      <h4>4c · Count rows and unique ids</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>SELECT count(*) AS row_count,
-         count(DISTINCT order_id) AS unique_ids
-  FROM 'orders.csv';</pre></div>
+      <h4>4c · Which values refuse to become proper types?</h4>
+      <p>A real table needs one data type per column: whole numbers, dates, text. Our staging columns are all text on purpose. So let's ask SQL Server which <code>order_ts</code> values would <em>fail</em> to become a date and time. <code>TRY_CONVERT</code> tries the conversion and gives back <code>NULL</code> instead of an error when it can't. Style <code>120</code> means the format <code>yyyy-mm-dd hh:mi:ss</code>.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT order_id, order_ts,
+       TRY_CONVERT(datetime2(0), order_ts, 120) AS as_datetime
+FROM stg.orders
+WHERE TRY_CONVERT(datetime2(0), order_ts, 120) IS NULL;</pre></div>
       <div class="output"><div class="out-bar">Expected output</div>
-<pre>┌───────────┬────────────┐
-│ row_count │ unique_ids │
-│   int64   │   int64    │
-├───────────┼────────────┤
-│        31 │         30 │
-└───────────┴────────────┘</pre></div>
+<pre>order_id  order_ts           as_datetime
+--------  -----------------  -----------
+10020     02/11/2026 09:55   NULL</pre></div>
+      <p>Thirty values convert happily; one doesn't. Read that again, because it's a big lesson: <strong>one inconsistent value is enough to stop a whole column becoming a proper date column</strong>. If we had loaded straight into a <code>datetime2</code> column, the load would have failed or that row would be lost. That's exactly why we stage as text first.</p>
+
+      <h4>4d · Count rows and unique ids</h4>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT COUNT(*) AS row_count,
+       COUNT(DISTINCT order_id) AS unique_ids
+FROM stg.orders;</pre></div>
+      <div class="output"><div class="out-bar">Expected output</div>
+<pre>row_count  unique_ids
+---------  ----------
+31         30</pre></div>
       <p>31 rows but only 30 different ids. Something's fishy: one id is repeated. <code>AS</code> gives a result column a readable name.</p>
 
-      <h4>4d · Find each problem with one query</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · run one at a time</span><span class="pb-actions"><button class="copy-btn" type="button">Copy all</button></span></div>
+      <h4>4e · Find each problem with one query</h4>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · select one query at a time, then Run</span><span class="pb-actions"><button class="copy-btn" type="button">Copy all</button></span></div>
 <pre><span class="c">-- uniqueness: ids that appear more than once</span>
-<span class="p">D </span>SELECT order_id, count(*) AS copies FROM 'orders.csv' GROUP BY order_id HAVING count(*) &gt; 1;
+SELECT order_id, COUNT(*) AS copies FROM stg.orders GROUP BY order_id HAVING COUNT(*) &gt; 1;
 
 <span class="c">-- validity: quantities that cannot be true</span>
-<span class="p">D </span>SELECT order_id, quantity FROM 'orders.csv' WHERE quantity &lt;= 0;
+SELECT order_id, quantity FROM stg.orders WHERE TRY_CAST(quantity AS int) &lt;= 0;
 
-<span class="c">-- completeness: missing prices</span>
-<span class="p">D </span>SELECT order_id, unit_price_inr FROM 'orders.csv' WHERE unit_price_inr IS NULL;
+<span class="c">-- completeness: missing prices (an empty CSV field loads as NULL)</span>
+SELECT order_id, unit_price_inr FROM stg.orders WHERE unit_price_inr IS NULL;
 
 <span class="c">-- accuracy: store ids that are not in the store list</span>
-<span class="p">D </span>SELECT order_id, store_id FROM 'orders.csv' WHERE store_id NOT IN (SELECT store_id FROM 'stores.csv');
+SELECT order_id, store_id FROM stg.orders WHERE store_id NOT IN (SELECT store_id FROM stg.stores);
 
-<span class="c">-- consistency: how is each payment method written?</span>
-<span class="p">D </span>SELECT payment_method, count(*) AS orders FROM 'orders.csv' GROUP BY payment_method ORDER BY payment_method;
+<span class="c">-- consistency: how is each payment method written? (look closely at the result!)</span>
+SELECT payment_method, COUNT(*) AS orders FROM stg.orders GROUP BY payment_method ORDER BY orders DESC;
+
+<span class="c">-- consistency, take two: compare upper and lower case exactly</span>
+SELECT payment_method COLLATE Latin1_General_CS_AS AS payment_method, COUNT(*) AS orders
+FROM stg.orders
+GROUP BY payment_method COLLATE Latin1_General_CS_AS
+ORDER BY orders DESC;
 
 <span class="c">-- consistency: dates not written as 2026-…</span>
-<span class="p">D </span>SELECT order_id, order_ts FROM 'orders.csv' WHERE order_ts NOT LIKE '2026-%';</pre></div>
-      <p class="muted">Lines starting with <code>--</code> are comments: notes for humans that DuckDB ignores. Pasting them is fine.</p>
-      <p>When you have finished, leave DuckDB by typing <code>.quit</code> and pressing <kbd>Enter</kbd> (no semicolon: commands starting with a dot are DuckDB's own instructions, not SQL). You are back at <code>PS&gt;</code> or <code>$</code>.</p>
+SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre></div>
+      <p class="muted">Lines starting with <code>--</code> are comments: notes for humans that SQL Server ignores. Pasting them is fine. If you run the whole box at once, the extension shows one result grid per query, stacked; scroll down through them.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Compare with the expected result</h3>
-      <details class="reveal expected"><summary>Expected output for 4a and 4d</summary><div class="rv">
-        <p class="muted">Borders, column widths and the small type labels under the headings may look slightly different on your machine, depending on your DuckDB version and window width. Compare the values.</p>
-        <p><strong>4a</strong> · first five rows:</p>
-        <div class="output"><div class="out-bar">SELECT * … LIMIT 5</div>
-<pre>┌──────────┬─────────────────────┬──────────┬──────────┬─────────┬──────────┬────────────────┬────────────────┬─────────────┐
-│ order_id │      order_ts       │ store_id │ channel  │ item_id │ quantity │ unit_price_inr │ payment_method │ customer_id │
-├──────────┼─────────────────────┼──────────┼──────────┼─────────┼──────────┼────────────────┼────────────────┼─────────────┤
-│    10001 │ 2026-11-02 08:05:12 │ S01      │ till     │ M01     │        2 │             60 │ UPI            │ C1042       │
-│    10002 │ 2026-11-02 08:07:40 │ S01      │ till     │ M07     │        3 │             50 │ cash           │ NULL        │
-│    10003 │ 2026-11-02 08:15:03 │ S03      │ app      │ M05     │        1 │             80 │ card           │ C2210       │
-│    10004 │ 2026-11-02 08:21:55 │ S06      │ till     │ M02     │        2 │             70 │ UPI            │ C3307       │
-│    10005 │ 2026-11-02 08:22:10 │ S09      │ delivery │ M06     │        2 │            140 │ card           │ C4120       │
-└──────────┴─────────────────────┴──────────┴──────────┴─────────┴──────────┴────────────────┴────────────────┴─────────────┘</pre></div>
-        <p>An empty cell in the CSV is shown as <code>NULL</code>: the database word for “no value”. (Some versions show it as a blank.)</p>
-        <p><strong>4d</strong> · the six problems:</p>
+      <details class="reveal expected"><summary>Expected output for 4b and 4e</summary><div class="rv">
+        <p class="muted">VS Code shows results in a grid, and column widths will differ from mine. Compare the values, not the layout.</p>
+        <p><strong>4b</strong> · first five rows:</p>
+        <div class="output"><div class="out-bar">SELECT TOP (5) * … ORDER BY order_id</div>
+<pre>order_id  order_ts             store_id  channel   item_id  quantity  unit_price_inr  payment_method  customer_id
+--------  -------------------  --------  --------  -------  --------  --------------  --------------  -----------
+10001     2026-11-02 08:05:12  S01       till      M01      2         60              UPI             C1042
+10002     2026-11-02 08:07:40  S01       till      M07      3         50              cash            NULL
+10003     2026-11-02 08:15:03  S03       app       M05      1         80              card            C2210
+10004     2026-11-02 08:21:55  S06       till      M02      2         70              UPI             C3307
+10005     2026-11-02 08:22:10  S09       delivery  M06      2         140             card            C4120</pre></div>
+        <p>An empty cell in the CSV is shown as <code>NULL</code>: the database word for “no value”.</p>
+        <p><strong>4e</strong> · the six problems:</p>
         <div class="table-wrap"><table>
           <thead><tr><th>Query</th><th>Rows returned</th><th>Dimension</th></tr></thead>
           <tbody>
@@ -611,23 +727,28 @@ D </pre></div>
             <tr><td><code>quantity &lt;= 0</code></td><td><code>10018 | -2</code></td><td>Validity</td></tr>
             <tr><td><code>unit_price_inr IS NULL</code></td><td><code>10022 | NULL</code></td><td>Completeness</td></tr>
             <tr><td>Store not in list</td><td><code>10023 | S13</code></td><td>Accuracy / integrity</td></tr>
-            <tr><td>Payment methods</td><td><code>UPI | 15</code>, <code>Upi | 1</code>, <code>card | 9</code>, <code>cash | 6</code></td><td>Consistency</td></tr>
+            <tr><td>Payment methods (first query)</td><td><code>UPI | 16</code>, <code>card | 9</code>, <code>cash | 6</code></td><td>Looks fine… but isn't</td></tr>
+            <tr><td>Payment methods (exact case)</td><td><code>UPI | 15</code>, <code>card | 9</code>, <code>cash | 6</code>, <code>Upi | 1</code></td><td>Consistency</td></tr>
             <tr><td>Odd dates</td><td><code>10020 | 02/11/2026 09:55</code></td><td>Consistency (format)</td></tr>
           </tbody>
         </table></div>
-        <p>Notice the payment list: <code>UPI</code> and <code>Upi</code> are counted as two different groups, and capitals sort before lower case. 15 + 1 + 9 + 6 = 31, every row.</p>
-        <div class="block plain"><div class="bh">What you just did</div><p>Stop and enjoy this for a second. In Exercise 1.2 you found these problems by eye in 31 rows. The same six queries would find them in 31 million rows, in seconds. That, in one line, is why we learn SQL.</p></div>
+        <p>Did the first payment query fool you? It fooled me the first time too. SQL Server's default <strong>collation</strong> (its rules for comparing text) is <em>case-insensitive</em>, so <code>UPI</code> and <code>Upi</code> count as the same value and land in one group of 16. Handy for searching, dangerous for data quality checks. Adding <code>COLLATE Latin1_General_CS_AS</code> (CS = case-sensitive) splits them, and the odd one out appears. 15 + 9 + 6 + 1 = 31, every row.</p>
+        <div class="block plain"><div class="bh">What you just did</div><p>Stop and enjoy this for a second. In Exercise 1.2 you found these problems by eye in 31 rows. The same queries would find them in 31 million rows, in seconds. That, in one line, is why we learn SQL.</p></div>
       </div></details>
     </div></div>
 
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong><code>winget</code> is not recognised.</strong> Update <em>App Installer</em> from the Microsoft Store, or download the Windows CLI zip from <a href="https://duckdb.org/docs/installation/" rel="noopener">duckdb.org/docs/installation</a>, unzip <code>duckdb.exe</code> into your <code>data-decoded</code> folder and run it as <code>.\duckdb</code>.</li>
-        <li><strong><code>duckdb</code> is not recognised right after installing.</strong> Told you this one is common! Close every terminal window and open a new one. If it still fails, restart the computer.</li>
-        <li><strong>“No files found that match the pattern orders.csv”.</strong> DuckDB is not running in the right folder. Type <code>.quit</code>, run <code>cd</code> to your folder again, check with <code>ls</code> that you can see <code>orders.csv</code>, then start <code>duckdb</code>.</li>
-        <li><strong>The prompt changed to <code>‣</code> or <code>·</code> and nothing happens.</strong> You pressed <kbd>Enter</kbd> before the semicolon. Type <code>;</code> and press <kbd>Enter</kbd>.</li>
-        <li><strong>“Parser Error”.</strong> Nine times out of ten it's the quotes. Check them: file names use single quotes <code>'orders.csv'</code>, and word processors sometimes change them to curly quotes. Copy from this page instead.</li>
+        <li><strong>The Windows installer fails or hangs.</strong> Restart the computer and run it again; it resumes. Make sure you have at least 6 GB of free disk space. On a work laptop, your IT team may block installs: ask them, or use the container route with Docker Desktop.</li>
+        <li><strong>VS Code says it can't connect / “A network-related or instance-specific error”.</strong> The server isn't running. Windows: press <kbd>Windows</kbd>, type <code>Services</code>, find <strong>SQL Server (MSSQLSERVER)</strong> and click <strong>Start</strong>. Container: run <code>docker start kettle-sql</code>, wait 30 seconds, try again.</li>
+        <li><strong>“The certificate chain was issued by an authority that is not trusted”.</strong> Edit the connection and tick <strong>Trust server certificate</strong> (or click <em>Enable Trust Server Certificate</em> when the extension offers it). With sqlcmd, add <code>-C</code>.</li>
+        <li><strong>“Login failed for user 'sa'” (container).</strong> Either the container is still starting (check <code>docker logs kettle-sql</code> for “ready for client connections”) or the password didn't meet SQL Server's policy and the server never started. The logs will say so. Remove the container with <code>docker rm -f kettle-sql</code> and run the <code>docker run</code> line again exactly as written.</li>
+        <li><strong>“Cannot bulk load because the file … could not be opened. Operating system error code 3 / 2”.</strong> The file isn't where the path says. Windows: check that <code>C:\kettle\orders.csv</code> exists (and that Windows didn't save it as <code>orders.csv.txt</code>). Container: the file must be inside <code>~/kettle</code> on your Mac, and the path in SQL must start with <code>/kettle/</code>.</li>
+        <li><strong>“… Operating system error code 5 (Access is denied.)” (Windows).</strong> The SQL Server service isn't allowed to read the folder. Open PowerShell <em>as administrator</em> and run <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R</code>, then try again.</li>
+        <li><strong>“Invalid object name 'stg.orders'”.</strong> This tab is pointing at another database, usually <code>master</code>. Run <code>USE KettleLab;</code> and try again.</li>
+        <li><strong>“There is already an object named 'orders'” or “Database 'KettleLab' already exists”.</strong> You ran 4a twice. That's fine: the first run worked. To start completely fresh, run <code>USE master; DROP DATABASE KettleLab;</code> and then 4a again.</li>
+        <li><strong>The last column looks odd, or a value has an invisible extra character.</strong> The file was opened and re-saved by a spreadsheet, which changed the line endings. Download a fresh copy of the file (don't edit it), or replace <code>'0x0a'</code> with <code>'\n'</code> in the BULK INSERT.</li>
       </ul>
     </div></div>
   </div>
@@ -636,128 +757,193 @@ D </pre></div>
 <!-- ===================== 1.5 ===================== -->
 <section class="ex" id="ex-1-5">
   <div class="ex-head">
-    <span class="ex-num">Exercise 1.5 · DuckDB</span>
+    <span class="ex-num">Exercise 1.5 · SQL Server</span>
     <h2>Same data, different formats</h2>
-    <p class="muted">Save the orders as Parquet and JSON, compare the files, then query JSON and JSON Lines directly. Same data, three outfits.</p>
-    <div class="hero-meta"><span class="chip">orders.csv · app-events.json · fridge-readings.jsonl</span><span class="chip">20 minutes</span><span class="chip">Chapter 01.6</span></div>
+    <p class="muted">Turn rows into JSON, save one result as CSV, JSON and Excel and compare the files, then query JSON and JSON Lines with SQL. Same data, several outfits.</p>
+    <div class="hero-meta"><span class="chip">orders.csv · app-events.json · fridge-readings.jsonl</span><span class="chip">25 minutes</span><span class="chip">Chapter 01.6</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="DuckDB converts orders.csv into orders.parquet and orders.json. Then it reads app-events.json and fridge-readings.jsonl directly with SQL.">
+      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="SQL Server turns the orders table into JSON text and saves the same result as CSV, JSON and Excel files. Then it reads app-events.json and fridge-readings.jsonl with SQL.">
         <defs><marker id="l15a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
-        <g transform="translate(20,40)"><path class="ill-paper" d="M0 0h44l12 12v54H0z"/><text x="28" y="86" text-anchor="middle" class="t-mono" font-size="10.5">orders.csv</text></g>
-        <path class="ln" d="M84 74 H126" marker-end="url(#l15a)"/>
-        <rect class="b-accent" x="132" y="50" width="96" height="48" rx="10"/><text x="180" y="79" text-anchor="middle" class="t-head" font-size="14">DuckDB</text>
-        <path class="ln" d="M228 66 L278 40" marker-end="url(#l15a)"/><path class="ln" d="M228 84 L278 110" marker-end="url(#l15a)"/>
-        <g transform="translate(284,10)"><path class="b-teal" d="M0 0h44l12 12v46H0z"/><text x="28" y="74" text-anchor="middle" class="t-mono" font-size="10.5">.parquet</text></g>
-        <g transform="translate(284,84)"><path class="b-amber" d="M0 0h44l12 12v40H0z"/><text x="28" y="66" text-anchor="middle" class="t-mono" font-size="10.5">.json</text></g>
+        <g transform="translate(14,40)"><path class="ill-paper" d="M0 0h44l12 12v54H0z"/><text x="28" y="86" text-anchor="middle" class="t-mono" font-size="10">stg.orders</text></g>
+        <path class="ln" d="M78 74 H112" marker-end="url(#l15a)"/>
+        <rect class="b-accent" x="118" y="50" width="104" height="48" rx="10"/><text x="170" y="79" text-anchor="middle" class="t-head" font-size="13">SQL Server</text>
+        <path class="ln" d="M222 62 L262 30" marker-end="url(#l15a)"/><path class="ln" d="M222 74 H262" marker-end="url(#l15a)"/><path class="ln" d="M222 86 L262 118" marker-end="url(#l15a)"/>
+        <g transform="translate(268,8)"><path class="b-surface" d="M0 0h40l10 10v34H0z"/><text x="25" y="58" text-anchor="middle" class="t-mono" font-size="9.5">.csv</text></g>
+        <g transform="translate(268,58)"><path class="b-amber" d="M0 0h40l10 10v30H0z"/><text x="25" y="52" text-anchor="middle" class="t-mono" font-size="9.5">.json</text></g>
+        <g transform="translate(268,104)"><path class="b-teal" d="M0 0h40l10 10v18H0z"/><text x="70" y="22" text-anchor="middle" class="t-mono" font-size="9.5">.xlsx</text></g>
         <path class="ln-dash" d="M380 10 V140"/>
         <g transform="translate(420,24)"><path class="b-amber" d="M0 0h44l12 12v46H0z"/><text x="28" y="74" text-anchor="middle" class="t-mono" font-size="10">app-events</text></g>
         <g transform="translate(500,24)"><path class="b-blue" d="M0 0h44l12 12v46H0z"/><text x="28" y="74" text-anchor="middle" class="t-mono" font-size="10">fridge .jsonl</text></g>
         <path class="ln" d="M590 54 H622" marker-end="url(#l15a)"/>
         <rect class="b-surface" x="628" y="30" width="86" height="50" rx="8"/><text x="671" y="52" text-anchor="middle" font-size="11">answers</text><text x="671" y="68" text-anchor="middle" font-size="11">in SQL</text>
       </svg></div>
-      <p>I could just tell you that one dataset can be saved in several formats, that columnar Parquet is binary, and that SQL can query semi-structured JSON without converting it first. But it's much more fun to see it for yourself. So let's.</p>
+      <p>I could just tell you that one dataset can be saved in several formats, that some formats are binary, and that SQL can query semi-structured JSON without you converting it by hand first. But it's much more fun to see it for yourself. So let's.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>orders.csv</code>, <code>app-events.json</code> and <code>fridge-readings.jsonl</code> in <code>data-decoded</code>. DuckDB will create <code>orders.parquet</code> and <code>orders.json</code> next to them.</p>
+      <p>The <code>KettleLab</code> database from Exercise 1.4, plus <code>app-events.json</code> and <code>fridge-readings.jsonl</code> in your working folder. You will save three new files, <code>orders-export.csv</code>, <code>orders-export.json</code> and <code>orders-export.xlsx</code>, into the same folder.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Open a terminal, <code>cd</code> to <code>data-decoded</code> and start <code>duckdb</code>, exactly as in Exercise 1.4 step 3.</li>
-        <li>Run the commands in step 4 in order.</li>
-        <li>After 4a, leave DuckDB open and look in File Explorer or Finder: two new files have appeared. Go on, try opening <code>orders.parquet</code> in Notepad or TextEdit. Have a look (it's a bit of a shock the first time), then close it <em>without saving</em>.</li>
+        <li>In VS Code, open a query tab on <strong>Kettle local</strong> and run <code>USE KettleLab;</code>.</li>
+        <li>Run the boxes in step 4 in order.</li>
+        <li>In 4b you save files from the results grid. Afterwards, open <code>orders-export.xlsx</code> in Notepad or TextEdit (not Excel!). Have a look (it's a bit of a shock the first time), then close it <em>without saving</em>.</li>
       </ol>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <h4>4a · Write the orders in two new formats</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>COPY (SELECT * FROM 'orders.csv') TO 'orders.parquet' (FORMAT parquet);
-<span class="p">D </span>COPY (SELECT * FROM 'orders.csv') TO 'orders.json' (FORMAT json);</pre></div>
-      <p><code>COPY (query) TO 'file'</code> runs the query and saves the result in the format you name. Each line runs silently and returns to <code>D</code> (some versions print the number of rows written).</p>
+      <h4>4a · Turn table rows into JSON</h4>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- straight from staging: every value is text</span>
+SELECT TOP (2) order_id, order_ts, store_id, quantity, unit_price_inr
+FROM stg.orders ORDER BY order_id
+FOR JSON PATH;
 
-      <h4>4b · Read the Parquet file back</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>SELECT * FROM 'orders.parquet' LIMIT 3;
-<span class="p">D </span>DESCRIBE SELECT * FROM 'orders.parquet';</pre></div>
+<span class="c">-- now with proper number types</span>
+SELECT TOP (2) TRY_CAST(order_id AS int) AS order_id, order_ts, store_id,
+       TRY_CAST(quantity AS int) AS quantity,
+       TRY_CAST(unit_price_inr AS int) AS unit_price_inr
+FROM stg.orders ORDER BY order_id
+FOR JSON PATH;</pre></div>
+      <p><code>FOR JSON PATH</code> turns the result into one long piece of JSON text. The grid shows it in a single cell with a strange column name like <code>JSON_F52E2B61…</code>; click the cell to open it in its own tab.</p>
+
+      <h4>4b · Save one result in three formats</h4>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT * FROM stg.orders ORDER BY order_id;</pre></div>
+      <p>Now look at the small icons beside the results grid (hover over them to see their names). Use <strong>Save as CSV</strong>, then <strong>Save as JSON</strong>, then <strong>Save as Excel</strong>, and save them into your working folder as <code>orders-export.csv</code>, <code>orders-export.json</code> and <code>orders-export.xlsx</code>.</p>
 
       <h4>4c · Compare the file sizes</h4>
-      <p>Type <code>.quit</code> to leave DuckDB, then:</p>
       <div class="routes">
         <div role="tablist" aria-label="List file sizes">
           <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux</button>
         </div>
         <div role="tabpanel">
           <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">PS&gt; </span>Get-ChildItem orders.*</pre></div>
+<pre><span class="p">PS&gt; </span>Get-ChildItem C:\kettle\orders*</pre></div>
           <p class="muted">Or in File Explorer choose <strong>View</strong> › <strong>Details</strong> and read the <em>Size</em> column.</p>
         </div>
         <div role="tabpanel" hidden>
           <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS / Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">$ </span>ls -l orders.*</pre></div>
+<pre><span class="p">$ </span>ls -l ~/kettle/orders*</pre></div>
           <p class="muted">Or in Finder choose <strong>View</strong> › <strong>as List</strong> and read the <em>Size</em> column.</p>
         </div>
       </div>
-      <p>Write down the three sizes. We'll talk about them in a moment. The <em>Length</em> (Windows) or the number before the date (macOS/Linux) is the size in bytes.</p>
+      <p>Write down the sizes of <code>orders.csv</code> and the three exports. We'll talk about them in a moment. The <em>Length</em> (Windows) or the number before the date (macOS/Linux) is the size in bytes.</p>
 
-      <h4>4d · Query JSON and JSON Lines directly</h4>
-      <p>Start <code>duckdb</code> again in the same folder, then:</p>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c">-- how many app events of each type?</span>
-<span class="p">D </span>SELECT event_type, count(*) AS events
-  FROM read_json_auto('app-events.json')
-  GROUP BY event_type
-  ORDER BY event_type;
+      <h4>4d · Query JSON and JSON Lines with SQL</h4>
+      <p>First, pull each file into a table with one big text column. Only the path differs, so pick your tab:</p>
+      <div class="routes">
+        <div role="tablist" aria-label="Load the JSON files">
+          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (container)</button>
+        </div>
+        <div role="tabpanel">
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- a whole JSON document: read the file as one big value</span>
+DROP TABLE IF EXISTS stg.app_events_raw;
+SELECT BulkColumn AS doc INTO stg.app_events_raw
+FROM OPENROWSET(BULK 'C:\kettle\app-events.json', SINGLE_CLOB) AS j;
 
-<span class="c">-- which fridge readings were above 5 °C?</span>
-<span class="p">D </span>SELECT store_id, ts, temp_c, door_open
-  FROM read_json_auto('fridge-readings.jsonl')
-  WHERE temp_c &gt; 5;</pre></div>
-      <p><code>read_json_auto</code> reads a JSON or JSON Lines file and works out the columns for you. Type <code>.quit</code> when finished.</p>
+<span class="c">-- JSON Lines: one JSON object per line, so one row per line</span>
+DROP TABLE IF EXISTS stg.fridge_raw;
+CREATE TABLE stg.fridge_raw (line NVARCHAR(MAX));
+BULK INSERT stg.fridge_raw FROM 'C:\kettle\fridge-readings.jsonl'
+  WITH (FIELDTERMINATOR = '0x0b', ROWTERMINATOR = '0x0a');</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · container</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- a whole JSON document: read the file as one big value</span>
+DROP TABLE IF EXISTS stg.app_events_raw;
+SELECT BulkColumn AS doc INTO stg.app_events_raw
+FROM OPENROWSET(BULK '/kettle/app-events.json', SINGLE_CLOB) AS j;
+
+<span class="c">-- JSON Lines: one JSON object per line, so one row per line</span>
+DROP TABLE IF EXISTS stg.fridge_raw;
+CREATE TABLE stg.fridge_raw (line NVARCHAR(MAX));
+BULK INSERT stg.fridge_raw FROM '/kettle/fridge-readings.jsonl'
+  WITH (FIELDTERMINATOR = '0x0b', ROWTERMINATOR = '0x0a');</pre></div>
+        </div>
+      </div>
+      <p class="muted"><code>FIELDTERMINATOR = '0x0b'</code> is a little trick: it's a character that never appears in the file, so each whole line lands in the single <code>line</code> column. You should see <em>(1 row affected)</em> and <em>(20 rows affected)</em>.</p>
+      <p>Now the questions. These work the same on every computer:</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- how many app events of each type? OPENJSON turns the array into rows</span>
+SELECT ev.event_type, COUNT(*) AS events
+FROM stg.app_events_raw AS r
+CROSS APPLY OPENJSON(r.doc) WITH (event_type varchar(30)) AS ev
+GROUP BY ev.event_type
+ORDER BY ev.event_type;
+
+<span class="c">-- remember flattening e-90006 on paper in Exercise 1.3? SQL can follow the paths too</span>
+SELECT ev.*
+FROM stg.app_events_raw AS r
+CROSS APPLY OPENJSON(r.doc) WITH (
+    event_id    varchar(20),
+    event_type  varchar(30),
+    customer_id varchar(10) '$.user.customer_id',
+    city        varchar(30) '$.user.city',
+    amount_inr  int         '$.payment.amount_inr') AS ev
+WHERE ev.event_id = 'e-90006';
+
+<span class="c">-- which fridge readings were above 5 °C? JSON_VALUE pulls one field out of each line</span>
+SELECT JSON_VALUE(line, '$.store_id')  AS store_id,
+       JSON_VALUE(line, '$.ts')        AS ts,
+       CAST(JSON_VALUE(line, '$.temp_c') AS decimal(4,1)) AS temp_c,
+       JSON_VALUE(line, '$.door_open') AS door_open
+FROM stg.fridge_raw
+WHERE CAST(JSON_VALUE(line, '$.temp_c') AS decimal(4,1)) &gt; 5
+ORDER BY ts;</pre></div>
+      <p><code>OPENJSON</code> turns a JSON array into rows, and its <code>WITH</code> list says which fields you want as columns, with their types. A path like <code>'$.user.city'</code> means “start at the top (<code>$</code>), go into <code>user</code>, take <code>city</code>”: exactly the dotted names you wrote by hand in Exercise 1.3. <code>JSON_VALUE</code> does the same for one value at a time.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Compare with the expected result</h3>
       <details class="reveal expected"><summary>Expected results and what they mean</summary><div class="rv">
-        <p class="muted">Borders and column widths may look slightly different on your machine.</p>
-        <p><strong>4b:</strong> the same first three orders as in 4a of the previous exercise (10001, 10002, 10003). <code>DESCRIBE</code> shows the same column types, because Parquet <em>stores</em> the schema inside the file: the next tool to read it does not have to guess.</p>
-        <p><strong>Opening the Parquet file in Notepad</strong> shows mostly unreadable symbols, with a few recognisable words such as column names and the letters <code>PAR1</code>. Don't worry, nothing is broken. That is what “binary format” means: it is written for programs, not people.</p>
-        <p><strong>4c:</strong> <code>orders.csv</code> is about 1,770 bytes (the exact figure depends on how your computer saved the line endings). <code>orders.json</code> is noticeably larger, because every row repeats every column name. <code>orders.parquet</code> will be a few kilobytes and <strong>may not be smaller than the CSV</strong>. Students always ask me about this one. It's expected, not a mistake:</p>
+        <p class="muted">Grid layout and column widths may look different on your machine. Compare the values.</p>
+        <p><strong>4a</strong> · the two JSON results (shown on two lines each here for readability):</p>
+        <div class="output"><div class="out-bar">Expected output</div>
+<pre>[{"order_id":"10001","order_ts":"2026-11-02 08:05:12","store_id":"S01","quantity":"2","unit_price_inr":"60"},
+ {"order_id":"10002","order_ts":"2026-11-02 08:07:40","store_id":"S01","quantity":"3","unit_price_inr":"50"}]
+
+[{"order_id":10001,"order_ts":"2026-11-02 08:05:12","store_id":"S01","quantity":2,"unit_price_inr":60},
+ {"order_id":10002,"order_ts":"2026-11-02 08:07:40","store_id":"S01","quantity":3,"unit_price_inr":50}]</pre></div>
+        <p>Spot the difference? In the first, numbers wear quotes (<code>"2"</code>) because our staging columns are text. In the second they don't. JSON carries a tiny bit of type information, and SQL Server writes it from your column types. Same rows, different outfit.</p>
+        <p><strong>Opening the .xlsx file in Notepad</strong> shows mostly unreadable symbols, starting with the letters <code>PK</code>. Don't worry, nothing is broken. An Excel file is really a zipped bundle of XML files, and that's what “binary format” means: it's written for programs, not people. <strong>Parquet</strong>, the format data lakes use, is binary too; you'll meet it properly in Lab 06.</p>
+        <p><strong>4c:</strong> <code>orders.csv</code> is about 1,770 bytes (the exact figure depends on how your computer saved the line endings), and <code>orders-export.csv</code> is about the same. <code>orders-export.json</code> is several times larger, because every row repeats every column name (and the extension adds spaces and line breaks to make it readable). <code>orders-export.xlsx</code> is a few kilobytes and <strong>may not be smaller than the CSV</strong>. Students always ask me about this one. It's expected, not a mistake:</p>
         <div class="grid g2">
-          <div class="card t-amber"><h4>Why Parquet is not smaller here</h4><p>A Parquet file carries a fixed amount of extra information: the schema, statistics for each column and other metadata. With only 31 rows, that overhead is larger than the savings.</p></div>
-          <div class="card t-green"><h4>Why it wins at scale</h4><p>With millions of rows, similar values stored together compress heavily, and a query that needs one column reads only that column. That is why data lakes and lakehouses store analytical data as Parquet.</p></div>
+          <div class="card t-amber"><h4>Why the binary file is not smaller here</h4><p>An Excel or Parquet file carries a fixed amount of extra information: the structure, styles or schema, statistics and other metadata. With only 31 rows, that overhead is larger than the savings.</p></div>
+          <div class="card t-green"><h4>Why binary columnar formats win at scale</h4><p>With millions of rows, a columnar format such as Parquet stores similar values together, so they compress heavily, and a query that needs one column reads only that column. That is why data lakes and lakehouses store analytical data as Parquet.</p></div>
         </div>
-        <div class="block tip"><div class="bh">Look inside orders.json</div><p>Open <code>orders.json</code> in your text editor. DuckDB has written <strong>one JSON object per line</strong> with no surrounding <code>[ ]</code>: it is really JSON Lines, the same layout as the fridge file. You can read it back with <code>read_json_auto('orders.json')</code>.</p></div>
         <p><strong>4d · events by type:</strong></p>
         <div class="output"><div class="out-bar">Expected output</div>
-<pre>┌──────────────────┬────────┐
-│    event_type    │ events │
-├──────────────────┼────────┤
-│ add_to_cart      │      2 │
-│ app_open         │      2 │
-│ checkout         │      3 │
-│ remove_from_cart │      1 │
-└──────────────────┴────────┘</pre></div>
-        <p>Eight events in total. DuckDB coped with events that have different fields: where an event has no <code>payment</code> or <code>promo_code</code>, it simply stores <code>NULL</code>.</p>
+<pre>event_type        events
+----------------  ------
+add_to_cart       2
+app_open          2
+checkout          3
+remove_from_cart  1</pre></div>
+        <p>Eight events in total. And notice: SQL Server didn't mind that events have different fields. Where an event has no <code>payment</code>, a path like <code>'$.payment.amount_inr'</code> simply gives <code>NULL</code>.</p>
+        <p><strong>4d · event e-90006, flattened by SQL:</strong></p>
+        <div class="output"><div class="out-bar">Expected output</div>
+<pre>event_id  event_type  customer_id  city    amount_inr
+--------  ----------  -----------  ------  ----------
+e-90006   checkout    C4188        Mumbai  240</pre></div>
+        <p>The same values you found on paper in Exercise 1.3. Lovely, isn't it?</p>
         <p><strong>4d · warm fridge readings:</strong></p>
         <div class="output"><div class="out-bar">Expected output</div>
-<pre>┌──────────┬─────────────────────┬────────┬───────────┐
-│ store_id │         ts          │ temp_c │ door_open │
-├──────────┼─────────────────────┼────────┼───────────┤
-│ S03      │ 2026-11-02 09:04:00 │    5.4 │ true      │
-│ S03      │ 2026-11-02 09:05:00 │    6.3 │ true      │
-│ S03      │ 2026-11-02 09:06:00 │    7.1 │ true      │
-│ S03      │ 2026-11-02 09:07:00 │    6.2 │ false     │
-│ S03      │ 2026-11-02 09:08:00 │    5.1 │ false     │
-└──────────┴─────────────────────┴────────┴───────────┘</pre></div>
-        <p class="muted">Your <code>ts</code> column may show with a <code>T</code>, a <code>Z</code> or a time-zone offset, depending on how your DuckDB version reads the time. The five rows are what matter.</p>
+<pre>store_id  ts                    temp_c  door_open
+--------  --------------------  ------  ---------
+S03       2026-11-02T09:04:00Z  5.4     true
+S03       2026-11-02T09:05:00Z  6.3     true
+S03       2026-11-02T09:06:00Z  7.1     true
+S03       2026-11-02T09:07:00Z  6.2     false
+S03       2026-11-02T09:08:00Z  5.1     false</pre></div>
         <p>All five are from the Indiranagar café, S03, where the fridge door was open from 09:02 to 09:06 and the temperature kept rising until it closed. Now open <code>customer-reviews.txt</code> and read Review 6: <em>“Paneer puff was cold. Fridge near the counter looked open for a long time around 9am.”</em> Sensor data (semi-structured) and a customer's words (unstructured) tell the same story. This gives me goosebumps every time I teach it. Putting different shapes of data together like this is exactly what data platforms are for.</p>
       </div></details>
     </div></div>
@@ -765,10 +951,12 @@ D </pre></div>
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>“IO Error: Cannot open file … permission denied”.</strong> The file is open in another program (often Excel). Close it there and run the command again.</li>
-        <li><strong>The files appeared somewhere unexpected.</strong> DuckDB writes to the folder you started it in. Check with <code>Get-Location</code> (Windows) or <code>pwd</code> (macOS/Linux).</li>
-        <li><strong>“Catalog Error: Table Function with name read_json_auto does not exist”.</strong> DuckDB normally loads its JSON extension automatically. Run <code>INSTALL json; LOAD json;</code> (needs internet) and try again.</li>
-        <li><strong>You want to start again.</strong> Totally fine. Delete <code>orders.parquet</code> and <code>orders.json</code>; the original files are untouched by everything in this lab.</li>
+        <li><strong>“Cannot bulk load … Operating system error code 3 / 5”.</strong> Same fixes as Exercise 1.4: check the path and the file name, and on Windows grant the service read access with the <code>icacls</code> line from 1.4.</li>
+        <li><strong>“The file … is being used by another process”.</strong> The file is open in another program (often Excel). Close it there and run the command again.</li>
+        <li><strong>“OPENJSON is not a recognized built-in function name” or a compatibility-level message.</strong> You're in an old database. Run <code>USE KettleLab;</code> first; a database created by SQL Server 2016 or later understands JSON.</li>
+        <li><strong>“JSON text is not properly formatted”.</strong> The file was edited and a bracket or comma went missing. Download a fresh copy from the practice files page.</li>
+        <li><strong>I can't find the Save as… icons.</strong> They sit at the right edge (or top) of the results grid and appear when the grid has rows. Hover each one to read its name. Can't find Excel? CSV and JSON are enough for the lesson.</li>
+        <li><strong>You want to start again.</strong> Totally fine. Delete the three <code>orders-export</code> files; the original files are untouched by everything in this lab.</li>
       </ul>
     </div></div>
   </div>
@@ -784,12 +972,12 @@ D </pre></div>
 
   <h3>Your steps (4 to 6 evenings)</h3>
   <ol>
-    <li><strong>Get the big file.</strong> Download <a href="../practice-files/datasets/orders-2026.csv.gz" download><code>orders-2026.csv.gz</code></a> (about 106,000 order rows for all of 2026), plus <a href="../practice-files/datasets/order-lines-2026.csv.gz" download><code>order-lines-2026.csv.gz</code></a> and <a href="../practice-files/datasets/stores-2026.csv" download><code>stores-2026.csv</code></a>. Don't unzip them: DuckDB reads <code>.gz</code> files directly. Lovely, isn't it?</li>
-    <li><strong>Profile it first.</strong> Before fixing anything, count rows, distinct ids, nulls per column and the types DuckDB detects, just like 4b and 4c today. Save each query in a <code>.sql</code> file, not just in your terminal history.</li>
-    <li><strong>Run the six checks at scale.</strong> Uniqueness, validity, completeness, accuracy (store ids that don't match the store list exactly), consistency (date formats, upper and lower case) and timeliness (any orders dated in the future?). Hint: the same queries from 4d work here with only small changes. If you find 397 duplicate rows, you're on the right track.</li>
+    <li><strong>Get the big file.</strong> Download <a href="../practice-files/datasets/orders-2026.zip" download><code>orders-2026.zip</code></a> (about 106,000 order rows for all of 2026), plus <a href="../practice-files/datasets/order-lines-2026.zip" download><code>order-lines-2026.zip</code></a> and <a href="../practice-files/datasets/stores-2026.csv" download><code>stores-2026.csv</code></a>. Double-click each <code>.zip</code> to extract the CSV inside into your <code>kettle</code> folder (SQL Server can't read compressed files). Then create a fresh database, <code>CREATE DATABASE KettleBrewery;</code>, so your project stays separate from the lab.</li>
+    <li><strong>Load and profile it first.</strong> Stage each file as all-text tables with <code>BULK INSERT</code>, exactly like 4a today. Then, before fixing anything, count rows, distinct ids, nulls per column and the values that fail <code>TRY_CONVERT</code>, just like 4c and 4d. Save each query in a <code>.sql</code> file in your repo, not just in an unsaved editor tab.</li>
+    <li><strong>Run the six checks at scale.</strong> Uniqueness, validity, completeness, accuracy (store ids that don't match the store list exactly), consistency (date formats, upper and lower case) and timeliness (any orders dated in the future?). Hint: the same queries from 4e work here with only small changes (and remember the case-insensitive collation trap). If you find 397 duplicate rows, you're on the right track.</li>
     <li><strong>Put a price on each problem.</strong> Join orders to order lines and work out how many rupees each problem would add or remove from revenue. Managers don't care about “397 duplicates”; they care about “₹X counted twice”.</li>
-    <li><strong>Write the fixes and a clean copy.</strong> Save a cleaned file as Parquet (you learnt <code>COPY … TO</code> in Exercise 1.5) and keep a list of every rule you applied, so anyone can repeat it.</li>
-    <li><strong>Write it up.</strong> A <code>README.md</code> with the problem, the six findings in a table, before-and-after revenue, and how to run your queries. Add one or two screenshots of your terminal output.</li>
+    <li><strong>Write the fixes and a clean copy.</strong> Build a typed <code>clean.orders</code> table with <code>INSERT … SELECT</code> and <code>TRY_CONVERT</code> (style <code>103</code> reads <code>dd/mm/yyyy</code> dates), export it with <strong>Save as CSV</strong> as in Exercise 1.5, and keep a list of every rule you applied, so anyone can repeat it.</li>
+    <li><strong>Write it up.</strong> A <code>README.md</code> with the problem, the six findings in a table, before-and-after revenue, and how to run your queries. Add one or two screenshots of your query results.</li>
   </ol>
 
   <h3>A repo layout I like</h3>
@@ -803,18 +991,18 @@ D </pre></div>
 │   ├── 01_profile.sql
 │   ├── 02_quality_checks.sql
 │   ├── 03_revenue_impact.sql
-│   └── 04_clean_export.sql
+│   └── 04_clean_table.sql
 ├── output/
 │   └── findings.csv     one row per problem: rule, rows hit, ₹ impact
 └── images/
-    └── terminal-checks.png</pre>
+    └── quality-checks.png</pre>
   </div>
-  <div class="block tip"><div class="bh">My small tip</div><p>Don't push the <code>.gz</code> files to GitHub. Put a link to them in <code>data/README.md</code> instead. Recruiters notice tidy repos, and a tidy repo never has 7 MB of data sitting in it.</p></div>
+  <div class="block tip"><div class="bh">My small tip</div><p>Don't push the <code>.zip</code> or extracted <code>.csv</code> files to GitHub. Put a link to them in <code>data/README.md</code> instead. Recruiters notice tidy repos, and a tidy repo never has 7 MB of data sitting in it.</p></div>
 
   <h3>Two resume bullets (fill in your own numbers)</h3>
   <ul>
-    <li>Audited [106,000+] retail order records with SQL (DuckDB), finding [6] classes of data-quality issues, including [397] duplicate rows, worth [₹X] of misstated revenue.</li>
-    <li>Built a repeatable cleaning workflow that exports analysis-ready Parquet, reducing manual checks from [N hours] to [one command].</li>
+    <li>Audited [106,000+] retail order records with T-SQL on SQL Server, finding [6] classes of data-quality issues, including [397] duplicate rows, worth [₹X] of misstated revenue.</li>
+    <li>Built a repeatable staging-and-cleaning workflow that produces an analysis-ready typed table, reducing manual checks from [N hours] to [one command].</li>
   </ul>
   <div class="block next">
     <div><strong>Want the full brief?</strong> Milestones, “done when” checks and stretch goals are in Project Brewery.</div>
@@ -825,17 +1013,17 @@ D </pre></div>
 <section id="recap">
   <h2>What you practised</h2>
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 170" role="img" aria-label="Recap of five skills: recognise the shape and source of a file, read raw text before trusting a spreadsheet, take nested JSON apart, query files with SQL in DuckDB, and convert between CSV, Parquet and JSON">
+    <svg viewBox="0 0 720 170" role="img" aria-label="Recap of five skills: recognise the shape and source of a file, read raw text before trusting a spreadsheet, take nested JSON apart, load files into SQL Server and query them with SQL, and save one result as CSV, JSON and Excel">
       <g font-size="12">
         <rect class="b-teal" x="6" y="14" width="134" height="140" rx="12"/><text x="73" y="44" text-anchor="middle" class="t-mono t-teal" font-size="11">1.1</text><text x="73" y="70" text-anchor="middle" font-weight="600">Recognise</text><text x="73" y="94" text-anchor="middle" class="t-muted" font-size="11.5">shape, source</text><text x="73" y="110" text-anchor="middle" class="t-muted" font-size="11.5">and format</text>
         <rect class="b-amber" x="150" y="14" width="134" height="140" rx="12"/><text x="217" y="44" text-anchor="middle" class="t-mono t-amber" font-size="11">1.2</text><text x="217" y="70" text-anchor="middle" font-weight="600">Inspect</text><text x="217" y="94" text-anchor="middle" class="t-muted" font-size="11.5">raw text first,</text><text x="217" y="110" text-anchor="middle" class="t-muted" font-size="11.5">6 quality checks</text>
         <rect class="b-violet" x="294" y="14" width="134" height="140" rx="12"/><text x="361" y="44" text-anchor="middle" class="t-mono t-violet" font-size="11">1.3</text><text x="361" y="70" text-anchor="middle" font-weight="600">Flatten</text><text x="361" y="94" text-anchor="middle" class="t-muted" font-size="11.5">nested JSON</text><text x="361" y="110" text-anchor="middle" class="t-muted" font-size="11.5">into a row</text>
-        <rect class="b-accent" x="438" y="14" width="134" height="140" rx="12"/><text x="505" y="44" text-anchor="middle" class="t-mono t-accent" font-size="11">1.4</text><text x="505" y="70" text-anchor="middle" font-weight="600">Query</text><text x="505" y="94" text-anchor="middle" class="t-muted" font-size="11.5">first SQL on</text><text x="505" y="110" text-anchor="middle" class="t-muted" font-size="11.5">a CSV file</text>
-        <rect class="b-green" x="582" y="14" width="132" height="140" rx="12"/><text x="648" y="44" text-anchor="middle" class="t-mono t-green" font-size="11">1.5</text><text x="648" y="70" text-anchor="middle" font-weight="600">Convert</text><text x="648" y="94" text-anchor="middle" class="t-muted" font-size="11.5">CSV, Parquet,</text><text x="648" y="110" text-anchor="middle" class="t-muted" font-size="11.5">JSON, JSON Lines</text>
+        <rect class="b-accent" x="438" y="14" width="134" height="140" rx="12"/><text x="505" y="44" text-anchor="middle" class="t-mono t-accent" font-size="11">1.4</text><text x="505" y="70" text-anchor="middle" font-weight="600">Query</text><text x="505" y="94" text-anchor="middle" class="t-muted" font-size="11.5">first SQL in</text><text x="505" y="110" text-anchor="middle" class="t-muted" font-size="11.5">SQL Server</text>
+        <rect class="b-green" x="582" y="14" width="132" height="140" rx="12"/><text x="648" y="44" text-anchor="middle" class="t-mono t-green" font-size="11">1.5</text><text x="648" y="70" text-anchor="middle" font-weight="600">Convert</text><text x="648" y="94" text-anchor="middle" class="t-muted" font-size="11.5">CSV, Excel,</text><text x="648" y="110" text-anchor="middle" class="t-muted" font-size="11.5">JSON, JSON Lines</text>
       </g>
     </svg>
   </figure>
-  <p>Look at you: files sorted, problems found, your first SQL written. Great work! Keep your <code>data-decoded</code> folder and DuckDB installed, because Lab 02 builds on both. And if you skipped the portfolio steps above, go back to them: that's how today's work ends up on your GitHub. To revisit any idea, go back to <a href="../modules/01-what-is-data.html">Chapter 01 · What Is Data?</a>.</p>
+  <p>Look at you: files sorted, problems found, your first SQL written. Great work! Keep your <code>kettle</code> folder and the <code>KettleLab</code> database, because Lab 02 builds on both. And if you skipped the portfolio steps above, go back to them: that's how today's work ends up on your GitHub. To revisit any idea, go back to <a href="../modules/01-what-is-data.html">Chapter 01 · What Is Data?</a>.</p>
   <div class="block next">
     <div><strong>Next: Chapter 02.</strong> Where data lives and how it is used: transactions, analytics, batch and streaming, and the people who work with it.</div>
     <a class="btn primary" href="../modules/02-core-concepts.html">Open Chapter 02 →</a>

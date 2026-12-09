@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Hands-on lab: build a mini lakehouse with bronze, silver and gold layers on your laptop using DuckDB and Parquet, model a star schema for a month of Kettle & Co. orders, answer eight analytical questions, then optionally repeat it in a Microsoft Fabric lakehouse.">
+<meta name="description" content="Hands-on lab: build a mini lakehouse with bronze, silver and gold layers on your laptop using SQL Server, model a star schema for a month of Kettle & Co. orders, answer eight analytical questions, then optionally repeat it in a Microsoft Fabric lakehouse.">
 <meta name="author" content="Raushan Ranjan">
 <meta name="theme-color" content="#0b6a8f">
 <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
@@ -23,8 +23,8 @@
   <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Lab 06</div>
   <span class="eyebrow">Workbook · Lab 06</span>
   <h1>Build a Mini Lakehouse</h1>
-  <p class="lead">This is the hands-on side of <a href="../modules/06-analytics.html">Chapter 06</a>, and honestly, it is one of my favourite labs to teach. Together we will take a whole month of Kettle &amp; Co. orders (3,466 rows) through bronze, silver and gold layers on your own laptop, shape them into a star schema saved as Parquet files, and answer eight head-office questions with SQL. No cloud bill, no waiting. If you have a work or school account, Part B shows you the very same thing in a Microsoft Fabric lakehouse.</p>
-  <div class="hero-meta"><span class="chip accent">8 exercises</span><span class="chip">Part A · DuckDB, everyone</span><span class="chip">Part B · Fabric, optional</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes (A) + 45 (B)</span></div>
+  <p class="lead">This is the hands-on side of <a href="../modules/06-analytics.html">Chapter 06</a>, and honestly, it is one of my favourite labs to teach. Together we will take a whole month of Kettle &amp; Co. orders (3,466 rows) through bronze, silver and gold layers on your own laptop, shape them into a star schema in a free SQL Server database, and answer eight head-office questions with T-SQL. No cloud bill, no waiting. If you have a work or school account, Part B shows you the very same thing in a Microsoft Fabric lakehouse.</p>
+  <div class="hero-meta"><span class="chip accent">8 exercises</span><span class="chip">Part A · SQL Server, everyone</span><span class="chip">Part B · Fabric, optional</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes (A) + 45 (B)</span></div>
   <hr class="rule">
 </header>
 
@@ -44,7 +44,7 @@
         <rect class="b-rose" x="614" y="22" width="102" height="64" rx="10"/><text x="665" y="49" text-anchor="middle" font-weight="600">6 · If not</text><text x="665" y="69" text-anchor="middle" class="t-muted" font-size="11">fix it</text>
       </g>
       <path class="ln" d="M108 54 H122" marker-end="url(#l6h)"/><path class="ln" d="M230 54 H244" marker-end="url(#l6h)"/><path class="ln" d="M352 54 H366" marker-end="url(#l6h)"/><path class="ln" d="M474 54 H488" marker-end="url(#l6h)"/><path class="ln" d="M596 54 H610" marker-end="url(#l6h)"/>
-      <text x="360" y="114" text-anchor="middle" class="t-muted" font-size="12.5">Try it yourself before opening the expected result. DuckDB table borders and column widths may look slightly different on your machine.</text>
+      <text x="360" y="114" text-anchor="middle" class="t-muted" font-size="12.5">Try it yourself before opening the expected result. VS Code shows results as a grid; I show them as text, so layouts differ.</text>
     </svg>
   </figure>
   <div class="block safe"><div class="bh">All files are fictional</div><p>I generated this month of orders with a script just for training (<code>tools/generate-month.js</code>, with a fixed seed, so your file is exactly the same as mine and as everyone else's in the class). Kettle &amp; Co., its cafés and its customers are all invented. Break whatever you like.</p></div>
@@ -53,17 +53,17 @@
 <section id="before">
   <h2>Before you start</h2>
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 230" role="img" aria-label="The lab at a glance: Part A builds a lake folder with bronze, silver and gold sub-folders on your laptop and queries the gold star schema with DuckDB; Part B optionally loads the same files into a Microsoft Fabric lakehouse and queries them with the SQL analytics endpoint">
+    <svg viewBox="0 0 720 230" role="img" aria-label="The lab at a glance: Part A lands the raw files in a lake folder on your laptop, then builds bronze, silver and gold schemas in a SQL Server database called KettleLakehouse and queries the gold star schema; Part B optionally loads the same files into a Microsoft Fabric lakehouse and queries them with the SQL analytics endpoint">
       <defs><marker id="l6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
       <g font-size="12">
         <rect class="b-accent" x="8" y="10" width="444" height="210" rx="14"/>
-        <text x="24" y="34" class="t-mono t-accent" font-size="11.5">PART A · YOUR LAPTOP · DUCKDB (EXERCISES 6.1–6.4)</text>
-        <path class="solid-amber" d="M24 56h28l6 6h38v24H24z" opacity=".85"/><text x="104" y="76" class="t-mono" font-weight="600">lake/</text>
-        <rect class="b-amber" x="40" y="100" width="110" height="80" rx="10"/><text x="95" y="124" text-anchor="middle" font-weight="600">bronze/</text><text x="95" y="144" text-anchor="middle" class="t-muted" font-size="10.5">4 CSV files,</text><text x="95" y="160" text-anchor="middle" class="t-muted" font-size="10.5">untouched</text>
-        <rect class="b-soft" x="170" y="100" width="110" height="80" rx="10"/><text x="225" y="124" text-anchor="middle" font-weight="600">silver/</text><text x="225" y="144" text-anchor="middle" class="t-muted" font-size="10.5">3 Parquet files,</text><text x="225" y="160" text-anchor="middle" class="t-muted" font-size="10.5">typed, checked</text>
-        <rect class="b-green" x="300" y="100" width="130" height="80" rx="10"/><text x="365" y="124" text-anchor="middle" font-weight="600">gold/</text><text x="365" y="144" text-anchor="middle" class="t-muted" font-size="10.5">star schema:</text><text x="365" y="160" text-anchor="middle" class="t-muted" font-size="10.5">1 fact + 3 dims</text>
+        <text x="24" y="34" class="t-mono t-accent" font-size="11.5">PART A · YOUR LAPTOP · SQL SERVER (EXERCISES 6.1–6.4)</text>
+        <path class="solid-amber" d="M24 56h28l6 6h38v24H24z" opacity=".85"/><text x="104" y="76" class="t-mono" font-weight="600">KettleLakehouse</text>
+        <rect class="b-amber" x="40" y="100" width="110" height="80" rx="10"/><text x="95" y="124" text-anchor="middle" font-weight="600">bronze</text><text x="95" y="144" text-anchor="middle" class="t-muted" font-size="10.5">3 raw tables,</text><text x="95" y="160" text-anchor="middle" class="t-muted" font-size="10.5">all text</text>
+        <rect class="b-soft" x="170" y="100" width="110" height="80" rx="10"/><text x="225" y="124" text-anchor="middle" font-weight="600">silver</text><text x="225" y="144" text-anchor="middle" class="t-muted" font-size="10.5">3 typed tables,</text><text x="225" y="160" text-anchor="middle" class="t-muted" font-size="10.5">checked</text>
+        <rect class="b-green" x="300" y="100" width="130" height="80" rx="10"/><text x="365" y="124" text-anchor="middle" font-weight="600">gold</text><text x="365" y="144" text-anchor="middle" class="t-muted" font-size="10.5">star schema:</text><text x="365" y="160" text-anchor="middle" class="t-muted" font-size="10.5">1 fact + 3 dims</text>
         <path class="ln" d="M150 140 H166" marker-end="url(#l6b)"/><path class="ln" d="M280 140 H296" marker-end="url(#l6b)"/>
-        <text x="230" y="206" text-anchor="middle" class="t-muted" font-size="11.5">then 8 head-office questions in SQL</text>
+        <text x="230" y="206" text-anchor="middle" class="t-muted" font-size="11.5">then 8 head-office questions in T-SQL</text>
 
         <rect class="b-teal" x="472" y="10" width="240" height="210" rx="14" stroke-dasharray="6 4"/>
         <text x="488" y="34" class="t-mono t-teal" font-size="11.5">PART B · OPTIONAL · FABRIC</text>
@@ -78,9 +78,9 @@
   <div class="grid g2">
     <div class="card t-accent"><h4>You need (Part A)</h4>
       <ul>
-        <li><strong>DuckDB</strong>, installed in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>. Check with <code>duckdb --version</code> in a terminal.</li>
-        <li>In your <code>Documents/data-decoded/practice-files</code> folder: <code>orders.csv</code>, <code>stores.csv</code>, <code>menu.csv</code> and the new <strong><code>orders-nov-2026.csv</code></strong> (about 188 KB). Download any that are missing from the <a href="../practice-files.html#pf-orders-nov-2026-csv">Practice files</a> page.</li>
-        <li>A terminal opened <strong>in the practice-files folder</strong> (<a href="../modules/00-before-you-begin.html#terminal">Chapter 00 · The terminal</a>). Every path in this lab is relative to it.</li>
+        <li><strong>SQL Server Developer edition</strong> running on your laptop, plus <strong>VS Code with the SQL Server (mssql) extension</strong>, both set up in <a href="lab-01.html">Lab 01</a>. On macOS that means the <code>kettle-sql</code> Docker container is started (<code>docker start kettle-sql</code>).</li>
+        <li>Your working folder: <code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS (the container sees it as <code>/kettle</code>). In it: <code>orders.csv</code>, <code>stores.csv</code>, <code>menu.csv</code> and the new <strong><code>orders-nov-2026.csv</code></strong> (about 188 KB). Download any that are missing from the <a href="../practice-files.html#pf-orders-nov-2026-csv">Practice files</a> page.</li>
+        <li>A terminal opened <strong>in that working folder</strong> (<a href="../modules/00-before-you-begin.html#terminal">Chapter 00 · The terminal</a>) for Exercise 6.1, and a VS Code query window connected to your server for everything after it.</li>
       </ul>
     </div>
     <div class="card t-teal"><h4>You need (Part B, optional)</h4>
@@ -94,53 +94,64 @@
   <div class="block plain"><div class="bh">The month in one line</div>
     <p><code>orders-nov-2026.csv</code> has the same nine columns as <code>orders-clean.csv</code>: one row per order line, 1 to 30 November 2026, order ids 20001 to 23466 in time order. Good news: it is already clean. You did your detective work on errors in Labs 01 and 02, so today we focus on <em>structure</em>: layers, types and the star schema.</p>
   </div>
+  <div class="block tip"><div class="bh">How to run the SQL boxes</div>
+    <p>Open VS Code, press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd> (or <strong>New Query</strong> from the SQL Server view), connect to <code>localhost</code> (Windows) or <code>localhost,1433</code> as <code>sa</code> (Docker), paste a box and press <strong>Execute</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>). The <code>GO</code> lines split a script into batches; VS Code and <code>sqlcmd</code> both understand them. VS Code shows results as a grid. I show them as plain text here, so column widths will look different. The values are what matter.</p>
+  </div>
 </section>
 
 <section id="part-a">
-  <h2>Part A · A lakehouse on your laptop</h2>
-  <p>Why start on your laptop? Because a lakehouse is just an idea, and you can hold the whole idea in one folder. A real one keeps its files in cloud storage such as OneLake or Azure Data Lake Storage Gen2. On your disk it is exactly the same thing: a folder for each layer, open Parquet files inside them, and a SQL engine that reads them. Here DuckDB plays the engine. Once you have seen it small, the cloud version stops looking scary.</p>
+  <h2>Part A · A lakehouse idea on your laptop</h2>
+  <p>Why start on your laptop? Because a lakehouse is, first of all, an <em>idea</em>: land data raw, clean it in a separate layer, then shape it for the business. You can practise that whole idea in one SQL Server database, with one schema per layer: <code>bronze</code>, <code>silver</code> and <code>gold</code>.</p>
+  <div class="block trap"><div class="bh">Let me be honest about one thing</div>
+    <p>A <em>real</em> lakehouse does not keep its layers in database tables. It keeps <strong>files</strong>, usually Parquet with a Delta log on top, in cloud storage such as OneLake or Azure Data Lake Storage Gen2, and an engine reads them (<a href="../modules/06-analytics.html#lakehouse">Chapter 06</a>). Here SQL Server plays the part so that you can practise the medallion <em>moves</em> with tools you already have. Part B then shows you the real thing, with Delta files in Fabric. Same moves, proper kitchen.</p>
+  </div>
 </section>
 
 <!-- ===================== 6.1 ===================== -->
 <section class="ex" id="ex-6-1">
   <div class="ex-head">
-    <span class="ex-num">Exercise 6.1 · Terminal</span>
-    <h2>Bronze: land the raw files</h2>
-    <p class="muted">Dev's first rule, and mine too: whatever arrives is stored exactly as it arrived. Let's make the lake's folders and copy the raw files in, untouched.</p>
-    <div class="hero-meta"><span class="chip">4 CSV files</span><span class="chip">10 minutes</span><span class="chip">Chapter 06.4</span></div>
+    <span class="ex-num">Exercise 6.1 · Terminal + SQL Server</span>
+    <h2>Bronze: land the raw files and load them as text</h2>
+    <p class="muted">Dev's first rule, and mine too: whatever arrives is stored exactly as it arrived. Let's land the raw files in a folder, untouched, then load them into bronze tables where every column is plain text.</p>
+    <div class="hero-meta"><span class="chip">4 CSV files</span><span class="chip">3 bronze tables</span><span class="chip">15 minutes</span><span class="chip">Chapter 06.4</span></div>
   </div>
   <div class="ex-body">
-    <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="Four files copied unchanged from the practice-files folder into the lake's bronze folder; silver and gold folders are created empty">
+    <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="Four files copied unchanged from the working folder into the lake's bronze folder, then three of them loaded with BULK INSERT into bronze tables in the KettleLakehouse database, every column as text">
       <defs><marker id="l61a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
       <g font-size="11.5" class="t-mono">
-        <rect class="b-surface" x="10" y="14" width="200" height="122" rx="10"/><text x="24" y="36" class="t-muted">practice-files/</text>
+        <rect class="b-surface" x="10" y="14" width="190" height="122" rx="10"/><text x="24" y="36" class="t-muted">kettle/</text>
         <text x="30" y="60">orders.csv</text><text x="30" y="80">stores.csv</text><text x="30" y="100">menu.csv</text><text x="30" y="120">orders-nov-2026.csv</text>
-        <path class="ln-accent" d="M214 76 H266" marker-end="url(#l61a)"/><text x="240" y="66" text-anchor="middle" class="t-muted" font-size="10.5">copy</text>
-        <rect class="b-amber" x="272" y="14" width="200" height="122" rx="10"/><text x="286" y="36" font-weight="600">lake/bronze/</text>
-        <text x="292" y="60">orders.csv</text><text x="292" y="80">stores.csv</text><text x="292" y="100">menu.csv</text><text x="292" y="120">orders-nov-2026.csv</text>
-        <rect class="b-soft" x="492" y="14" width="100" height="54" rx="10"/><text x="506" y="46">silver/</text>
-        <rect class="b-green" x="608" y="14" width="100" height="54" rx="10"/><text x="622" y="46">gold/</text>
-        <text x="600" y="100" text-anchor="middle" class="t-muted" font-size="11">empty for now</text>
+        <path class="ln-accent" d="M204 76 H246" marker-end="url(#l61a)"/><text x="225" y="66" text-anchor="middle" class="t-muted" font-size="10.5">copy</text>
+        <rect class="b-amber" x="252" y="14" width="200" height="122" rx="10"/><text x="266" y="36" font-weight="600">lake/bronze/</text>
+        <text x="272" y="60">orders.csv</text><text x="272" y="80">stores.csv</text><text x="272" y="100">menu.csv</text><text x="272" y="120">orders-nov-2026.csv</text>
+        <path class="ln-accent" d="M456 76 H498" marker-end="url(#l61a)"/><text x="477" y="66" text-anchor="middle" class="t-muted" font-size="10">BULK</text>
+        <rect class="b-amber" x="504" y="14" width="206" height="122" rx="10"/><text x="518" y="36" font-weight="600">bronze.* tables</text>
+        <text x="524" y="62">orders_nov</text><text x="524" y="82">stores</text><text x="524" y="102">menu</text>
+        <text x="524" y="124" class="t-muted" font-size="10.5">every column NVARCHAR</text>
       </g>
     </svg></div>
 
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <p>Create the three layer folders and land the raw files in bronze. Think of bronze as the receipt drawer: you never edit anything in it. If a rule you write later turns out to be wrong (and one day it will), you simply rebuild silver and gold from bronze.</p>
+      <p>Create the lake folder and land the raw files in <code>lake/bronze</code>. Then create the <code>KettleLakehouse</code> database with three schemas, one per layer, and load the files into bronze tables where every column is text. Think of bronze as the receipt drawer: you never edit anything in it. If a rule you write later turns out to be wrong (and one day it will), you simply rebuild silver and gold from bronze.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>orders.csv</code> (the messy morning from Lab 01, kept as evidence), <code>stores.csv</code>, <code>menu.csv</code>, <code>orders-nov-2026.csv</code>.</p>
+      <p><code>orders.csv</code> (the messy morning from Lab 01, kept as evidence; we don't load it today), <code>stores.csv</code>, <code>menu.csv</code>, <code>orders-nov-2026.csv</code>.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Open a terminal in <code>Documents/data-decoded/practice-files</code>.</li>
-        <li>Run the commands for your system below: create the folders, copy the four files, then list bronze.</li>
-        <li>Open the <code>lake</code> folder in File Explorer or Finder too, so you can watch files appear in later exercises.</li>
+        <li>Open a terminal in your working folder and run box A for your system: create the folders, copy the four files, then list bronze.</li>
+        <li>Open the <code>lake</code> folder in File Explorer or Finder too. It is the "landing zone" every real pipeline has.</li>
+        <li>In VS Code, open a new query connected to your server and run box B once. It creates the database, the three schemas and the empty bronze tables.</li>
+        <li>Run box C for your system to load the three files, then box D to count what arrived.</li>
       </ol>
+      <div class="block plain"><div class="bh">Why is every bronze column text?</div>
+        <p>Because bronze must accept whatever arrives, even a date written the wrong way or a price with a typo. If a column were <code>INT</code>, one bad value would make the whole load fail and you would lose the evidence. Text accepts everything. Judging the values is silver's job.</p>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
@@ -148,44 +159,112 @@
       <div class="routes">
         <div role="tablist" aria-label="Operating system"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux</button></div>
         <div role="tabpanel">
-          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c"># 1. Go to the practice files (adjust if yours are elsewhere)</span>
-<span class="p">PS&gt; </span>cd ~\Documents\data-decoded\practice-files
-<span class="c"># 2. Create the three layers (parent folder "lake" is created too)</span>
-<span class="p">PS&gt; </span>mkdir lake\bronze, lake\silver, lake\gold
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · A · land the files</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># 1. Go to your working folder</span>
+<span class="p">PS&gt; </span>cd C:\kettle
+<span class="c"># 2. Create the bronze landing folder (parent folder "lake" is created too)</span>
+<span class="p">PS&gt; </span>mkdir lake\bronze
 <span class="c"># 3. Land the raw files, unchanged</span>
 <span class="p">PS&gt; </span>Copy-Item orders.csv, stores.csv, menu.csv, orders-nov-2026.csv -Destination lake\bronze
 <span class="c"># 4. Check</span>
 <span class="p">PS&gt; </span>Get-ChildItem lake\bronze | Select-Object Name, Length</pre></div>
         </div>
         <div role="tabpanel" hidden>
-          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS / Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c"># 1. Go to the practice files (adjust if yours are elsewhere)</span>
-<span class="p">$ </span>cd ~/Documents/data-decoded/practice-files
-<span class="c"># 2. Create the three layers (-p also creates "lake")</span>
-<span class="p">$ </span>mkdir -p lake/bronze lake/silver lake/gold
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · A · land the files</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># 1. Go to your working folder (the container sees it as /kettle)</span>
+<span class="p">$ </span>cd ~/kettle
+<span class="c"># 2. Create the bronze landing folder (-p also creates "lake")</span>
+<span class="p">$ </span>mkdir -p lake/bronze
 <span class="c"># 3. Land the raw files, unchanged</span>
 <span class="p">$ </span>cp orders.csv stores.csv menu.csv orders-nov-2026.csv lake/bronze/
 <span class="c"># 4. Check</span>
 <span class="p">$ </span>ls -l lake/bronze</pre></div>
         </div>
       </div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · B · database, schemas, bronze tables</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE DATABASE KettleLakehouse;
+GO
+USE KettleLakehouse;
+GO
+<span class="c">-- One schema per layer. CREATE SCHEMA must sit alone in its batch, hence the GOs.</span>
+CREATE SCHEMA bronze;
+GO
+CREATE SCHEMA silver;
+GO
+CREATE SCHEMA gold;
+GO
+<span class="c">-- Bronze: every column is text, exactly as it arrived</span>
+CREATE TABLE bronze.orders_nov (
+    order_id NVARCHAR(50), order_ts NVARCHAR(50), store_id NVARCHAR(50),
+    channel NVARCHAR(50), item_id NVARCHAR(50), quantity NVARCHAR(50),
+    unit_price_inr NVARCHAR(50), payment_method NVARCHAR(50), customer_id NVARCHAR(50)
+);
+CREATE TABLE bronze.stores (
+    store_id NVARCHAR(50), store_name NVARCHAR(200), city NVARCHAR(100),
+    opened_on NVARCHAR(50), seats NVARCHAR(50), has_drive_thru NVARCHAR(50)
+);
+CREATE TABLE bronze.menu (
+    item_id NVARCHAR(50), item_name NVARCHAR(200), category NVARCHAR(100),
+    price_inr NVARCHAR(50), is_veg NVARCHAR(50)
+);</pre></div>
+
+      <div class="routes">
+        <div role="tablist" aria-label="Operating system"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (Docker)</button></div>
+        <div role="tabpanel">
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · C · load bronze (Windows paths)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE KettleLakehouse;
+GO
+BULK INSERT bronze.orders_nov FROM 'C:\kettle\lake\bronze\orders-nov-2026.csv'
+WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');
+BULK INSERT bronze.stores FROM 'C:\kettle\lake\bronze\stores.csv'
+WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');
+BULK INSERT bronze.menu FROM 'C:\kettle\lake\bronze\menu.csv'
+WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · C · load bronze (paths inside the container)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE KettleLakehouse;
+GO
+BULK INSERT bronze.orders_nov FROM '/kettle/lake/bronze/orders-nov-2026.csv'
+WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');
+BULK INSERT bronze.stores FROM '/kettle/lake/bronze/stores.csv'
+WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');
+BULK INSERT bronze.menu FROM '/kettle/lake/bronze/menu.csv'
+WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');</pre></div>
+        </div>
+      </div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · D · what arrived?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT 'orders_nov' AS bronze_table, COUNT(*) AS row_count FROM bronze.orders_nov
+UNION ALL SELECT 'stores', COUNT(*) FROM bronze.stores
+UNION ALL SELECT 'menu',   COUNT(*) FROM bronze.menu;</pre></div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
       <details class="reveal expected"><summary>What bronze should contain</summary><div class="rv">
-        <div class="output"><div class="out-bar">Windows (the Length column is the size in bytes)</div>
+        <div class="output"><div class="out-bar">Box A · Windows (the Length column is the size in bytes)</div>
 <pre>Name                 Length
 ----                 ------
 menu.csv                373
 orders-nov-2026.csv  187528
 orders.csv             1767
 stores.csv              698</pre></div>
-        <p>On macOS/Linux, <code>ls -l</code> shows the same four names and sizes in a longer format. Sizes off by a few bytes? Don't panic: your browser or Git probably changed the line endings during download. That is fine for this lab.</p>
+        <p>On macOS/Linux, <code>ls -l</code> shows the same four names and sizes in a longer format. Sizes off by a few bytes? Don't panic: your browser or an editor probably changed the line endings during download. That is fine for this lab.</p>
+        <div class="output"><div class="out-bar">Box C · one message per file</div>
+<pre>(3466 rows affected)
+(12 rows affected)
+(10 rows affected)</pre></div>
+        <div class="output"><div class="out-bar">Box D · row counts</div>
+<pre>bronze_table  row_count
+------------  ---------
+orders_nov    3466
+stores        12
+menu          10</pre></div>
         <div class="look-for">
-          <div class="good"><h4>Bronze rules</h4><ul><li>Same names, same bytes as the source.</li><li>Nothing is renamed, fixed or deleted.</li><li>New data is added next to old, never over it.</li></ul></div>
-          <div class="bad"><h4>Do not</h4><ul><li>Open a bronze file in Excel and press Save: Excel may change dates and encodings.</li><li>“Quickly fix” <code>Upi</code> in bronze. Fixes belong in silver.</li></ul></div>
+          <div class="good"><h4>Bronze rules</h4><ul><li>Same names, same bytes as the source, in the landing folder.</li><li>Every row loaded, every column kept as text.</li><li>Nothing is renamed, fixed or deleted. New data is added next to old, never over it.</li></ul></div>
+          <div class="bad"><h4>Do not</h4><ul><li>Open a bronze file in Excel and press Save: Excel may change dates and encodings.</li><li>“Quickly fix” a value with <code>UPDATE bronze…</code>. Fixes belong in silver.</li></ul></div>
         </div>
       </div></details>
     </div></div>
@@ -193,9 +272,13 @@ stores.csv              698</pre></div>
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>“Cannot find path” / “No such file”</strong> on copy: you are not in the practice-files folder, or a file is missing. Run <code>pwd</code> and <code>ls</code>, and download missing files.</li>
-        <li><strong>Windows: “An item with the specified name already exists”</strong>: the folders exist from an earlier try. That is fine; carry on with the copy.</li>
-        <li><strong>OneDrive</strong>: if Documents is synced, the path may be <code>~\OneDrive\Documents\data-decoded\practice-files</code>.</li>
+        <li><strong>“Cannot find path” / “No such file”</strong> on copy: you are not in the working folder, or a file is missing. Run <code>pwd</code> and <code>ls</code>, and download missing files.</li>
+        <li><strong>Windows: “An item with the specified name already exists”</strong>: the folder exists from an earlier try. That is fine; carry on with the copy.</li>
+        <li><strong>“Database 'KettleLakehouse' already exists”</strong>: you ran box B before. Skip the first two lines (<code>CREATE DATABASE</code> and its <code>GO</code>) and run the rest; if the schemas or tables exist too, you can go straight to box C.</li>
+        <li><strong>“CREATE SCHEMA must be the first statement in a query batch”</strong>: a <code>GO</code> line went missing when you pasted. Copy box B again with the copy button.</li>
+        <li><strong>Windows: “Operating system error 5 (Access is denied)”</strong>: SQL Server reads the file using its own service account, not yours. Give it read access once, in a PowerShell window opened as administrator: <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R</code>, then run box C again.</li>
+        <li><strong>Docker: “Cannot bulk load because the file could not be opened… (No such file or directory)”</strong>: the container only sees files under <code>~/kettle</code>, as <code>/kettle</code>. Check the file is in <code>~/kettle/lake/bronze</code> and that you used the macOS tab of box C.</li>
+        <li><strong>Counts are double (6932, 24, 20)</strong>: you ran box C twice. Empty the tables with <code>TRUNCATE TABLE bronze.orders_nov;</code> (and the same for <code>bronze.stores</code> and <code>bronze.menu</code>), then load once.</li>
       </ul>
     </div></div>
   </div>
@@ -204,134 +287,153 @@ stores.csv              698</pre></div>
 <!-- ===================== 6.2 ===================== -->
 <section class="ex" id="ex-6-2">
   <div class="ex-head">
-    <span class="ex-num">Exercise 6.2 · DuckDB</span>
-    <h2>Silver: typed, checked Parquet</h2>
-    <p class="muted">Now we turn plain text into proper typed Parquet files, check them, and watch how much smaller columnar storage makes them.</p>
-    <div class="hero-meta"><span class="chip">lake/bronze → lake/silver</span><span class="chip">15 minutes</span><span class="chip">Chapter 06.4</span><span class="chip">Chapter 01.6</span></div>
+    <span class="ex-num">Exercise 6.2 · SQL Server</span>
+    <h2>Silver: typed, cleaned, checked</h2>
+    <p class="muted">Now we turn plain text into properly typed tables, remove anything that would trip us up later, and prove the result passes some basic quality checks.</p>
+    <div class="hero-meta"><span class="chip">bronze → silver</span><span class="chip">15 minutes</span><span class="chip">Chapter 06.4</span><span class="chip">Chapter 01.6</span></div>
   </div>
   <div class="ex-body">
-    <div class="ex-illus"><svg viewBox="0 0 720 160" role="img" aria-label="Bronze CSV text, where every value is just characters, is converted to a silver Parquet file where order_ts is a real timestamp and quantity and price are numbers, stored column by column and compressed">
+    <div class="ex-illus"><svg viewBox="0 0 720 160" role="img" aria-label="Bronze table where every value is just text is converted with TRY_CONVERT into a silver table where order_ts is a real date and time and quantity and price are whole numbers, with one row per order line">
       <defs><marker id="l62a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
       <g font-size="11.5">
-        <rect class="b-amber" x="10" y="14" width="300" height="130" rx="10"/><text x="24" y="36" class="t-mono t-amber" font-size="11">BRONZE · CSV TEXT</text>
-        <g class="t-mono" font-size="10.5"><text x="24" y="62">20001,2026-11-01 07:18:54,S08,…</text><text x="24" y="82">20002,2026-11-01 07:19:01,S02,…</text><text x="24" y="102">20003,2026-11-01 07:19:31,S09,…</text></g>
-        <text x="24" y="130" class="t-muted" font-size="11">every value is characters; types are guessed</text>
-        <path class="ln-accent" d="M314 80 H360" marker-end="url(#l62a)"/><text x="337" y="70" text-anchor="middle" class="t-muted" font-size="10.5">COPY</text>
-        <rect class="b-soft" x="366" y="14" width="344" height="130" rx="10"/><text x="380" y="36" class="t-mono t-muted" font-size="11">SILVER · PARQUET, COLUMN BY COLUMN</text>
+        <rect class="b-amber" x="10" y="14" width="300" height="130" rx="10"/><text x="24" y="36" class="t-mono t-amber" font-size="11">BRONZE · EVERYTHING IS TEXT</text>
+        <g class="t-mono" font-size="10.5"><text x="24" y="62">'20001','2026-11-01 07:18:54','S08',…</text><text x="24" y="82">'20002','2026-11-01 07:19:01','S02',…</text><text x="24" y="102">'20003','2026-11-01 07:19:31','S09',…</text></g>
+        <text x="24" y="130" class="t-muted" font-size="11">values are characters; nothing is judged yet</text>
+        <path class="ln-accent" d="M314 80 H360" marker-end="url(#l62a)"/><text x="337" y="70" text-anchor="middle" class="t-muted" font-size="9.5">TRY_CONVERT</text>
+        <rect class="b-soft" x="366" y="14" width="344" height="130" rx="10"/><text x="380" y="36" class="t-mono t-muted" font-size="11">SILVER · REAL TYPES</text>
         <g class="t-mono" font-size="10.5">
-          <rect class="b-surface" x="380" y="48" width="88" height="70" rx="5"/><text x="388" y="64">order_id</text><text x="388" y="82" class="t-muted">BIGINT</text><text x="388" y="100" class="t-muted">20001…</text>
-          <rect class="b-surface" x="474" y="48" width="104" height="70" rx="5"/><text x="482" y="64">order_ts</text><text x="482" y="82" class="t-accent">TIMESTAMP</text><text x="482" y="100" class="t-muted">07:18:54…</text>
-          <rect class="b-surface" x="584" y="48" width="112" height="70" rx="5"/><text x="592" y="64">quantity …</text><text x="592" y="82" class="t-muted">BIGINT</text><text x="592" y="100" class="t-muted">2, 6, 6…</text>
+          <rect class="b-surface" x="380" y="48" width="88" height="70" rx="5"/><text x="388" y="64">order_id</text><text x="388" y="82" class="t-muted">INT</text><text x="388" y="100" class="t-muted">20001…</text>
+          <rect class="b-surface" x="474" y="48" width="104" height="70" rx="5"/><text x="482" y="64">order_ts</text><text x="482" y="82" class="t-accent">DATETIME2</text><text x="482" y="100" class="t-muted">07:18:54…</text>
+          <rect class="b-surface" x="584" y="48" width="112" height="70" rx="5"/><text x="592" y="64">quantity …</text><text x="592" y="82" class="t-muted">INT</text><text x="592" y="100" class="t-muted">2, 6, 6…</text>
         </g>
-        <text x="380" y="134" class="t-muted" font-size="11">real types, compressed, read only the columns you need</text>
+        <text x="380" y="134" class="t-muted" font-size="11">real types, one row per order line, ready to join</text>
       </g>
     </svg></div>
 
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <p>Build the silver layer: one Parquet file per table with the correct data types. Then, before anything downstream is allowed to touch it, we prove it passes some basic quality checks. Trust, but verify.</p>
+      <p>Build the silver layer: one typed table per source. While we are at it, we trim stray spaces, strip an invisible carriage return that sneaks in when a file gets Windows line endings, turn <code>true</code>/<code>false</code> into real <code>BIT</code> values, and keep exactly one row per <code>order_id</code>. Then, before anything downstream is allowed to touch it, we prove silver passes some basic quality checks. Trust, but verify.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Reads <code>lake/bronze/orders-nov-2026.csv</code>, <code>stores.csv</code>, <code>menu.csv</code>. Writes <code>lake/silver/orders.parquet</code>, <code>stores.parquet</code>, <code>menu.parquet</code>.</p>
+      <p>Reads <code>bronze.orders_nov</code>, <code>bronze.stores</code>, <code>bronze.menu</code>. Writes <code>silver.orders</code>, <code>silver.stores</code>, <code>silver.menu</code>.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In the terminal (still in practice-files), type <code>duckdb</code> and press <kbd>Enter</kbd>. The prompt changes to <code>D</code>. No database file is needed: the files themselves are the lakehouse.</li>
-        <li>Run box A to write the three silver files. DuckDB prints nothing, or a row count, when a <code>COPY</code> succeeds.</li>
-        <li>Run box B to check the types and box C to run the quality checks.</li>
-        <li>Type <code>.quit</code>, then compare file sizes with box D.</li>
+        <li>In your VS Code query window (still connected to <code>KettleLakehouse</code>), run box A. It builds the three silver tables. You can run it again at any time: <code>DROP TABLE IF EXISTS</code> clears the old version first.</li>
+        <li>Run box B to check the types SQL Server stored, and box C to run the quality checks.</li>
       </ol>
+      <div class="block plain"><div class="bh">Two T-SQL tools worth knowing by name</div>
+        <p><strong><code>TRY_CONVERT(type, value)</code></strong> converts text to a real type and returns <code>NULL</code> instead of an error when it can't. That way one bad value doesn't stop the load; it shows up in your checks instead. <strong><code>ROW_NUMBER() OVER (PARTITION BY order_id …)</code></strong> numbers the copies of each order; keeping copy 1 removes duplicates. This month has none, but the code is ready for the day it does (and with the full-year data, that day comes).</p>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · A · write silver</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c">-- Orders: name every column and make order_ts a real timestamp</span>
-<span class="p">D </span>COPY (
-    SELECT order_id,
-           CAST(order_ts AS TIMESTAMP) AS order_ts,
-           store_id, channel, item_id,
-           quantity, unit_price_inr,
-           payment_method, customer_id
-    FROM 'lake/bronze/orders-nov-2026.csv'
-) TO 'lake/silver/orders.parquet' (FORMAT parquet);
-<span class="c">-- Reference tables: types are detected from the CSV and kept in Parquet</span>
-<span class="p">D </span>COPY (SELECT * FROM 'lake/bronze/stores.csv') TO 'lake/silver/stores.parquet' (FORMAT parquet);
-<span class="p">D </span>COPY (SELECT * FROM 'lake/bronze/menu.csv')   TO 'lake/silver/menu.parquet'   (FORMAT parquet);</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · A · build silver</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE KettleLakehouse;
+GO
+<span class="c">-- Orders: real types, trimmed text, one row per order_id</span>
+DROP TABLE IF EXISTS silver.orders;
+WITH typed AS (
+    SELECT TRY_CONVERT(INT, order_id)                         AS order_id,
+           TRY_CONVERT(DATETIME2(0), order_ts, 120)           AS order_ts,
+           CAST(TRIM(store_id) AS VARCHAR(10))                AS store_id,
+           CAST(TRIM(channel) AS VARCHAR(20))                 AS channel,
+           CAST(TRIM(item_id) AS VARCHAR(10))                 AS item_id,
+           TRY_CONVERT(INT, quantity)                         AS quantity,
+           TRY_CONVERT(INT, unit_price_inr)                   AS unit_price_inr,
+           CAST(TRIM(payment_method) AS VARCHAR(20))          AS payment_method,
+           <span class="c">-- last column: strip a stray carriage return, blank means "no customer"</span>
+           CAST(NULLIF(TRIM(REPLACE(customer_id, CHAR(13), '')), '') AS VARCHAR(20)) AS customer_id,
+           ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_ts) AS copy_no
+    FROM bronze.orders_nov
+)
+SELECT order_id, order_ts, store_id, channel, item_id,
+       quantity, unit_price_inr, payment_method, customer_id
+INTO silver.orders
+FROM typed
+WHERE copy_no = 1;
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · B · check the types</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>SELECT column_name, column_type
-FROM (DESCRIBE SELECT * FROM 'lake/silver/orders.parquet');</pre></div>
+<span class="c">-- Stores: dates, numbers and a real true/false</span>
+DROP TABLE IF EXISTS silver.stores;
+SELECT CAST(TRIM(store_id) AS VARCHAR(10))       AS store_id,
+       CAST(TRIM(store_name) AS NVARCHAR(100))   AS store_name,
+       CAST(TRIM(city) AS NVARCHAR(50))          AS city,
+       TRY_CONVERT(DATE, opened_on, 23)          AS opened_on,
+       TRY_CONVERT(INT, seats)                   AS seats,
+       CAST(CASE WHEN TRIM(REPLACE(has_drive_thru, CHAR(13), '')) = 'true' THEN 1 ELSE 0 END AS BIT) AS has_drive_thru
+INTO silver.stores
+FROM bronze.stores;
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · C · quality checks silver must pass</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>SELECT count(*)                  AS order_lines,
-       count(DISTINCT order_id)  AS distinct_ids,
-       min(order_ts)             AS first_order,
-       max(order_ts)             AS last_order,
-       count(*) FILTER (WHERE quantity &lt;= 0)  AS bad_quantity,
-       count(*) FILTER (WHERE store_id NOT IN
-             (SELECT store_id FROM 'lake/silver/stores.parquet')) AS unknown_store
-FROM 'lake/silver/orders.parquet';
-<span class="p">D </span>.quit</pre></div>
+<span class="c">-- Menu: same idea</span>
+DROP TABLE IF EXISTS silver.menu;
+SELECT CAST(TRIM(item_id) AS VARCHAR(10))        AS item_id,
+       CAST(TRIM(item_name) AS NVARCHAR(100))    AS item_name,
+       CAST(TRIM(category) AS NVARCHAR(50))      AS category,
+       TRY_CONVERT(INT, price_inr)               AS price_inr,
+       CAST(CASE WHEN TRIM(REPLACE(is_veg, CHAR(13), '')) = 'true' THEN 1 ELSE 0 END AS BIT) AS is_veg
+INTO silver.menu
+FROM bronze.menu;</pre></div>
 
-      <div class="routes">
-        <div role="tablist" aria-label="Operating system"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux</button></div>
-        <div role="tabpanel">
-          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · D · compare sizes</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">PS&gt; </span>Get-ChildItem lake\bronze\orders-nov-2026.csv, lake\silver\orders.parquet | Select-Object Name, Length</pre></div>
-        </div>
-        <div role="tabpanel" hidden>
-          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · D · compare sizes</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">$ </span>ls -l lake/bronze/orders-nov-2026.csv lake/silver/orders.parquet</pre></div>
-        </div>
-      </div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · B · check the types</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT COLUMN_NAME, DATA_TYPE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'silver' AND TABLE_NAME = 'orders'
+ORDER BY ORDINAL_POSITION;</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · C · quality checks silver must pass</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT COUNT(*)                                                     AS order_lines,
+       COUNT(DISTINCT o.order_id)                                   AS distinct_ids,
+       MIN(o.order_ts)                                              AS first_order,
+       MAX(o.order_ts)                                              AS last_order,
+       SUM(CASE WHEN o.order_ts IS NULL THEN 1 ELSE 0 END)          AS bad_timestamp,
+       SUM(CASE WHEN o.quantity IS NULL OR o.quantity &lt;= 0 THEN 1 ELSE 0 END) AS bad_quantity,
+       SUM(CASE WHEN s.store_id IS NULL THEN 1 ELSE 0 END)          AS unknown_store
+FROM silver.orders AS o
+LEFT JOIN silver.stores AS s ON o.store_id = s.store_id;</pre></div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
-      <details class="reveal expected"><summary>Expected output for boxes B, C and D</summary><div class="rv">
+      <details class="reveal expected"><summary>Expected output for boxes A, B and C</summary><div class="rv">
+        <div class="output"><div class="out-bar">Box A · messages</div>
+<pre>(3466 rows affected)
+(12 rows affected)
+(10 rows affected)</pre></div>
         <div class="output"><div class="out-bar">Box B · types in silver</div>
-<pre>┌────────────────┬─────────────┐
-│  column_name   │ column_type │
-│    varchar     │   varchar   │
-├────────────────┼─────────────┤
-│ order_id       │ BIGINT      │
-│ order_ts       │ TIMESTAMP   │
-│ store_id       │ VARCHAR     │
-│ channel        │ VARCHAR     │
-│ item_id        │ VARCHAR     │
-│ quantity       │ BIGINT      │
-│ unit_price_inr │ BIGINT      │
-│ payment_method │ VARCHAR     │
-│ customer_id    │ VARCHAR     │
-└────────────────┴─────────────┘</pre></div>
+<pre>COLUMN_NAME     DATA_TYPE
+--------------  ---------
+order_id        int
+order_ts        datetime2
+store_id        varchar
+channel         varchar
+item_id         varchar
+quantity        int
+unit_price_inr  int
+payment_method  varchar
+customer_id     varchar</pre></div>
         <div class="output"><div class="out-bar">Box C · quality checks</div>
-<pre>┌─────────────┬──────────────┬─────────────────────┬─────────────────────┬──────────────┬───────────────┐
-│ order_lines │ distinct_ids │     first_order     │     last_order      │ bad_quantity │ unknown_store │
-├─────────────┼──────────────┼─────────────────────┼─────────────────────┼──────────────┼───────────────┤
-│        3466 │         3466 │ 2026-11-01 07:18:54 │ 2026-11-30 21:31:22 │            0 │             0 │
-└─────────────┴──────────────┴─────────────────────┴─────────────────────┴──────────────┴───────────────┘</pre></div>
-        <p>(I left out the type labels under the headings to keep it narrow.) All checks pass: as many distinct ids as rows (so no duplicates), the whole month present, no impossible quantities, every store known. In a real pipeline, a failed check would stop the load right there, and that is a good thing (<a href="../modules/06-analytics.html#governance">Chapter 06.9</a>).</p>
-        <div class="output"><div class="out-bar">Box D · sizes</div>
-<pre>Name                 Length
-----                 ------
-orders-nov-2026.csv  187528
-orders.parquet        (a fraction of the CSV: tens of KB)</pre></div>
-        <p>Your exact Parquet size depends on your DuckDB version and compression settings, but it will be much smaller than the 187,528-byte CSV. Why? Columns such as <code>channel</code> (only three values) and <code>store_id</code> (twelve) repeat a lot, and repeated values squash beautifully when stored together. Remember Lab 01, Exercise 1.5, where 31 rows made Parquet <em>bigger</em>? Parquet has a fixed overhead, and it only pays off once you have volume. Now you have volume.</p>
+<pre>order_lines  distinct_ids  first_order          last_order           bad_timestamp  bad_quantity  unknown_store
+-----------  ------------  -------------------  -------------------  -------------  ------------  -------------
+3466         3466          2026-11-01 07:18:54  2026-11-30 21:31:22  0              0             0</pre></div>
+        <p>All checks pass: as many distinct ids as rows (so no duplicates), the whole month present, every timestamp converted, no impossible quantities, every store known. In a real pipeline, a failed check would stop the load right there, and that is a good thing (<a href="../modules/06-analytics.html#governance">Chapter 06.9</a>).</p>
+        <div class="block tip"><div class="bh">And where does Parquet fit?</div>
+          <p>In a real lakehouse, silver would be saved as Parquet (columnar, compressed) files with a Delta log on top, not as a database table. Columns such as <code>channel</code> (three values) and <code>store_id</code> (twelve) repeat a lot, and repeated values squash beautifully when they are stored column by column. You will meet those files for real in Part B: Fabric writes them for you.</p>
+        </div>
       </div></details>
     </div></div>
 
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>“No files found that match the pattern”</strong>: the path is relative to where you started DuckDB. Type <code>.quit</code>, <code>cd</code> into practice-files, start <code>duckdb</code> again.</li>
-        <li><strong>“Could not convert string … to TIMESTAMP”</strong>: you are reading the messy <code>orders.csv</code> instead of <code>orders-nov-2026.csv</code>. Check the file name in box A.</li>
-        <li><strong>Box B shows <code>INTEGER</code> instead of <code>BIGINT</code></strong>: some DuckDB versions choose a different integer size. Both are whole numbers; carry on.</li>
-        <li><strong><code>FILTER (WHERE …)</code> is rejected</strong>: very old versions lack it. Use <code>sum(CASE WHEN quantity &lt;= 0 THEN 1 ELSE 0 END)</code> instead, or update DuckDB.</li>
+        <li><strong>“Invalid object name 'bronze.orders_nov'”</strong>: your query window is connected to <code>master</code>, not <code>KettleLakehouse</code>. Keep the <code>USE KettleLakehouse;</code> and <code>GO</code> lines at the top of box A, or pick the database in the VS Code status bar.</li>
+        <li><strong><code>bad_timestamp</code> is not 0</strong>: you loaded the messy <code>orders.csv</code> into <code>bronze.orders_nov</code> instead of <code>orders-nov-2026.csv</code>. Truncate the bronze table and load the right file (Exercise 6.1, box C).</li>
+        <li><strong>“'TRIM' is not a recognized built-in function name”</strong>: your SQL Server is older than 2017. Use <code>LTRIM(RTRIM(x))</code> instead of <code>TRIM(x)</code>, or install a current Developer edition.</li>
+        <li><strong><code>unknown_store</code> is 3466</strong>: <code>silver.stores</code> is empty or was built before bronze was loaded. Run box A again.</li>
       </ul>
     </div></div>
   </div>
@@ -340,22 +442,22 @@ orders.parquet        (a fraction of the CSV: tens of KB)</pre></div>
 <!-- ===================== 6.3 ===================== -->
 <section class="ex" id="ex-6-3">
   <div class="ex-head">
-    <span class="ex-num">Exercise 6.3 · DuckDB</span>
+    <span class="ex-num">Exercise 6.3 · SQL Server</span>
     <h2>Gold: build the star schema</h2>
-    <p class="muted">This is where it gets fun. We model silver into one fact table and three dimensions, exactly as I drew it in Chapter 06, and save each one as Parquet in gold.</p>
-    <div class="hero-meta"><span class="chip">lake/silver → lake/gold</span><span class="chip">20 minutes</span><span class="chip">Chapter 06.3</span></div>
+    <p class="muted">This is where it gets fun. We model silver into one fact table and three dimensions, exactly as I drew it in Chapter 06, and save each one in the gold schema.</p>
+    <div class="hero-meta"><span class="chip">silver → gold</span><span class="chip">20 minutes</span><span class="chip">Chapter 06.3</span></div>
   </div>
   <div class="ex-body">
-    <div class="ex-illus"><svg viewBox="0 0 720 200" role="img" aria-label="The gold layer: fact_sales with 3,466 rows in the centre, joined to dim_date with 30 rows, dim_store with 12 rows and dim_item with 10 rows">
+    <div class="ex-illus"><svg viewBox="0 0 720 200" role="img" aria-label="The gold layer: gold.fact_sales with 3,466 rows in the centre, joined to gold.dim_date with 30 rows, gold.dim_store with 12 rows and gold.dim_item with 10 rows">
       <g font-size="12">
         <rect class="b-accent" x="250" y="60" width="220" height="90" rx="12"/>
-        <text x="360" y="84" text-anchor="middle" class="t-mono t-accent" font-size="11">fact_sales.parquet</text>
+        <text x="360" y="84" text-anchor="middle" class="t-mono t-accent" font-size="11">gold.fact_sales</text>
         <text x="360" y="106" text-anchor="middle" class="t-mono" font-size="10.5">order_date · order_hour · store_id</text>
         <text x="360" y="122" text-anchor="middle" class="t-mono" font-size="10.5">item_id · channel · quantity · revenue_inr</text>
         <text x="360" y="142" text-anchor="middle" font-weight="600">3,466 rows</text>
-        <rect class="b-teal" x="20" y="14" width="180" height="60" rx="10"/><text x="110" y="38" text-anchor="middle" class="t-mono" font-size="11">dim_date.parquet</text><text x="110" y="58" text-anchor="middle" font-weight="600">30 rows</text>
-        <rect class="b-amber" x="520" y="14" width="180" height="60" rx="10"/><text x="610" y="38" text-anchor="middle" class="t-mono" font-size="11">dim_store.parquet</text><text x="610" y="58" text-anchor="middle" font-weight="600">12 rows</text>
-        <rect class="b-violet" x="520" y="126" width="180" height="60" rx="10"/><text x="610" y="150" text-anchor="middle" class="t-mono" font-size="11">dim_item.parquet</text><text x="610" y="170" text-anchor="middle" font-weight="600">10 rows</text>
+        <rect class="b-teal" x="20" y="14" width="180" height="60" rx="10"/><text x="110" y="38" text-anchor="middle" class="t-mono" font-size="11">gold.dim_date</text><text x="110" y="58" text-anchor="middle" font-weight="600">30 rows</text>
+        <rect class="b-amber" x="520" y="14" width="180" height="60" rx="10"/><text x="610" y="38" text-anchor="middle" class="t-mono" font-size="11">gold.dim_store</text><text x="610" y="58" text-anchor="middle" font-weight="600">12 rows</text>
+        <rect class="b-violet" x="520" y="126" width="180" height="60" rx="10"/><text x="610" y="150" text-anchor="middle" class="t-mono" font-size="11">gold.dim_item</text><text x="610" y="170" text-anchor="middle" font-weight="600">10 rows</text>
         <path class="ln" d="M200 44 L250 80M520 44 L470 80M520 156 L470 130"/>
         <text x="110" y="120" text-anchor="middle" class="t-muted" font-size="11">channel stays in the fact:</text><text x="110" y="136" text-anchor="middle" class="t-muted" font-size="11">three values need no table</text>
       </g>
@@ -368,16 +470,15 @@ orders.parquet        (a fraction of the CSV: tens of KB)</pre></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Reads the three silver Parquet files. Writes four Parquet files into <code>lake/gold</code>.</p>
+      <p>Reads the three silver tables. Writes four tables into the <code>gold</code> schema.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Start <code>duckdb</code> in the practice-files folder.</li>
-        <li>Run box A (the two simple dimensions), box B (the date dimension) and box C (the fact table).</li>
+        <li>In your VS Code query window, connected to <code>KettleLakehouse</code>, run box A (the two simple dimensions), box B (the date dimension) and box C (the fact table).</li>
         <li>Run box D to count the rows in every gold table, and box E to look at the first week of <code>dim_date</code>.</li>
-        <li>Stay in DuckDB for Exercise 6.4, or <code>.quit</code> and come back later: the files are saved.</li>
+        <li>Close VS Code whenever you like: unlike files you forget to save, these tables stay in the database until you drop them.</li>
       </ol>
       <div class="block plain"><div class="bh">Two simplifications, on purpose</div>
         <p>I am cutting two corners here, and I want you to know exactly which ones. First, we use the business ids (<code>store_id</code>, <code>item_id</code>) as keys instead of surrogate keys, because nothing changes during the month (<a href="../modules/06-analytics.html#warehouse">Chapter 06.3</a> explains when you would need them). Second, <code>channel</code> stays as a column in the fact table instead of getting its own <code>dim_channel</code>, because it has only three values and no other attributes. Both are common, sensible choices for a small model. Not laziness, judgement.</p>
@@ -386,77 +487,75 @@ orders.parquet        (a fraction of the CSV: tens of KB)</pre></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · A · store and item dimensions</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>COPY (
-    SELECT store_id, store_name, city, seats, has_drive_thru
-    FROM 'lake/silver/stores.parquet'
-) TO 'lake/gold/dim_store.parquet' (FORMAT parquet);
-<span class="p">D </span>COPY (
-    SELECT item_id, item_name, category, price_inr, is_veg
-    FROM 'lake/silver/menu.parquet'
-) TO 'lake/gold/dim_item.parquet' (FORMAT parquet);</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · A · store and item dimensions</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE KettleLakehouse;
+GO
+DROP TABLE IF EXISTS gold.dim_store;
+SELECT store_id, store_name, city, seats, has_drive_thru
+INTO gold.dim_store
+FROM silver.stores;
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · B · date dimension, one row per day</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c">-- dayofweek(): Sunday = 0 … Saturday = 6.  // is whole-number division.</span>
-<span class="p">D </span>COPY (
-    SELECT DISTINCT
-           CAST(order_ts AS DATE)                          AS order_date,
-           dayname(CAST(order_ts AS DATE))                 AS day_name,
-           dayofweek(CAST(order_ts AS DATE)) IN (0, 6)     AS is_weekend,
-           (EXTRACT(day FROM order_ts) - 1) // 7 + 1       AS week_of_month
-    FROM 'lake/silver/orders.parquet'
-    ORDER BY order_date
-) TO 'lake/gold/dim_date.parquet' (FORMAT parquet);</pre></div>
+DROP TABLE IF EXISTS gold.dim_item;
+SELECT item_id, item_name, category, price_inr, is_veg
+INTO gold.dim_item
+FROM silver.menu;</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · C · the fact table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · B · date dimension, one row per day</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- DATENAME gives English day names on a default (us_english) login.</span>
+<span class="c">-- (DAY(...) - 1) / 7 + 1 is whole-number division: both sides are integers.</span>
+DROP TABLE IF EXISTS gold.dim_date;
+SELECT DISTINCT
+       CAST(order_ts AS DATE)                                 AS order_date,
+       DATENAME(weekday, order_ts)                            AS day_name,
+       CAST(CASE WHEN DATENAME(weekday, order_ts) IN ('Saturday', 'Sunday')
+                 THEN 1 ELSE 0 END AS BIT)                    AS is_weekend,
+       (DAY(order_ts) - 1) / 7 + 1                            AS week_of_month
+INTO gold.dim_date
+FROM silver.orders;</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · C · the fact table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Grain: one row per order line. Measures: quantity, revenue_inr.</span>
-<span class="p">D </span>COPY (
-    SELECT order_id,
-           CAST(order_ts AS DATE)        AS order_date,
-           EXTRACT(hour FROM order_ts)   AS order_hour,
-           store_id, item_id, channel,
-           quantity,
-           quantity * unit_price_inr     AS revenue_inr
-    FROM 'lake/silver/orders.parquet'
-) TO 'lake/gold/fact_sales.parquet' (FORMAT parquet);</pre></div>
+DROP TABLE IF EXISTS gold.fact_sales;
+SELECT order_id,
+       CAST(order_ts AS DATE)        AS order_date,
+       DATEPART(hour, order_ts)      AS order_hour,
+       store_id, item_id, channel,
+       quantity,
+       quantity * unit_price_inr     AS revenue_inr
+INTO gold.fact_sales
+FROM silver.orders;</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · D · count every gold table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>SELECT 'fact_sales' AS gold_table, count(*) AS row_count FROM 'lake/gold/fact_sales.parquet'
-UNION ALL SELECT 'dim_date',  count(*) FROM 'lake/gold/dim_date.parquet'
-UNION ALL SELECT 'dim_store', count(*) FROM 'lake/gold/dim_store.parquet'
-UNION ALL SELECT 'dim_item',  count(*) FROM 'lake/gold/dim_item.parquet';</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · D · count every gold table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT 'fact_sales' AS gold_table, COUNT(*) AS row_count FROM gold.fact_sales
+UNION ALL SELECT 'dim_date',  COUNT(*) FROM gold.dim_date
+UNION ALL SELECT 'dim_store', COUNT(*) FROM gold.dim_store
+UNION ALL SELECT 'dim_item',  COUNT(*) FROM gold.dim_item;</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · E · the first week of dim_date</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>SELECT * FROM 'lake/gold/dim_date.parquet' ORDER BY order_date LIMIT 8;</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · E · the first week of dim_date</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT TOP 8 * FROM gold.dim_date ORDER BY order_date;</pre></div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
       <details class="reveal expected"><summary>Expected output for boxes D and E</summary><div class="rv">
-        <div class="output"><div class="out-bar">Box D · row counts (the four rows may appear in a different order)</div>
-<pre>┌────────────┬───────────┐
-│ gold_table │ row_count │
-│  varchar   │   int64   │
-├────────────┼───────────┤
-│ fact_sales │      3466 │
-│ dim_date   │        30 │
-│ dim_store  │        12 │
-│ dim_item   │        10 │
-└────────────┴───────────┘</pre></div>
-        <div class="output"><div class="out-bar">Box E · first rows of dim_date</div>
-<pre>┌────────────┬───────────┬────────────┬───────────────┐
-│ order_date │ day_name  │ is_weekend │ week_of_month │
-│    date    │  varchar  │  boolean   │     int64     │
-├────────────┼───────────┼────────────┼───────────────┤
-│ 2026-11-01 │ Sunday    │ true       │             1 │
-│ 2026-11-02 │ Monday    │ false      │             1 │
-│ 2026-11-03 │ Tuesday   │ false      │             1 │
-│ 2026-11-04 │ Wednesday │ false      │             1 │
-│ 2026-11-05 │ Thursday  │ false      │             1 │
-│ 2026-11-06 │ Friday    │ false      │             1 │
-│ 2026-11-07 │ Saturday  │ true       │             1 │
-│ 2026-11-08 │ Sunday    │ true       │             2 │
-└────────────┴───────────┴────────────┴───────────────┘</pre></div>
+        <div class="output"><div class="out-bar">Box D · row counts</div>
+<pre>gold_table  row_count
+----------  ---------
+fact_sales  3466
+dim_date    30
+dim_store   12
+dim_item    10</pre></div>
+        <div class="output"><div class="out-bar">Box E · first rows of dim_date (1 = true, 0 = false)</div>
+<pre>order_date  day_name   is_weekend  week_of_month
+----------  ---------  ----------  -------------
+2026-11-01  Sunday     1           1
+2026-11-02  Monday     0           1
+2026-11-03  Tuesday    0           1
+2026-11-04  Wednesday  0           1
+2026-11-05  Thursday   0           1
+2026-11-06  Friday     0           1
+2026-11-07  Saturday   1           1
+2026-11-08  Sunday     1           2</pre></div>
         <p>November 2026 starts on a Sunday, so the month has <strong>9 weekend days</strong> (1, 7, 8, 14, 15, 21, 22, 28, 29) and 21 weekdays. Week 1 is days 1–7, and week 5 is just days 29–30. Keep that little fact in your pocket for Exercise 6.4: a two-day week will look small in any total.</p>
       </div></details>
     </div></div>
@@ -464,10 +563,10 @@ UNION ALL SELECT 'dim_item',  count(*) FROM 'lake/gold/dim_item.parquet';</pre><
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong><code>dim_date</code> has more than 30 rows</strong>: you probably grouped by the timestamp instead of the date. Check that every expression in box B uses <code>CAST(order_ts AS DATE)</code> or <code>EXTRACT(day …)</code>.</li>
-        <li><strong>An error about <code>//</code></strong>: older versions may not support it. Replace <code>(EXTRACT(day FROM order_ts) - 1) // 7 + 1</code> with <code>CAST(floor((EXTRACT(day FROM order_ts) - 1) / 7) AS INTEGER) + 1</code>.</li>
-        <li><strong>The type under <code>week_of_month</code> says <code>bigint</code> or <code>int32</code></strong>: different versions label integer types differently. The values are what matter.</li>
-        <li><strong>“Could not set option … file already exists”</strong> or an overwrite complaint: delete the old file in <code>lake/gold</code> and run the box again, or add <code>, OVERWRITE_OR_IGNORE true</code> inside the brackets after <code>FORMAT parquet</code>.</li>
+        <li><strong><code>dim_date</code> has more than 30 rows</strong>: you probably selected the timestamp instead of the date. Check that box B uses <code>CAST(order_ts AS DATE)</code>, not <code>order_ts</code>.</li>
+        <li><strong>Day names come out in another language</strong> (for example <em>Sonntag</em>), and <code>is_weekend</code> is 0 everywhere: your login's language isn't English. Add <code>SET LANGUAGE us_english;</code> as the first line of box B and run it again.</li>
+        <li><strong>“There is already an object named 'dim_date' in the database”</strong>: the <code>DROP TABLE IF EXISTS</code> line was skipped. Run the whole box, not just the <code>SELECT</code>.</li>
+        <li><strong><code>week_of_month</code> shows decimals</strong>: something turned the division into decimal maths. Check that the expression is exactly <code>(DAY(order_ts) - 1) / 7 + 1</code>.</li>
       </ul>
     </div></div>
   </div>
@@ -476,16 +575,16 @@ UNION ALL SELECT 'dim_item',  count(*) FROM 'lake/gold/dim_item.parquet';</pre><
 <!-- ===================== 6.4 ===================== -->
 <section class="ex" id="ex-6-4">
   <div class="ex-head">
-    <span class="ex-num">Exercise 6.4 · DuckDB</span>
+    <span class="ex-num">Exercise 6.4 · SQL Server</span>
     <h2>Ask gold eight head-office questions</h2>
     <p class="muted">Remember Anika's list from Chapter 06? Time to answer it from the star schema. You will notice every answer has the same shape: “sum the fact, group by a dimension column”. Once you see it, you can't unsee it.</p>
-    <div class="hero-meta"><span class="chip">lake/gold</span><span class="chip">30 minutes</span><span class="chip">Chapter 06.3</span><span class="chip">Chapter 03 · joins</span></div>
+    <div class="hero-meta"><span class="chip">gold schema</span><span class="chip">30 minutes</span><span class="chip">Chapter 06.3</span><span class="chip">Chapter 03 · joins</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-illus"><svg viewBox="0 0 720 170" role="img" aria-label="Every question follows one pattern: join the fact to a dimension, group by a dimension column, sum the revenue. Eight questions: city, category, channel, weekday versus weekend, top items, busiest hour, week, and the new café's growth.">
       <g font-size="12">
         <rect class="b-accent" x="10" y="14" width="700" height="44" rx="10"/>
-        <text x="360" y="42" text-anchor="middle" class="t-mono" font-size="12.5">SELECT dim.column, SUM(f.revenue_inr) FROM fact_sales f JOIN dim … GROUP BY dim.column</text>
+        <text x="360" y="42" text-anchor="middle" class="t-mono" font-size="12.5">SELECT dim.column, SUM(f.revenue_inr) FROM gold.fact_sales f JOIN dim … GROUP BY dim.column</text>
         <g font-size="11.5">
           <rect class="b-surface" x="10" y="74" width="168" height="36" rx="8"/><text x="94" y="97" text-anchor="middle">Q1 · by city</text>
           <rect class="b-surface" x="187" y="74" width="168" height="36" rx="8"/><text x="271" y="97" text-anchor="middle">Q2 · by category</text>
@@ -506,190 +605,171 @@ UNION ALL SELECT 'dim_item',  count(*) FROM 'lake/gold/dim_item.parquet';</pre><
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>The four Parquet files in <code>lake/gold</code>.</p>
+      <p>The four tables in the <code>gold</code> schema of <code>KettleLakehouse</code>.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In DuckDB (started in practice-files), run box A once. It creates four <strong>views</strong> (<a href="../modules/03-relational-sql.html#objects">Chapter 03</a>) so you can write <code>fact_sales</code> instead of the file path. Views last until you quit; re-run box A in a new session.</li>
-        <li>Run the grand-total check, then Q1 to Q8 one at a time. Before each one, make a guess. Seriously, say it out loud. Being surprised is how it sticks.</li>
+        <li>In VS Code, connected to <code>KettleLakehouse</code>, run the grand-total check in box A, then Q1 to Q8 one at a time. Before each one, make a guess. Seriously, say it out loud. Being surprised is how it sticks.</li>
         <li>For Q1, Q2 and Q3, add the revenue figures in your head or on paper: each set should total 591,020.</li>
       </ol>
+      <div class="block plain"><div class="bh">Two T-SQL habits you will see below</div>
+        <p>When you divide two whole numbers, T-SQL gives a whole number (591020 / 3466 = 170). Multiplying by <code>1.0</code> first switches to decimal maths, and <code>CAST(… AS DECIMAL(10,2))</code> rounds to two places. And T-SQL says <code>TOP 5</code> right after <code>SELECT</code> where some other databases write <code>LIMIT 5</code> at the end (<a href="../sql-cheat-sheet.html">SQL cheat sheet</a>).</p>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · A · views over the gold files, and the grand total</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>CREATE OR REPLACE VIEW fact_sales AS SELECT * FROM 'lake/gold/fact_sales.parquet';
-<span class="p">D </span>CREATE OR REPLACE VIEW dim_date   AS SELECT * FROM 'lake/gold/dim_date.parquet';
-<span class="p">D </span>CREATE OR REPLACE VIEW dim_store  AS SELECT * FROM 'lake/gold/dim_store.parquet';
-<span class="p">D </span>CREATE OR REPLACE VIEW dim_item   AS SELECT * FROM 'lake/gold/dim_item.parquet';
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · A · the grand total</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE KettleLakehouse;
+GO
 <span class="c">-- The number every breakdown must add up to</span>
-<span class="p">D </span>SELECT count(*) AS order_lines, sum(quantity) AS items_sold,
-       sum(revenue_inr) AS revenue_inr,
-       round(sum(revenue_inr) / count(*), 2) AS avg_order_value
-FROM fact_sales;</pre></div>
+SELECT COUNT(*) AS order_lines, SUM(quantity) AS items_sold,
+       SUM(revenue_inr) AS revenue_inr,
+       CAST(SUM(revenue_inr) * 1.0 / COUNT(*) AS DECIMAL(10,2)) AS avg_order_value
+FROM gold.fact_sales;</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · Q1–Q3 · city, category, channel</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Q1–Q3 · city, category, channel</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Q1 Which city earned most this month?</span>
-<span class="p">D </span>SELECT s.city, count(*) AS order_lines, sum(f.revenue_inr) AS revenue_inr
-FROM fact_sales AS f
-JOIN dim_store AS s ON f.store_id = s.store_id
+SELECT s.city, COUNT(*) AS order_lines, SUM(f.revenue_inr) AS revenue_inr
+FROM gold.fact_sales AS f
+JOIN gold.dim_store AS s ON f.store_id = s.store_id
 GROUP BY s.city
 ORDER BY revenue_inr DESC;
 <span class="c">-- Q2 Which menu category earns most?</span>
-<span class="p">D </span>SELECT i.category, count(*) AS order_lines, sum(f.revenue_inr) AS revenue_inr
-FROM fact_sales AS f
-JOIN dim_item AS i ON f.item_id = i.item_id
+SELECT i.category, COUNT(*) AS order_lines, SUM(f.revenue_inr) AS revenue_inr
+FROM gold.fact_sales AS f
+JOIN gold.dim_item AS i ON f.item_id = i.item_id
 GROUP BY i.category
 ORDER BY revenue_inr DESC;
 <span class="c">-- Q3 How is revenue split across channels? (no join: channel is in the fact)</span>
-<span class="p">D </span>SELECT channel, count(*) AS order_lines, sum(revenue_inr) AS revenue_inr,
-       round(100.0 * sum(revenue_inr) / (SELECT sum(revenue_inr) FROM fact_sales), 1) AS pct
-FROM fact_sales
+SELECT channel, COUNT(*) AS order_lines, SUM(revenue_inr) AS revenue_inr,
+       CAST(100.0 * SUM(revenue_inr) / (SELECT SUM(revenue_inr) FROM gold.fact_sales)
+            AS DECIMAL(5,1)) AS pct
+FROM gold.fact_sales
 GROUP BY channel
 ORDER BY revenue_inr DESC;</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · Q4 · are weekends really busier?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>SELECT CASE WHEN d.is_weekend THEN 'weekend' ELSE 'weekday' END AS day_type,
-       count(DISTINCT f.order_date) AS days,
-       sum(f.revenue_inr) AS revenue_inr,
-       round(sum(f.revenue_inr) / count(DISTINCT f.order_date), 2) AS revenue_per_day
-FROM fact_sales AS f
-JOIN dim_date AS d ON f.order_date = d.order_date
-GROUP BY day_type
-ORDER BY day_type;</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Q4 · are weekends really busier?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT CASE WHEN d.is_weekend = 1 THEN 'weekend' ELSE 'weekday' END AS day_type,
+       COUNT(DISTINCT f.order_date) AS days,
+       SUM(f.revenue_inr) AS revenue_inr,
+       CAST(SUM(f.revenue_inr) * 1.0 / COUNT(DISTINCT f.order_date) AS DECIMAL(12,2)) AS revenue_per_day
+FROM gold.fact_sales AS f
+JOIN gold.dim_date AS d ON f.order_date = d.order_date
+GROUP BY d.is_weekend
+ORDER BY d.is_weekend;</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · Q5–Q6 · top items, busiest hours</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Q5–Q6 · top items, busiest hours</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Q5 Top five items by revenue</span>
-<span class="p">D </span>SELECT i.item_name, count(*) AS order_lines, sum(f.quantity) AS items_sold,
-       sum(f.revenue_inr) AS revenue_inr
-FROM fact_sales AS f
-JOIN dim_item AS i ON f.item_id = i.item_id
+SELECT TOP 5 i.item_name, COUNT(*) AS order_lines, SUM(f.quantity) AS items_sold,
+       SUM(f.revenue_inr) AS revenue_inr
+FROM gold.fact_sales AS f
+JOIN gold.dim_item AS i ON f.item_id = i.item_id
 GROUP BY i.item_name
-ORDER BY revenue_inr DESC
-LIMIT 5;
+ORDER BY revenue_inr DESC;
 <span class="c">-- Q6 Which hours need more staff? (most orders)</span>
-<span class="p">D </span>SELECT order_hour, count(*) AS order_lines, sum(revenue_inr) AS revenue_inr
-FROM fact_sales
+SELECT TOP 3 order_hour, COUNT(*) AS order_lines, SUM(revenue_inr) AS revenue_inr
+FROM gold.fact_sales
 GROUP BY order_hour
-ORDER BY order_lines DESC
-LIMIT 3;</pre></div>
+ORDER BY order_lines DESC;</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · Q7–Q8 · weeks, and the new café</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Q7–Q8 · weeks, and the new café</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Q7 Revenue by week of the month, with a per-day rate</span>
-<span class="p">D </span>SELECT d.week_of_month AS week,
-       count(DISTINCT f.order_date) AS days,
-       count(*) AS order_lines,
-       sum(f.revenue_inr) AS revenue_inr,
-       round(sum(f.revenue_inr) / count(DISTINCT f.order_date), 2) AS revenue_per_day
-FROM fact_sales AS f
-JOIN dim_date AS d ON f.order_date = d.order_date
-GROUP BY week
-ORDER BY week;
+SELECT d.week_of_month AS week,
+       COUNT(DISTINCT f.order_date) AS days,
+       COUNT(*) AS order_lines,
+       SUM(f.revenue_inr) AS revenue_inr,
+       CAST(SUM(f.revenue_inr) * 1.0 / COUNT(DISTINCT f.order_date) AS DECIMAL(12,2)) AS revenue_per_day
+FROM gold.fact_sales AS f
+JOIN gold.dim_date AS d ON f.order_date = d.order_date
+GROUP BY d.week_of_month
+ORDER BY d.week_of_month;
 <span class="c">-- Q8 Is the new Lower Parel café (S12) growing week by week?</span>
-<span class="p">D </span>SELECT d.week_of_month AS week,
-       count(DISTINCT f.order_date) AS days,
-       count(*) AS order_lines,
-       round(count(*) / count(DISTINCT f.order_date), 2) AS orders_per_day,
-       sum(f.revenue_inr) AS revenue_inr
-FROM fact_sales AS f
-JOIN dim_date AS d ON f.order_date = d.order_date
+SELECT d.week_of_month AS week,
+       COUNT(DISTINCT f.order_date) AS days,
+       COUNT(*) AS order_lines,
+       CAST(COUNT(*) * 1.0 / COUNT(DISTINCT f.order_date) AS DECIMAL(6,2)) AS orders_per_day,
+       SUM(f.revenue_inr) AS revenue_inr
+FROM gold.fact_sales AS f
+JOIN gold.dim_date AS d ON f.order_date = d.order_date
 WHERE f.store_id = 'S12'
-GROUP BY week
-ORDER BY week;</pre></div>
+GROUP BY d.week_of_month
+ORDER BY d.week_of_month;</pre></div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
       <details class="reveal expected"><summary>Grand total and Q1–Q3</summary><div class="rv">
         <div class="output"><div class="out-bar">Grand total</div>
-<pre>┌─────────────┬────────────┬─────────────┬─────────────────┐
-│ order_lines │ items_sold │ revenue_inr │ avg_order_value │
-├─────────────┼────────────┼─────────────┼─────────────────┤
-│        3466 │       7200 │      591020 │          170.52 │
-└─────────────┴────────────┴─────────────┴─────────────────┘</pre></div>
+<pre>order_lines  items_sold  revenue_inr  avg_order_value
+-----------  ----------  -----------  ---------------
+3466         7200        591020       170.52</pre></div>
         <div class="output"><div class="out-bar">Q1 · by city</div>
-<pre>┌───────────┬─────────────┬─────────────┐
-│   city    │ order_lines │ revenue_inr │
-├───────────┼─────────────┼─────────────┤
-│ Mumbai    │        1303 │      221240 │
-│ Delhi     │         829 │      141120 │
-│ Bengaluru │         832 │      141060 │
-│ Pune      │         502 │       87600 │
-└───────────┴─────────────┴─────────────┘</pre></div>
+<pre>city       order_lines  revenue_inr
+---------  -----------  -----------
+Mumbai     1303         221240
+Delhi      829          141120
+Bengaluru  832          141060
+Pune       502          87600</pre></div>
         <div class="output"><div class="out-bar">Q2 · by category</div>
-<pre>┌─────────────┬─────────────┬─────────────┐
-│  category   │ order_lines │ revenue_inr │
-├─────────────┼─────────────┼─────────────┤
-│ Snacks      │        1341 │      208170 │
-│ Tea         │        1184 │      167610 │
-│ Cold drinks │         583 │      157320 │
-│ Coffee      │         358 │       57920 │
-└─────────────┴─────────────┴─────────────┘</pre></div>
+<pre>category     order_lines  revenue_inr
+-----------  -----------  -----------
+Snacks       1341         208170
+Tea          1184         167610
+Cold drinks  583          157320
+Coffee       358          57920</pre></div>
         <div class="output"><div class="out-bar">Q3 · by channel</div>
-<pre>┌──────────┬─────────────┬─────────────┬────────┐
-│ channel  │ order_lines │ revenue_inr │  pct   │
-├──────────┼─────────────┼─────────────┼────────┤
-│ till     │        2155 │      361150 │   61.1 │
-│ app      │         955 │      169855 │   28.7 │
-│ delivery │         356 │       60015 │   10.2 │
-└──────────┴─────────────┴─────────────┴────────┘</pre></div>
+<pre>channel   order_lines  revenue_inr  pct
+--------  -----------  -----------  ----
+till      2155         361150       61.1
+app       955          169855       28.7
+delivery  356          60015        10.2</pre></div>
         <p>All three breakdowns add up to ₹5,91,020. Lovely. Now look at Delhi and Bengaluru: Bengaluru has <em>more</em> order lines (832 against 829) but slightly <em>less</em> revenue. Order counts and revenue tell different stories, so always say which one you mean.</p>
       </div></details>
       <details class="reveal expected"><summary>Q4–Q6</summary><div class="rv">
         <div class="output"><div class="out-bar">Q4 · weekday vs weekend</div>
-<pre>┌──────────┬───────┬─────────────┬─────────────────┐
-│ day_type │ days  │ revenue_inr │ revenue_per_day │
-├──────────┼───────┼─────────────┼─────────────────┤
-│ weekday  │    21 │      382960 │        18236.19 │
-│ weekend  │     9 │      208060 │        23117.78 │
-└──────────┴───────┴─────────────┴─────────────────┘</pre></div>
+<pre>day_type  days  revenue_inr  revenue_per_day
+--------  ----  -----------  ---------------
+weekday   21    382960       18236.19
+weekend   9     208060       23117.78</pre></div>
         <p>Here is my favourite moment in this lab. The totals say weekdays earn far more (₹3,82,960 against ₹2,08,060). The <em>rate</em> says the opposite: a weekend day earns about ₹23,118 against ₹18,236 on a weekday, roughly 27% more. Weekdays only win because there are more of them. Anika really asked about busy-ness, so the per-day figure is the honest answer.</p>
         <div class="output"><div class="out-bar">Q5 · top five items by revenue</div>
-<pre>┌──────────────────┬─────────────┬────────────┬─────────────┐
-│    item_name     │ order_lines │ items_sold │ revenue_inr │
-├──────────────────┼─────────────┼────────────┼─────────────┤
-│ Cold Coffee      │         313 │        648 │       90720 │
-│ Chicken Sandwich │         275 │        588 │       88200 │
-│ Masala Chai      │         680 │       1387 │       83220 │
-│ Iced Peach Tea   │         270 │        555 │       66600 │
-│ Filter Coffee    │         358 │        724 │       57920 │
-└──────────────────┴─────────────┴────────────┴─────────────┘</pre></div>
+<pre>item_name         order_lines  items_sold  revenue_inr
+----------------  -----------  ----------  -----------
+Cold Coffee       313          648         90720
+Chicken Sandwich  275          588         88200
+Masala Chai       680          1387        83220
+Iced Peach Tea    270          555         66600
+Filter Coffee     358          724         57920</pre></div>
         <p>Masala Chai is by far the most <em>popular</em> (1,387 cups, twice any other item), which won't surprise anyone who has met me. But it is only third by <em>revenue</em>, because it costs ₹60 against ₹140 for Cold Coffee. So “best seller” needs a definition before it goes in any report.</p>
         <div class="output"><div class="out-bar">Q6 · the three busiest hours</div>
-<pre>┌────────────┬─────────────┬─────────────┐
-│ order_hour │ order_lines │ revenue_inr │
-├────────────┼─────────────┼─────────────┤
-│          9 │         408 │       70790 │
-│          8 │         351 │       57290 │
-│         17 │         312 │       54570 │
-└────────────┴─────────────┴─────────────┘</pre></div>
+<pre>order_hour  order_lines  revenue_inr
+----------  -----------  -----------
+9           408          70790
+8           351          57290
+17          312          54570</pre></div>
         <p>A morning peak (8–10 am) and an evening peak (5–6 pm): the office crowd, twice. Hour 9 means 09:00–09:59.</p>
       </div></details>
       <details class="reveal expected"><summary>Q7–Q8</summary><div class="rv">
         <div class="output"><div class="out-bar">Q7 · by week of the month</div>
-<pre>┌──────┬──────┬─────────────┬─────────────┬─────────────────┐
-│ week │ days │ order_lines │ revenue_inr │ revenue_per_day │
-├──────┼──────┼─────────────┼─────────────┼─────────────────┤
-│    1 │    7 │         799 │      138770 │        19824.29 │
-│    2 │    7 │         810 │      141555 │        20222.14 │
-│    3 │    7 │         795 │      133285 │        19040.71 │
-│    4 │    7 │         803 │      132365 │        18909.29 │
-│    5 │    2 │         259 │       45045 │         22522.5 │
-└──────┴──────┴─────────────┴─────────────┴─────────────────┘</pre></div>
+<pre>week  days  order_lines  revenue_inr  revenue_per_day
+----  ----  -----------  -----------  ---------------
+1     7     799          138770       19824.29
+2     7     810          141555       20222.14
+3     7     795          133285       19040.71
+4     7     803          132365       18909.29
+5     2     259          45045        22522.50</pre></div>
         <p>Week 5 looks tiny in the total (₹45,045) but actually has the <em>highest</em> rate per day, because its two days are a Sunday and a Monday. My rule: never compare totals across periods of different length.</p>
         <div class="output"><div class="out-bar">Q8 · S12 Lower Parel, week by week</div>
-<pre>┌──────┬──────┬─────────────┬────────────────┬─────────────┐
-│ week │ days │ order_lines │ orders_per_day │ revenue_inr │
-├──────┼──────┼─────────────┼────────────────┼─────────────┤
-│    1 │    7 │          34 │           4.86 │        5120 │
-│    2 │    7 │          42 │            6.0 │        7835 │
-│    3 │    7 │          46 │           6.57 │        6295 │
-│    4 │    7 │          58 │           8.29 │        8800 │
-│    5 │    2 │          18 │            9.0 │        3400 │
-└──────┴──────┴─────────────┴────────────────┴─────────────┘</pre></div>
+<pre>week  days  order_lines  orders_per_day  revenue_inr
+----  ----  -----------  --------------  -----------
+1     7     34           4.86            5120
+2     7     42           6.00            7835
+3     7     46           6.57            6295
+4     7     58           8.29            8800
+5     2     18           9.00            3400</pre></div>
         <p>Yes: orders per day rise every single week, from about 4.9 to 9. Revenue alone wobbles (week 3 is lower than week 2, because basket sizes vary), so the trend is clearer in order counts. See the pattern? Two answers to one question, again. Always say which measure you used.</p>
         <div class="look-for">
           <div class="good"><h4>Analyst habits you just used</h4><ul><li>Check that breakdowns add up to the grand total.</li><li>Compare rates (per day) when periods differ in length.</li><li>Say whether “top” means by count or by revenue.</li></ul></div>
@@ -701,10 +781,10 @@ ORDER BY week;</pre></div>
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>“Table with name fact_sales does not exist”</strong>: you started a new DuckDB session. Run box A again.</li>
+        <li><strong>“Invalid object name 'gold.fact_sales'”</strong>: you are connected to another database, or Exercise 6.3 didn't finish. Check the database picker in VS Code, then run box D of Exercise 6.3.</li>
         <li><strong>Different numbers</strong>: first check the grand total. If it is not 3,466 lines and 591,020, rebuild silver and gold (Exercises 6.2 and 6.3) from bronze; that is exactly what bronze is for. If only one breakdown is wrong, check its join condition.</li>
-        <li><strong>A rate shows as <code>6</code> instead of <code>6.0</code>, or with more decimals</strong>: number formatting differs between versions; the value is the same.</li>
-        <li><strong>Q4 complains about <code>GROUP BY day_type</code></strong>: some SQL engines do not allow grouping by an alias. Repeat the whole <code>CASE … END</code> expression in <code>GROUP BY</code> instead.</li>
+        <li><strong>The average shows <code>170</code> or <code>170.00</code> instead of <code>170.52</code></strong>: the <code>* 1.0</code> went missing, so T-SQL did whole-number division before the cast.</li>
+        <li><strong>“Column … is invalid in the select list because it is not contained in … GROUP BY”</strong>: T-SQL wants every non-summed column in <code>GROUP BY</code>, and it does not accept an alias there. Group by the real column (as in Q4 and Q7), not the name after <code>AS</code>.</li>
       </ul>
     </div></div>
   </div>
@@ -823,7 +903,7 @@ ORDER BY week;</pre></div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>orders-nov-2026.csv</code>, <code>stores.csv</code>, <code>menu.csv</code> from your practice-files folder.</p>
+      <p><code>orders-nov-2026.csv</code>, <code>stores.csv</code>, <code>menu.csv</code> from your working folder (<code>C:\kettle</code> or <code>~/kettle</code>).</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
@@ -855,7 +935,7 @@ ORDER BY week;</pre></div>
       <ul>
         <li><strong>No Lakehouse in the New item list</strong>: the workspace is not on Fabric or trial capacity. Open <strong>Workspace settings → License info</strong> (or similar) and switch it to Trial.</li>
         <li><strong>“Invalid table name”</strong>: remove hyphens and spaces; use underscores.</li>
-        <li><strong>A column has the wrong type</strong> (for example <code>order_ts</code> as text): Load to Tables infers types and may differ from DuckDB. For this lab it does not matter, because the queries in 6.7 only sum numbers and join on ids.</li>
+        <li><strong>A column has the wrong type</strong> (for example <code>order_ts</code> as text): Load to Tables infers types and may differ from your silver tables in Part A. For this lab it does not matter, because the queries in 6.7 only sum numbers and join on ids.</li>
       </ul>
     </div></div>
   </div>
@@ -953,7 +1033,7 @@ Coffee        358           57920</pre></div>
 |Bengaluru|        832|     141060|
 |     Pune|        502|      87600|
 +---------+-----------+-----------+</pre></div>
-        <p>Identical to Exercise 6.4, Q1 and Q2. Three engines (DuckDB on your laptop, the SQL endpoint and Spark in Fabric), one set of answers. This is the line I want you to remember: the numbers belong to the data and the model, not to the tool.</p>
+        <p>Identical to Exercise 6.4, Q1 and Q2. Three engines (SQL Server on your laptop, the SQL endpoint and Spark in Fabric), one set of answers. This is the line I want you to remember: the numbers belong to the data and the model, not to the tool.</p>
       </div></details>
     </div></div>
     <div class="ex-step"><span class="n">6</span><div>
@@ -1001,7 +1081,7 @@ Coffee        358           57920</pre></div>
         <li>Open <code>ws-data-decoded</code> and select <strong>Workspace settings</strong> (a gear icon or the <strong>⋯</strong> menu next to the workspace name).</li>
         <li>On the <strong>General</strong> page, scroll to the bottom and choose <strong>Remove this workspace</strong> (it may say <em>Delete</em>). Confirm.</li>
         <li>Check <strong>Workspaces</strong>: <code>ws-data-decoded</code> is gone.</li>
-        <li>Keep the <code>lake</code> folder if you like: it is a useful reference for the <a href="capstone.html">capstone</a> design. Lab 07 starts again from the original CSV files, so nothing breaks if you delete it.</li>
+        <li>Keep the <code>lake</code> folder if you like: it is a useful reference for the <a href="capstone.html">capstone</a> design. Lab 08 starts again from the original CSV files, so nothing breaks if you delete it.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -1030,35 +1110,35 @@ Coffee        358           57920</pre></div>
   </div>
   <h3>Extend it in five steps</h3>
   <ol class="steps">
-    <li><strong>Go from one month to a whole year.</strong> Swap <code>orders-nov-2026.csv</code> for the Project Brewery files in <a href="../practice-files/datasets/README.md">practice-files/datasets</a>: <code>orders-2026.csv.gz</code>, <code>order-lines-2026.csv.gz</code>, <code>stores-2026.csv</code> and <code>menu-price-history.csv</code>. DuckDB reads the <code>.gz</code> files directly, so no unzipping needed.</li>
+    <li><strong>Go from one month to a whole year.</strong> Swap <code>orders-nov-2026.csv</code> for the Project Brewery files in <a href="../practice-files/datasets/README.md">practice-files/datasets</a>: <code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code> and <code>menu-price-history.csv</code>. Double-click each <code>.zip</code> to extract the CSV into your working folder (SQL Server can't read compressed files), land them in <code>lake/bronze</code> and <code>BULK INSERT</code> them into bronze tables, just as in Exercise 6.1. A year is about 1,06,000 orders and 1,81,000 order lines: still quick on a laptop.</li>
     <li><strong>Make silver earn its name.</strong> This year of data is <em>not</em> clean, on purpose. Hunt down the duplicate order rows, the <code>dd/mm/yyyy</code> timestamps from two older tills, store ids with stray spaces or lower case, future-dated orders and blank prices. Write one rule for each, and keep a small “rejected rows” table so nothing disappears silently.</li>
     <li><strong>Handle prices that change.</strong> Menu prices rise in July. Build <code>dim_item</code> as a type 2 dimension from <code>menu-price-history.csv</code> and join each order line to the price that was valid on the order date. Interviewers love this one.</li>
-    <li><strong>Put the checks in code.</strong> Turn the Box C quality checks into a script (SQL files run by a tiny Python or shell script) that fails loudly if any check breaks. Run it with one command: <code>make all</code>, <code>python run.py</code>, whatever you like.</li>
+    <li><strong>Put the checks in code.</strong> Turn the Box C quality checks into a script that fails loudly if any check breaks. <code>sqlcmd</code> can run your SQL files in order (<code>sqlcmd -S localhost -E -b -i sql\10_bronze.sql</code>, where <code>-b</code> stops on the first error), so a tiny PowerShell or shell script gives you a one-command rebuild. Inside a check, <code>THROW</code> an error when a count isn't zero.</li>
     <li><strong>Answer real questions from gold.</strong> Monthly revenue per café, the Diwali spike, cold drinks versus chai by season, the three new cafés' first months. Save the queries and a short findings note.</li>
     <li><strong>Optional cloud lap.</strong> Repeat the load in a Fabric lakehouse (Part B) and add a screenshot showing the same totals. Two engines, one answer: that is a strong line in any README.</li>
   </ol>
   <h3>A repo layout that looks professional</h3>
   <div class="output"><div class="out-bar">kettle-medallion-lakehouse/</div>
 <pre>README.md            problem, architecture picture, how to run, findings
-data/                (git-ignored) put the Project Brewery files here
-lake/                (git-ignored) bronze/ silver/ gold/ are created by the pipeline
+data/                (git-ignored) unzipped Project Brewery files land here
 sql/
-  10_bronze.sql
+  00_database.sql    CREATE DATABASE KettleLakehouse, schemas bronze/silver/gold
+  10_bronze.sql      raw NVARCHAR tables + BULK INSERT
   20_silver.sql      typing, de-duplication, the data-quality rules
   30_gold.sql        dim_store, dim_item (type 2), dim_date, fact_sales
-  40_checks.sql      every check returns zero rows when all is well
+  40_checks.sql      THROWs an error if any check finds a problem
   50_questions.sql
-run.py               runs the SQL files in order, stops on a failed check
+run.ps1 / run.sh     runs the SQL files in order with sqlcmd -b
 docs/
   architecture.png
   data-quality-report.md
   findings.md</pre></div>
   <div class="block tip"><div class="bh">Keep the repo light</div>
-    <p>Don't commit the data files or the <code>lake</code> folder. Add them to <code>.gitignore</code> and write in the README where to download the data and which command rebuilds everything. A reviewer should be able to clone, download and run.</p>
+    <p>Don't commit the data files, the <code>lake</code> folder or any password. Add them to <code>.gitignore</code> and write in the README where to download the data and which command rebuilds everything. A reviewer should be able to clone, download and run.</p>
   </div>
   <h3>Two resume bullets to adapt</h3>
   <ul>
-    <li>Built a bronze–silver–gold lakehouse in DuckDB and Parquet that loads [106,000+] café orders for a full year and models them into a star schema with a type 2 price dimension, cutting a [two-day] manual month-end merge to a [one-command] rebuild.</li>
+    <li>Built a bronze–silver–gold medallion pipeline in SQL Server (T-SQL, BULK INSERT, sqlcmd) that loads [106,000+] café orders for a full year and models them into a star schema with a type 2 price dimension, cutting a [two-day] manual month-end merge to a [one-command] rebuild.</li>
     <li>Wrote [N] automated data-quality checks that caught and quarantined [397] duplicate rows, [1,902] mis-formatted timestamps and [38] future-dated orders before they reached reporting.</li>
   </ul>
   <p>Replace every [bracket] with your own numbers. Only claim what your repo actually shows.</p>
@@ -1075,7 +1155,7 @@ docs/
       <defs><marker id="l6r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
       <g font-size="12">
         <rect class="b-amber" x="8" y="14" width="160" height="120" rx="12"/><text x="22" y="38" class="t-mono t-amber" font-size="11">6.1 BRONZE</text><text x="22" y="62">raw, untouched,</text><text x="22" y="80">the evidence</text><text x="22" y="110" class="t-muted" font-size="11">never edit</text>
-        <rect class="b-soft" x="186" y="14" width="160" height="120" rx="12"/><text x="200" y="38" class="t-mono t-muted" font-size="11">6.2 SILVER</text><text x="200" y="62">typed Parquet,</text><text x="200" y="80">checks pass</text><text x="200" y="110" class="t-muted" font-size="11">fail loudly</text>
+        <rect class="b-soft" x="186" y="14" width="160" height="120" rx="12"/><text x="200" y="38" class="t-mono t-muted" font-size="11">6.2 SILVER</text><text x="200" y="62">typed tables,</text><text x="200" y="80">checks pass</text><text x="200" y="110" class="t-muted" font-size="11">fail loudly</text>
         <rect class="b-green" x="364" y="14" width="160" height="120" rx="12"/><text x="378" y="38" class="t-mono t-green" font-size="11">6.3 GOLD</text><text x="378" y="62">star schema at</text><text x="378" y="80">order-line grain</text><text x="378" y="110" class="t-muted" font-size="11">model for questions</text>
         <rect class="b-accent" x="542" y="14" width="170" height="120" rx="12"/><text x="556" y="38" class="t-mono t-accent" font-size="11">6.4 QUESTIONS</text><text x="556" y="62">totals add up;</text><text x="556" y="80">rates beat totals</text><text x="556" y="110" class="t-muted" font-size="11">define “top”</text>
         <path class="ln" d="M168 74 H182" marker-end="url(#l6r)"/><path class="ln" d="M346 74 H360" marker-end="url(#l6r)"/><path class="ln" d="M524 74 H538" marker-end="url(#l6r)"/>
@@ -1086,18 +1166,18 @@ docs/
     </svg>
   </figure>
   <div class="block takeaway"><div class="bh">Takeaway</div>
-    <p>So, in one line: a lakehouse is not a product, it is a discipline. Raw in, checked once, modelled around a clear grain, answered from one agreed layer. You just built one with a free tool and a few folders, and the cloud version works the same way at any size. Give yourself a pat on the back.</p>
+    <p>So, in one line: a lakehouse is not a product, it is a discipline. Raw in, checked once, modelled around a clear grain, answered from one agreed layer. You just built one with a free database and three schemas, and the cloud version works the same way, with files, at any size. Give yourself a pat on the back.</p>
   </div>
   <div class="block next">
-    <div><strong>Next: Chapter 07 · Visualising Data.</strong> Let's turn your gold layer into a Power BI report Anika can use without writing a single line of SQL.</div>
-    <a class="btn primary" href="../modules/07-visualising-data.html">Open Chapter 07 →</a>
+    <div><strong>Next: Chapter 07 · Azure Data Services, Connected.</strong> Before we make charts, let me show you how every storage and data service we have met fits inside one real app, from the moment a customer logs in to the moment their chai arrives.</div>
+    <a class="btn primary" href="../modules/07-azure-data-services.html">Open Chapter 07 →</a>
   </div>
-  <p class="muted">Keep your <code>lake</code> folder. To revisit any idea, go back to <a href="../modules/06-analytics.html">Chapter 06 · Analytics Workloads</a>.</p>
+  <p class="muted">Keep your <code>KettleLakehouse</code> database and <code>lake</code> folder. To revisit any idea, go back to <a href="../modules/06-analytics.html">Chapter 06 · Analytics Workloads</a>.</p>
 </section>
 
 <nav class="page-nav">
   <a href="../modules/06-analytics.html"><small>Previous</small>← Chapter 06 · Analytics Workloads</a>
-  <a class="next" href="../modules/07-visualising-data.html"><small>Next</small>Chapter 07 · Visualising Data →</a>
+  <a class="next" href="../modules/07-azure-data-services.html"><small>Next</small>Chapter 07 · Azure Data Services, Connected →</a>
 </nav>
 
 </article>

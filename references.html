@@ -45,7 +45,7 @@
     <li><a href="https://learn.microsoft.com/credentials/certifications/azure-data-fundamentals/" rel="noopener">Microsoft Certified: Azure Data Fundamentals (DP-900)</a> · the certification page, with the free learning path, format and booking.</li>
     <li><a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-900" rel="noopener">DP-900 study guide</a> · the official list of skills measured and recent changes.</li>
     <li><a href="https://learn.microsoft.com/credentials/certifications/practice-assessments-for-microsoft-certifications" rel="noopener">Free practice assessments</a> · official practice questions for many Microsoft exams.</li>
-    <li><a href="https://learn.microsoft.com/credentials/" rel="noopener">Microsoft Learn Credentials</a> · browse every current certification, including the paths in <a href="modules/08-beyond-dp900.html#certifications">Chapter 08</a>.</li>
+    <li><a href="https://learn.microsoft.com/credentials/" rel="noopener">Microsoft Learn Credentials</a> · browse every current certification, including the paths in <a href="modules/09-beyond-dp900.html#certifications">Chapter 09</a>.</li>
   </ul>
 </section>
 
@@ -73,7 +73,12 @@
 <section id="ch03">
   <h2>Chapter 03 · Relational Data and SQL</h2>
   <ul>
-    <li><a href="https://duckdb.org/docs/" rel="noopener">DuckDB documentation</a> · the SQL engine used in Labs 01–03 and 06, including the SQL reference.</li>
+    <li><a href="https://www.microsoft.com/sql-server/sql-server-downloads" rel="noopener">SQL Server downloads</a> · the free Developer edition used in the local labs (Labs 01–03, 05–06).</li>
+    <li><a href="https://learn.microsoft.com/sql/linux/quickstart-install-connect-docker" rel="noopener">Run SQL Server in a Docker container</a> · the official quickstart, for macOS and Linux.</li>
+    <li><a href="https://marketplace.visualstudio.com/items?itemName=ms-mssql.mssql" rel="noopener">SQL Server (mssql) extension for VS Code</a> · the editor we use to run every query, on every operating system.</li>
+    <li><a href="https://learn.microsoft.com/sql/tools/sqlcmd/go-sqlcmd-utility" rel="noopener">sqlcmd (go-sqlcmd)</a> · the command-line tool for running scripts.</li>
+    <li><a href="https://learn.microsoft.com/ssms/" rel="noopener">SQL Server Management Studio (SSMS)</a> · optional, Windows only, the classic DBA tool.</li>
+    <li><a href="https://learn.microsoft.com/sql/t-sql/statements/bulk-insert-transact-sql" rel="noopener">BULK INSERT</a> and <a href="https://learn.microsoft.com/sql/relational-databases/json/json-data-sql-server" rel="noopener">JSON data in SQL Server</a> · how the labs load CSV and JSON files.</li>
     <li><a href="https://learn.microsoft.com/sql/t-sql/language-reference" rel="noopener">Transact-SQL reference</a> · T-SQL as used by SQL Server and Azure SQL.</li>
     <li><a href="https://www.postgresql.org/docs/" rel="noopener">PostgreSQL documentation</a> · a well-written, free explanation of SQL and relational design.</li>
   </ul>
@@ -111,7 +116,23 @@
 </section>
 
 <section id="ch07">
-  <h2>Chapter 07 · Visualising Data</h2>
+  <h2>Chapter 07 · Azure Data Services, Connected</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-setup-guide/organize-resources" rel="noopener">Organise your Azure resources</a> · management groups, subscriptions and resource groups.</li>
+    <li><a href="https://learn.microsoft.com/azure/app-service/overview-hosting-plans" rel="noopener">App Service plans</a> · how one plan hosts several apps.</li>
+    <li><a href="https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview" rel="noopener">Managed identities</a> and <a href="https://learn.microsoft.com/azure/key-vault/general/overview" rel="noopener">Azure Key Vault</a> · how services talk to each other without passwords in code.</li>
+    <li><a href="https://learn.microsoft.com/azure/private-link/private-endpoint-overview" rel="noopener">Private endpoints</a> · keeping a database off the public internet.</li>
+    <li><a href="https://learn.microsoft.com/azure/azure-cache-for-redis/" rel="noopener">Azure Cache for Redis</a> · caching and short-lived data such as one-time passwords. Microsoft is moving customers to Azure Managed Redis: check the current page.</li>
+    <li><a href="https://learn.microsoft.com/azure/frontdoor/" rel="noopener">Azure Front Door</a> and <a href="https://learn.microsoft.com/azure/search/" rel="noopener">Azure AI Search</a> · fast images and menu search.</li>
+    <li><a href="https://learn.microsoft.com/azure/service-bus-messaging/" rel="noopener">Service Bus</a>, <a href="https://learn.microsoft.com/azure/event-hubs/" rel="noopener">Event Hubs</a> and <a href="https://learn.microsoft.com/azure/iot-hub/" rel="noopener">IoT Hub</a> · messages, event streams and devices.</li>
+    <li><a href="https://learn.microsoft.com/azure/stream-analytics/" rel="noopener">Azure Stream Analytics</a> · SQL-like queries over moving data.</li>
+    <li><a href="https://learn.microsoft.com/azure/cosmos-db/synapse-link" rel="noopener">Azure Synapse Link for Cosmos DB</a> and <a href="https://learn.microsoft.com/fabric/database/mirrored-database/overview" rel="noopener">Mirroring in Microsoft Fabric</a> · analytics on operational data without hurting the app.</li>
+    <li><a href="https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview" rel="noopener">Choose a data store</a> and the <a href="https://learn.microsoft.com/azure/architecture/" rel="noopener">Azure Architecture Center</a> · Microsoft's own decision guides and reference architectures.</li>
+  </ul>
+</section>
+
+<section id="ch08">
+  <h2>Chapter 08 · Visualising Data</h2>
   <ul>
     <li><a href="https://learn.microsoft.com/power-bi/" rel="noopener">Power BI documentation</a> · Desktop, the service, data modelling and DAX.</li>
     <li><a href="https://learn.microsoft.com/dax/" rel="noopener">DAX reference</a> · every DAX function with examples.</li>
@@ -119,11 +140,11 @@
   </ul>
 </section>
 
-<section id="ch08">
-  <h2>Chapter 08 · Beyond DP-900, and open data to practise with</h2>
+<section id="ch09">
+  <h2>Chapter 09 · Beyond DP-900, and open data to practise with</h2>
   <ul>
     <li><a href="https://data.gov.in/" rel="noopener">Open Government Data Platform India</a> · thousands of public datasets for portfolio projects.</li>
-    <li><a href="https://learn.microsoft.com/training/" rel="noopener">Microsoft Learn training</a> · free learning paths for every certification in Chapter 08.</li>
+    <li><a href="https://learn.microsoft.com/training/" rel="noopener">Microsoft Learn training</a> · free learning paths for every certification in Chapter 09.</li>
     <li><a href="https://docs.github.com/get-started" rel="noopener">GitHub Docs · Get started</a> · how to publish a portfolio repository.</li>
   </ul>
   <div class="block tip"><div class="bh">Open data checklist</div><p>Before you use a public dataset, read its licence, check when it was last updated, and look for personal data. If it contains any, do not republish it.</p></div>

@@ -114,9 +114,10 @@
     </div>
     <div class="card"><h4>Do</h4>
       <ul>
-        <li>Open, inspect and question CSV, JSON and Parquet files with SQL on your own laptop.</li>
+        <li>Load CSV and JSON files into SQL Server on your own laptop and question them with SQL, the same T-SQL you will use on Azure SQL at work.</li>
         <li>Spot and fix the common data-quality problems before they produce a wrong number.</li>
         <li>Create and query a database in Azure and choose the right Azure data service for a job (Phase 2–3).</li>
+        <li>Draw how a real app uses many Azure data services together, from a customer logging in to a dashboard updating (<a href="07-azure-data-services.html">Chapter 07</a>).</li>
       </ul>
     </div>
   </div>
@@ -181,7 +182,7 @@
   </figure>
 
   <h3>How to read a command block</h3>
-  <p>This one trips up almost every beginner, so let me slow down. Commands are shown in dark boxes like the one below. The coloured text at the start of a line (<code>PS&gt;</code> on Windows, <code>$</code> on macOS and Linux, <code>D&gt;</code> inside DuckDB) is the <strong>prompt</strong>: the computer shows it to say it is ready. <strong>You do not type the prompt.</strong> Grey italic lines starting with <code>#</code> are comments for you to read. The <strong>Copy</strong> button copies only the commands.</p>
+  <p>This one trips up almost every beginner, so let me slow down. Commands are shown in dark boxes like the one below. The coloured text at the start of a line (<code>PS&gt;</code> on Windows, <code>$</code> on macOS and Linux, <code>1&gt;</code> inside <code>sqlcmd</code>, SQL Server's command-line tool) is the <strong>prompt</strong>: the computer shows it to say it is ready. <strong>You do not type the prompt.</strong> Grey italic lines starting with <code>#</code> are comments for you to read. The <strong>Copy</strong> button copies only the commands.</p>
   <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Example · PowerShell</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c"># This line is a comment. Read it, do not type it.</span>
 <span class="p">PS&gt; </span>echo "Hello, data"
@@ -259,7 +260,7 @@
   <p>Now let's get your kitchen ready before we cook. Phase 1 needs four free things on your computer. Do them in order with me. For each step I tell you exactly what to click and what you should see when it has worked, so you never have to guess.</p>
 
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 150" role="img" aria-label="Setup in four steps: make a folder, download the practice files into it, install a text editor, check you have a spreadsheet app. DuckDB is installed later in Lab 01.">
+    <svg viewBox="0 0 720 150" role="img" aria-label="Setup in four steps: make a folder, download the practice files into it, install a text editor, check you have a spreadsheet app. SQL Server, the database for the labs, is installed later in Lab 01.">
       <defs><marker id="f05a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
       <g font-size="13">
         <g transform="translate(10,20)"><rect class="b-amber" x="0" y="0" width="150" height="84" rx="12"/><path class="solid-amber" d="M16 24h22l6 6h28v26H16z" opacity=".8"/><text x="84" y="40" font-weight="600">1 · Folder</text><text x="84" y="58" class="t-muted" font-size="11">data-decoded</text></g>
@@ -268,7 +269,7 @@
         <g transform="translate(550,20)"><rect class="b-green" x="0" y="0" width="160" height="84" rx="12"/><rect class="ill-paper" x="14" y="16" width="44" height="44" rx="4"/><path class="ill-line" d="M14 30h44M14 44h44M29 16v44M44 16v44"/><text x="68" y="40" font-weight="600">4 · Sheet</text><text x="68" y="58" class="t-muted" font-size="11">Excel / Calc / Sheets</text></g>
       </g>
       <path class="ln" d="M160 62 H186" marker-end="url(#f05a)"/><path class="ln" d="M340 62 H366" marker-end="url(#f05a)"/><path class="ln" d="M520 62 H546" marker-end="url(#f05a)"/>
-      <text x="360" y="136" text-anchor="middle" class="t-muted" font-size="12.5">DuckDB (the SQL engine for the labs) is installed in Lab 01, Exercise 1.4, when you first need it.</text>
+      <text x="360" y="136" text-anchor="middle" class="t-muted" font-size="12.5">SQL Server (the database for the labs) is installed in Lab 01, Exercise 1.4, when you first need it.</text>
     </svg>
     <figcaption><b>Figure 0.4 · Four setup steps.</b> Phase 2 adds a free Azure account. Relax, you do not need it yet.</figcaption>
   </figure>
@@ -361,6 +362,16 @@
     <div class="card t-teal"><h4>LibreOffice Calc</h4><p>Free and open source. Download from <a href="https://www.libreoffice.org/download/" rel="noopener">libreoffice.org</a>.</p></div>
     <div class="card t-blue"><h4>Google Sheets</h4><p>Free in the browser with a Google account. Nothing to install.</p></div>
   </div>
+
+  <h3 id="step-sql">Coming up in Lab 01 · Your own SQL Server</h3>
+  <p>Here's a little preview so nothing surprises you later. From Lab 01 onwards you will practise SQL on a real <strong>SQL Server</strong> running on your own laptop. Why SQL Server? Because it is the same database engine that sits underneath <strong>Azure SQL</strong>, which DP-900 tests you on, and which thousands of companies run every single day. What you type on your laptop is what you will type at work. That is a big deal for your confidence and your résumé.</p>
+  <div class="grid g2">
+    <div class="card t-blue"><h4>On Windows</h4><p>You install the free <strong>SQL Server Developer edition</strong> directly. It is the full product, free for learning and testing (just not for running a real business on it). You connect to it as <code>localhost</code> with your normal Windows login.</p></div>
+    <div class="card t-teal"><h4>On macOS (or Linux)</h4><p>SQL Server does not install natively on a Mac, so we run it inside <strong>Docker Desktop</strong>: think of Docker as a lunch box that carries a ready-made Linux kitchen with SQL Server already cooking inside. You connect to <code>localhost,1433</code> as the <code>sa</code> user.</p></div>
+  </div>
+  <p>On every system you talk to the database through <strong>VS Code</strong> with Microsoft's free <strong>SQL Server (mssql)</strong> extension, the same editor you just installed. There is also a small command-line tool called <code>sqlcmd</code> for when we want to type commands in the terminal.</p>
+  <div class="block tip"><div class="bh">Why a second folder for SQL Server?</div><p>SQL Server runs as its own background service, a bit like a chef who isn't allowed into your bedroom. It often cannot read files inside your personal <strong>Documents</strong> folder. So in Lab 01 we will make a short, simple folder just for files the database loads: <code>C:\kettle</code> on Windows and <code>~/kettle</code> on macOS (which Docker shows to SQL Server as <code>/kettle</code>). Your <code>data-decoded</code> folder stays your main home; <code>kettle</code> is the database's pantry.</p></div>
+  <p class="muted">Nothing to do yet. <a href="../labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> walks you through the install click by click when you first need it.</p>
 
   <h3 id="step-azure">Later · A free Azure account (Phase 2)</h3>
   <p>From Phase 2 you will create real databases in Microsoft Azure, which is a fun moment. But you do <em>not</em> need an account now, so don't sign up early and let a free trial tick away unused. When the time comes:</p>
@@ -478,14 +489,14 @@ M10,Bun Maska,Snacks,45,true</pre></div>
   <p class="muted">Skill areas and weights as published in the DP-900 study guide at the time of writing. Microsoft revises exams regularly: always check the current <a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-900" rel="noopener">DP-900 study guide</a> and <a href="https://learn.microsoft.com/credentials/certifications/azure-data-fundamentals/" rel="noopener">certification page</a> for the live outline, price in your country, duration and language options.</p>
 
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 230" role="img" aria-label="How the chapters map to the four DP-900 skill areas: chapters 1 and 2 to core concepts, chapters 3 and 4 to relational, chapter 5 to non-relational, chapters 6 and 7 to analytics; chapter 8 goes beyond the exam">
+    <svg viewBox="0 0 720 230" role="img" aria-label="How the chapters map to the four DP-900 skill areas: chapters 1 and 2 to core concepts, chapters 3 and 4 to relational, chapter 5 to non-relational, chapters 6, 7 and 8 to analytics; chapter 9 goes beyond the exam">
       <g font-size="13">
         <rect class="b-accent" x="10" y="20" width="170" height="70" rx="10"/><text x="24" y="46" font-weight="600">Core data concepts</text><text x="24" y="70" class="t-muted" font-size="12">Ch 01 · Ch 02</text>
         <rect class="b-teal" x="190" y="20" width="170" height="70" rx="10"/><text x="204" y="46" font-weight="600">Relational on Azure</text><text x="204" y="70" class="t-muted" font-size="12">Ch 03 · Ch 04</text>
         <rect class="b-violet" x="370" y="20" width="170" height="70" rx="10"/><text x="384" y="46" font-weight="600">Non-relational</text><text x="384" y="70" class="t-muted" font-size="12">Ch 05</text>
-        <rect class="b-amber" x="550" y="20" width="160" height="70" rx="10"/><text x="564" y="46" font-weight="600">Analytics</text><text x="564" y="70" class="t-muted" font-size="12">Ch 06 · Ch 07</text>
-        <rect class="b-soft" x="10" y="110" width="700" height="44" rx="10"/><text x="360" y="137" text-anchor="middle" font-weight="600">Ch 00 Before you begin · Labs 01–07 practise every area hands-on</text>
-        <rect class="b-green" x="10" y="166" width="700" height="44" rx="10"/><text x="360" y="193" text-anchor="middle" font-weight="600">Ch 08 · Beyond DP-900: choosing your next path</text>
+        <rect class="b-amber" x="550" y="20" width="160" height="70" rx="10"/><text x="564" y="46" font-weight="600">Analytics</text><text x="564" y="70" class="t-muted" font-size="12">Ch 06 · Ch 07 · Ch 08</text>
+        <rect class="b-soft" x="10" y="110" width="700" height="44" rx="10"/><text x="360" y="137" text-anchor="middle" font-weight="600">Ch 00 Before you begin · Labs 01–08 practise every area hands-on</text>
+        <rect class="b-green" x="10" y="166" width="700" height="44" rx="10"/><text x="360" y="193" text-anchor="middle" font-weight="600">Ch 09 · Beyond DP-900: choosing your next path</text>
       </g>
     </svg>
     <figcaption><b>Figure 0.7 · Chapters mapped to the exam.</b> Phase 1 covers the first skill area completely and gives you a taste of the rest. At the end of each chapter I tell you exactly which exam skills you just covered, so you always know where you stand.</figcaption>
@@ -519,7 +530,7 @@ M10,Bun Maska,Snacks,45,true</pre></div>
     <thead><tr><th>Week</th><th>Read</th><th>Practise</th><th>Done when you can…</th></tr></thead>
     <tbody>
       <tr><td><strong>1</strong></td><td>Before You Begin · Chapter 01, sections 01.1–01.6</td><td>Setup steps 1–4 · Lab 01 Exercises 1.1–1.3</td><td>Classify any file as structured, semi-structured or unstructured and say why.</td></tr>
-      <tr><td><strong>2</strong></td><td>Chapter 01, sections 01.7–end</td><td>Lab 01 Exercises 1.4–1.5 (install DuckDB)</td><td>Find all six problems in <code>orders.csv</code> with SQL.</td></tr>
+      <tr><td><strong>2</strong></td><td>Chapter 01, sections 01.7–end</td><td>Lab 01 Exercises 1.4–1.5 (install SQL Server)</td><td>Find all six problems in <code>orders.csv</code> with SQL.</td></tr>
       <tr><td><strong>3</strong></td><td>Chapter 02</td><td>Lab 02</td><td>Explain OLTP versus OLAP and batch versus streaming with a Kettle &amp; Co. example of each.</td></tr>
     </tbody>
   </table></div>
@@ -542,7 +553,8 @@ M10,Bun Maska,Snacks,45,true</pre></div>
   </div>
 
   <div class="block takeaway"><div class="bh">Ready?</div>
-    <p>Look at you! A folder, the files, an editor, a spreadsheet and a working terminal. That is everything Phase 1 needs, except DuckDB, which we will install together the moment we need it.</p>
+    <p>One more thing I want you to know now: <a href="07-azure-data-services.html">Chapter 07 · Azure Data Services, Connected</a> is the chapter where everything clicks. It takes one Kettle &amp; Co. order from login to delivered chai and shows every Azure data service working behind the scenes. Keep going; it is worth the walk.</p>
+    <p>Look at you! A folder, the files, an editor, a spreadsheet and a working terminal. That is everything Phase 1 needs, except SQL Server, which we will install together the moment we need it.</p>
   </div>
   <div class="block next">
     <div><strong>Next: Chapter 01 · What Is Data?</strong> We start from the very ground together: what data is, where it comes from and the shapes it takes.</div>

@@ -1,6 +1,6 @@
 // Builds exam-readiness.html. Run: node tools/build-exam-readiness.js
 const fs = require('fs');
-const M = (n, id) => `modules/0${n}-${['', 'what-is-data', 'core-concepts', 'relational-sql', 'relational-azure', 'non-relational-azure', 'analytics', 'visualising-data'][n]}.html#${id}`;
+const M = (n, id) => `modules/0${n}-${['', 'what-is-data', 'core-concepts', 'relational-sql', 'relational-azure', 'non-relational-azure', 'analytics', 'azure-data-services', 'visualising-data'][n]}.html#${id}`;
 const areas = [
  ['core', 'Describe core data concepts', 'accent', '25–30%', [
   ['Tell structured, semi-structured and unstructured data apart, with an example of each.', M(1, 'shapes')],
@@ -17,13 +17,15 @@ const areas = [
   ['Describe views, indexes and stored procedures.', M(3, 'objects')],
   ['Compare SQL Server on Azure VMs, Azure SQL Managed Instance and Azure SQL Database.', M(4, 'azure-sql')],
   ['Name the managed open-source databases: Azure Database for PostgreSQL and for MySQL.', M(4, 'open-source')],
-  ['Describe how Azure SQL is secured and protected (firewall, Entra ID, encryption, backups).', M(4, 'security')]]],
+  ['Describe how Azure SQL is secured and protected (firewall, Entra ID, encryption, backups).', M(4, 'security')],
+  ['Choose the right store for a real need (Azure SQL, PostgreSQL, MySQL, Cosmos DB, Blob Storage or a cache) and say why.', M(7, 'choose')]]],
  ['nonrelational', 'Describe considerations for working with non-relational data on Azure', 'violet', '15–20%', [
   ['Describe key-value, document, column-family and graph data models.', M(5, 'models')],
   ['Describe Azure Blob Storage, its containers and access tiers.', M(5, 'blob')],
   ['Explain what Azure Data Lake Storage Gen2 adds (hierarchical namespace).', M(5, 'adls')],
   ['Describe Azure Files and Azure Table storage and when to use them.', M(5, 'files-tables')],
-  ['Describe Azure Cosmos DB, its APIs, partition keys and request units.', M(5, 'cosmos')]]],
+  ['Describe Azure Cosmos DB, its APIs, partition keys and request units.', M(5, 'cosmos')],
+  ['Explain where Blob Storage, Cosmos DB and a cache each fit inside one working app.', M(7, 'workflow-order')]]],
  ['analytics', 'Describe an analytics workload', 'amber', '25–30%', [
   ['Describe the parts of a large-scale analytics solution, from ingestion to visualisation.', M(6, 'architecture')],
   ['Explain data warehouses, star schemas, facts and dimensions.', M(6, 'warehouse')],
@@ -31,8 +33,9 @@ const areas = [
   ['Describe Microsoft Fabric, OneLake and its main workloads.', M(6, 'fabric')],
   ['Describe Azure Databricks and how it relates to Fabric.', M(6, 'databricks-synapse')],
   ['Describe real-time analytics on Azure and in Fabric.', M(6, 'real-time')],
-  ['Describe Power BI: data models, measures, reports and dashboards.', M(7, 'powerbi')],
-  ['Choose a suitable chart for a question and spot a misleading one.', M(7, 'choose')]]],
+  ['Describe Power BI: data models, measures, reports and dashboards.', M(8, 'powerbi')],
+  ['Choose a suitable chart for a question and spot a misleading one.', M(8, 'choose')],
+  ['Tell apart the services that move data: Event Hubs, IoT Hub, Stream Analytics, Data Factory, Synapse Link and Fabric mirroring.', M(7, 'confusing-pairs')]]],
 ];
 let body = '';
 for (const [id, name, tone, w, items] of areas) {
@@ -46,7 +49,7 @@ ${items.map(([t, href]) => `    <li><label><input type="checkbox" class="persist
 </section>
 `;
 }
-const labs = [['labs/lab-01.html', 'Lab 01 · Meet Kettle & Co.\'s Data'], ['labs/lab-02.html', 'Lab 02 · Workloads in Practice'], ['labs/lab-03.html', 'Lab 03 · Build Kettle & Co.\'s Database'], ['labs/lab-04.html', 'Lab 04 · Kettle & Co. in Azure SQL Database'], ['labs/lab-05.html', 'Lab 05 · Files, Lakes and Documents in Azure'], ['labs/lab-06.html', 'Lab 06 · Build a Mini Lakehouse'], ['labs/lab-07.html', 'Lab 07 · Kettle & Co. Sales Report in Power BI']];
+const labs = [['labs/lab-01.html', 'Lab 01 · Meet Kettle & Co.\'s Data'], ['labs/lab-02.html', 'Lab 02 · Workloads in Practice'], ['labs/lab-03.html', 'Lab 03 · Build Kettle & Co.\'s Database'], ['labs/lab-04.html', 'Lab 04 · Kettle & Co. in Azure SQL Database'], ['labs/lab-05.html', 'Lab 05 · Files, Lakes and Documents in Azure'], ['labs/lab-06.html', 'Lab 06 · Build a Mini Lakehouse'], ['labs/lab-07.html', 'Lab 07 · The Architect’s Desk'], ['labs/lab-08.html', 'Lab 08 · Kettle & Co. Sales Report in Power BI']];
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -122,7 +125,7 @@ ${labs.map(([h, t]) => `    <li><label><input type="checkbox" class="persist-che
 
 <nav class="page-nav">
   <a href="concept-map.html"><small>Also</small>← Concept map</a>
-  <a class="next" href="modules/08-beyond-dp900.html"><small>After the exam</small>Chapter 08 · Beyond DP-900 →</a>
+  <a class="next" href="modules/09-beyond-dp900.html"><small>After the exam</small>Chapter 09 · Beyond DP-900 →</a>
 </nav>
 
 </article>

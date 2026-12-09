@@ -1,4 +1,5 @@
-// Generates the Project Brewery datasets in practice-files/datasets/ (gzip-compressed).
+// Generates the Project Brewery datasets in practice-files/datasets/ (each big file zipped, so Windows
+// Explorer and macOS Finder can extract it with a double-click; SQL Server cannot read compressed files).
 // Fictional, deterministic (seeded): every learner gets identical files.
 // Run from the repo root:  node tools/generate-datasets.js
 //
@@ -27,7 +28,18 @@ const day0 = Date.UTC(2026, 0, 1), DAY = 86400000;
 const iso = ms => { const d = new Date(ms); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
 const isoTs = ms => { const d = new Date(ms); return `${iso(ms)} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`; };
 const csvCell = v => v === null || v === undefined ? '' : /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
-const writeGz = (name, lines) => { const buf = zlib.gzipSync(Buffer.from(lines.join('\n') + '\n'), { level: 9 }); fs.writeFileSync(path.join(OUT, name), buf); return { name, rows: lines.length, bytes: buf.length }; };
+// Minimal deterministic .zip writer: one deflated file per archive, fixed timestamp.
+const writeZip = (name, lines) => {
+  const inner = name.replace(/\.gz$/, ''); const zipName = inner.replace(/\.(csv|jsonl)$/, '.zip');
+  const data = Buffer.from(lines.join('\n') + '\n'); const comp = zlib.deflateRawSync(data, { level: 9 });
+  const crc = zlib.crc32(data) >>> 0; const fn = Buffer.from(inner); const T = 0, D = ((2026 - 1980) << 9) | (12 << 5) | 1;
+  const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50,0); lh.writeUInt16LE(20,4); lh.writeUInt16LE(0,6); lh.writeUInt16LE(8,8); lh.writeUInt16LE(T,10); lh.writeUInt16LE(D,12); lh.writeUInt32LE(crc,14); lh.writeUInt32LE(comp.length,18); lh.writeUInt32LE(data.length,22); lh.writeUInt16LE(fn.length,26); lh.writeUInt16LE(0,28);
+  const ch = Buffer.alloc(46); ch.writeUInt32LE(0x02014b50,0); ch.writeUInt16LE(20,4); ch.writeUInt16LE(20,6); ch.writeUInt16LE(0,8); ch.writeUInt16LE(8,10); ch.writeUInt16LE(T,12); ch.writeUInt16LE(D,14); ch.writeUInt32LE(crc,16); ch.writeUInt32LE(comp.length,20); ch.writeUInt32LE(data.length,24); ch.writeUInt16LE(fn.length,28); ch.writeUInt32LE(0,42);
+  const cdOff = 30 + fn.length + comp.length; const cd = Buffer.concat([ch, fn]);
+  const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50,0); end.writeUInt16LE(1,8); end.writeUInt16LE(1,10); end.writeUInt32LE(cd.length,12); end.writeUInt32LE(cdOff,16);
+  const buf = Buffer.concat([lh, fn, comp, cd, end]); fs.writeFileSync(path.join(OUT, zipName), buf);
+  return { name: zipName, contains: inner, rows: lines.length, bytes: buf.length, unzipped_bytes: data.length };
+};
 const writePlain = (name, lines) => { fs.writeFileSync(path.join(OUT, name), lines.join('\n') + '\n'); return { name, rows: lines.length, bytes: fs.statSync(path.join(OUT, name)).size }; };
 const report = [];
 
@@ -74,7 +86,7 @@ for (let i = 0; i < NCUST; i++) {
   customers.push({ id, city, signup: Math.min(signup, day0 + 364 * DAY) });
   custLines.push([id, f, csvCell(l), email, phone, city, ri(1962, 2007), iso(Math.min(signup, day0 + 364 * DAY)), tier, rnd() < 0.42].join(','));
 }
-report.push(writeGz('customers.csv.gz', custLines));
+report.push(writeZip('customers.csv.gz', custLines));
 const custByCity = {}; customers.forEach(c => (custByCity[c.city] = custByCity[c.city] || []).push(c.id));
 
 // ---------- orders and order lines, full year ----------
@@ -128,8 +140,8 @@ for (let d = 0; d < 365; d++) {
     }
   }
 }
-report.push(writeGz('orders-2026.csv.gz', orderLines));
-report.push(writeGz('order-lines-2026.csv.gz', lineLines));
+report.push(writeZip('orders-2026.csv.gz', orderLines));
+report.push(writeZip('order-lines-2026.csv.gz', lineLines));
 
 // ---------- app events, Q4 (JSON Lines) ----------
 const evLines = []; let eid = 1;
@@ -162,7 +174,7 @@ for (let d = 0; d < 92; d++) {
     }
   }
 }
-report.push(writeGz('app-events-2026-q4.jsonl.gz', evLines));
+report.push(writeZip('app-events-2026-q4.jsonl.gz', evLines));
 
 // ---------- fridge telemetry, November, every 5 minutes ----------
 const fr = [];
@@ -187,7 +199,7 @@ for (const s of stores) {
     }
   }
 }
-report.push(writeGz('fridge-telemetry-2026-11.jsonl.gz', fr));
+report.push(writeZip('fridge-telemetry-2026-11.jsonl.gz', fr));
 
 // ---------- customer reviews (JSON Lines, templated free text) ----------
 const good = { taste: ['The masala chai tastes just like home.', 'Best filter coffee in the area.', 'Bun maska was soft and fresh.', 'Loved the iced peach tea on a hot day.'], staff: ['Staff were friendly and quick.', 'The team remembered my usual order!', 'Very polite counter staff.'], app: ['App order was ready when I arrived.', 'Ordering on the app is super easy.'], place: ['Clean place, nice music.', 'Great spot to work for an hour.'] };
@@ -210,7 +222,7 @@ for (let d = 0; d < 365; d++) {
     revLines.push(JSON.stringify({ review_id: 'R' + pad(rid++, 6), source: pick(['app_store', 'google', 'feedback_form'], [35, 45, 20]), store_id: rnd() < 0.04 ? null : s[0], review_date: iso(ms), stars, text: parts.join(' ') }));
   }
 }
-report.push(writeGz('reviews-2026.jsonl.gz', revLines));
+report.push(writeZip('reviews-2026.jsonl.gz', revLines));
 
 // ---------- supplier deliveries ----------
 const suppliers = [['SUP1', 'Nilgiri Leaf Traders', ['TEA-ASSAM-1KG', 'TEA-KAHWA-500G'], 0.2], ['SUP2', 'Deccan Dairy Co.', ['MILK-UHT-1L', 'PANEER-1KG'], 0], ['SUP3', 'Spice Route Wholesale', ['SPICE-GINGER-1KG', 'SPICE-CARDAMOM-250G'], 0.1], ['SUP4', 'Mumbai Bakery Supplies', ['BUN-PACK-12', 'PUFF-PASTRY-2KG'], 0.15], ['SUP5', 'CoolPack Beverages', ['PEACH-SYRUP-1L', 'COFFEE-BEANS-1KG'], 0.1]];
@@ -236,7 +248,7 @@ for (let w = 0; w < 52; w++) {
     }
   }
 }
-report.push(writeGz('supplier-deliveries-2026.csv.gz', delLines));
+report.push(writeZip('supplier-deliveries-2026.csv.gz', delLines));
 
 // ---------- staff shifts, Q4 ----------
 const shiftLines = ['shift_date,store_id,shift,start_time,end_time,staff_on_shift'];
@@ -252,8 +264,8 @@ for (let d = 0; d < 92; d++) {
     }
   }
 }
-report.push(writeGz('staff-shifts-2026-q4.csv.gz', shiftLines));
+report.push(writeZip('staff-shifts-2026-q4.csv.gz', shiftLines));
 
-fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(report.map(r => ({ file: r.name, rows_including_header: r.rows, bytes: r.bytes })), null, 2) + '\n');
+fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(report.map(r => ({ file: r.name, ...(r.contains ? { contains: r.contains } : {}), rows_including_header: r.rows, bytes: r.bytes, ...(r.unzipped_bytes ? { unzipped_bytes: r.unzipped_bytes } : {}) })), null, 2) + '\n');
 console.table(report);
 console.log('orders', nOrders, 'lines', nLines, 'total MB', (report.reduce((a, r) => a + r.bytes, 0) / 1048576).toFixed(2));

@@ -20,15 +20,15 @@
     ['Chapters', `${base}/index.html#read`, 'read'],
     ['Workbook', `${base}/index.html#practise`, 'practise'],
     ['Career paths', `${base}/index.html#paths`, 'paths'],
-    ['Project Brewery', `${base}/projects.html`, 'projects'],
-    ['Glossary', `${base}/glossary.html`, 'glossary']
+    ['Glossary', `${base}/glossary.html`, 'glossary'],
+    ['<span aria-hidden="true">🎁</span> Projects', `${base}/projects.html`, 'projects', 'gift-link']
   ];
   const header = document.querySelector('#site-header');
   if (header) {
     header.outerHTML = `<a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><div class="topbar-inner">
   <a class="brand" href="${base}/index.html"><span class="brand-mark">DD</span><span class="brand-text"><b>${TITLE}</b><span>${AUTHOR}</span></span></a>
-  <nav>${links.map(([t, h, k]) => `<a class="hide-sm" href="${h}"${current === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+  <nav>${links.map(([t, h, k, c]) => `<a class="hide-sm${c ? ' ' + c : ''}" href="${h}"${c ? ' title="A little gift: Project Brewery, portfolio projects for your résumé"' : ''}${current === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
     <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </nav>

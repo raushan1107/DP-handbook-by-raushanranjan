@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Hands-on lab: design Kettle & Co.'s relational database on paper, create it in DuckDB with primary keys, foreign keys and check constraints, watch the database reject bad rows, answer ten business questions in SQL, change data safely and build a view.">
+<meta name="description" content="Hands-on lab: design Kettle & Co.'s relational database on paper, create it in SQL Server with primary keys, foreign keys and check constraints, watch the database reject bad rows, answer ten business questions in SQL, change data safely and build a view.">
 <meta name="author" content="Raushan Ranjan">
 <meta name="theme-color" content="#0b6a8f">
 <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
@@ -23,8 +23,8 @@
   <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Lab 03</div>
   <span class="eyebrow">Workbook · Lab 03</span>
   <h1>Build Kettle &amp; Co.'s Database</h1>
-  <p class="lead">This is the hands-on side of <a href="../modules/03-relational-sql.html">Chapter 03</a>, and honestly, it's my favourite lab to teach. We'll take one messy sheet and design four proper tables from it. Then we'll build them in DuckDB with real keys and rules and load the clean data. Then comes the fun part: we'll try to sneak the six bad rows from Lab 01 past the database and watch every single one bounce. After that you'll answer ten business questions in SQL, change data without fear and save a question as a view. Grab your chai. Let's build.</p>
-  <div class="hero-meta"><span class="chip accent">6 exercises</span><span class="chip">DuckDB</span><span class="chip">Fictional files</span><span class="chip">Expected result for each</span><span class="chip">About 2 hours</span></div>
+  <p class="lead">This is the hands-on side of <a href="../modules/03-relational-sql.html">Chapter 03</a>, and honestly, it's my favourite lab to teach. We'll take one messy sheet and design four proper tables from it. Then we'll build them in SQL Server with real keys and rules and load the clean data. Then comes the fun part: we'll try to sneak the six bad rows from Lab 01 past the database and watch them bounce. Well, almost all of them: one gets in, and the way it does will teach you a lesson I want you to remember forever. After that you'll answer ten business questions in SQL, change data without fear and save a question as a view. Grab your chai. Let's build.</p>
+  <div class="hero-meta"><span class="chip accent">6 exercises</span><span class="chip">SQL Server</span><span class="chip">Fictional files</span><span class="chip">Expected result for each</span><span class="chip">About 2 hours</span></div>
   <hr class="rule">
 </header>
 
@@ -44,7 +44,7 @@
         <rect class="b-rose" x="614" y="22" width="102" height="64" rx="10"/><text x="665" y="49" text-anchor="middle" font-weight="600">6 · If stuck</text><text x="665" y="69" text-anchor="middle" class="t-muted" font-size="11">common fixes</text>
       </g>
       <path class="ln" d="M108 54 H122" marker-end="url(#l3h)"/><path class="ln" d="M230 54 H244" marker-end="url(#l3h)"/><path class="ln" d="M352 54 H366" marker-end="url(#l3h)"/><path class="ln" d="M474 54 H488" marker-end="url(#l3h)"/><path class="ln" d="M596 54 H610" marker-end="url(#l3h)"/>
-      <text x="360" y="112" text-anchor="middle" class="t-muted" font-size="12.5">Exercises build on each other: do 3.2 before 3.3, and 3.3 before 3.4 to 3.6, in the same database file.</text>
+      <text x="360" y="112" text-anchor="middle" class="t-muted" font-size="12.5">Exercises build on each other: do 3.2 before 3.3, and 3.3 before 3.4 to 3.6, in the same database.</text>
     </svg>
   </figure>
   <div class="block safe"><div class="bh">All files are fictional</div><p>Kettle &amp; Co., its cafés, customers and numbers are all invented by me for training. Nothing you do in this lab touches a real system, so please, break things freely. Breaking things is how you learn where the walls are.</p></div>
@@ -55,27 +55,29 @@
   <div class="grid g2">
     <div class="card t-accent"><h4>You need</h4>
       <ul>
-        <li><strong>DuckDB</strong>, installed in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>. Check: open a terminal, type <code>duckdb --version</code>, and you should see a version number such as <code>v1.x.x</code>.</li>
-        <li>In your <strong>practice-files</strong> folder: <code>stores.csv</code>, <code>menu.csv</code> and the new file <code>orders-clean.csv</code>. Download any you are missing from the <a href="../practice-files.html">Practice files</a> page.</li>
+        <li><strong>SQL Server</strong> (Developer edition) and <strong>VS Code with the SQL Server (mssql) extension</strong>, both set up in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>. Check: connect in VS Code, run <code>SELECT @@VERSION;</code>, and you should see a line starting with <code>Microsoft SQL Server</code>.</li>
+        <li>In your <strong>working folder</strong> (<code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS): <code>stores.csv</code>, <code>menu.csv</code> and the new file <code>orders-clean.csv</code>. Download any you are missing from the <a href="../practice-files.html">Practice files</a> page and save them straight into that folder.</li>
         <li>Paper and a pencil for Exercise 3.1. Yes, really. Trust me on this one.</li>
       </ul>
     </div>
-    <div class="card t-teal"><h4>Open a terminal in the practice-files folder</h4>
+    <div class="card t-teal"><h4>Connect and run a query in VS Code</h4>
       <div class="routes">
-        <div role="tablist" aria-label="Open a terminal in the folder">
-          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button>
+        <div role="tablist" aria-label="Connect to SQL Server">
+          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS (Docker)</button>
         </div>
-        <div role="tabpanel"><ol><li>Open <strong>File Explorer</strong> and go into the <code>practice-files</code> folder.</li><li>Click once in the <strong>address bar</strong> at the top, type <code>powershell</code> and press <kbd>Enter</kbd>.</li><li>A PowerShell window opens already inside that folder. Type <code>ls</code> to check you can see the CSV files.</li></ol></div>
-        <div role="tabpanel" hidden><ol><li>Open <strong>Terminal</strong> (<kbd>⌘</kbd>+<kbd>Space</kbd>, type <em>Terminal</em>, <kbd>Return</kbd>).</li><li>Type <code>cd </code> (with a space), drag the <code>practice-files</code> folder from Finder into the window, press <kbd>Return</kbd>.</li><li>Type <code>ls</code> to check you can see the CSV files.</li></ol></div>
-        <div role="tabpanel" hidden><ol><li>In your file manager, right-click inside <code>practice-files</code> and choose <strong>Open in Terminal</strong>, or <code>cd</code> to the folder.</li><li>Type <code>ls</code> to check you can see the CSV files.</li></ol></div>
+        <div role="tabpanel"><ol><li>Open <strong>VS Code</strong> and click the <strong>SQL Server</strong> icon in the left sidebar.</li><li>Use the connection you made in Lab 01 (server <code>localhost</code>, <strong>Windows authentication</strong>, trust the server certificate). If it's missing, add it again with those values.</li><li>Right-click the connection and choose <strong>New Query</strong>. Type <code>SELECT 1;</code> and press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> to run it. You'll see a results grid with one row.</li></ol></div>
+        <div role="tabpanel" hidden><ol><li>Make sure the container is running: in Terminal type <code>docker start kettle-sql</code>.</li><li>In <strong>VS Code</strong>, click the <strong>SQL Server</strong> icon and use your Lab 01 connection (server <code>localhost,1433</code>, <strong>SQL login</strong> <code>sa</code>, the practice password, trust the server certificate).</li><li>Right-click the connection, choose <strong>New Query</strong>, type <code>SELECT 1;</code> and press <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>. You'll see a results grid with one row.</li></ol></div>
       </div>
+      <p class="muted">Labels in the connection dialog move around between extension versions. The four values (server, authentication, user, trust certificate) are what matter.</p>
     </div>
   </div>
-  <div class="block def"><div class="bh">A new database file for this lab</div>
-    <p>In Lab 02 you made <code>kettle.duckdb</code>, which was just a quick copy of the raw CSV. Today we do it properly. We'll build a well-designed database in a <strong>new</strong> file, <code>kettle-model.duckdb</code>, so Lab 02's file stays untouched. Every DuckDB exercise below starts with <code>duckdb kettle-model.duckdb</code> from the practice-files folder.</p>
+  <div class="block def"><div class="bh">A new database for this lab</div>
+    <p>In Lab 02 you made <code>KettleLab</code>, which was just a quick copy of the raw CSV. Today we do it properly. We'll build a well-designed database called <strong><code>KettleModel</code></strong>, so Lab 02's database stays untouched. Every query below must run <em>inside</em> <code>KettleModel</code>: either start with <code>USE KettleModel;</code> or pick it from the database drop-down at the top of the query window.</p>
   </div>
-  <div class="block tip"><div class="bh">Reading the outputs</div>
-    <p>DuckDB prints results as neat boxes. Under each column name it also prints the column's type (such as <code>int64</code> or <code>varchar</code>). I've left that line out here so the answers are easier to read. Your borders and column widths may look a little different too. That's fine: compare the <em>values</em>, not the drawing.</p>
+  <div class="block tip"><div class="bh">Running one line at a time, and reading the outputs</div>
+    <p>In VS Code, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> runs the whole window, or <strong>only the lines you have selected</strong>. That's how you'll run the "one line at a time" boxes: select, run, read, repeat. Keep using the same query window, because it keeps one connection open (that matters for transactions in 3.5).</p>
+    <p><strong>Lost or short on time?</strong> <a href="../practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a> rebuilds <code>KettleModel</code> exactly as it should be after Exercise 3.3, in one run. Please type it yourself the first time, though. That's where the learning is.</p>
+    <p>Results appear in a grid, and messages such as <code>(12 rows affected)</code> or errors appear in the <strong>Messages</strong> tab. I've drawn the results here as text tables so they're easy to compare. Your grid will look different. That's fine: compare the <em>values</em>, not the drawing.</p>
   </div>
 </section>
 
@@ -137,7 +139,7 @@
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <p>None! This exercise is pure thinking. I know DuckDB is tempting, but please keep it closed until your drawing is done.</p>
+      <p>None! This exercise is pure thinking. I know VS Code is tempting, but please keep it closed until your drawing is done.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -188,10 +190,10 @@
 <!-- ===================== 3.2 ===================== -->
 <section class="ex" id="ex-3-2">
   <div class="ex-head">
-    <span class="ex-num">Exercise 3.2 · DuckDB · DDL</span>
+    <span class="ex-num">Exercise 3.2 · SQL Server · DDL</span>
     <h2>Create the tables</h2>
     <p class="muted">Now your paper drawing becomes real tables, complete with data types, primary keys, foreign keys, NOT NULL and CHECK rules.</p>
-    <div class="hero-meta"><span class="chip">kettle-model.duckdb</span><span class="chip">20 minutes</span><span class="chip">Chapter 03.2, 03.5, 03.9</span></div>
+    <div class="hero-meta"><span class="chip">KettleModel</span><span class="chip">20 minutes</span><span class="chip">Chapter 03.2, 03.5, 03.9</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -212,117 +214,157 @@
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>None yet. DuckDB will create <code>kettle-model.duckdb</code> in your practice-files folder.</p>
+      <p>None yet. You'll create a new, empty database called <code>KettleModel</code> on your SQL Server.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In the terminal (inside practice-files), start DuckDB with the new file (box A). The prompt changes to <code>D</code>.</li>
-        <li>Paste the four CREATE TABLE statements (box B) one at a time, pressing <kbd>Enter</kbd> after each. Each should finish silently, with no error.</li>
-        <li>List the tables and describe one (box C).</li>
-        <li>Stay in DuckDB for Exercise 3.3, or type <code>.quit</code> if you need a chai break. Don't worry, the tables are saved in the file.</li>
+        <li>Open a <strong>New Query</strong> window on your SQL Server connection (see <a href="#before">Before you start</a>).</li>
+        <li>Run box A. It creates the database and switches into it. The Messages tab says <code>Commands completed successfully.</code></li>
+        <li>Run box B, the four CREATE TABLE statements, in one go. Again you should see only “Commands completed successfully.”</li>
+        <li>Run box C to list the tables, their columns and the rules you just named.</li>
+        <li>Keep this query window open for Exercise 3.3, or close it if you need a chai break. Don't worry, the tables live inside SQL Server now, not in the window.</li>
       </ol>
+      <div class="block tip"><div class="bh">Why I give every rule a name</div><p>Look at lines like <code>CONSTRAINT fk_orders_store …</code> in box B. If you don't name a rule, SQL Server invents a name like <code>FK__orders__store_i__3A81B327</code>. Then, when a row is refused, the error message is full of gibberish. Named rules make errors read like plain English. You'll see the difference in 3.3.</p></div>
+      <div class="block plain"><div class="bh">Two SQL Server details worth knowing</div>
+        <p><strong>IDENTITY:</strong> SQL Server can number new rows for you with <code>INT IDENTITY(1,1)</code>. I haven't used it here, because Kettle &amp; Co.'s order numbers come from the tills: the database must keep the number it is given. You'll use IDENTITY for a log table in the portfolio project.</p>
+        <p><strong>COLLATE Latin1_General_CS_AS:</strong> by default SQL Server compares text <em>case-insensitively</em>, so <code>'Upi'</code> counts as equal to <code>'UPI'</code>. Nice for searching, terrible for a rule that wants exact spelling. The <code>CS</code> (case-sensitive) collation on <code>channel</code> and <code>payment_method</code> makes those two columns strict.</p>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · A · open the new database file</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">&gt; </span>duckdb kettle-model.duckdb</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A · create the database and step inside it</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE DATABASE KettleModel;
+GO
+USE KettleModel;
+GO</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · B · create the four tables</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c">-- 1. Cafés. store_id is the primary key: unique and never empty.</span>
-CREATE TABLE stores (
-    store_id        VARCHAR PRIMARY KEY,
-    store_name      VARCHAR NOT NULL,
-    city            VARCHAR NOT NULL,
-    opened_on       DATE    NOT NULL,
-    seats           INTEGER NOT NULL CHECK (seats &gt; 0),
-    has_drive_thru  BOOLEAN NOT NULL
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · create the four tables</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE KettleModel;
+GO
+<span class="c">-- 1. Cafés. store_id is the primary key: unique and never empty.</span>
+CREATE TABLE dbo.stores (
+    store_id        VARCHAR(10)   NOT NULL,
+    store_name      NVARCHAR(60)  NOT NULL,
+    city            NVARCHAR(40)  NOT NULL,
+    opened_on       DATE          NOT NULL,
+    seats           INT           NOT NULL,
+    has_drive_thru  BIT           NOT NULL,
+    CONSTRAINT pk_stores       PRIMARY KEY (store_id),
+    CONSTRAINT ck_stores_seats CHECK (seats &gt; 0)
 );
 
 <span class="c">-- 2. Today's menu.</span>
-CREATE TABLE menu_items (
-    item_id    VARCHAR PRIMARY KEY,
-    item_name  VARCHAR      NOT NULL,
-    category   VARCHAR      NOT NULL,
-    price_inr  DECIMAL(8,2) NOT NULL CHECK (price_inr &gt;= 0),
-    is_veg     BOOLEAN      NOT NULL
+CREATE TABLE dbo.menu_items (
+    item_id    VARCHAR(10)   NOT NULL,
+    item_name  NVARCHAR(60)  NOT NULL,
+    category   NVARCHAR(40)  NOT NULL,
+    price_inr  DECIMAL(8,2)  NOT NULL,
+    is_veg     BIT           NOT NULL,
+    CONSTRAINT pk_menu_items PRIMARY KEY (item_id),
+    CONSTRAINT ck_menu_price CHECK (price_inr &gt;= 0)
 );
 
 <span class="c">-- 3. One row per order. store_id must exist in stores.</span>
-CREATE TABLE orders (
-    order_id        INTEGER   PRIMARY KEY,
-    order_ts        TIMESTAMP NOT NULL,
-    store_id        VARCHAR   NOT NULL,
-    channel         VARCHAR   NOT NULL CHECK (channel IN ('till', 'app', 'delivery')),
-    payment_method  VARCHAR   NOT NULL CHECK (payment_method IN ('UPI', 'card', 'cash')),
-    customer_id     VARCHAR,                          <span class="c">-- may be NULL: walk-in cash customers</span>
-    FOREIGN KEY (store_id) REFERENCES stores (store_id)
+CREATE TABLE dbo.orders (
+    order_id        INT           NOT NULL,
+    order_ts        DATETIME2(0)  NOT NULL,
+    store_id        VARCHAR(10)   NOT NULL,
+    channel         VARCHAR(10)   COLLATE Latin1_General_CS_AS NOT NULL,
+    payment_method  VARCHAR(10)   COLLATE Latin1_General_CS_AS NOT NULL,
+    customer_id     VARCHAR(10)   NULL,               <span class="c">-- may be NULL: walk-in cash customers</span>
+    CONSTRAINT pk_orders         PRIMARY KEY (order_id),
+    CONSTRAINT fk_orders_store   FOREIGN KEY (store_id) REFERENCES dbo.stores (store_id),
+    CONSTRAINT ck_orders_channel CHECK (channel IN ('till', 'app', 'delivery')),
+    CONSTRAINT ck_orders_payment CHECK (payment_method IN ('UPI', 'card', 'cash'))
 );
 
 <span class="c">-- 4. One row per item on an order. Composite primary key.</span>
-CREATE TABLE order_lines (
-    order_id        INTEGER      NOT NULL,
-    line_no         INTEGER      NOT NULL,
-    item_id         VARCHAR      NOT NULL,
-    quantity        INTEGER      NOT NULL CHECK (quantity &gt; 0),
-    unit_price_inr  DECIMAL(8,2) NOT NULL,
-    PRIMARY KEY (order_id, line_no),
-    FOREIGN KEY (order_id) REFERENCES orders (order_id),
-    FOREIGN KEY (item_id)  REFERENCES menu_items (item_id)
+CREATE TABLE dbo.order_lines (
+    order_id        INT           NOT NULL,
+    line_no         INT           NOT NULL,
+    item_id         VARCHAR(10)   NOT NULL,
+    quantity        INT           NOT NULL,
+    unit_price_inr  DECIMAL(8,2)  NOT NULL,
+    CONSTRAINT pk_order_lines    PRIMARY KEY (order_id, line_no),
+    CONSTRAINT fk_lines_order    FOREIGN KEY (order_id) REFERENCES dbo.orders (order_id),
+    CONSTRAINT fk_lines_item     FOREIGN KEY (item_id)  REFERENCES dbo.menu_items (item_id),
+    CONSTRAINT ck_lines_quantity CHECK (quantity &gt; 0)
 );</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · C · check what you built</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>SHOW TABLES;
-<span class="p">D </span>DESCRIBE orders;</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C · check what you built</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- The tables</span>
+SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_SCHEMA = 'dbo' ORDER BY TABLE_NAME;
+
+<span class="c">-- The columns of orders</span>
+SELECT COLUMN_NAME, DATA_TYPE, IS_NULLABLE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'orders' ORDER BY ORDINAL_POSITION;
+
+<span class="c">-- The rules guarding orders</span>
+SELECT name, type_desc FROM sys.objects
+WHERE parent_object_id = OBJECT_ID('dbo.orders')
+ORDER BY type_desc, name;</pre></div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
       <details class="reveal expected"><summary>Expected output and what it shows</summary><div class="rv">
-        <div class="output"><div class="out-bar">SHOW TABLES</div>
+        <div class="output"><div class="out-bar">C · the tables</div>
 <pre>┌─────────────┐
-│    name     │
+│ TABLE_NAME  │
 ├─────────────┤
 │ menu_items  │
 │ order_lines │
 │ orders      │
 │ stores      │
 └─────────────┘</pre></div>
-        <div class="output"><div class="out-bar">DESCRIBE orders (main columns; DuckDB also shows default and extra)</div>
-<pre>┌────────────────┬─────────────┬─────────┬─────────┐
-│  column_name   │ column_type │  null   │   key   │
-├────────────────┼─────────────┼─────────┼─────────┤
-│ order_id       │ INTEGER     │ NO      │ PRI     │
-│ order_ts       │ TIMESTAMP   │ NO      │         │
-│ store_id       │ VARCHAR     │ NO      │         │
-│ channel        │ VARCHAR     │ NO      │         │
-│ payment_method │ VARCHAR     │ NO      │         │
-│ customer_id    │ VARCHAR     │ YES     │         │
-└────────────────┴─────────────┴─────────┴─────────┘</pre></div>
+        <div class="output"><div class="out-bar">C · the columns of orders</div>
+<pre>┌────────────────┬───────────┬─────────────┐
+│  COLUMN_NAME   │ DATA_TYPE │ IS_NULLABLE │
+├────────────────┼───────────┼─────────────┤
+│ order_id       │ int       │ NO          │
+│ order_ts       │ datetime2 │ NO          │
+│ store_id       │ varchar   │ NO          │
+│ channel        │ varchar   │ NO          │
+│ payment_method │ varchar   │ NO          │
+│ customer_id    │ varchar   │ YES         │
+└────────────────┴───────────┴─────────────┘</pre></div>
+        <div class="output"><div class="out-bar">C · the rules guarding orders</div>
+<pre>┌───────────────────┬────────────────────────┐
+│       name        │       type_desc        │
+├───────────────────┼────────────────────────┤
+│ ck_orders_channel │ CHECK_CONSTRAINT       │
+│ ck_orders_payment │ CHECK_CONSTRAINT       │
+│ fk_orders_store   │ FOREIGN_KEY_CONSTRAINT │
+│ pk_orders         │ PRIMARY_KEY_CONSTRAINT │
+└───────────────────┴────────────────────────┘</pre></div>
         <div class="look-for">
           <div class="good"><h4>What to notice</h4><ul>
             <li>Four empty tables exist; the CSV files are not involved yet.</li>
-            <li><code>order_ts</code> is a real <code>TIMESTAMP</code> now, not the text (VARCHAR) DuckDB guessed in Lab 02.</li>
+            <li><code>order_ts</code> is a real date-and-time type (<code>datetime2</code>) now, not the plain text you saw in Lab 02.</li>
             <li>Only <code>customer_id</code> allows NULL, exactly as designed.</li>
+            <li>Every rule has the name <em>you</em> gave it.</li>
           </ul></div>
           <div class="bad"><h4>Compared with a CSV</h4><ul>
             <li>A CSV has no types, no keys and no rules.</li>
             <li>This database will now refuse any row that breaks the rules. Don't take my word for it: you'll prove it in 3.3.</li>
           </ul></div>
         </div>
-        <p class="muted">The exact columns and labels of DESCRIBE (for example how the key is shown) can vary between DuckDB versions. The types and the YES/NO for null are what matter.</p>
       </div></details>
     </div></div>
 
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>“Catalog Error: Table with name … already exists”</strong>: you have run the CREATE before. To start completely fresh, type <code>.quit</code>, delete the file <code>kettle-model.duckdb</code> from the practice-files folder (and <code>kettle-model.duckdb.wal</code> if you see one), then start again from box A.</li>
-        <li><strong>“Catalog Error: Table with name stores does not exist”</strong> when creating orders: create the tables in the order shown. Parents first.</li>
-        <li><strong>The prompt shows <code>‣</code> or <code>·</code> and waits</strong>: DuckDB thinks the statement is unfinished. Type <code>;</code> and press <kbd>Enter</kbd>.</li>
-        <li><strong>“Parser Error: syntax error”</strong>: usually a missing comma between column lines, or a missing closing bracket. Copy the box again rather than retyping.</li>
+        <li><strong>“Database 'KettleModel' already exists”</strong> or <strong>“There is already an object named 'stores' in the database”</strong>: you have run this before. To start completely fresh, run <code>USE master; DROP DATABASE KettleModel;</code> and start again from box A.</li>
+        <li><strong>The tables appeared under <code>master</code></strong> (the most common slip I see in class!): the query window was connected to the wrong database. Drop the stray tables there (<code>USE master; DROP TABLE dbo.order_lines, dbo.orders, dbo.menu_items, dbo.stores;</code>), then run box B again. It starts with <code>USE KettleModel;</code> for exactly this reason.</li>
+        <li><strong>“Foreign key 'fk_orders_store' references invalid table 'dbo.stores'”</strong>: create the tables in the order shown. Parents first.</li>
+        <li><strong>“Incorrect syntax near …”</strong>: usually a missing comma between column lines, or a missing closing bracket. Copy the box again rather than retyping.</li>
+        <li><strong>“A connection was successfully established… certificate chain was issued by an authority that is not trusted”</strong>: tick <em>Trust server certificate</em> in the connection settings (fine for a local practice server).</li>
       </ul>
     </div></div>
   </div>
@@ -331,7 +373,7 @@ CREATE TABLE order_lines (
 <!-- ===================== 3.3 ===================== -->
 <section class="ex" id="ex-3-3">
   <div class="ex-head">
-    <span class="ex-num">Exercise 3.3 · DuckDB · constraints</span>
+    <span class="ex-num">Exercise 3.3 · SQL Server · constraints</span>
     <h2>Load the data and let the constraints guard the door</h2>
     <p class="muted">We fill the tables from the clean files. Then we play the villain: we type in each bad row from Lab 01 by hand and watch the database refuse them, one by one.</p>
     <div class="hero-meta"><span class="chip">stores.csv</span><span class="chip">menu.csv</span><span class="chip">orders-clean.csv</span><span class="chip">25 minutes</span><span class="chip">Chapter 03.9</span></div>
@@ -339,20 +381,20 @@ CREATE TABLE order_lines (
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 160" role="img" aria-label="Clean rows from three CSV files flow into the four tables. Six bad rows try to enter and are each stopped by a constraint: foreign key, check on quantity, primary key, check on payment method, NOT NULL, and the timestamp data type.">
+      <div class="ex-illus"><svg viewBox="0 0 720 160" role="img" aria-label="Clean rows from three CSV files flow into the four tables. Six bad rows try to enter. Five are stopped by a rule: foreign key, check on quantity, primary key, check on payment method and NOT NULL. The sixth, a date written in another format, is the twist.">
         <defs><marker id="l33a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
         <g font-size="11.5">
           <rect class="b-green" x="14" y="20" width="150" height="56" rx="8"/><text x="89" y="44" text-anchor="middle" font-weight="600">clean CSVs</text><text x="89" y="62" text-anchor="middle" class="t-muted" font-size="10.5">12 + 10 + 27 rows</text>
           <rect class="b-rose" x="14" y="90" width="150" height="56" rx="8"/><text x="89" y="114" text-anchor="middle" font-weight="600">6 bad rows</text><text x="89" y="132" text-anchor="middle" class="t-muted" font-size="10.5">typed by hand</text>
           <rect class="b-soft" x="250" y="14" width="120" height="136" rx="10"/><text x="310" y="40" text-anchor="middle" font-weight="700">rules</text>
           <g class="t-mono" font-size="10"><text x="262" y="62">PK · FK</text><text x="262" y="80">CHECK</text><text x="262" y="98">NOT NULL</text><text x="262" y="116">types</text></g>
-          <rect class="b-accent" x="460" y="40" width="246" height="80" rx="10"/><text x="583" y="70" text-anchor="middle" font-weight="700">kettle-model.duckdb</text><text x="583" y="92" text-anchor="middle" class="t-muted" font-size="11">only valid rows inside</text>
+          <rect class="b-accent" x="460" y="40" width="246" height="80" rx="10"/><text x="583" y="70" text-anchor="middle" font-weight="700">KettleModel</text><text x="583" y="92" text-anchor="middle" class="t-muted" font-size="11">only valid rows inside</text>
         </g>
         <path class="ln-accent" d="M164 48 H246" marker-end="url(#l33a)"/><path class="ln-accent" d="M370 80 H456" marker-end="url(#l33a)"/>
         <path d="M164 118 H244" stroke-width="2" fill="none" style="stroke:var(--rose)"/>
         <text x="200" y="146" class="t-rose" font-size="16" font-weight="700">✗</text>
       </svg></div>
-      <p>Why should you care? Because a well-designed table is a data-quality tool, and I want you to see that with your own eyes. In Lab 01 you hunted down the six problems by searching. Here, the database stops each one at the door, before it's ever saved. Like a strict security guard at the café entrance.</p>
+      <p>Why should you care? Because a well-designed table is a data-quality tool, and I want you to see that with your own eyes. In Lab 01 you hunted down the six problems by searching. Here, the database stops them at the door, before they're ever saved. Like a strict security guard at the café entrance. Well… five of them. The sixth one is a lesson I want you to remember for your whole career, so I've saved it for the end.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
@@ -363,86 +405,174 @@ CREATE TABLE order_lines (
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Make sure you are in DuckDB with <code>kettle-model.duckdb</code> open (from 3.2, or reopen with <code>duckdb kettle-model.duckdb</code>).</li>
-        <li>Load the four tables in order, parents first (box A). Each INSERT prints nothing or a row count.</li>
+        <li>Check the three CSV files are in your working folder (<code>C:\kettle</code> or <code>~/kettle</code>), and that your query window is in <code>KettleModel</code>.</li>
+        <li>Run box A1 to create a <strong>staging area</strong>: a schema called <code>stg</code> with all-text tables, one per file.</li>
+        <li>Run box A2 for <em>your</em> computer (Windows or macOS tab). <code>BULK INSERT</code> copies each file into its staging table. The Messages tab shows <code>(12 rows affected)</code>, <code>(10 rows affected)</code> and <code>(27 rows affected)</code>.</li>
+        <li>Run box A3: it converts the text into proper types and moves it into the real tables, parents first.</li>
         <li>Count the rows in every table (box B).</li>
-        <li>Run each bad INSERT in box C <strong>one at a time</strong>. Each one should fail with an error, and that's what we want! Read the first line of each error: it tells you which rule stopped it.</li>
-        <li>Count again (box B). Nothing has changed. The guard did its job.</li>
+        <li>Now play the villain. Select and run each bad INSERT in box C <strong>one at a time</strong>. Five of them should fail with an error, and that's what we want! Read the first line of each error: it tells you which named rule stopped it.</li>
+        <li>Row 6 will <em>not</em> fail. Don't skip ahead: run box D and look at what SQL Server actually stored.</li>
+        <li>Count again (box B). Back to 12, 10, 27, 27. The guard (plus you) did the job.</li>
       </ol>
+      <div class="block imagine"><div class="bh">Why a staging area?</div><p>Think of it as the café's receiving bay. Deliveries land there first, still in their boxes, and only checked items go onto the shelves. If the CSV has a surprise in it, the load into <code>stg</code> still works (everything is text), and the surprise shows up in the move to the real tables, where you can see it and deal with it. This is exactly how professional data teams load files, and you'll use it again with the big datasets.</p></div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · A · load the clean data</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c">-- Parents first. Column order in the CSV matches the table.</span>
-INSERT INTO stores     SELECT * FROM 'stores.csv';
-INSERT INTO menu_items SELECT * FROM 'menu.csv';
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A1 · a staging area where everything is text</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE KettleModel;
+GO
+CREATE SCHEMA stg;
+GO
+CREATE TABLE stg.stores (
+    store_id NVARCHAR(20), store_name NVARCHAR(100), city NVARCHAR(50),
+    opened_on NVARCHAR(20), seats NVARCHAR(10), has_drive_thru NVARCHAR(10));
 
-<span class="c">-- orders: pick the order-level columns and make order_ts a real timestamp</span>
-INSERT INTO orders
-SELECT order_id, CAST(order_ts AS TIMESTAMP), store_id, channel, payment_method, customer_id
-FROM 'orders-clean.csv';
+CREATE TABLE stg.menu_items (
+    item_id NVARCHAR(20), item_name NVARCHAR(100), category NVARCHAR(50),
+    price_inr NVARCHAR(20), is_veg NVARCHAR(10));
+
+<span class="c">-- Same columns, same order as orders-clean.csv</span>
+CREATE TABLE stg.orders (
+    order_id NVARCHAR(20), order_ts NVARCHAR(30), store_id NVARCHAR(20),
+    channel NVARCHAR(20), item_id NVARCHAR(20), quantity NVARCHAR(10),
+    unit_price_inr NVARCHAR(20), payment_method NVARCHAR(20), customer_id NVARCHAR(20));</pre></div>
+
+      <div class="routes">
+        <div role="tablist" aria-label="Load the CSV files">
+          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS (Docker)</button>
+        </div>
+        <div role="tabpanel">
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A2 · copy the files into staging (Windows)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>BULK INSERT stg.stores     FROM 'C:\kettle\stores.csv'
+WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');
+
+BULK INSERT stg.menu_items FROM 'C:\kettle\menu.csv'
+WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');
+
+BULK INSERT stg.orders     FROM 'C:\kettle\orders-clean.csv'
+WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A2 · copy the files into staging (macOS, Docker)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- ~/kettle on your Mac is /kettle inside the container.</span>
+<span class="c">-- SQL Server on Linux doesn't accept CODEPAGE = '65001'; these files are plain ASCII, so leave it out.</span>
+BULK INSERT stg.stores     FROM '/kettle/stores.csv'
+WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a');
+
+BULK INSERT stg.menu_items FROM '/kettle/menu.csv'
+WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a');
+
+BULK INSERT stg.orders     FROM '/kettle/orders-clean.csv'
+WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a');</pre></div>
+        </div>
+      </div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A3 · move from staging into the real tables, parents first</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Dates arrive as text: style 23 means yyyy-mm-dd, style 120 means yyyy-mm-dd hh:mi:ss</span>
+INSERT INTO dbo.stores (store_id, store_name, city, opened_on, seats, has_drive_thru)
+SELECT store_id, store_name, city,
+       CONVERT(date, opened_on, 23),
+       CONVERT(int, seats),
+       CASE has_drive_thru WHEN 'true' THEN 1 WHEN 'false' THEN 0 END
+FROM stg.stores;
+
+INSERT INTO dbo.menu_items (item_id, item_name, category, price_inr, is_veg)
+SELECT item_id, item_name, category,
+       CONVERT(decimal(8,2), price_inr),
+       CASE is_veg WHEN 'true' THEN 1 WHEN 'false' THEN 0 END
+FROM stg.menu_items;
+
+<span class="c">-- orders: the order-level columns; an empty customer id becomes NULL</span>
+INSERT INTO dbo.orders (order_id, order_ts, store_id, channel, payment_method, customer_id)
+SELECT CONVERT(int, order_id), CONVERT(datetime2(0), order_ts, 120),
+       store_id, channel, payment_method, NULLIF(customer_id, '')
+FROM stg.orders;
 
 <span class="c">-- order_lines: every order in this file has one item, so line_no is 1</span>
-INSERT INTO order_lines
-SELECT order_id, 1, item_id, quantity, unit_price_inr
-FROM 'orders-clean.csv';</pre></div>
+INSERT INTO dbo.order_lines (order_id, line_no, item_id, quantity, unit_price_inr)
+SELECT CONVERT(int, order_id), 1, item_id,
+       CONVERT(int, quantity), CONVERT(decimal(8,2), unit_price_inr)
+FROM stg.orders;</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · B · count the rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre>SELECT (SELECT count(*) FROM stores)      AS stores,
-       (SELECT count(*) FROM menu_items)  AS menu_items,
-       (SELECT count(*) FROM orders)      AS orders,
-       (SELECT count(*) FROM order_lines) AS order_lines;</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · count the rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT (SELECT COUNT(*) FROM dbo.stores)      AS stores,
+       (SELECT COUNT(*) FROM dbo.menu_items)  AS menu_items,
+       (SELECT COUNT(*) FROM dbo.orders)      AS orders,
+       (SELECT COUNT(*) FROM dbo.order_lines) AS order_lines;</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · C · try the six bad rows (run one line at a time)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C · try the six bad rows (select and run one statement at a time)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- 1. Order 10023 at store S13, which does not exist</span>
-INSERT INTO orders VALUES (10023, TIMESTAMP '2026-11-02 10:11:30', 'S13', 'till', 'card', 'C5001');
+INSERT INTO dbo.orders VALUES (10023, '2026-11-02 10:11:30', 'S13', 'till', 'card', 'C5001');
 
 <span class="c">-- 2. A line with quantity -2 (added to existing order 10001)</span>
-INSERT INTO order_lines VALUES (10001, 2, 'M08', -2, 65);
+INSERT INTO dbo.order_lines VALUES (10001, 2, 'M08', -2, 65);
 
 <span class="c">-- 3. Order 10016 a second time (the duplicate)</span>
-INSERT INTO orders VALUES (10016, TIMESTAMP '2026-11-02 09:31:15', 'S01', 'app', 'card', 'C1077');
+INSERT INTO dbo.orders VALUES (10016, '2026-11-02 09:31:15', 'S01', 'app', 'card', 'C1077');
 
 <span class="c">-- 4. Payment written 'Upi' instead of 'UPI' (new order number 10032)</span>
-INSERT INTO orders VALUES (10032, TIMESTAMP '2026-11-02 10:44:37', 'S09', 'till', 'Upi', 'C4122');
+INSERT INTO dbo.orders VALUES (10032, '2026-11-02 10:44:37', 'S09', 'till', 'Upi', 'C4122');
 
 <span class="c">-- 5. A line with no price</span>
-INSERT INTO order_lines VALUES (10001, 3, 'M01', 1, NULL);
+INSERT INTO dbo.order_lines VALUES (10001, 3, 'M01', 1, NULL);
 
-<span class="c">-- 6. A date in the other format, as text</span>
-INSERT INTO orders VALUES (10033, '02/11/2026 09:55', 'S06', 'till', 'cash', NULL);</pre></div>
+<span class="c">-- 6. A date in the other format, as text (dd/mm/yyyy from till 2)</span>
+INSERT INTO dbo.orders VALUES (10033, '02/11/2026 09:55', 'S06', 'till', 'cash', NULL);</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · D · the twist: what did row 6 become?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- What SQL Server actually stored</span>
+SELECT order_id, order_ts FROM dbo.orders WHERE order_id = 10033;
+
+<span class="c">-- What the till meant. Style 103 = dd/mm/yyyy. Say the format, never let SQL Server guess.</span>
+SELECT TRY_CONVERT(datetime2(0), '02/11/2026 09:55', 103) AS what_the_till_meant;
+
+<span class="c">-- Remove the impostor</span>
+DELETE FROM dbo.orders WHERE order_id = 10033;</pre></div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
-      <details class="reveal expected"><summary>Expected counts, the six errors, and what each proves</summary><div class="rv">
-        <div class="output"><div class="out-bar">Box B · before and after the bad inserts (identical)</div>
+      <details class="reveal expected"><summary>Expected counts, the five errors, the twist, and what each proves</summary><div class="rv">
+        <div class="output"><div class="out-bar">Box B · after loading, and again at the very end (identical)</div>
 <pre>┌────────┬────────────┬────────┬─────────────┐
 │ stores │ menu_items │ orders │ order_lines │
 ├────────┼────────────┼────────┼─────────────┤
 │     12 │         10 │     27 │          27 │
 └────────┴────────────┴────────┴─────────────┘</pre></div>
         <div class="table-wrap"><table>
-          <thead><tr><th>Bad row</th><th>Error starts with (wording varies by version)</th><th>Rule that stopped it</th></tr></thead>
+          <thead><tr><th>Bad row</th><th>Message in the Messages tab (wording may vary slightly by version)</th><th>Rule that stopped it</th></tr></thead>
           <tbody>
-            <tr><td>1 · store S13</td><td><code>Constraint Error: Violates foreign key constraint …</code> (key S13 does not exist in the referenced table)</td><td>FOREIGN KEY → stores</td></tr>
-            <tr><td>2 · quantity -2</td><td><code>Constraint Error: CHECK constraint failed …</code> (quantity &gt; 0)</td><td>CHECK</td></tr>
-            <tr><td>3 · 10016 again</td><td><code>Constraint Error: Duplicate key …</code> (violates primary key constraint)</td><td>PRIMARY KEY</td></tr>
-            <tr><td>4 · 'Upi'</td><td><code>Constraint Error: CHECK constraint failed …</code> (payment_method IN …)</td><td>CHECK with a list of allowed values</td></tr>
-            <tr><td>5 · no price</td><td><code>Constraint Error: NOT NULL constraint failed …</code> (order_lines.unit_price_inr)</td><td>NOT NULL</td></tr>
-            <tr><td>6 · '02/11/2026 09:55'</td><td><code>Conversion Error: …</code> (invalid timestamp format)</td><td>The TIMESTAMP data type itself</td></tr>
+            <tr><td>1 · store S13</td><td><code>Msg 547 … The INSERT statement conflicted with the FOREIGN KEY constraint "fk_orders_store"</code> … table "dbo.stores", column 'store_id'</td><td>FOREIGN KEY → stores</td></tr>
+            <tr><td>2 · quantity -2</td><td><code>Msg 547 … conflicted with the CHECK constraint "ck_lines_quantity"</code></td><td>CHECK</td></tr>
+            <tr><td>3 · 10016 again</td><td><code>Msg 2627 … Violation of PRIMARY KEY constraint 'pk_orders'. Cannot insert duplicate key in object 'dbo.orders'. The duplicate key value is (10016).</code></td><td>PRIMARY KEY</td></tr>
+            <tr><td>4 · 'Upi'</td><td><code>Msg 547 … conflicted with the CHECK constraint "ck_orders_payment"</code></td><td>CHECK with a list of allowed values (and the case-sensitive collation)</td></tr>
+            <tr><td>5 · no price</td><td><code>Msg 515 … Cannot insert the value NULL into column 'unit_price_inr', table 'KettleModel.dbo.order_lines'; column does not allow nulls.</code></td><td>NOT NULL</td></tr>
+            <tr><td>6 · '02/11/2026 09:55'</td><td><code>(1 row affected)</code>, no error at all!</td><td>Nothing. See box D.</td></tr>
           </tbody>
         </table></div>
+        <div class="output"><div class="out-bar">Box D · the twist (on a default SQL Server install, which reads dates month-first)</div>
+<pre>┌──────────┬─────────────────────┐
+│ order_id │      order_ts       │
+├──────────┼─────────────────────┤
+│    10033 │ 2026-02-11 09:55:00 │      ← 11 February?!
+└──────────┴─────────────────────┘
+┌─────────────────────┐
+│ what_the_till_meant │
+├─────────────────────┤
+│ 2026-11-02 09:55:00 │      ← 2 November, correct
+└─────────────────────┘
+(1 row affected)                  ← the DELETE</pre></div>
+        <p>Here's what happened. The text <code>02/11/2026</code> is a valid date in <em>both</em> formats, so SQL Server didn't complain. It simply used its login's language setting (US English on a default install, which means month first) and quietly stored 11 February. If your login's language is British English you'll see 2 November instead, which is even scarier: the same statement gives different data on different servers. This is why, when I review people's code, I always say: <strong>never let the database guess a date. Use ISO format (<code>yyyy-mm-dd</code>) or say the style, like <code>103</code>.</strong></p>
         <div class="look-for">
           <div class="good"><h4>What it proves</h4><ul>
-            <li>All six problems you found by hand in Lab 01 are now impossible to save.</li>
+            <li>Five of the six problems you found by hand in Lab 01 are now impossible to save.</li>
             <li>A failed statement changes nothing: the counts are still 12, 10, 27, 27.</li>
-            <li>Rule 6 is not a constraint at all: a precise data type is a guard too.</li>
+            <li>A precise data type and named rules are guards, and their errors read like English.</li>
           </ul></div>
           <div class="bad"><h4>What it does not prove</h4><ul>
-            <li>That the data is <em>true</em>. A wrong but valid row (chai at ₹600, ouch) still walks right in.</li>
-            <li>That cleaning is unnecessary: data from files still needs checking before loading.</li>
+            <li>That the data is <em>true</em>. A wrong but valid row (chai at ₹600, ouch, or an order on 11 February) still walks right in.</li>
+            <li>That cleaning is unnecessary: data from files still needs checking, with explicit formats, before loading.</li>
           </ul></div>
         </div>
       </div></details>
@@ -451,10 +581,14 @@ INSERT INTO orders VALUES (10033, '02/11/2026 09:55', 'S06', 'till', 'cash', NUL
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>Box A fails with “No files found that match the pattern”</strong>: the terminal is not in practice-files, or <code>orders-clean.csv</code> is missing. Type <code>.quit</code>, run <code>ls</code>, and download the file from the <a href="../practice-files.html">Practice files</a> page.</li>
-        <li><strong>Box A fails with a duplicate key error</strong>: you ran the loads twice. Delete the database file and redo 3.2 and 3.3 (see 3.2, step 6).</li>
-        <li><strong>A bad row was accepted</strong>: compare your CREATE TABLE with box B in 3.2; a CHECK or FOREIGN KEY line is probably missing. Start fresh with a new file.</li>
-        <li><strong>Counts show 28 orders</strong>: one of the bad inserts got through, or an extra test row was added. Delete it with <code>DELETE FROM orders WHERE order_id = …;</code> or start fresh.</li>
+        <li><strong>“Cannot bulk load because the file … could not be opened. Operating system error code 3”</strong>: SQL Server can't find the file. Check the exact path and file name. On a Mac, the file must be inside <code>~/kettle</code> on your Mac (the container sees it as <code>/kettle</code>), and the container must have been started with the <code>-v ~/kettle:/kettle</code> option from Lab 01.</li>
+        <li><strong>“… Operating system error code 5 (Access is denied.)”</strong> on Windows: SQL Server runs as its own service account, and it isn't allowed to read your folder. Open PowerShell <strong>as Administrator</strong> and run <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R</code>, then run box A2 again.</li>
+        <li><strong>An error that mentions <code>CODEPAGE</code></strong> on a Mac: you used the Windows version of box A2. Use the macOS tab, which leaves CODEPAGE out.</li>
+        <li><strong>Box A3 fails with “Conversion failed…” or Q5 later finds no cash orders</strong>: your CSV probably has Windows line endings (an invisible carriage return at the end of each line, common if you copied it out of a Git clone). Empty the staging tables (<code>TRUNCATE TABLE stg.orders;</code> and the same for the other two), change <code>ROWTERMINATOR = '0x0a'</code> to <code>'0x0d0a'</code> in box A2, and load again. Or simply download the file again from the <a href="../practice-files.html">Practice files</a> page.</li>
+        <li><strong>Box A3 fails with a PRIMARY KEY error</strong>: you ran the loads twice. Run <code>USE master; DROP DATABASE KettleModel;</code> and redo 3.2 and 3.3.</li>
+        <li><strong>Row 4 (<code>'Upi'</code>) was accepted</strong>: your <code>payment_method</code> column is missing <code>COLLATE Latin1_General_CS_AS</code>, so SQL Server compared without caring about case. Remove the row (<code>DELETE FROM dbo.orders WHERE order_id = 10032;</code>) and compare your table with box B in 3.2.</li>
+        <li><strong>Another bad row was accepted</strong>: compare your CREATE TABLE with box B in 3.2; a CHECK or FOREIGN KEY line is probably missing. Start fresh.</li>
+        <li><strong>Counts show 28 orders</strong>: one of the bad inserts got through (most likely row 6, if you skipped box D). Delete it with <code>DELETE FROM dbo.orders WHERE order_id = …;</code></li>
       </ul>
     </div></div>
   </div>
@@ -463,10 +597,10 @@ INSERT INTO orders VALUES (10033, '02/11/2026 09:55', 'S06', 'till', 'cash', NUL
 <!-- ===================== 3.4 ===================== -->
 <section class="ex" id="ex-3-4">
   <div class="ex-head">
-    <span class="ex-num">Exercise 3.4 · DuckDB · SELECT</span>
+    <span class="ex-num">Exercise 3.4 · SQL Server · SELECT</span>
     <h2>Ask ten questions with SELECT</h2>
     <p class="muted">Anika, Lin and Meera have ten business questions for you, going from easy to harder. Promise me one thing: try to write each query yourself before you peek at mine.</p>
-    <div class="hero-meta"><span class="chip">kettle-model.duckdb</span><span class="chip">40 minutes</span><span class="chip">Chapter 03.6–03.8</span></div>
+    <div class="hero-meta"><span class="chip">KettleModel</span><span class="chip">40 minutes</span><span class="chip">Chapter 03.6–03.8</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -483,17 +617,17 @@ INSERT INTO orders VALUES (10033, '02/11/2026 09:55', 'S06', 'till', 'cash', NUL
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>kettle-model.duckdb</code> loaded in Exercise 3.3 (12 stores, 10 menu items, 27 orders, 27 order lines).</p>
+      <p>The <code>KettleModel</code> database you loaded in Exercise 3.3 (12 stores, 10 menu items, 27 orders, 27 order lines).</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Open the database if needed: <code>duckdb kettle-model.duckdb</code>.</li>
+        <li>Open a query window on your connection and run <code>USE KettleModel;</code> (or pick <code>KettleModel</code> in the database drop-down).</li>
         <li>For each question below: read it, write your own query, run it, then open the box underneath to compare.</li>
         <li>If your numbers differ, look at your WHERE, JOIN and GROUP BY first. In my experience, that's where almost every difference comes from.</li>
       </ol>
-      <div class="block tip"><div class="bh">Turn on timing (optional)</div><p>Type <code>.timer on</code> in DuckDB to see how long each query takes. At 27 rows everything is instant, of course. Remember this feeling, because in Phase 3 you'll meet millions of rows.</p></div>
+      <div class="block tip"><div class="bh">Turn on timing (optional)</div><p>Run <code>SET STATISTICS TIME ON;</code> once in your query window. From then on, the Messages tab shows the CPU time and elapsed time of each query. At 27 rows everything is instant, of course. Remember this feeling, because the Project Brewery datasets have more than a hundred thousand orders.</p></div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
@@ -501,7 +635,7 @@ INSERT INTO orders VALUES (10033, '02/11/2026 09:55', 'S06', 'till', 'cash', NUL
 
       <h4>★ Q1 · Which orders were placed at Indiranagar (S03)? Show order, channel and payment, in order-number order.</h4>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · Q1</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q1</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT order_id, channel, payment_method
 FROM orders
 WHERE store_id = 'S03'
@@ -509,16 +643,16 @@ ORDER BY order_id;</pre></div></div></details>
 
       <h4>★ Q2 · What are the five most valuable order lines? Break ties by order number.</h4>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · Q2</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre>SELECT order_id, item_id, quantity, unit_price_inr,
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q2</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- T-SQL says "TOP (5)" where some other databases say "LIMIT 5"</span>
+SELECT TOP (5) order_id, item_id, quantity, unit_price_inr,
        quantity * unit_price_inr AS line_value
 FROM order_lines
-ORDER BY line_value DESC, order_id
-LIMIT 5;</pre></div></div></details>
+ORDER BY line_value DESC, order_id;</pre></div></div></details>
 
       <h4>★ Q3 · Which menu items have “Tea” in their name?</h4>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · Q3</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q3</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT item_id, item_name, price_inr
 FROM menu_items
 WHERE item_name LIKE '%Tea%'
@@ -526,14 +660,14 @@ ORDER BY item_id;</pre></div></div></details>
 
       <h4>★ Q4 · How many orders came through the app or delivery partners?</h4>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · Q4</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q4</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT count(*) AS app_or_delivery
 FROM orders
 WHERE channel IN ('app', 'delivery');</pre></div></div></details>
 
       <h4>★ Q5 · Which orders have no customer id, and how were they paid?</h4>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · Q5</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q5</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT order_id, store_id, payment_method
 FROM orders
 WHERE customer_id IS NULL
@@ -541,7 +675,7 @@ ORDER BY order_id;</pre></div></div></details>
 
       <h4>★★ Q6 · Give Lin one summary row: number of orders, orders with a customer id, distinct customers, first and last order time.</h4>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · Q6</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q6</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT count(*)                    AS orders,
        count(customer_id)          AS with_customer,
        count(DISTINCT customer_id) AS customers,
@@ -551,7 +685,7 @@ FROM orders;</pre></div></div></details>
 
       <h4>★★ Q7 · Orders and revenue by channel, highest revenue first.</h4>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · Q7</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q7</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT o.channel,
        count(*)                             AS orders,
        sum(ol.quantity * ol.unit_price_inr) AS revenue_inr
@@ -562,7 +696,7 @@ ORDER BY revenue_inr DESC, o.channel;</pre></div></div></details>
 
       <h4>★★★ Q8 · Which cafés took ₹500 or more? Show id, name and revenue.</h4>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · Q8</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q8</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.store_id, s.store_name,
        sum(ol.quantity * ol.unit_price_inr) AS revenue_inr
 FROM order_lines AS ol
@@ -574,7 +708,7 @@ ORDER BY revenue_inr DESC;</pre></div></div></details>
 
       <h4>★★★ Q9 · Revenue by city, highest first. (Compare with Lab 02, Exercise 2.3.)</h4>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · Q9</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q9</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.city,
        count(*)                             AS order_lines,
        sum(ol.quantity * ol.unit_price_inr) AS revenue_inr
@@ -586,14 +720,13 @@ ORDER BY revenue_inr DESC;</pre></div></div></details>
 
       <h4>★★★ Q10 · What are the best-selling items by units sold? Show the top four.</h4>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · Q10</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre>SELECT m.item_name,
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q10</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT TOP (4) m.item_name,
        sum(ol.quantity) AS units
 FROM order_lines AS ol
 JOIN menu_items AS m ON ol.item_id = m.item_id
 GROUP BY m.item_name
-ORDER BY units DESC, m.item_name
-LIMIT 4;</pre></div></div></details>
+ORDER BY units DESC, m.item_name;</pre></div></div></details>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -684,16 +817,17 @@ LIMIT 4;</pre></div></div></details>
 │ Bun Maska      │     6 │
 │ Iced Peach Tea │     6 │
 └────────────────┴───────┘</pre></div>
-        <p class="muted">Bun Maska and Iced Peach Tea tie on 6. With <code>LIMIT 3</code> one of them would quietly vanish, and which one depends on the tie-breaker. So whenever someone asks you for a “top N”, always ask what happens at the boundary. Your manager will love you for it.</p>
+        <p class="muted">Bun Maska and Iced Peach Tea tie on 6. With <code>TOP (3)</code> one of them would quietly vanish, and which one depends on the tie-breaker. (T-SQL has a neat answer: <code>TOP (3) WITH TIES</code> keeps both, and returns four rows.) So whenever someone asks you for a “top N”, always ask what happens at the boundary. Your manager will love you for it.</p>
       </div></details>
     </div></div>
 
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>“Binder Error: column … must appear in the GROUP BY clause”</strong>: every column in SELECT must be in GROUP BY or inside an aggregate. In Q8, both <code>s.store_id</code> and <code>s.store_name</code> are in GROUP BY for this reason.</li>
-        <li><strong>“Binder Error: Ambiguous reference to column name order_id”</strong>: two joined tables both have <code>order_id</code>. Prefix it with the table alias: <code>ol.order_id</code> or <code>o.order_id</code>.</li>
-        <li><strong>Q5 returns no rows</strong>: you wrote <code>= NULL</code>. Use <code>IS NULL</code>.</li>
+        <li><strong>“Column 'stores.store_name' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause”</strong> (Msg 8120): every column in SELECT must be in GROUP BY or inside an aggregate. In Q8, both <code>s.store_id</code> and <code>s.store_name</code> are in GROUP BY for this reason.</li>
+        <li><strong>“Ambiguous column name 'order_id'”</strong> (Msg 209): two joined tables both have <code>order_id</code>. Prefix it with the table alias: <code>ol.order_id</code> or <code>o.order_id</code>.</li>
+        <li><strong>Q5 returns no rows</strong>: you wrote <code>= NULL</code>. Use <code>IS NULL</code>. (If you did use IS NULL, your customer ids may hold an invisible carriage return: see 3.3, step 6.)</li>
+        <li><strong>“Invalid object name 'orders'”</strong> (Msg 208): the query window is in the wrong database, usually <code>master</code>. Run <code>USE KettleModel;</code> first.</li>
         <li><strong>Q9 totals more than 4,410</strong>: check you loaded <code>orders-clean.csv</code>, not <code>orders.csv</code>, and that 3.3 was run only once (counts 27/27).</li>
         <li><strong>Revenue shows as <code>2310</code> rather than <code>2310.00</code></strong>: your <code>unit_price_inr</code> column is an integer, not DECIMAL(8,2). The values are still correct.</li>
       </ul>
@@ -704,10 +838,10 @@ LIMIT 4;</pre></div></div></details>
 <!-- ===================== 3.5 ===================== -->
 <section class="ex" id="ex-3-5">
   <div class="ex-head">
-    <span class="ex-num">Exercise 3.5 · DuckDB · DML</span>
+    <span class="ex-num">Exercise 3.5 · SQL Server · DML</span>
     <h2>Change data safely</h2>
     <p class="muted">You'll learn my look-first, change-inside-a-transaction routine for an UPDATE. You'll survive a forgotten WHERE (yes, on purpose). And you'll delete an order in the order the foreign keys demand.</p>
-    <div class="hero-meta"><span class="chip">kettle-model.duckdb</span><span class="chip">20 minutes</span><span class="chip">Chapter 03.9</span></div>
+    <div class="hero-meta"><span class="chip">KettleModel</span><span class="chip">20 minutes</span><span class="chip">Chapter 03.9</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -736,13 +870,13 @@ LIMIT 4;</pre></div></div></details>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>kettle-model.duckdb</code> from 3.3. At the end of this exercise the counts are back to 12, 10, 27, 27.</p>
+      <p><code>KettleModel</code> from 3.3. At the end of this exercise the counts are back to 12, 10, 27, 27.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Run box A line by line: look at Masala Chai's price, open a transaction, change it, look again, roll back, look a third time.</li>
+        <li>Use <strong>one</strong> query window for the whole exercise, because a transaction belongs to the connection that opened it. Run box A line by line (select a line, then run it): look at Masala Chai's price, open a transaction, change it, look again, roll back, look a third time.</li>
         <li>Run box B line by line: open a transaction, delete every order line by “forgetting” the WHERE, count, roll back, count.</li>
         <li>Run box C line by line: add a test order with one line, try to delete the order (it fails), then delete in the right order.</li>
       </ol>
@@ -750,7 +884,7 @@ LIMIT 4;</pre></div></div></details>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · A · a price change you can undo</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A · a price change you can undo</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- 1. Look first: exactly one row?</span>
 SELECT item_id, item_name, price_inr FROM menu_items WHERE item_id = 'M01';
 <span class="c">-- 2. Open a transaction</span>
@@ -763,7 +897,7 @@ SELECT item_id, item_name, price_inr FROM menu_items WHERE item_id = 'M01';
 ROLLBACK;
 SELECT item_id, item_name, price_inr FROM menu_items WHERE item_id = 'M01';</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · B · the forgotten WHERE, safely</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · the forgotten WHERE, safely</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>BEGIN TRANSACTION;
 <span class="c">-- Meant to delete one test line… but the WHERE was forgotten</span>
 DELETE FROM order_lines;
@@ -772,9 +906,9 @@ SELECT count(*) AS order_lines FROM order_lines;
 ROLLBACK;
 SELECT count(*) AS order_lines FROM order_lines;</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · C · delete children before parents</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C · delete children before parents</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- A test order with one line (both are committed immediately)</span>
-INSERT INTO orders VALUES (10099, TIMESTAMP '2026-11-02 11:30:00', 'S02', 'till', 'cash', NULL);
+INSERT INTO orders VALUES (10099, '2026-11-02 11:30:00', 'S02', 'till', 'cash', NULL);
 INSERT INTO order_lines VALUES (10099, 1, 'M10', 1, 45);
 
 <span class="c">-- Try to delete the order while its line still points to it: refused</span>
@@ -811,8 +945,8 @@ SELECT (SELECT count(*) FROM orders) AS orders, (SELECT count(*) FROM order_line
 │          27 │      ← all back
 └─────────────┘</pre></div>
         <div class="output"><div class="out-bar">C · the refused delete, then the final counts</div>
-<pre>Constraint Error: Violates foreign key constraint because key "order_id: 10099"
-is still referenced by a foreign key in a different table …   (wording may vary)
+<pre>Msg 547 … The DELETE statement conflicted with the REFERENCE constraint "fk_lines_order".
+The conflict occurred in database "KettleModel", table "dbo.order_lines", column 'order_id'.
 
 ┌────────┬─────────────┐
 │ orders │ order_lines │
@@ -836,10 +970,12 @@ is still referenced by a foreign key in a different table …   (wording may var
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>The UPDATE in box A fails with a constraint error mentioning a foreign key</strong>: some DuckDB versions are over-cautious when updating a row that other tables reference. It is a DuckDB limitation, not a mistake in your SQL. Type <code>ROLLBACK;</code>, and practise the routine on a table nobody references instead: <code>UPDATE order_lines SET quantity = 3 WHERE order_id = 10001 AND line_no = 1;</code> (2 → 3, then ROLLBACK).</li>
-        <li><strong>“TransactionContext Error: cannot start a transaction within a transaction”</strong>: an earlier BEGIN is still open. Type <code>ROLLBACK;</code> and start the box again.</li>
+        <li><strong>Another query window (or Object Explorer) just waits and never finishes</strong>: welcome to <em>locking</em>! Your transaction in the first window is still open, and it holds the rows it changed, so everyone else has to wait. Go back to that window and run <code>ROLLBACK;</code> (or <code>COMMIT;</code>). This is exactly why real systems keep transactions short.</li>
+        <li><strong>You ran BEGIN TRANSACTION twice</strong>: SQL Server allows it and simply counts them. Run <code>SELECT @@TRANCOUNT;</code> to see the count. One <code>ROLLBACK;</code> undoes everything and brings it back to 0.</li>
+        <li><strong>“The ROLLBACK TRANSACTION request has no corresponding BEGIN TRANSACTION”</strong>: the BEGIN ran in a different query window or connection, or you'd already rolled back. Check the counts with box B of 3.3 to see where you are.</li>
+        <li><strong>The connection dropped in the middle</strong>: relax. When a connection closes, SQL Server rolls back any transaction that was still open.</li>
         <li><strong>After box C the counts show 28</strong>: one of the two DELETEs did not run. Run <code>DELETE FROM order_lines WHERE order_id = 10099;</code> and <code>DELETE FROM orders WHERE order_id = 10099;</code> again.</li>
-        <li><strong>You committed a mistake for real</strong>: no stress. Delete <code>kettle-model.duckdb</code> and rebuild with 3.2 and 3.3. Being able to rebuild in two minutes is the whole point of keeping practice data separate.</li>
+        <li><strong>You committed a mistake for real</strong>: no stress. Run <code>USE master; DROP DATABASE KettleModel;</code> and rebuild with 3.2 and 3.3. Being able to rebuild in two minutes is the whole point of keeping practice data separate.</li>
       </ul>
     </div></div>
   </div>
@@ -848,10 +984,10 @@ is still referenced by a foreign key in a different table …   (wording may var
 <!-- ===================== 3.6 ===================== -->
 <section class="ex" id="ex-3-6">
   <div class="ex-head">
-    <span class="ex-num">Exercise 3.6 · DuckDB · objects</span>
+    <span class="ex-num">Exercise 3.6 · SQL Server · objects</span>
     <h2>Save a question as a view, and add an index</h2>
     <p class="muted">We'll create a view that Meera can query like a table, prove it always shows current data, then add an index and think about when it actually matters.</p>
-    <div class="hero-meta"><span class="chip">kettle-model.duckdb</span><span class="chip">15 minutes</span><span class="chip">Chapter 03.10</span></div>
+    <div class="hero-meta"><span class="chip">KettleModel</span><span class="chip">15 minutes</span><span class="chip">Chapter 03.10</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -870,7 +1006,7 @@ is still referenced by a foreign key in a different table …   (wording may var
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>kettle-model.duckdb</code> with counts 12, 10, 27, 27.</p>
+      <p><code>KettleModel</code> with counts 12, 10, 27, 27.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
@@ -878,38 +1014,44 @@ is still referenced by a foreign key in a different table …   (wording may var
       <ol>
         <li>Create the view and query it (box A).</li>
         <li>Inside a transaction, add one Delhi order, query the view again, then roll back and query once more (box B).</li>
-        <li>Create an index on <code>orders(store_id)</code> and list the indexes (box C).</li>
-        <li>Type <code>.quit</code>. Keep <code>kettle-model.duckdb</code>: Chapter 04 compares it with the same database in Azure.</li>
+        <li>Create an index on <code>orders(store_id)</code> and list the indexes on <code>orders</code> (box C).</li>
+        <li>Close the query window if you like. Keep <code>KettleModel</code>: in Chapter 04 and Lab 04 you'll build the same database in Azure and compare.</li>
       </ol>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · A · create and use a view</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre>CREATE VIEW v_revenue_by_city AS
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A · create and use a view</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- CREATE VIEW must be the first statement in its batch, hence the GO after it</span>
+CREATE VIEW dbo.v_revenue_by_city AS
 SELECT s.city,
        sum(ol.quantity * ol.unit_price_inr) AS revenue_inr
 FROM order_lines AS ol
 JOIN orders AS o ON ol.order_id = o.order_id
 JOIN stores AS s ON o.store_id  = s.store_id
 GROUP BY s.city;
+GO
 
 <span class="c">-- Meera now queries it like a table</span>
-SELECT * FROM v_revenue_by_city ORDER BY revenue_inr DESC;</pre></div>
+SELECT * FROM dbo.v_revenue_by_city ORDER BY revenue_inr DESC;</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · B · the view is always current</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · the view is always current</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>BEGIN TRANSACTION;
 <span class="c">-- Two Kashmiri Kahwas at Saket (Delhi): 2 × 110 = 220</span>
-INSERT INTO orders      VALUES (10040, TIMESTAMP '2026-11-02 11:15:00', 'S07', 'till', 'UPI', 'C3317');
+INSERT INTO orders      VALUES (10040, '2026-11-02 11:15:00', 'S07', 'till', 'UPI', 'C3317');
 INSERT INTO order_lines VALUES (10040, 1, 'M03', 2, 110);
 SELECT * FROM v_revenue_by_city ORDER BY revenue_inr DESC;
 ROLLBACK;
 SELECT * FROM v_revenue_by_city WHERE city = 'Delhi';</pre></div>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · C · add an index</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre>CREATE INDEX idx_orders_store ON orders (store_id);
-SELECT index_name, table_name FROM duckdb_indexes();
-.quit</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C · add an index</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE INDEX idx_orders_store ON dbo.orders (store_id);
+
+<span class="c">-- Every index on the orders table</span>
+SELECT name AS index_name, type_desc
+FROM sys.indexes
+WHERE object_id = OBJECT_ID('dbo.orders')
+ORDER BY name;</pre></div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -938,14 +1080,15 @@ SELECT index_name, table_name FROM duckdb_indexes();
 ├─────────┼─────────────┤
 │ Delhi   │      720.00 │
 └─────────┴─────────────┘</pre></div>
-        <div class="output"><div class="out-bar">C · indexes you created (DuckDB may list others it created for keys)</div>
-<pre>┌──────────────────┬────────────┐
-│    index_name    │ table_name │
-├──────────────────┼────────────┤
-│ idx_orders_store │ orders     │
-└──────────────────┴────────────┘</pre></div>
+        <div class="output"><div class="out-bar">C · the indexes on orders: one you made, one the primary key made for you</div>
+<pre>┌──────────────────┬──────────────┐
+│    index_name    │  type_desc   │
+├──────────────────┼──────────────┤
+│ idx_orders_store │ NONCLUSTERED │
+│ pk_orders        │ CLUSTERED    │
+└──────────────────┴──────────────┘</pre></div>
         <div class="block plain"><div class="bh">Did the index make anything faster?</div>
-          <p>Honestly? Not noticeably. With 27 rows, scanning the whole table takes a fraction of a millisecond, and DuckDB is an analytical engine built to scan columns quickly anyway. Indexes earn their keep in transactional databases like Azure SQL, where a table may hold hundreds of millions of rows and the app needs “all orders for store S03” in milliseconds, many times a second. Every index also slows each INSERT a little, so designers add them for real query patterns, not by default.</p>
+          <p>Honestly? Not noticeably. With 27 rows, the whole table fits on a single 8 KB page, so SQL Server reads it in one go whatever you do. Notice the surprise guest, though: <code>pk_orders</code>. Your primary key quietly built a <strong>clustered index</strong>, which means the table itself is stored sorted by <code>order_id</code>. Your new index is <strong>nonclustered</strong>: a separate, sorted list of store ids with pointers back to the rows, like the index at the back of a book. Indexes earn their keep in transactional databases like SQL Server and Azure SQL, where a table may hold hundreds of millions of rows and the app needs “all orders for store S03” in milliseconds, many times a second. Every index also slows each INSERT a little, so designers add them for real query patterns, not by default.</p>
         </div>
       </div></details>
     </div></div>
@@ -953,9 +1096,10 @@ SELECT index_name, table_name FROM duckdb_indexes();
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>“Catalog Error: View with name v_revenue_by_city already exists”</strong>: you created it before. Use <code>CREATE OR REPLACE VIEW</code> instead of <code>CREATE VIEW</code>.</li>
+        <li><strong>“There is already an object named 'v_revenue_by_city' in the database”</strong>: you created it before. Use <code>CREATE OR ALTER VIEW</code> instead of <code>CREATE VIEW</code>.</li>
+        <li><strong>“'CREATE VIEW' must be the first statement in a query batch”</strong>: you selected some lines above it too. Select from <code>CREATE VIEW</code> down to <code>GO</code> and run just that.</li>
         <li><strong>The Delhi total stays at 940 after ROLLBACK</strong>: you typed COMMIT instead of ROLLBACK, or ran the INSERTs outside the transaction. Remove the test order: delete its line first, then the order (as in 3.5, box C).</li>
-        <li><strong><code>duckdb_indexes()</code> is not recognised</strong>: your DuckDB is old. Update it (<code>winget upgrade DuckDB.cli</code> or <code>brew upgrade duckdb</code>), or skip the listing: the CREATE INDEX is the important part.</li>
+        <li><strong>“The operation failed because an index or statistics with name 'idx_orders_store' already exists”</strong>: you already made it. Nothing to fix; just run the SELECT.</li>
       </ul>
     </div></div>
   </div>
@@ -975,11 +1119,11 @@ SELECT index_name, table_name FROM duckdb_indexes();
   </div>
   <h3>Steps to extend it (a weekend or two)</h3>
   <ol>
-    <li><strong>Scale up the data.</strong> Swap the 27-row practice files for the Project Brewery files: <code>practice-files/datasets/stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>orders-2026.csv.gz</code> and <code>order-lines-2026.csv.gz</code>. DuckDB reads the <code>.gz</code> files directly, no unzipping needed. Hint: the orders file has extra columns (<code>promo_code</code>, <code>status</code>), so add them to your <code>orders</code> table.</li>
-    <li><strong>Load through the guard, and keep the rejects.</strong> The year's file has the same kinds of problems you met today, just more of them: duplicate rows, <code>dd/mm/yyyy</code> dates from two tills, store ids with stray spaces or lower case, and a few orders dated in 2027. Don't silently drop them. Load raw data into a staging table first, insert only the good rows, and put the rest in a <code>rejected_orders</code> table with a <code>reason</code> column. Hint: <code>try_strptime</code> and <code>trim(upper(…))</code> are your friends.</li>
+    <li><strong>Scale up the data.</strong> Swap the 27-row practice files for the Project Brewery files: <code>practice-files/datasets/stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>orders-2026.zip</code> and <code>order-lines-2026.zip</code>. SQL Server can't read compressed files, so unzip them into your working folder first (a double-click in Explorer or Finder does it). Use a new database, <code>KettleBrewery</code>. Hint: the orders file has extra columns (<code>promo_code</code>, <code>status</code>), so add them to your <code>orders</code> table.</li>
+    <li><strong>Load through the guard, and keep the rejects.</strong> The year's file has the same kinds of problems you met today, just more of them: duplicate rows, <code>dd/mm/yyyy</code> dates from two tills, store ids with stray spaces or lower case, and a few orders dated in 2027. Don't silently drop them. Load raw data into an all-text <code>stg</code> table first (exactly like 3.3), insert only the good rows, and put the rest in a <code>rejected_orders</code> table with a <code>reason</code> column and a <code>reject_id INT IDENTITY(1,1)</code> key. Hint: <code>TRY_CONVERT(datetime2(0), order_ts, 120)</code>, then style <code>103</code> for the slash dates, and <code>UPPER(TRIM(store_id))</code> are your friends. <code>TRY_CONVERT</code> returns NULL instead of failing, so you can catch bad rows instead of crashing.</li>
     <li><strong>Handle price changes properly.</strong> <code>menu-price-history.csv</code> keeps old and new prices with <code>valid_from</code> and <code>valid_to</code>. Write one query that checks each order line was charged the price that was valid on the order's date.</li>
     <li><strong>Write the analytics pack.</strong> Ten to fifteen saved queries or views in <code>sql/</code>, each with a business question as a comment at the top: revenue by month and city, top items by season, refunds and cancellations by store, promo code uptake. Save the answer to each as a small CSV in <code>results/</code>.</li>
-    <li><strong>Make it rebuild in one command.</strong> A single script (<code>build.sql</code>, run with <code>duckdb kettle.duckdb &lt; build.sql</code>) that creates the tables, loads the data and builds the views from scratch. If a stranger can clone your repo and rebuild everything in one go, you've impressed them already.</li>
+    <li><strong>Make it rebuild in one command.</strong> A single script (<code>build.sql</code>, run with <code>sqlcmd -S localhost -E -i build.sql</code> on Windows, or <code>sqlcmd -S localhost,1433 -U sa -i build.sql</code> against your Docker container) that creates the database, tables, loads the data and builds the views from scratch. If a stranger can clone your repo and rebuild everything in one go, you've impressed them already.</li>
     <li><strong>Write the README like a consultant.</strong> The problem, your ER diagram (a photo of your paper design is honestly fine), a data-quality table of how many rows were rejected and why, three headline findings, and how to run it.</li>
   </ol>
   <h3>Suggested repo layout</h3>
@@ -993,11 +1137,11 @@ SELECT index_name, table_name FROM duckdb_indexes();
 │   └── q01_revenue_by_month.sql …
 ├── results/               small CSV answers (not the raw data)
 ├── docs/er-diagram.png
-└── .gitignore             *.duckdb, *.wal, data/</pre></div>
+└── .gitignore             data/, *.bak, .env (never commit passwords)</pre></div>
   <div class="block tip"><div class="bh">Don't commit the big files</div><p>Keep the datasets out of the repo (that's why <code>data/</code> is in <code>.gitignore</code>). In your README, say where they come from and how to regenerate them. Small, clean repos look professional.</p></div>
   <h3>Résumé bullets (fill in your own numbers)</h3>
   <ul>
-    <li>Designed a normalised relational schema (4 tables, primary/foreign keys, CHECK rules) in DuckDB SQL and loaded [~106,000] orders, automatically rejecting [N] invalid rows with documented reasons.</li>
+    <li>Designed a normalised relational schema (4 tables, primary/foreign keys, CHECK rules) in SQL Server (T-SQL) and loaded [~106,000] orders, automatically rejecting [N] invalid rows with documented reasons.</li>
     <li>Built a reproducible SQL analytics pack of [12] business queries (revenue by city and month, seasonal best-sellers, refund rates), rebuilding the whole database from raw files in one command in under [X] seconds.</li>
   </ul>
   <div class="block next">
@@ -1014,7 +1158,7 @@ SELECT index_name, table_name FROM duckdb_indexes();
       <g font-size="12">
         <rect class="b-surface" x="6" y="30" width="108" height="76" rx="10"/><text x="60" y="58" text-anchor="middle" font-weight="700">3.1 Design</text><text x="60" y="78" text-anchor="middle" class="t-muted" font-size="10.5">anomalies → 3NF</text>
         <rect class="b-teal" x="126" y="30" width="108" height="76" rx="10"/><text x="180" y="58" text-anchor="middle" font-weight="700">3.2 Create</text><text x="180" y="78" text-anchor="middle" class="t-muted" font-size="10.5">DDL, keys, rules</text>
-        <rect class="b-rose" x="246" y="30" width="108" height="76" rx="10"/><text x="300" y="58" text-anchor="middle" font-weight="700">3.3 Guard</text><text x="300" y="78" text-anchor="middle" class="t-muted" font-size="10.5">6 rows rejected</text>
+        <rect class="b-rose" x="246" y="30" width="108" height="76" rx="10"/><text x="300" y="58" text-anchor="middle" font-weight="700">3.3 Guard</text><text x="300" y="78" text-anchor="middle" class="t-muted" font-size="10.5">5 rejected · 1 caught</text>
         <rect class="b-accent" x="366" y="30" width="108" height="76" rx="10"/><text x="420" y="58" text-anchor="middle" font-weight="700">3.4 Query</text><text x="420" y="78" text-anchor="middle" class="t-muted" font-size="10.5">10 questions</text>
         <rect class="b-amber" x="486" y="30" width="108" height="76" rx="10"/><text x="540" y="58" text-anchor="middle" font-weight="700">3.5 Change</text><text x="540" y="78" text-anchor="middle" class="t-muted" font-size="10.5">look · BEGIN · check</text>
         <rect class="b-violet" x="606" y="30" width="108" height="76" rx="10"/><text x="660" y="58" text-anchor="middle" font-weight="700">3.6 Objects</text><text x="660" y="78" text-anchor="middle" class="t-muted" font-size="10.5">view · index</text>
@@ -1026,7 +1170,7 @@ SELECT index_name, table_name FROM duckdb_indexes();
   </figure>
   <p>Well done, that was a big lab. Before you move on, add three lines to your learning log: what you did, what surprised you (for many of my students it's the tie in Q10, or that scary forgotten-WHERE count of 0), and what you still don't get. To revisit any idea, go back to <a href="../modules/03-relational-sql.html">Chapter 03 · Relational Data and SQL</a>. So, in one line: you didn't just store data today, you taught a database to protect it.</p>
   <div class="block next">
-    <div><strong>What's next.</strong> Chapter 04 puts these same four tables into <strong>Azure SQL Database</strong>: a real cloud database, the same SQL in the T-SQL dialect, with backups, security and scaling handled for you.</div>
+    <div><strong>What's next.</strong> Chapter 04 puts these same four tables into <strong>Azure SQL Database</strong>: a real cloud database running the same engine as the SQL Server on your laptop, so the very T-SQL you wrote today works there too, with backups, security and scaling handled for you.</div>
     <a class="btn primary" href="../modules/04-relational-azure.html">Open Chapter 04 →</a>
   </div>
 </section>

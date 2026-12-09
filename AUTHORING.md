@@ -21,7 +21,7 @@ Assume **nothing**: no prior SQL, no Azure account, no command line. Every comma
 | --- | --- | --- | --- |
 | **1 (done 2026-12-09)** | 00 Before You Begin · 01 What Is Data? · 02 Core Data Concepts and Workloads | Lab 01 · Lab 02 | Practice files, Glossary (phase 1 terms), Home page with the full map |
 | 2 | 03 Relational Data and SQL · 04 Relational Data on Azure · 05 Non-Relational Data on Azure | Lab 03 · Lab 04 · Lab 05 | Glossary additions, SQL cheat sheet |
-| 3 | 06 Analytics Workloads (warehouse, lake, lakehouse, Fabric, streaming) · 07 Data Visualisation and Power BI · 08 Beyond DP-900: career and certification paths (DP-300, DP-600, DP-700, DP-100, PL-300, DP-420) | Lab 06 · Lab 07 · Capstone | Concept map, exam-readiness checklist, references, facilitator notes |
+| 3 | 06 Analytics Workloads (warehouse, lake, lakehouse, Fabric, streaming) · 07 Data Visualisation and Power BI · 08 Beyond DP-900: career and certification paths (DP-300, DP-600, DP-700, DP-100, PL-300, DP-420) | Lab 06 · Lab 08 · Capstone | Concept map, exam-readiness checklist, references, facilitator notes |
 
 DP-900 skills-measured domains (check the live study guide before each phase):
 core data concepts · relational data on Azure · non-relational data on Azure · analytics workloads on Azure.
@@ -158,7 +158,7 @@ Revenue by city: Mumbai 1,950 · Bengaluru 1,150 · Delhi 720 · Pune 590. By ca
 
 ## Phase 3 additions
 
-Files: `modules/06-analytics.html`, `modules/07-visualising-data.html`, `modules/08-beyond-dp900.html`, `labs/lab-06.html`, `labs/lab-07.html`, `labs/capstone.html`; Keep pages `concept-map.html`, `exam-readiness.html`, `references.html`.
+Files: `modules/06-analytics.html`, `modules/08-visualising-data.html`, `modules/09-beyond-dp900.html`, `labs/lab-06.html`, `labs/lab-08.html`, `labs/capstone.html`; Keep pages `concept-map.html`, `exam-readiness.html`, `references.html`.
 
 ### orders-nov-2026.csv (generated: `node tools/generate-month.js`, seeded, never hand-edit)
 
@@ -174,7 +174,7 @@ Write Indian amounts in the lakh style used here (₹5,91,020) in prose, plain d
 - **Delta Lake**: open table format over Parquet files adding transactions (ACID), versioning/time travel.
 - **Power BI Desktop** is free and Windows-only (Microsoft Store or download). Publishing and sharing needs a Power BI account and, for sharing, usually a Pro/PPU licence or Fabric capacity: hedge. macOS users: Windows VM/cloud PC, or build the report in the Power BI service / Fabric trial in the browser; Excel PivotCharts as a last-resort substitute.
 - DAX basics only: `SUM`, `SUMX`, `DIVIDE`, `COUNTROWS`, `DISTINCTCOUNT`, `CALCULATE` with a simple filter.
-- Certifications (Chapter 08): DP-300 Azure Database Administrator Associate · DP-700 Fabric Data Engineer Associate (DP-203 retired 2025) · DP-600 Fabric Analytics Engineer Associate · PL-300 Power BI Data Analyst Associate · DP-100 Azure Data Scientist Associate · DP-420 Azure Cosmos DB Developer Specialty. Associate/specialty certifications need yearly free online renewal; Fundamentals do not expire. Always: "Microsoft updates and retires exams: check Learn". Never quote prices or passing details beyond "score 700 or more out of 1000" (true across Microsoft role-based exams; still say check).
+- Certifications (Chapter 09): DP-300 Azure Database Administrator Associate · DP-700 Fabric Data Engineer Associate (DP-203 retired 2025) · DP-600 Fabric Analytics Engineer Associate · PL-300 Power BI Data Analyst Associate · DP-100 Azure Data Scientist Associate · DP-420 Azure Cosmos DB Developer Specialty. Associate/specialty certifications need yearly free online renewal; Fundamentals do not expire. Always: "Microsoft updates and retires exams: check Learn". Never quote prices or passing details beyond "score 700 or more out of 1000" (true across Microsoft role-based exams; still say check).
 
 ## The voice: Raushan teaching in the room (applies to EVERY page)
 
@@ -222,3 +222,34 @@ Every lab and the capstone ends with a section `id="portfolio"` titled **"Turn t
 | `staff-shifts-2026-q4.csv.gz` | 4,129 | staff on each shift, per café per day, Oct–Dec |
 
 Hidden stories (verified from the files): iOS app **3.5.0** checkout failure **18.2%** vs ~1.5% elsewhere (3–19 Nov) · **FR-S06-02** drifts from ~4 °C to ~7 °C (12–23 Nov) then fails at ~11.7 °C · **FR-S10-01** offline 9 hours on 17 Nov · **FR-S04-02** stuck at 4.0 from 20 Nov · **Deccan Dairy Co.** average delay Q1 0.56 → Q2 1.32 → Q3 2.35 → Q4 3.20 days, plus short deliveries in the monsoon · **S06** weekend reviews 2.80 stars vs 4.05 weekdays, with evening shifts fixed at 2 staff · seasonality (cold drinks Apr–May, chai/vada pav monsoon, Diwali spike 8 Nov) · data quality: 397 duplicate order rows, 1,902 `dd/mm/yyyy hh:mm` timestamps from S01/S07 tills in Jan–Mar, ~200 store ids with stray space/lower case, 38 future-dated (2027) orders, ~0.15% blank prices. Monthly orders range ≈7,400 (Feb) to ≈10,600 (Nov). DuckDB reads `.csv.gz` / `.jsonl.gz` directly.
+
+## Phase 4 changes (December 2026): SQL Server labs, new Chapter 07, Project Brewery as a gift
+
+### Renumbering (done)
+Visualising Data is now **Chapter 08** (`modules/08-visualising-data.html`), Beyond DP-900 is **Chapter 09** (`modules/09-beyond-dp900.html`), the Power BI lab is **Lab 08** (`labs/lab-08.html`). Element ids inside those files were deliberately left unchanged (e.g. `ex-7-1`); only visible numbers changed.
+Reading order: Ch 06 → Lab 06 → **Ch 07 (new)** → **Lab 07 (new)** → Ch 08 → Lab 08 → Ch 09.
+
+### New Chapter 07 · Azure Data Services, Connected
+File `modules/07-azure-data-services.html`. Section ids (other pages may link to them): `#gives-you`, `#hierarchy` (tenant → management group → subscription → resource group → resources, regions, App Service plan → App Services), `#how-they-talk` (connection strings vs managed identity, Key Vault, networking/private endpoints, SDK/API calls), `#service-map` (every DP-900 storage/data service on one map), `#workflow-order` (Kettle & Co. app: login to delivered chai), `#workflow-coldchain` (fridge sensors to alerts), `#workflow-reporting` (transactions to the monthly board report), `#confusing-pairs` (Synapse Link vs Fabric mirroring vs Data Factory, Stream Analytics vs Event Hubs vs IoT Hub, Blob vs ADLS Gen2 vs Files, Azure SQL Database vs Managed Instance vs SQL Server on VM, Cosmos DB vs Table storage, Redis cache vs database…), `#choose` (decision guide), `#activity` (activity packs), `#self-check`.
+New lab `labs/lab-07.html` · **The Architect's Desk**: exercises ids `ex-7a-1`… (avoid clashing with Lab 08's old `ex-7-*` ids).
+
+### Local practice database: SQL Server (replaces DuckDB everywhere)
+- **Edition**: SQL Server **Developer** edition (free, full features, not for production). Recent installers may label it *Standard Developer* or *Enterprise Developer*: either is fine. Express is an acceptable fallback (10 GB limit).
+- **Windows**: install from the official SQL Server downloads page, *Basic* installation, default instance `MSSQLSERVER`, connect to `localhost` with Windows authentication.
+- **macOS / Linux**: Docker Desktop + the official image. Working folder mounted into the container:
+  `docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Kettle#Chai2026" -p 1433:1433 --name kettle-sql -v ~/kettle:/kettle -d mcr.microsoft.com/mssql/server:2022-latest`
+  Connect to `localhost,1433` as `sa`. On Apple silicon, Docker Desktop must have Rosetta (x86/amd64 emulation) turned on (hedge: "at the time of writing"). Always say the password is for a local practice container only.
+- **Working folder**: Windows `C:\kettle`, macOS `~/kettle` (seen inside the container as `/kettle`). Show path differences with `.routes` tabs (Windows / macOS).
+- **Client tools**: **VS Code + the "SQL Server (mssql)" extension** as the main tool on every OS; SSMS is optional on Windows. Command line: **sqlcmd** (go-sqlcmd: `winget install sqlcmd`, `brew install sqlcmd`). Azure Data Studio is retired: never recommend it.
+- **Databases**: Labs 01–02 use `KettleLab`; Lab 03 creates `KettleModel`; Lab 06 local part uses `KettleLakehouse` with schemas `bronze`, `silver`, `gold`; Projects use `KettleBrewery`.
+- **Loading CSV**: load messy files into an all-`NVARCHAR` staging table first, then clean with `TRY_CONVERT` / `TRY_CAST`:
+  `BULK INSERT stg.orders FROM 'C:\kettle\orders.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');`
+  Dates: `TRY_CONVERT(date, x, 23)` for `yyyy-mm-dd`, style `103` for `dd/mm/yyyy`.
+- **Loading JSON**: whole file `OPENROWSET(BULK 'C:\kettle\app-events.json', SINGLE_CLOB) AS j` + `OPENJSON`. JSON Lines: `BULK INSERT` into a one-column `NVARCHAR(MAX)` table with `FIELDTERMINATOR = '0x0b', ROWTERMINATOR = '0x0a'`, then `JSON_VALUE` / `OPENJSON` / `ISJSON`.
+- **Big datasets** are now `.zip` (one file inside each). Unzip with a double-click (Explorer / Finder) into the working folder; SQL Server cannot read compressed files.
+- **Common errors to cover**: `Operating system error 5 (Access is denied)` on Windows → `icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R`; file not found inside Docker → the file must be under `~/kettle`; login failed for `sa` → password policy or container still starting (`docker logs kettle-sql`).
+- **Online, free**: the Azure SQL Database free offer (hedge the limits) for projects; Lab 04 still uses Azure SQL Database.
+- Every expected output must be recomputed (with node) from the data; outputs not verified on a live server must be written so small formatting differences don't matter.
+
+### Project Brewery is a gift, not a headline
+Home page: only a one- or two-line teaser. Top nav: a small gift-style link. `projects.html` is the hub: how to use this book to build projects and a résumé, then the briefs. In chapters/labs: short pointers only (the existing "Turn this lab into a portfolio project" sections stay).

@@ -17,7 +17,7 @@ This is not a course advert and is not affiliated with Microsoft.
 | **I · Read** | Chapters with plain-language explanations, diagrams, definitions, common traps and a self-check |
 | **II · Practise** | A lab for each chapter: goal, files, steps for Windows and macOS, commands, expected result, and what to do if it goes wrong |
 | **III · Keep** | Practice files, glossary, SQL cheat sheet, concept map, DP-900 readiness checklist, references |
-| **Project Brewery** | 14 portfolio project briefs (mini, minor, major) with year-sized datasets; every lab ends with "Turn this lab into a portfolio project" |
+| **Project Brewery** | A quiet bonus: portfolio project briefs (mini, minor, major) with year-sized datasets; every lab ends with "Turn this lab into a portfolio project" |
 
 ## Release plan
 
@@ -25,19 +25,21 @@ This is not a course advert and is not affiliated with Microsoft.
 | --- | --- | --- |
 | **1 · The ground** | ✅ released | 00 Before You Begin · 01 What Is Data? · 02 Core Data Concepts and Workloads · Labs 01–02 · Practice files · Glossary |
 | **2 · Storing data** | ✅ released | 03 Relational Data and SQL · 04 Relational Data on Azure · 05 Non-Relational Data on Azure · Labs 03–05 · SQL cheat sheet |
-| **3 · Using data** | ✅ released | 06 Analytics Workloads · 07 Visualising Data · 08 Beyond DP-900 · Labs 06–07 · Capstone · Concept map · Readiness checklist · References · Project Brewery |
+| **3 · Using data** | ✅ released | 06 Analytics Workloads · Visualising Data · Beyond DP-900 · Labs 06 and the Power BI lab · Capstone · Concept map · Readiness checklist · References · Project Brewery |
+| **4 · Connected** | ✅ released | New 07 Azure Data Services, Connected (one real app, login to delivered chai) · New Lab 07 The Architect’s Desk · Visualising renumbered to 08, Beyond DP-900 to 09, the Power BI lab to Lab 08 · every local lab moved from DuckDB to SQL Server · datasets shipped as .zip |
 
 ## Tools used (all free)
 
 - A text editor (VS Code recommended)
 - A spreadsheet (Excel, LibreOffice Calc or Google Sheets)
-- [DuckDB](https://duckdb.org/) CLI for SQL on local files (installed in Lab 01)
-- An Azure free or student account, plus a Microsoft Fabric trial and Power BI Desktop for Labs 06–07 (Azure labs 04–05; every Azure lab starts with a budget alert and ends with clean-up)
+- [SQL Server](https://www.microsoft.com/sql-server/sql-server-downloads) Developer edition for the local labs (installed in Lab 01): directly on Windows, or in [Docker Desktop](https://www.docker.com/products/docker-desktop/) on macOS
+- The [SQL Server (mssql) extension](https://marketplace.visualstudio.com/items?itemName=ms-mssql.mssql) for VS Code to run queries on every OS, and [sqlcmd](https://learn.microsoft.com/sql/tools/sqlcmd/go-sqlcmd-utility) for scripts
+- An Azure free or student account, plus a Microsoft Fabric trial and Power BI Desktop for Labs 06–08 (Azure labs 04–05; every Azure lab starts with a budget alert and ends with clean-up)
 
 ## Maintaining
 
 ```bash
-node tools/build-glossary.js "Phases 1–3"   # after editing tools/glossary-terms.json
+node tools/build-glossary.js "Phases 1–4"   # after editing tools/glossary-terms.json
 node tools/build-concept-map.js             # after editing tools/concept-map-data.js
 node tools/build-exam-readiness.js          # rebuild the DP-900 readiness checklist
 node tools/generate-datasets.js             # regenerate practice-files/datasets (seeded, deterministic)
@@ -73,18 +75,19 @@ Open <http://localhost:8000>.
 │   ├── 04-relational-azure.html
 │   ├── 05-non-relational-azure.html
 │   ├── 06-analytics.html
-│   ├── 07-visualising-data.html
-│   └── 08-beyond-dp900.html
+│   ├── 07-azure-data-services.html
+│   ├── 08-visualising-data.html
+│   └── 09-beyond-dp900.html
 ├── labs/                       # Part II · Practise
-│   ├── lab-01.html … lab-07.html
+│   ├── lab-01.html … lab-08.html   # Lab 07 · The Architect’s Desk; Lab 08 · Power BI
 │   └── capstone.html
 ├── practice-files/             # fictional Kettle & Co. data used in the labs
 │   ├── sql/kettle-azure-sql.sql   # T-SQL script for Lab 04
-│   └── datasets/               # year-sized .csv.gz / .jsonl.gz files for Project Brewery
-├── projects.html               # Project Brewery: 14 portfolio project briefs
+│   └── datasets/               # year-sized .zip files (one .csv or .jsonl inside) for Project Brewery
+├── projects.html               # Project Brewery: the portfolio project hub and briefs
 ├── practice-files.html
 ├── glossary.html
-├── sql-cheat-sheet.html        # printable SQL card (DuckDB and T-SQL)
+├── sql-cheat-sheet.html        # printable T-SQL card (SQL Server and Azure SQL, with PostgreSQL/MySQL notes)
 ├── concept-map.html · exam-readiness.html · references.html
 ├── tools/                      # node scripts: rebuild glossary / practice-files page, check links
 ├── AUTHORING.md                # style rules, running example and answer key for future phases

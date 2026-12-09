@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Hands-on Power BI lab: load three CSV files, check types in Power Query, build a star model with a DAX date table, write four measures, design a report page with slicers, interpret it and make it accessible, with expected values for every step.">
+<meta name="description" content="Hands-on lab: build a real Azure hierarchy (resource group, storage account, App Service plan and web app), trace a delivery order through every data service, solve three activity packs of architecture scenarios, and design your own app with Architecture Decision Records.">
 <meta name="author" content="Raushan Ranjan">
 <meta name="theme-color" content="#0b6a8f">
 <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
-<title>Lab 07 · Kettle &amp; Co. Sales Report in Power BI | Data, Decoded</title>
+<title>Lab 07 · The Architect’s Desk | Data, Decoded</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
@@ -22,567 +22,970 @@
 <header class="chapter-head">
   <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Lab 07</div>
   <span class="eyebrow">Workbook · Lab 07</span>
-  <h1>Kettle &amp; Co. Sales Report in Power BI</h1>
-  <p class="lead">This is the hands-on side of <a href="../modules/07-visualising-data.html">Chapter 07</a>, and the lab where things finally become <em>visible</em>. Together we will build Kettle &amp; Co.'s November sales report from three CSV files: load and type the data, build a star model with a date table, write four DAX measures, design a report page, read what it is telling us, and make sure everyone can use it.</p>
-  <div class="hero-meta"><span class="chip accent">7 exercises</span><span class="chip">Power BI Desktop</span><span class="chip">Fictional files</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes</span></div>
+  <h1>The Architect’s Desk</h1>
+  <p class="lead">This is the hands-on side of <a href="../modules/07-azure-data-services.html">Chapter 07</a>, and it is a different kind of lab. First we build a small piece of Azure for real, so the words subscription, resource group and App Service plan turn into things you have clicked. Then we put the keyboard down and think like architects: trace one chai order through every service, solve twelve real-looking scenarios, and design an app of your own. In my classes, this is the lab where people suddenly say, “Oh! <em>Now</em> I see how it all connects.”</p>
+  <div class="hero-meta"><span class="chip accent">8 exercises</span><span class="chip">Part A · Azure portal, 45 minutes</span><span class="chip">Part B · Activity packs, 90 minutes</span><span class="chip">Part C · Your own design</span><span class="chip">Model answers for every scenario</span></div>
   <hr class="rule">
 </header>
 
 <nav class="toc-inline" data-auto></nav>
 
 <section id="how">
-  <h2>How this lab works</h2>
+  <h2>How every exercise works</h2>
   <figure class="fig scroll">
-<svg viewBox="0 0 720 140" role="img" aria-label="The lab in seven steps: install Power BI Desktop, get three CSV files, build the model, write four measures, add visuals, interact and explain, then save and check accessibility.">
-<defs><marker id="l7h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
-<g font-size="12"><rect class="b-soft" x="6" y="24" width="90" height="56" rx="10"/><text x="51" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.1</text><text x="51" y="66" text-anchor="middle" font-weight="600">Install</text><rect class="b-teal" x="108" y="24" width="90" height="56" rx="10"/><text x="153" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.2</text><text x="153" y="66" text-anchor="middle" font-weight="600">Get data</text><rect class="b-blue" x="210" y="24" width="90" height="56" rx="10"/><text x="255" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.3</text><text x="255" y="66" text-anchor="middle" font-weight="600">Model</text><rect class="b-violet" x="312" y="24" width="90" height="56" rx="10"/><text x="357" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.4</text><text x="357" y="66" text-anchor="middle" font-weight="600">Measures</text><rect class="b-accent" x="414" y="24" width="90" height="56" rx="10"/><text x="459" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.5</text><text x="459" y="66" text-anchor="middle" font-weight="600">Visuals</text><rect class="b-amber" x="516" y="24" width="90" height="56" rx="10"/><text x="561" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.6</text><text x="561" y="66" text-anchor="middle" font-weight="600">Explain</text><rect class="b-green" x="618" y="24" width="90" height="56" rx="10"/><text x="663" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.7</text><text x="663" y="66" text-anchor="middle" font-weight="600">Save &amp; check</text></g>
-<path class="ln" d="M96 52 H106" marker-end="url(#l7h)"/><path class="ln" d="M198 52 H208" marker-end="url(#l7h)"/><path class="ln" d="M300 52 H310" marker-end="url(#l7h)"/><path class="ln" d="M402 52 H412" marker-end="url(#l7h)"/><path class="ln" d="M504 52 H514" marker-end="url(#l7h)"/><path class="ln" d="M606 52 H616" marker-end="url(#l7h)"/>
-<text x="360" y="112" text-anchor="middle" class="t-muted" font-size="12.5">Each exercise builds on the one before. Save your file after every exercise.</text>
-<text x="360" y="130" text-anchor="middle" class="t-muted" font-size="12.5">About 90 minutes in total.</text>
-</svg>
+    <svg viewBox="0 0 720 132" role="img" aria-label="Six steps in every exercise: goal, files, steps, commands, expected result, and what to do if something goes wrong">
+      <defs><marker id="l7h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12.5">
+        <rect class="b-surface" x="4" y="22" width="104" height="64" rx="10"/><text x="56" y="49" text-anchor="middle" font-weight="600">1 · Goal</text><text x="56" y="69" text-anchor="middle" class="t-muted" font-size="11">what &amp; why</text>
+        <rect class="b-teal" x="126" y="22" width="104" height="64" rx="10"/><text x="178" y="49" text-anchor="middle" font-weight="600">2 · Files</text><text x="178" y="69" text-anchor="middle" class="t-muted" font-size="11">what you need</text>
+        <rect class="b-blue" x="248" y="22" width="104" height="64" rx="10"/><text x="300" y="49" text-anchor="middle" font-weight="600">3 · Steps</text><text x="300" y="69" text-anchor="middle" class="t-muted" font-size="11">in order</text>
+        <rect class="b-accent" x="370" y="22" width="104" height="64" rx="10"/><text x="422" y="49" text-anchor="middle" font-weight="600">4 · Commands</text><text x="422" y="69" text-anchor="middle" class="t-muted" font-size="11">copy, run</text>
+        <rect class="b-green" x="492" y="22" width="104" height="64" rx="10"/><text x="544" y="49" text-anchor="middle" font-weight="600">5 · Expected</text><text x="544" y="69" text-anchor="middle" class="t-muted" font-size="11">compare</text>
+        <rect class="b-rose" x="614" y="22" width="102" height="64" rx="10"/><text x="665" y="49" text-anchor="middle" font-weight="600">6 · If not</text><text x="665" y="69" text-anchor="middle" class="t-muted" font-size="11">fix it</text>
+      </g>
+      <path class="ln" d="M108 54 H122" marker-end="url(#l7h)"/><path class="ln" d="M230 54 H244" marker-end="url(#l7h)"/><path class="ln" d="M352 54 H366" marker-end="url(#l7h)"/><path class="ln" d="M474 54 H488" marker-end="url(#l7h)"/><path class="ln" d="M596 54 H610" marker-end="url(#l7h)"/>
+      <text x="360" y="114" text-anchor="middle" class="t-muted" font-size="12.5">In Parts B and C the “expected result” is a model answer. Try it yourself first, then compare.</text>
+    </svg>
   </figure>
-  <h3>Which computer?</h3>
-  <div class="routes">
-    <div role="tablist" aria-label="Your computer">
-      <button role="tab" type="button">Windows: Power BI Desktop</button><button role="tab" type="button">macOS or no install</button>
-    </div>
-    <div role="tabpanel"><p>Power BI Desktop is free and runs on Windows 10 and 11. I wrote every step of this lab for it. You don't even need to sign in for Exercises 7.1–7.6.</p></div>
-    <div role="tabpanel" hidden>
-      <p>Mac users, I won't sugar-coat it: Power BI Desktop does not run on macOS. Here are your honest options, best first:</p>
-      <ol>
-        <li><strong>A Windows machine</strong> you can borrow, a university lab PC, or a Windows virtual machine or cloud PC (for example through Parallels on Apple-silicon Macs, or a Windows 365 / Azure Virtual Desktop machine from your organisation). Then follow the lab as written.</li>
-        <li><strong>Power BI in the browser.</strong> With a work or school account and a Power BI or <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial" rel="noopener">Microsoft Fabric trial</a>, you can upload the CSV files (for example into a Fabric lakehouse, as in <a href="lab-06.html">Lab 06</a>), create a semantic model, edit relationships and measures, and build a report in the browser. The ideas and DAX are identical; the buttons and their positions are different, so treat the steps below as a guide to <em>what</em> to do rather than <em>where</em> to click.</li>
-        <li><strong>Last resort: Excel PivotCharts.</strong> A PivotTable on <code>orders-nov-2026.csv</code> with a calculated revenue column gives the same numbers for Exercises 7.4–7.6, but there is no model, no DAX and no filter context to learn. Use it only to check your answers.</li>
-      </ol>
-    </div>
-  </div>
-  <h3>Before you start</h3>
-  <ul>
-    <li>Download <a href="../practice-files/orders-nov-2026.csv" download>orders-nov-2026.csv</a>, <a href="../practice-files/stores.csv" download>stores.csv</a> and <a href="../practice-files/menu.csv" download>menu.csv</a> into <code>Documents/data-decoded/practice-files</code> (see <a href="../practice-files.html">Practice files</a>).</li>
-    <li><code>orders-nov-2026.csv</code> is a generated month of <strong>clean</strong> orders: 3,466 rows, one line per order, 1–30 November 2026. No cleaning today, I promise.</li>
-    <li>Keep <a href="../modules/07-visualising-data.html#dax">Chapter 07.7</a> open for the DAX.</li>
-  </ul>
-  <div class="block safe"><div class="bh">All data is fictional</div><p>Kettle &amp; Co., its cafés and every number are invented for training. Experiment freely.</p></div>
+  <div class="block safe"><div class="bh">Fictional data, real Azure</div><p>Kettle &amp; Co., its app and its customers are invented for training, and so are the two menu photos you will upload. The Azure resources in Part A are real, though, so we treat them like real money: a budget alert before we start and a clean-up when we finish. That is not optional in my class.</p></div>
 </section>
 
-<section class="ex" id="ex-7-1">
+<section id="before">
+  <h2>Before you start</h2>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 220" role="img" aria-label="The lab at a glance: Part A builds a resource group with a storage account and an App Service plan with a web app, then deletes it; Part B traces an order and solves three activity packs; Part C designs your own app with Architecture Decision Records">
+      <g font-size="12">
+        <rect class="b-accent" x="8" y="10" width="228" height="200" rx="14"/>
+        <text x="24" y="34" class="t-mono t-accent" font-size="11">PART A · BUILD (7.1–7.3)</text>
+        <rect class="b-surface" x="24" y="48" width="196" height="146" rx="10"/>
+        <text x="36" y="68" class="t-mono" font-size="11">rg-kettle-lab07</text>
+        <rect class="b-teal" x="36" y="78" width="172" height="44" rx="8"/><text x="46" y="97" font-size="11.5" font-weight="600">storage account</text><text x="46" y="113" class="t-muted" font-size="10.5">menu-photos · 2 images</text>
+        <rect class="b-blue" x="36" y="130" width="172" height="44" rx="8"/><text x="46" y="149" font-size="11.5" font-weight="600">App Service plan (F1)</text><text x="46" y="165" class="t-muted" font-size="10.5">one web app inside</text>
+        <text x="122" y="188" text-anchor="middle" class="t-rose" font-size="10.5">then delete it all</text>
+
+        <rect class="b-amber" x="246" y="10" width="228" height="200" rx="14"/>
+        <text x="262" y="34" class="t-mono t-amber" font-size="11">PART B · THINK (7.4–7.7)</text>
+        <text x="262" y="62">7.4 Trace one order</text><text x="262" y="80" class="t-muted" font-size="11">12 moments, 12 decisions</text>
+        <text x="262" y="108">7.5 Pack A · Store it right</text>
+        <text x="262" y="132">7.6 Pack B · Move it right</text>
+        <text x="262" y="156">7.7 Pack C · Secure and</text><text x="262" y="172">pay for it right</text>
+        <text x="360" y="198" text-anchor="middle" class="t-muted" font-size="10.5">pen, paper, curiosity</text>
+
+        <rect class="b-green" x="484" y="10" width="228" height="200" rx="14"/>
+        <text x="500" y="34" class="t-mono t-green" font-size="11">PART C · DESIGN (7.8)</text>
+        <rect class="b-surface" x="500" y="48" width="196" height="64" rx="10"/><text x="512" y="72" font-weight="600">Your own app</text><text x="512" y="92" class="t-muted" font-size="11">one-page architecture</text>
+        <rect class="b-surface" x="500" y="122" width="196" height="64" rx="10"/><text x="512" y="146" font-weight="600">3 decision records</text><text x="512" y="166" class="t-muted" font-size="11">ADR-001 to ADR-003</text>
+      </g>
+    </svg>
+  </figure>
+  <div class="grid g2">
+    <div class="card t-accent"><h4>You need (Part A)</h4>
+      <ul>
+        <li>An <strong>Azure free or student account</strong> with a <strong>budget alert</strong> already set. If you skipped it, do <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> first. Five minutes, and it protects you for life.</li>
+        <li>The two fictional menu photos. Right-click each link, choose <strong>Save link as…</strong> and keep the file names: <a href="../practice-files/lab07/masala-chai.svg" download><code>masala-chai.svg</code></a> and <a href="../practice-files/lab07/samosa.svg" download><code>samosa.svg</code></a>.</li>
+        <li>Optional: the <strong>Azure CLI</strong>, or simply <strong>Cloud Shell</strong> (the <code>&gt;_</code> icon at the top of the Azure portal), if you want to try the command-line route.</li>
+      </ul>
+    </div>
+    <div class="card t-teal"><h4>You need (Parts B and C)</h4>
+      <ul>
+        <li><a href="../modules/07-azure-data-services.html">Chapter 07</a> open in another tab, especially <a href="../modules/07-azure-data-services.html#workflow-order">the order workflow</a>, <a href="../modules/07-azure-data-services.html#confusing-pairs">the confusing pairs</a> and <a href="../modules/07-azure-data-services.html#choose">the decision guide</a>.</li>
+        <li>Paper and a pencil, or <a href="https://app.diagrams.net/" rel="noopener">diagrams.net (draw.io)</a>, which is free and runs in the browser.</li>
+        <li>No Azure needed. No bill possible. Just your brain and a cup of chai.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="block plain"><div class="bh">In plain words: why build before we think?</div>
+    <p>Because diagrams lie a little. On a slide, a resource group is a neat box. In the portal, it is a page with a Delete button that removes everything inside it in one go. Once you have felt that, you never forget what a resource group <em>is</em>. So: twenty minutes of clicking, then a lot of thinking.</p>
+  </div>
+</section>
+
+<section id="part-a">
+  <h2>Part A · Build the hierarchy for real</h2>
+  <p>Why should you care? Because every Azure conversation at work starts with “which subscription, which resource group?”. In <a href="../modules/07-azure-data-services.html#hierarchy">Chapter 07</a> I drew the hierarchy as boxes inside boxes: tenant, subscription, resource group, resources. Now we fill those boxes. We will make one resource group, put a storage account with Kettle &amp; Co.'s menu photos in it, add an App Service plan with a web app inside, look at the whole thing on one picture, and then delete it all. Small, safe, real.</p>
+  <div class="block trap"><div class="bh">Portal screens change</div>
+    <p>Microsoft updates the Azure portal often. Buttons move, tabs get new names. At the time of writing the steps below match what I see; if yours looks different, look for the same <em>idea</em> (a Create button, a Name box, a Region list). The Azure CLI commands in each exercise change far less often, so they are your backup.</p>
+  </div>
+</section>
+
+<!-- ===================== 7.1 ===================== -->
+<section class="ex" id="ex-7a-1">
   <div class="ex-head">
-    <span class="ex-num">Exercise 7.1 · Setup</span>
-    <h2>Install Power BI Desktop</h2>
-    <p class="muted">First things first: let's get the free authoring tool and open a blank report.</p>
-    <div class="hero-meta"><span class="chip">Windows</span><span class="chip">10 minutes</span><span class="chip">Chapter 07.5</span></div>
+    <span class="ex-num">Exercise 7.1 · Azure portal</span>
+    <h2>A resource group, a storage account and two menu photos</h2>
+    <p class="muted">We make the “tiffin box” first, then put Kettle &amp; Co.'s photo cupboard inside it, and find out who is allowed to open the cupboard.</p>
+    <div class="hero-meta"><span class="chip">portal.azure.com</span><span class="chip">20 minutes</span><span class="chip">Chapter 07 · Hierarchy</span><span class="chip">Chapter 07 · How they talk</span></div>
   </div>
   <div class="ex-body">
+    <div class="ex-illus"><svg viewBox="0 0 720 250" role="img" aria-label="What you build in Exercise 7.1: inside your subscription, a resource group rg-kettle-lab07 with tags holds a storage account; the storage account holds a container menu-photos with two image blobs; the same storage account has a management address (its resource ID) and a data address (the blob URL)">
+      <g font-size="11.5">
+        <rect class="b-soft" x="8" y="8" width="704" height="234" rx="14"/>
+        <text x="24" y="30" class="t-mono t-muted" font-size="11">SUBSCRIPTION (who pays)</text>
+        <rect class="b-accent" x="24" y="42" width="430" height="188" rx="12"/>
+        <text x="40" y="64" class="t-mono t-accent" font-size="11">RESOURCE GROUP · rg-kettle-lab07</text>
+        <text x="40" y="82" class="t-muted" font-size="10.5">tags: project=data-decoded · lab=07 · owner=you · env=learning</text>
+        <rect class="b-teal" x="40" y="94" width="398" height="122" rx="10"/>
+        <text x="54" y="114" font-weight="600">Storage account · stkettle07rr482 (your own name)</text>
+        <rect class="b-surface" x="54" y="124" width="250" height="80" rx="8"/>
+        <text x="66" y="142" class="t-mono" font-size="11">container: menu-photos</text>
+        <rect class="b-amber" x="66" y="152" width="110" height="40" rx="6"/><text x="121" y="176" text-anchor="middle" class="t-mono" font-size="10">masala-chai.svg</text>
+        <rect class="b-amber" x="184" y="152" width="110" height="40" rx="6"/><text x="239" y="176" text-anchor="middle" class="t-mono" font-size="10">samosa.svg</text>
+        <text x="320" y="146" class="t-muted" font-size="10.5">access level:</text><text x="320" y="164" font-weight="600" font-size="11">Private</text><text x="320" y="182" class="t-muted" font-size="10.5">(no anonymous</text><text x="320" y="198" class="t-muted" font-size="10.5">access)</text>
+        <text x="476" y="64" class="t-mono t-muted" font-size="10.5">MANAGEMENT ADDRESS (resource ID)</text>
+        <text x="476" y="84" class="t-mono" font-size="9.5">/subscriptions/&lt;id&gt;</text>
+        <text x="476" y="100" class="t-mono" font-size="9.5">  /resourceGroups/rg-kettle-lab07</text>
+        <text x="476" y="116" class="t-mono" font-size="9.5">  /providers/Microsoft.Storage</text>
+        <text x="476" y="132" class="t-mono" font-size="9.5">  /storageAccounts/stkettle07rr482</text>
+        <text x="476" y="166" class="t-mono t-muted" font-size="10.5">DATA ADDRESS (blob URL)</text>
+        <text x="476" y="186" class="t-mono" font-size="9.5">https://stkettle07rr482</text>
+        <text x="476" y="202" class="t-mono" font-size="9.5">  .blob.core.windows.net</text>
+        <text x="476" y="218" class="t-mono" font-size="9.5">  /menu-photos/masala-chai.svg</text>
+      </g>
+    </svg></div>
+
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 190" role="img" aria-label="Installing Power BI Desktop: search the Microsoft Store, click Get, open it, and close the sign-in window if it appears. You land on a blank report canvas.">
-<defs><marker id="l71a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
-<rect class="ill-paper" x="10" y="20" width="200" height="140" rx="8"/><rect class="b-soft" x="10" y="20" width="200" height="24" rx="8"/><text x="22" y="36" class="t-mono t-muted" font-size="10">Microsoft Store</text><rect class="b-soft" x="24" y="56" width="172" height="22" rx="11"/><text x="36" y="71" font-size="11">power bi desktop</text>
-<rect class="b-accent" x="24" y="90" width="40" height="40" rx="8"/><text x="72" y="106" font-size="11" font-weight="600">Power BI Desktop</text><rect class="solid-accent" x="72" y="114" width="44" height="18" rx="9"/><text x="94" y="127" text-anchor="middle" class="t-on" font-size="10">Get</text>
-<path class="ln" d="M214 90 H244" marker-end="url(#l71a)"/>
-<rect class="ill-paper" x="250" y="20" width="200" height="140" rx="8"/><rect class="b-soft" x="250" y="20" width="200" height="24" rx="8"/><text x="262" y="36" class="t-mono t-muted" font-size="10">Sign in</text><text x="264" y="74" font-size="11">Enter your email…</text><rect class="b-soft" x="264" y="84" width="172" height="20" rx="4"/><text x="430" y="40" text-anchor="end" font-size="13" font-weight="700">✕</text><text x="264" y="140" class="t-muted" font-size="10.5">optional: close with ✕</text>
-<path class="ln" d="M454 90 H484" marker-end="url(#l71a)"/>
-<rect class="ill-paper" x="490" y="20" width="220" height="140" rx="8"/><rect class="b-soft" x="490" y="20" width="220" height="24" rx="8"/><text x="502" y="36" class="t-mono t-muted" font-size="10">Untitled - Power BI Desktop</text><rect class="b-soft" x="490" y="44" width="220" height="20"/><text x="500" y="58" font-size="10">File  Home  Insert  Modeling  View</text>
-<rect class="b-soft" x="490" y="64" width="18" height="96"/><rect class="solid-accent" x="494" y="70" width="10" height="10" rx="2"/><rect class="b-surface" x="498" y="86" width="6" height="6"/><rect class="b-surface" x="498" y="100" width="6" height="6"/>
-<rect class="b-surface" x="516" y="72" width="130" height="80" rx="4"/><text x="581" y="116" text-anchor="middle" class="t-muted" font-size="10">blank canvas</text>
-<rect class="b-soft" x="650" y="64" width="60" height="96"/><text x="680" y="80" text-anchor="middle" class="t-muted" font-size="8.5">Visualizations</text><text x="680" y="120" text-anchor="middle" class="t-muted" font-size="8.5">Data</text>
-<text x="712" y="182" text-anchor="end" class="t-muted" font-size="10.5" font-style="italic">drawn mock-up · layout may differ by version</text>
-</svg></div>
-      <p>Have Power BI Desktop running with an empty report, and get to know the three views you will live in today: <strong>Report</strong>, <strong>Table</strong> and <strong>Model</strong>.</p>
+      <p>Create resource group <code>rg-kettle-lab07</code> with four tags, a storage account inside it, a <strong>private</strong> container called <code>menu-photos</code>, and upload two photos. Then prove three things to yourself: the resource ID spells out the hierarchy, a stranger with the URL gets <em>refused</em>, and a time-limited link (a SAS) lets them in.</p>
+      <p>Think of the resource group as a tiffin box: everything for one project goes in one box, and when the project is over you throw the whole box away. The storage account is the cupboard; the container is a shelf; the blobs are the photos on it.</p>
     </div></div>
+
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>None yet.</p>
+      <p><code>masala-chai.svg</code> and <code>samosa.svg</code>, saved from the links in <a href="#before">Before you start</a>. They are small drawings, not real photos, so they upload in a blink.</p>
     </div></div>
+
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
-      <div class="routes">
-        <div role="tablist" aria-label="Install route"><button role="tab" type="button">Microsoft Store (recommended)</button><button role="tab" type="button">Download page</button></div>
-        <div role="tabpanel"><ol>
-          <li>Press the <kbd>Windows</kbd> key, type <code>Microsoft Store</code> and press <kbd>Enter</kbd>.</li>
-          <li>In the Store's search box type <code>Power BI Desktop</code> and choose the app published by Microsoft Corporation.</li>
-          <li>Click <strong>Get</strong> (or <strong>Install</strong>). The Store version updates itself every month.</li>
-          <li>When it finishes, click <strong>Open</strong>.</li>
-        </ol></div>
-        <div role="tabpanel" hidden><ol>
-          <li>Go to <a href="https://www.microsoft.com/power-platform/products/power-bi/desktop" rel="noopener">the Power BI Desktop page</a> and choose the download option.</li>
-          <li>Run the installer and accept the defaults. You may need administrator rights on a work laptop: ask IT for “Power BI Desktop from the Microsoft Store”.</li>
-        </ol></div>
-      </div>
+      <h4>A · The resource group (the tiffin box)</h4>
+      <ol>
+        <li>Sign in at <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a>. In the search bar at the top, type <strong>Resource groups</strong> and open it.</li>
+        <li>Select <strong>+ Create</strong>. Choose your subscription. In <strong>Resource group</strong> type <code>rg-kettle-lab07</code>. In <strong>Region</strong> pick <strong>(Asia Pacific) Central India</strong>, or the region nearest you. <em>Intent: the group's region only stores the group's own information; resources inside can live elsewhere, but keep them together for this lab.</em></li>
+        <li>Select <strong>Next: Tags</strong> (or the <strong>Tags</strong> tab) and add four tags, one per row: <code>project</code> = <code>data-decoded</code>, <code>lab</code> = <code>07</code>, <code>owner</code> = your initials, <code>env</code> = <code>learning</code>.</li>
+        <li>Select <strong>Review + create</strong>, wait for “Validation passed”, then <strong>Create</strong>. It takes a few seconds.</li>
+      </ol>
+      <h4>B · The storage account (the cupboard)</h4>
       <ol start="5">
-        <li>If a sign-in or welcome window appears, you may sign in with a work or school account, or close it with <strong>✕</strong>. Signing in is only needed to publish (Exercise 7.7).</li>
-        <li>Find the three view icons down the left edge: <strong>Report view</strong> (the canvas), <strong>Table view</strong> (the rows) and <strong>Model view</strong> (the tables and relationships). Hover over each to see its name.</li>
-        <li>Choose <strong>File → Save as</strong> and save the empty report as <code>kettle-sales.pbix</code> in your <code>data-decoded</code> folder.</li>
+        <li>Search for <strong>Storage accounts</strong> and select <strong>+ Create</strong>.</li>
+        <li><strong>Basics</strong> tab: subscription as before; <strong>Resource group</strong> <code>rg-kettle-lab07</code>.</li>
+        <li><strong>Storage account name</strong>: here's the rule that catches everyone. It must be <strong>3 to 24 characters, lowercase letters and numbers only</strong> (no dashes, no capitals), and <strong>unique across all of Azure</strong>, because it becomes part of a public web address. I use <code>stkettle07</code> + my initials + three random digits, for example <code>stkettle07rr482</code>. A green tick means the name is free.</li>
+        <li><strong>Region</strong>: the same as your resource group. <strong>Performance</strong>: <strong>Standard</strong>. <strong>Redundancy</strong>: <strong>Locally-redundant storage (LRS)</strong>, the cheapest, which is perfect for practice. If the portal asks for a <strong>primary service</strong>, choose <strong>Azure Blob Storage</strong>.</li>
+        <li>Open the <strong>Advanced</strong> tab and check that <strong>Allow enabling anonymous access on individual containers</strong> is <strong>off</strong> (it is off by default for new accounts at the time of writing). Leave everything else as it is.</li>
+        <li>Select <strong>Review + create</strong>, then <strong>Create</strong>. When the deployment finishes (about a minute), select <strong>Go to resource</strong>.</li>
+      </ol>
+      <h4>C · The container and the photos (the shelf)</h4>
+      <ol start="11">
+        <li>In the storage account's left menu, open <strong>Data storage › Containers</strong>. Select <strong>+ Container</strong> (it may say <strong>+ Add container</strong>).</li>
+        <li><strong>Name</strong>: <code>menu-photos</code> (container names are lowercase too). <strong>Anonymous access level</strong>: <strong>Private (no anonymous access)</strong>. Select <strong>Create</strong>.</li>
+        <li>Open <code>menu-photos</code>, select <strong>Upload</strong>, browse to your two <code>.svg</code> files, select both and choose <strong>Upload</strong>. Both appear in the list after a moment.</li>
+      </ol>
+      <h4>D · Three proofs</h4>
+      <ol start="14">
+        <li><strong>Proof 1 · The address of a resource.</strong> Go back to the storage account's <strong>Overview</strong> and select <strong>JSON View</strong> (top right). Copy the <strong>Resource ID</strong> into a note. Read it slowly: subscription, resource group, provider, account. That is the hierarchy from Chapter 07, written as a path.</li>
+        <li><strong>Proof 2 · A stranger gets refused.</strong> In the container, select <code>masala-chai.svg</code>. On its <strong>Overview</strong> copy the <strong>URL</strong>. Open a <strong>private / incognito</strong> browser window and paste it. You should <em>not</em> see the photo.</li>
+        <li><strong>Proof 3 · A time-limited key.</strong> Back in the portal, on the same blob, open <strong>Generate SAS</strong> (a tab on the blob, or in the <strong>…</strong> menu). Keep <strong>Permissions</strong> = <strong>Read</strong>, set <strong>Expiry</strong> to one hour from now, and select <strong>Generate SAS token and URL</strong>. Copy the <strong>Blob SAS URL</strong> and paste it into the private window. Now the chai appears.</li>
       </ol>
     </div></div>
+
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <p>None. Power BI is point-and-click, apart from the DAX formulas waiting for you in Exercises 7.3 and 7.4.</p>
+      <p>Prefer typing to clicking, or want to see the same thing a second way? Here is the command-line route. Open <strong>Cloud Shell</strong> (the <code>&gt;_</code> icon at the top of the portal, choose <strong>Bash</strong>), or a terminal where the Azure CLI is installed. Replace <code>stkettle07rr482</code> with your own unique name everywhere, and <code>rr</code> with your initials.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Azure CLI · Cloud Shell, PowerShell or Terminal</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># 0. Sign in (not needed in Cloud Shell)</span>
+<span class="p">$ </span>az login
+<span class="c"># 1. The resource group, with tags</span>
+<span class="p">$ </span>az group create --name rg-kettle-lab07 --location centralindia --tags project=data-decoded lab=07 owner=rr env=learning
+<span class="c"># 2. The storage account (name: 3-24 lowercase letters and numbers, unique in Azure)</span>
+<span class="p">$ </span>az storage account create --name stkettle07rr482 --resource-group rg-kettle-lab07 --location centralindia --sku Standard_LRS --kind StorageV2 --allow-blob-public-access false
+<span class="c"># 3. A private container, then the two photos (run from the folder that holds them)</span>
+<span class="p">$ </span>az storage container create --account-name stkettle07rr482 --name menu-photos --auth-mode key
+<span class="p">$ </span>az storage blob upload --account-name stkettle07rr482 --container-name menu-photos --name masala-chai.svg --file masala-chai.svg --auth-mode key
+<span class="p">$ </span>az storage blob upload --account-name stkettle07rr482 --container-name menu-photos --name samosa.svg --file samosa.svg --auth-mode key
+<span class="c"># 4. Proof 1: the resource ID</span>
+<span class="p">$ </span>az storage account show --name stkettle07rr482 --resource-group rg-kettle-lab07 --query id --output tsv
+<span class="c"># 5. Proof 3: a read-only link that expires (set the date to tomorrow, in UTC)</span>
+<span class="p">$ </span>az storage blob generate-sas --account-name stkettle07rr482 --container-name menu-photos --name masala-chai.svg --permissions r --expiry 2026-12-31T00:00Z --auth-mode key --full-uri --output tsv</pre></div>
+      <p class="muted">Cloud Shell has no copy of your photos. Use its <strong>Manage files › Upload</strong> button first, or run the commands on your own laptop. <code>--auth-mode key</code> uses the account's access key, which is fine for a practice account. In a real app we would give the app a <strong>managed identity</strong> and a data role instead, so no key is ever passed around: that is exactly what <a href="../modules/07-azure-data-services.html#how-they-talk">How the services talk</a> explains.</p>
     </div></div>
+
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
-      <details class="reveal expected"><summary>Expected result</summary><div class="rv">
-        <p>Power BI Desktop is open with an empty canvas. On the right are the <strong>Visualizations</strong> and <strong>Data</strong> panes (they may be stacked or side by side, and newer versions may group panes differently). The title bar reads <code>kettle-sales - Power BI Desktop</code>.</p>
+      <details class="reveal expected"><summary>What you should see</summary><div class="rv">
+        <div class="output"><div class="out-bar">Proof 1 · the resource ID (your subscription id and account name will differ)</div>
+<pre>/subscriptions/1a2b3c4d-0000-0000-0000-000000000000/resourceGroups/rg-kettle-lab07/providers/Microsoft.Storage/storageAccounts/stkettle07rr482</pre></div>
+        <div class="output"><div class="out-bar">Proof 2 · the private URL in a private window (wording may differ slightly)</div>
+<pre>&lt;Error&gt;
+  &lt;Code&gt;PublicAccessNotPermitted&lt;/Code&gt;
+  &lt;Message&gt;Public access is not permitted on this storage account. ...&lt;/Message&gt;
+&lt;/Error&gt;</pre></div>
+        <p>If your account allows anonymous access but the container is private, you will see <code>ResourceNotFound</code> instead. Azure pretends the file does not exist rather than telling a stranger “it's there, but you can't have it”. Clever, no?</p>
+        <p><strong>Proof 3:</strong> the SAS URL is the normal URL plus a long tail starting <code>?sv=…&amp;se=…&amp;sp=r&amp;sig=…</code>. <code>se</code> is the expiry, <code>sp=r</code> means read only, <code>sig</code> is the signature. Paste it and the masala chai drawing appears. After the expiry time, the same link stops working.</p>
+        <div class="look-for">
+          <div class="good"><h4>What you just learned</h4><ul><li>Every resource has a <strong>management address</strong> (resource ID) and many have a <strong>data address</strong> (URL).</li><li>Private is the default, and that is good.</li><li>A SAS is a temporary, limited key for one thing.</li></ul></div>
+          <div class="bad"><h4>Do not</h4><ul><li>Turn on anonymous access “just to make it work”.</li><li>Share a SAS with a far-away expiry date. Treat it like a password.</li></ul></div>
+        </div>
       </div></details>
     </div></div>
+
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>The Store is blocked on a work laptop</strong>: ask IT to install Power BI Desktop for you; it is a standard Microsoft tool.</li>
-        <li><strong>“This app can't run on your PC”</strong>: you are on Windows in S mode or ARM with restrictions; use another machine or the browser route above.</li>
-        <li><strong>The panes are missing</strong>: on the <strong>View</strong> ribbon, switch on <strong>Visualizations</strong> and <strong>Data</strong>.</li>
+        <li><strong>“The storage account named … is already taken”</strong> or a red cross on the name: someone in the world has it. Change the digits.</li>
+        <li><strong>Name rejected</strong>: you used a capital letter or a dash. Lowercase letters and numbers only.</li>
+        <li><strong>On upload: “You do not have permissions to list the data using your user account with Microsoft Entra ID”</strong>: being the subscription owner lets you <em>manage</em> the account, not automatically <em>read the data</em>. Select <strong>Switch to Access key</strong> above the list (or change <strong>Authentication method</strong> to <strong>Access key</strong>) for this lab. A real team would grant the <strong>Storage Blob Data Contributor</strong> role instead.</li>
+        <li><strong>The SAS link also fails</strong>: check the clock. Expiry times are in UTC, and if you set “one hour” in a different time zone the link may already be expired. Generate a new one with a later expiry.</li>
+        <li><strong>The photo downloads instead of showing</strong>: your browser chose to download the SVG. That still proves access works. Open the downloaded file to see it.</li>
       </ul>
     </div></div>
   </div>
 </section>
 
-<section class="ex" id="ex-7-2">
+<!-- ===================== 7.2 ===================== -->
+<section class="ex" id="ex-7a-2">
   <div class="ex-head">
-    <span class="ex-num">Exercise 7.2 · Power Query</span>
-    <h2>Get the data and check its types</h2>
-    <p class="muted">Load three CSV files, make sure every column has the right data type, and give the orders query a nice clean name.</p>
-    <div class="hero-meta"><span class="chip">orders-nov-2026.csv</span><span class="chip">stores.csv</span><span class="chip">menu.csv</span><span class="chip">15 minutes</span><span class="chip">Chapter 07.5</span></div>
+    <span class="ex-num">Exercise 7.2 · Azure portal</span>
+    <h2>An App Service plan, a web app, and the whole picture</h2>
+    <p class="muted">Now the part that confuses almost every student: why do I need a “plan” <em>and</em> an “app”? Let's create both and the penny will drop.</p>
+    <div class="hero-meta"><span class="chip">portal.azure.com</span><span class="chip">15 minutes</span><span class="chip">Chapter 07 · Hierarchy</span></div>
   </div>
   <div class="ex-body">
+    <div class="ex-illus"><svg viewBox="0 0 720 230" role="img" aria-label="An App Service plan is like a rented kitchen with a size and a price; web apps are cooks working inside it and share its capacity; the plan and the storage account both sit in resource group rg-kettle-lab07, which the Resource visualizer draws as connected boxes">
+      <defs><marker id="l72a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="11.5">
+        <rect class="b-accent" x="8" y="10" width="704" height="210" rx="14"/>
+        <text x="24" y="32" class="t-mono t-accent" font-size="11">rg-kettle-lab07</text>
+        <rect class="b-blue" x="24" y="44" width="380" height="160" rx="12"/>
+        <text x="40" y="66" font-weight="600">App Service plan · asp-kettle-lab07</text>
+        <text x="40" y="84" class="t-muted" font-size="10.5">the rented kitchen: region, OS (Linux), size and price tier (F1 Free)</text>
+        <rect class="b-surface" x="40" y="98" width="170" height="90" rx="10"/>
+        <text x="54" y="120" font-weight="600" font-size="11">Web app</text><text x="54" y="138" class="t-mono" font-size="10">app-kettle-lab07-rr</text><text x="54" y="160" class="t-muted" font-size="10.5">a cook in the kitchen:</text><text x="54" y="176" class="t-muted" font-size="10.5">your code and its URL</text>
+        <rect class="b-surface" x="222" y="98" width="166" height="90" rx="10" stroke-dasharray="5 4"/>
+        <text x="236" y="126" class="t-muted" font-size="11">more web apps</text><text x="236" y="144" class="t-muted" font-size="11">could share the</text><text x="236" y="162" class="t-muted" font-size="11">same kitchen</text>
+        <rect class="b-teal" x="440" y="44" width="256" height="70" rx="12"/>
+        <text x="456" y="70" font-weight="600">Storage account</text><text x="456" y="90" class="t-muted" font-size="10.5">from Exercise 7.1: menu-photos</text>
+        <path class="ln-accent" d="M210 140 C300 140,360 112,452 100" marker-end="url(#l72a)"/>
+        <text x="318" y="208" class="t-muted" font-size="10.5" text-anchor="middle">in a real app: the web app reads photos with its managed identity</text>
+        <rect class="b-green" x="440" y="130" width="256" height="74" rx="12"/>
+        <text x="456" y="154" font-weight="600">Resource visualizer</text><text x="456" y="172" class="t-muted" font-size="10.5">draws this group as boxes and lines,</text><text x="456" y="188" class="t-muted" font-size="10.5">straight from Azure</text>
+      </g>
+    </svg></div>
+
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 230" role="img" aria-label="Getting data: the Get data menu with Text or CSV, then the preview window with Load and Transform Data buttons, then the Power Query Editor where each column header shows a type icon and the query is renamed orders.">
-<defs><marker id="l72a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
-<rect class="ill-paper" x="10" y="16" width="150" height="160" rx="8"/><rect class="b-soft" x="10" y="16" width="150" height="24" rx="8"/><text x="22" y="32" class="t-mono t-muted" font-size="10">Home › Get data</text><rect class="b-surface" x="20" y="48" width="130" height="20" rx="3"/><text x="28" y="62" font-size="10.5">Excel workbook</text><rect class="b-accent" x="20" y="72" width="130" height="20" rx="3"/><text x="28" y="86" font-size="10.5">Text/CSV</text><rect class="b-surface" x="20" y="96" width="130" height="20" rx="3"/><text x="28" y="110" font-size="10.5">SQL Server</text><rect class="b-surface" x="20" y="120" width="130" height="20" rx="3"/><text x="28" y="134" font-size="10.5">Web</text><rect class="b-surface" x="20" y="144" width="130" height="20" rx="3"/><text x="28" y="158" font-size="10.5">More…</text>
-<path class="ln" d="M164 96 H186" marker-end="url(#l72a)"/>
-<rect class="ill-paper" x="192" y="16" width="230" height="160" rx="8"/><rect class="b-soft" x="192" y="16" width="230" height="24" rx="8"/><text x="204" y="32" class="t-mono t-muted" font-size="10">orders-nov-2026.csv</text>
-<g class="t-mono" font-size="8.5"><text x="202" y="54" font-weight="600">order_id order_ts          store_id …</text><text x="202" y="70">20001    2026-11-01 07:…  S06    …</text><text x="202" y="84">20002    2026-11-01 07:…  S010    …</text><text x="202" y="98">20003    2026-11-01 07:…  S03    …</text><text x="202" y="112">20004    2026-11-01 07:…  S09    …</text></g>
-<text x="202" y="142" class="t-muted" font-size="9.5">Delimiter: Comma · Data type detection</text>
-<rect class="b-surface" x="292" y="148" width="44" height="20" rx="3"/><text x="314" y="162" text-anchor="middle" font-size="10">Load</text><rect class="solid-accent" x="342" y="148" width="72" height="20" rx="3"/><text x="378" y="162" text-anchor="middle" class="t-on" font-size="9.5">Transform Data</text>
-<path class="ln" d="M426 96 H448" marker-end="url(#l72a)"/>
-<rect class="ill-paper" x="454" y="16" width="256" height="190" rx="8"/><rect class="b-soft" x="454" y="16" width="256" height="24" rx="8"/><text x="466" y="32" class="t-mono t-muted" font-size="10">Power Query Editor</text>
-<rect class="b-soft" x="454" y="40" width="70" height="166"/><text x="462" y="56" class="t-mono t-muted" font-size="8.5">Queries [3]</text><rect class="b-accent" x="460" y="62" width="60" height="16" rx="2"/><text x="464" y="74" font-size="9.5" font-weight="600">orders</text><text x="464" y="92" font-size="9.5">stores</text><text x="464" y="108" font-size="9.5">menu</text>
-<g font-size="9"><rect class="b-surface" x="530" y="46" width="174" height="18"/><text x="534" y="58" class="t-mono">123 order_id</text><text x="602" y="58" class="t-mono">📅 order_ts</text>
-<text x="534" y="80" class="t-mono t-muted">20001</text><text x="602" y="80" class="t-mono t-muted">01-11-2026 07:…</text><text x="534" y="96" class="t-mono t-muted">20002</text><text x="602" y="96" class="t-mono t-muted">01-11-2026 07:…</text></g>
-<rect class="b-green" x="530" y="150" width="96" height="22" rx="4"/><text x="578" y="165" text-anchor="middle" font-size="10" font-weight="600">Close &amp; Apply</text>
-<text x="530" y="196" class="t-muted" font-size="9.5">header icon = data type</text>
-<text x="712" y="224" text-anchor="end" class="t-muted" font-size="10.5" font-style="italic">drawn mock-up · layout may differ by version</text>
-</svg></div>
-      <p>Bring the three files into Power BI through <strong>Power Query</strong>, the preparation step, and confirm the types. Why fuss over types? Because in my experience a wrong type (a number stored as text, a timestamp as text) is the number one reason a report shows nonsense.</p>
+      <p>Create an <strong>App Service plan</strong> on the <strong>Free (F1)</strong> tier and one <strong>web app</strong> inside it, open the app's default page, then look at the whole resource group as a diagram and match it to <a href="../modules/07-azure-data-services.html#hierarchy">Chapter 07's hierarchy figure</a>.</p>
+      <p>Here is how I explain it in class. The <strong>plan</strong> is the kitchen you rent: its size, its location and its price. The <strong>web app</strong> is a cook working in that kitchen. You pay for the kitchen, not for each cook, and several cooks can share one kitchen until it gets too crowded. That's why the plan comes first.</p>
     </div></div>
+
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>orders-nov-2026.csv</code> (3,466 rows), <code>stores.csv</code> (12), <code>menu.csv</code> (10).</p>
+      <p>None. We are not deploying any code: Azure's default welcome page is all we need to prove the app is alive.</p>
     </div></div>
+
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
+      <h4>A · The plan (the kitchen)</h4>
       <ol>
-        <li>On the <strong>Home</strong> ribbon click <strong>Get data</strong> (the word, not the icon, opens a list) and choose <strong>Text/CSV</strong>.</li>
-        <li>Browse to <code>practice-files</code>, select <code>orders-nov-2026.csv</code> and click <strong>Open</strong>.</li>
-        <li>A preview window opens. Check <strong>Delimiter</strong> shows <em>Comma</em>, then click <strong>Transform Data</strong> (not Load). The <strong>Power Query Editor</strong> opens.</li>
-        <li>In the <strong>Queries</strong> list on the left, right-click <code>orders-nov-2026</code> → <strong>Rename</strong> → type <code>orders</code> → <kbd>Enter</kbd>.</li>
-        <li>Look at the small icon at the left of each column header: <code>123</code> = whole number, <code>1.2</code> = decimal, <code>ABC</code> = text, a calendar-and-clock = date/time. Make them match this table. To change one, click the icon and choose the type; if asked, choose <strong>Replace current</strong>.
-          <div class="table-wrap"><table>
-            <thead><tr><th>Column</th><th>Type</th></tr></thead>
-            <tbody>
-              <tr><td><code>order_id</code></td><td>Whole number</td></tr>
-              <tr><td><code>order_ts</code></td><td>Date/Time</td></tr>
-              <tr><td><code>store_id</code>, <code>channel</code>, <code>item_id</code>, <code>payment_method</code>, <code>customer_id</code></td><td>Text</td></tr>
-              <tr><td><code>quantity</code></td><td>Whole number</td></tr>
-              <tr><td><code>unit_price_inr</code></td><td>Whole number (or Fixed decimal number)</td></tr>
-            </tbody>
-          </table></div></li>
-        <li>Still in Power Query, choose <strong>Home → New Source → Text/CSV</strong> and add <code>stores.csv</code>, then do the same for <code>menu.csv</code>. Check <code>opened_on</code> is <em>Date</em>, <code>seats</code> and <code>price_inr</code> are numbers, <code>has_drive_thru</code> and <code>is_veg</code> are <em>True/False</em>.</li>
-        <li>Click <strong>Home → Close &amp; Apply</strong>. Power BI loads the three tables.</li>
-        <li>Switch to <strong>Table view</strong> (left edge), click each table in the <strong>Data</strong> pane and read the row count at the bottom of the screen.</li>
+        <li>Search for <strong>App Service plans</strong> and select <strong>+ Create</strong>.</li>
+        <li><strong>Resource group</strong>: <code>rg-kettle-lab07</code>. <strong>Name</strong>: <code>asp-kettle-lab07</code>. <strong>Operating System</strong>: <strong>Linux</strong>. <strong>Region</strong>: the same as before.</li>
+        <li>Under <strong>Pricing plan</strong> (or <strong>Pricing tier</strong>), open the list or <strong>Explore pricing plans</strong> and pick <strong>Free F1</strong> (often under <strong>Dev / Test</strong>). <em>Intent: the smallest, free kitchen.</em> Tier names and availability change and differ by region, so check the label says <em>Free</em>.</li>
+        <li>Select <strong>Review + create</strong>, then <strong>Create</strong>.</li>
+      </ol>
+      <h4>B · The web app (the cook)</h4>
+      <ol start="5">
+        <li>Search for <strong>App Services</strong>, select <strong>+ Create</strong> and choose <strong>Web App</strong>.</li>
+        <li><strong>Resource group</strong>: <code>rg-kettle-lab07</code>. <strong>Name</strong>: <code>app-kettle-lab07-</code> + your initials. Like the storage account, the name becomes part of a web address, so it must be unique.</li>
+        <li><strong>Publish</strong>: <strong>Code</strong>. <strong>Runtime stack</strong>: any LTS option offered, for example <strong>Node 22 LTS</strong>. We will not write code, so the choice doesn't matter today. <strong>Operating System</strong>: <strong>Linux</strong>. <strong>Region</strong>: the same as your plan (if regions differ, your plan will not appear in the list).</li>
+        <li>Under <strong>Linux Plan</strong>, choose <code>asp-kettle-lab07</code>. The pricing box should now show <strong>Free F1</strong>. That is the moment the cook joins the kitchen.</li>
+        <li>If there is a <strong>Monitoring</strong> tab, you may switch <strong>Application Insights</strong> off to keep the group small. Leave everything else. Select <strong>Review + create</strong>, then <strong>Create</strong>, then <strong>Go to resource</strong>.</li>
+        <li>On the app's <strong>Overview</strong>, select the <strong>Default domain</strong> link (it ends in <code>azurewebsites.net</code>). The first load on F1 can take a minute because the free kitchen has to warm up. Be patient, pour some chai.</li>
+      </ol>
+      <h4>C · See the whole picture</h4>
+      <ol start="11">
+        <li>Open <strong>Resource groups › rg-kettle-lab07</strong>. You should see three resources: the storage account, the App Service plan and the App Service.</li>
+        <li>In the group's left menu, open <strong>Resource visualizer</strong> (at the time of writing it sits near the top of the menu). Azure draws your group as a diagram, with a line between the plan and the web app.</li>
+        <li>Now play detective. Write down, for each box in the visualizer, which level of the Chapter 07 hierarchy it belongs to. Then answer: where are the container and the two photos? Why are they not in the picture?</li>
+        <li>Finally, open <strong>Tags</strong> on the resource group and confirm your four tags are there. Then go to <strong>All resources</strong>, add a filter <strong>Tag</strong> <code>lab</code> = <code>07</code>. This is how a big company finds “everything that belongs to project X”.</li>
       </ol>
     </div></div>
+
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <p>None. But here is a neat thing: every click you make is recorded as an <strong>Applied Step</strong> on the right of Power Query. That is how Power BI repeats your preparation every time the data refreshes. Your clicks become a recipe.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Azure CLI · Cloud Shell, PowerShell or Terminal</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># 1. The plan: Linux, Free tier</span>
+<span class="p">$ </span>az appservice plan create --name asp-kettle-lab07 --resource-group rg-kettle-lab07 --location centralindia --sku F1 --is-linux
+<span class="c"># 2. Which runtimes are offered today? Pick one LTS value from the list</span>
+<span class="p">$ </span>az webapp list-runtimes --os-type linux --output table
+<span class="c"># 3. The web app, inside the plan (replace rr with your initials)</span>
+<span class="p">$ </span>az webapp create --name app-kettle-lab07-rr --resource-group rg-kettle-lab07 --plan asp-kettle-lab07 --runtime "NODE:22-lts"
+<span class="c"># 4. Everything in the group, as a table</span>
+<span class="p">$ </span>az resource list --resource-group rg-kettle-lab07 --output table</pre></div>
     </div></div>
+
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
-      <details class="reveal expected"><summary>Expected result</summary><div class="rv">
+      <details class="reveal expected"><summary>What you should see, and the detective answers</summary><div class="rv">
+        <p>The default page says something like <strong>“Your web app is running and waiting for your content”</strong>. Newer apps may get a default address with an extra random part and a region in it (for example <code>app-kettle-lab07-rr-abc123.centralindia-01.azurewebsites.net</code>). Both are fine.</p>
+        <div class="output"><div class="out-bar">az resource list --output table (columns trimmed; order may differ)</div>
+<pre>Name                 ResourceGroup    Location      Type
+-------------------  ---------------  ------------  ---------------------------------
+stkettle07rr482      rg-kettle-lab07  centralindia  Microsoft.Storage/storageAccounts
+asp-kettle-lab07     rg-kettle-lab07  centralindia  Microsoft.Web/serverFarms
+app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></div>
+        <p>Spot the fun bit? Inside Azure, an App Service plan is still called a <code>serverFarm</code>, and a web app is a <code>site</code>. Old names live on in the plumbing. Now when you see <code>serverFarms</code> in a bill or an error message, you will know exactly what it means.</p>
         <div class="table-wrap"><table>
-          <thead><tr><th>Table</th><th>Rows</th><th>Columns</th></tr></thead>
+          <thead><tr><th>Box in the visualizer</th><th>Hierarchy level</th></tr></thead>
           <tbody>
-            <tr><td><code>orders</code></td><td>3,466</td><td>9</td></tr>
-            <tr><td><code>stores</code></td><td>12</td><td>6</td></tr>
-            <tr><td><code>menu</code></td><td>10</td><td>5</td></tr>
+            <tr><td>The group itself</td><td>Resource group (inside your subscription, inside your tenant)</td></tr>
+            <tr><td>Storage account</td><td>Resource</td></tr>
+            <tr><td>App Service plan</td><td>Resource (the capacity)</td></tr>
+            <tr><td>App Service (web app)</td><td>Resource that <em>depends on</em> the plan: that's the line</td></tr>
           </tbody>
         </table></div>
-        <p>In Table view, <code>order_ts</code> shows a date and time (the display format follows your Windows regional settings, for example <code>01-11-2026 07:04:12</code> or <code>11/1/2026 7:04:12 AM</code>). Cash orders have an empty <code>customer_id</code>. Don't “fix” it: it is correct, not an error (<a href="../modules/01-what-is-data.html#quality">missing for a reason</a>).</p>
+        <p><strong>Where are the photos?</strong> The container and blobs are <strong>data</strong>, not resources. Azure manages resources through one door (the management or control plane, the resource ID you saw) and reads and writes data through another (the data plane, the blob URL). The visualizer only draws the first door. Same story for a database's tables or a Cosmos DB container's items.</p>
       </div></details>
     </div></div>
+
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>All data is in one column</strong>: the delimiter was not detected. In the preview choose <em>Comma</em>.</li>
-        <li><strong>The first row shows <code>order_id, order_ts…</code> as data</strong>: in Power Query click <strong>Home → Use First Row as Headers</strong>.</li>
-        <li><strong><code>order_ts</code> shows errors after changing type</strong>: undo the step (click the ✕ next to it under Applied Steps), then use the column icon → <strong>Using Locale…</strong> → Data type <em>Date/Time</em>, Locale <em>English (United States)</em> or <em>English (United Kingdom)</em>. The file uses the ISO format <code>2026-11-01 07:04:12</code>, which both understand.</li>
-        <li><strong>You clicked Load instead of Transform Data</strong>: no harm. Click <strong>Home → Transform data</strong> to open Power Query.</li>
+        <li><strong>Free F1 is not offered</strong> or you get a quota message: your subscription type or region may not allow it, or you already have a free Linux plan in that region. Try another nearby region. If you must pick a paid Basic tier to continue, check the price in the <a href="https://azure.microsoft.com/pricing/calculator/" rel="noopener">pricing calculator</a> and do Exercise 7.3 straight after.</li>
+        <li><strong>Your plan does not appear when creating the web app</strong>: the app's region or operating system differs from the plan's. Make them match.</li>
+        <li><strong>The page shows an error 403 or “Site disabled”</strong>: F1 has a daily CPU quota. Wait and try later; it is still a working lesson in why free tiers exist only for learning.</li>
+        <li><strong>No Resource visualizer in the menu</strong>: the portal may have moved or renamed it. Search the group's menu for “visualizer”, or skip it and use <code>az resource list</code>; the learning is the same.</li>
       </ul>
     </div></div>
   </div>
 </section>
 
-<section class="ex" id="ex-7-3">
+<!-- ===================== 7.3 ===================== -->
+<section class="ex" id="ex-7a-3">
   <div class="ex-head">
-    <span class="ex-num">Exercise 7.3 · Model</span>
-    <h2>Build the model and a date table</h2>
-    <p class="muted">Now we connect the dots: join the tables with relationships, create a Date table with DAX, and plug it into the orders.</p>
-    <div class="hero-meta"><span class="chip">Model view</span><span class="chip">DAX</span><span class="chip">20 minutes</span><span class="chip">Chapter 07.6</span></div>
+    <span class="ex-num">Exercise 7.3 · Always do this</span>
+    <h2>Throw away the whole tiffin box</h2>
+    <p class="muted">One delete, and the resource group takes everything inside it along. This is the real superpower of resource groups.</p>
+    <div class="hero-meta"><span class="chip">portal.azure.com</span><span class="chip">5 minutes</span><span class="chip">Chapter 07 · Hierarchy</span></div>
   </div>
   <div class="ex-body">
+    <div class="ex-illus"><svg viewBox="0 0 720 130" role="img" aria-label="Deleting resource group rg-kettle-lab07 deletes the storage account with its photos, the App Service plan and the web app together; the subscription and your budget alert stay">
+      <defs><marker id="l73a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="11.5">
+        <rect class="b-rose" x="10" y="14" width="360" height="100" rx="12"/>
+        <text x="26" y="38" class="t-mono t-rose" font-size="11">DELETE rg-kettle-lab07</text>
+        <text x="26" y="62">storage account + menu-photos + 2 blobs</text>
+        <text x="26" y="80">App Service plan asp-kettle-lab07</text>
+        <text x="26" y="98">web app app-kettle-lab07-rr</text>
+        <path class="ln-accent" d="M374 64 H420" marker-end="url(#l73a)"/>
+        <rect class="b-green" x="426" y="14" width="284" height="100" rx="12"/>
+        <text x="442" y="38" class="t-mono t-green" font-size="11">WHAT STAYS</text>
+        <text x="442" y="62">your subscription</text>
+        <text x="442" y="80">your budget alert</text>
+        <text x="442" y="98">rg-data-decoded (if you kept it)</text>
+      </g>
+    </svg></div>
+
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 260" role="img" aria-label="Model view after this exercise: orders in the middle, stores and menu on the left, and the new Date table on the right, each joined to orders with a one-to-many line.">
-<defs><marker id="l73a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
-<rect class="ill-paper" x="10" y="10" width="700" height="230" rx="8"/><rect class="b-soft" x="10" y="10" width="700" height="24" rx="8"/><text x="22" y="26" class="t-mono t-muted" font-size="10">Model view</text>
-<g font-size="10.5">
-<g transform="translate(290,60)"><rect class="b-accent" x="0" y="0" width="150" height="150" rx="6"/><rect class="solid-accent" x="0" y="0" width="150" height="20" rx="6"/><text x="8" y="14" class="t-on" font-size="11">orders</text><text x="8" y="36" class="t-mono" font-size="9.5">order_id</text><text x="8" y="50.5" class="t-mono" font-size="9.5">order_ts</text><text x="8" y="65" class="t-mono" font-size="9.5">store_id</text><text x="8" y="79.5" class="t-mono" font-size="9.5">channel</text><text x="8" y="94" class="t-mono" font-size="9.5">item_id</text><text x="8" y="108.5" class="t-mono" font-size="9.5">quantity</text><text x="8" y="123" class="t-mono" font-size="9.5">unit_price_inr</text><text x="8" y="137.5" class="t-mono" font-size="9.5">Order Date ƒx</text></g>
-<g transform="translate(40,48)"><rect class="b-teal" x="0" y="0" width="140" height="80" rx="6"/><text x="8" y="16" font-weight="600">stores</text><text x="8" y="32" class="t-mono" font-size="9.5">store_id</text><text x="8" y="45" class="t-mono" font-size="9.5">store_name</text><text x="8" y="58" class="t-mono" font-size="9.5">city</text><text x="8" y="71" class="t-mono" font-size="9.5">seats</text></g>
-<g transform="translate(40,148)"><rect class="b-amber" x="0" y="0" width="140" height="72" rx="6"/><text x="8" y="16" font-weight="600">menu</text><text x="8" y="32" class="t-mono" font-size="9.5">item_id</text><text x="8" y="45" class="t-mono" font-size="9.5">item_name</text><text x="8" y="58" class="t-mono" font-size="9.5">category</text></g>
-<g transform="translate(540,84)"><rect class="b-violet" x="0" y="0" width="140" height="76" rx="6"/><text x="8" y="16" font-weight="600">Date 📅</text><text x="8" y="32" class="t-mono" font-size="9.5">Date</text><text x="8" y="45" class="t-mono" font-size="9.5">Day Name</text><text x="8" y="58" class="t-mono" font-size="9.5">Is Weekend</text></g>
-</g>
-<path class="ln-accent" d="M180 78 C 230 78, 240 112, 286 112" marker-end="url(#l73a)"/><text x="186" y="72" class="t-mono" font-size="11">1</text><text x="272" y="106" class="t-mono" font-size="11">*</text>
-<path class="ln-accent" d="M180 180 C 230 180, 240 132, 286 132" marker-end="url(#l73a)"/><text x="186" y="196" class="t-mono" font-size="11">1</text><text x="272" y="146" class="t-mono" font-size="11">*</text>
-<path class="ln-accent" d="M540 120 C 500 120, 480 196, 444 196" marker-end="url(#l73a)"/><text x="530" y="114" class="t-mono" font-size="11">1</text><text x="452" y="190" class="t-mono" font-size="11">*</text>
-<text x="360" y="232" text-anchor="middle" class="t-muted" font-size="11">three relationships, all one-to-many, filters flow towards orders</text>
-<text x="712" y="254" text-anchor="end" class="t-muted" font-size="10.5" font-style="italic">drawn mock-up · layout may differ by version</text>
-</svg></div>
-      <p>Turn three separate tables into a <strong>star model</strong>, the same shape you built in Lab 06: <code>orders</code> as the fact table, and <code>stores</code>, <code>menu</code> and a new <code>Date</code> table as dimensions, each with a one-to-many relationship to <code>orders</code>.</p>
+      <p>Delete <code>rg-kettle-lab07</code> and prove it has gone. Leave the café, switch off the lights. Every time.</p>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Your <code>kettle-sales.pbix</code> from Exercise 7.2.</p>
+      <p>None. Keep your note with the resource ID and your detective answers: you will reuse them in the portfolio section.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Click <strong>Model view</strong>. You may see lines already joining <code>orders</code> to <code>stores</code> and <code>menu</code>: Power BI guesses relationships between columns with the same name and matching values. Helpful, but check them anyway. Never trust a guess you didn't make.</li>
-        <li>On the <strong>Home</strong> ribbon click <strong>Manage relationships</strong>. You need these two (create any that are missing with <strong>New…</strong>):
-          <div class="table-wrap"><table>
-            <thead><tr><th>From table · column</th><th>To table · column</th><th>Cardinality</th><th>Cross filter direction</th></tr></thead>
-            <tbody>
-              <tr><td><code>orders</code> · <code>store_id</code></td><td><code>stores</code> · <code>store_id</code></td><td>Many to one (*:1)</td><td>Single</td></tr>
-              <tr><td><code>orders</code> · <code>item_id</code></td><td><code>menu</code> · <code>item_id</code></td><td>Many to one (*:1)</td><td>Single</td></tr>
-            </tbody>
-          </table></div></li>
-        <li>Create the date table. Go to <strong>Table view</strong>, then on the ribbon choose <strong>Table tools → New table</strong> (in Report view it is <strong>Modeling → New table</strong>). A formula bar appears. Paste formula A below and press <kbd>Enter</kbd>.</li>
-        <li>With the new <code>Date</code> table selected, choose <strong>Table tools → Mark as date table</strong>, pick the column <code>Date</code> and confirm. Power BI checks that every date is unique.</li>
-        <li>Select the <code>orders</code> table, choose <strong>Table tools → New column</strong>, paste formula B and press <kbd>Enter</kbd>. With the new column selected, set <strong>Column tools → Data type</strong> to <em>Date</em>.</li>
-        <li>Back in <strong>Model view</strong>, drag <code>Order Date</code> from <code>orders</code> onto <code>Date</code> in the <code>Date</code> table. Check the new line is many-to-one with single direction (double-click the line to see its settings).</li>
-        <li>Save (<kbd>Ctrl</kbd> + <kbd>S</kbd>).</li>
+        <li>Open <strong>Resource groups › rg-kettle-lab07</strong>.</li>
+        <li>Select <strong>Delete resource group</strong> at the top.</li>
+        <li>Azure lists everything that will be deleted. Read the list: it is your last chance. Type <code>rg-kettle-lab07</code> in the confirmation box (and select <strong>Delete</strong> again if asked to confirm). Do not tick anything about “force delete”: that is for virtual machines.</li>
+        <li>Watch the <strong>Notifications</strong> bell at the top right. After a minute or two you will see a message that the resource group was deleted.</li>
+        <li>Refresh <strong>Resource groups</strong>. <code>rg-kettle-lab07</code> should be gone. Try your SAS link from Exercise 7.1 one last time: it fails, because the cupboard itself no longer exists.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DAX · A · new table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre>Date =
-ADDCOLUMNS (
-    CALENDAR ( DATE ( 2026, 11, 1 ), DATE ( 2026, 11, 30 ) ),
-    "Day Name", FORMAT ( [Date], "dddd" ),
-    "Is Weekend", WEEKDAY ( [Date], 2 ) &gt; 5
-)</pre></div>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DAX · B · new column in orders</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre>Order Date = DATE ( YEAR ( orders[order_ts] ), MONTH ( orders[order_ts] ), DAY ( orders[order_ts] ) )</pre></div>
-      <div class="block plain"><div class="bh">In plain words</div><p>Let me read it out to you. <code>CALENDAR</code> makes one row for every day from 1 to 30 November. <code>ADDCOLUMNS</code> adds the weekday name and a true/false weekend flag. <code>WEEKDAY(…, 2)</code> numbers Monday as 1 and Sunday as 7, so anything above 5 is Saturday or Sunday. Formula B strips the time from each order so it can match a day in the <code>Date</code> table.</p></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Azure CLI · Cloud Shell, PowerShell or Terminal</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># Delete the group and everything inside it (no prompt, runs in the background)</span>
+<span class="p">$ </span>az group delete --name rg-kettle-lab07 --yes --no-wait
+<span class="c"># A minute or two later: has it gone?</span>
+<span class="p">$ </span>az group exists --name rg-kettle-lab07
+<span class="o">false</span></pre></div>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
-      <details class="reveal expected"><summary>Expected result</summary><div class="rv">
-        <ul>
-          <li>The <code>Date</code> table has <strong>30 rows</strong> and three columns: <code>Date</code>, <code>Day Name</code>, <code>Is Weekend</code>. 1 November 2026 is a <strong>Sunday</strong> (<code>Is Weekend</code> = True); 2 November is a Monday (False).</li>
-          <li><strong>9 rows</strong> have <code>Is Weekend</code> = True: Sundays 1, 8, 15, 22, 29 and Saturdays 7, 14, 21, 28.</li>
-          <li>Model view shows the star in the illustration: three one-to-many lines, each with <code>1</code> at the dimension end and <code>*</code> at <code>orders</code>, and a small arrow pointing towards <code>orders</code> (the filter direction).</li>
-        </ul>
+      <details class="reveal expected"><summary>What you should see</summary><div class="rv">
+        <p>The notification “Deleted resource group rg-kettle-lab07”, the group missing from the list, and <code>false</code> from <code>az group exists</code>. While deletion is still running, the command may print <code>true</code>: wait a minute and ask again.</p>
+        <p>Did you notice something? You never deleted the web app or the storage account one by one. That is why I always say: <strong>one project, one resource group</strong>. Clean-up becomes one click instead of a treasure hunt.</p>
       </div></details>
     </div></div>
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>“The syntax for ‘Date’ is incorrect”</strong>: check the brackets and quotes were pasted exactly. If your Windows uses comma as the decimal separator, Power BI may expect semicolons between arguments: replace each <code>,</code> between arguments with <code>;</code>.</li>
-        <li><strong>The relationship is many-to-many</strong>: one side has duplicate keys. For <code>stores</code> and <code>menu</code> that means a file was loaded twice; for <code>Date</code> it means formula B kept the time. Re-check step 5.</li>
-        <li><strong>“Mark as date table” is greyed out</strong>: select the <code>Date</code> table itself in the Data pane first.</li>
-        <li><strong>A dotted line</strong> means an inactive relationship. Double-click it and tick <strong>Make this relationship active</strong>.</li>
+        <li><strong>Delete fails with a “lock” message</strong>: someone (maybe you, in a later lab) added a delete lock. Remove it under <strong>Settings › Locks</strong>, then delete.</li>
+        <li><strong>It is still “Deleting” after ten minutes</strong>: that happens sometimes. Refresh later; you are not billed for things being deleted.</li>
+        <li><strong>Deleted the wrong group?</strong> Deletion cannot be undone. This is exactly why we tag and name groups clearly, and why production groups get locks.</li>
       </ul>
     </div></div>
   </div>
 </section>
 
-<section class="ex" id="ex-7-4">
+<section id="part-b">
+  <h2>Part B · Think like an architect</h2>
+  <p>Now the keyboard goes away. Why should you care? Because in a real job nobody asks you “please define Cosmos DB”. They ask, “we are building X, where should the data go?”. That is a <em>decision</em> question, and decisions are a skill you practise, exactly like SQL.</p>
+  <p>Every scenario in Exercises 7.5 to 7.7 uses the same decision card. Copy it into a notebook or a file once, and fill one in for each scenario. The card is the habit I want you to leave with: requirements first, service last.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 150" role="img" aria-label="The decision card: start from requirements, then the shape of the data, how fast it must be, how much of it there is, and only then choose a service and say why not the alternatives">
+      <defs><marker id="l7d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12">
+        <rect class="b-surface" x="4" y="24" width="108" height="72" rx="10"/><text x="58" y="52" text-anchor="middle" font-weight="600">Requirements</text><text x="58" y="72" text-anchor="middle" class="t-muted" font-size="10.5">must / nice</text>
+        <rect class="b-teal" x="126" y="24" width="108" height="72" rx="10"/><text x="180" y="52" text-anchor="middle" font-weight="600">Data shape</text><text x="180" y="72" text-anchor="middle" class="t-muted" font-size="10.5">rows, docs, files…</text>
+        <rect class="b-blue" x="248" y="24" width="108" height="72" rx="10"/><text x="302" y="52" text-anchor="middle" font-weight="600">Speed</text><text x="302" y="72" text-anchor="middle" class="t-muted" font-size="10.5">latency, freshness</text>
+        <rect class="b-violet" x="370" y="24" width="108" height="72" rx="10"/><text x="424" y="52" text-anchor="middle" font-weight="600">Scale</text><text x="424" y="72" text-anchor="middle" class="t-muted" font-size="10.5">how much, how many</text>
+        <rect class="b-accent" x="492" y="24" width="108" height="72" rx="10"/><text x="546" y="52" text-anchor="middle" font-weight="600">Service</text><text x="546" y="72" text-anchor="middle" class="t-muted" font-size="10.5">only now!</text>
+        <rect class="b-rose" x="614" y="24" width="102" height="72" rx="10"/><text x="665" y="52" text-anchor="middle" font-weight="600">Why not…</text><text x="665" y="72" text-anchor="middle" class="t-muted" font-size="10.5">2 alternatives</text>
+      </g>
+      <path class="ln" d="M112 60 H122" marker-end="url(#l7d)"/><path class="ln" d="M234 60 H244" marker-end="url(#l7d)"/><path class="ln" d="M356 60 H366" marker-end="url(#l7d)"/><path class="ln" d="M478 60 H488" marker-end="url(#l7d)"/><path class="ln" d="M600 60 H610" marker-end="url(#l7d)"/>
+      <text x="360" y="128" text-anchor="middle" class="t-muted" font-size="12">The most common mistake I see: starting at “Service” because you like the product. Start on the left.</text>
+    </svg>
+    <figcaption><b>Figure L7.1 · The decision card.</b> Six boxes, always in this order. If you can fill the last box (“why not the alternatives”), you truly understand your choice.</figcaption>
+  </figure>
+  <div class="doc">
+    <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>decision-card.txt</span><button class="doc-copy" type="button">Copy text</button></div>
+<pre>DECISION CARD                          Scenario: ____
+
+1. Requirements   Must have:
+                  Nice to have:
+2. Data shape     (tables with relationships? documents? files?
+                   key-value pairs? a stream of events?)
+3. Speed          How fast to read/write? How fresh must it be?
+4. Scale          How much data? How many users? Growing how fast?
+5. Service        My choice:
+6. Why not        Alternative 1: ____  because ____
+                  Alternative 2: ____  because ____
+7. Risks          What would I check with the team?</pre>
+  </div>
+</section>
+
+<!-- ===================== 7.4 ===================== -->
+<section class="ex" id="ex-7a-4">
   <div class="ex-head">
-    <span class="ex-num">Exercise 7.4 · DAX</span>
-    <h2>Write four measures</h2>
-    <p class="muted">Time for a little DAX. We create the measures from Chapter 07.7 and check each one on a card visual.</p>
-    <div class="hero-meta"><span class="chip">Measures</span><span class="chip">Card visual</span><span class="chip">15 minutes</span><span class="chip">Chapter 07.7</span></div>
+    <span class="ex-num">Exercise 7.4 · Worksheet</span>
+    <h2>Trace one chai order, moment by moment</h2>
+    <p class="muted">A customer in Pune orders two masala chai and a samosa on the Kettle &amp; Co. app. Behind those few taps, half a dozen data services wake up. Let's find every one.</p>
+    <div class="hero-meta"><span class="chip">Printable</span><span class="chip">25 minutes</span><span class="chip">Chapter 07 · Order workflow</span></div>
   </div>
   <div class="ex-body">
+    <div class="ex-illus"><svg viewBox="0 0 720 170" role="img" aria-label="A timeline of twelve numbered moments in one app order, from opening the app and getting an OTP to paying, tracking the rider, delivery, a review and the next morning's dashboard; each moment has a blank box for the service you think handles it">
+      <g font-size="10.5">
+        <path class="ln" d="M30 70 H690"/>
+        <g>
+          <circle class="solid-accent" cx="30" cy="70" r="11"/><text x="30" y="74" text-anchor="middle" style="fill:#fff" font-size="10">1</text><text x="30" y="44" text-anchor="middle">open app</text>
+          <circle class="solid-accent" cx="90" cy="70" r="11"/><text x="90" y="74" text-anchor="middle" style="fill:#fff" font-size="10">2</text><text x="90" y="104" text-anchor="middle">OTP</text>
+          <circle class="solid-accent" cx="150" cy="70" r="11"/><text x="150" y="74" text-anchor="middle" style="fill:#fff" font-size="10">3</text><text x="150" y="44" text-anchor="middle">log in</text>
+          <circle class="solid-accent" cx="210" cy="70" r="11"/><text x="210" y="74" text-anchor="middle" style="fill:#fff" font-size="10">4</text><text x="210" y="104" text-anchor="middle">menu</text>
+          <circle class="solid-accent" cx="270" cy="70" r="11"/><text x="270" y="74" text-anchor="middle" style="fill:#fff" font-size="10">5</text><text x="270" y="44" text-anchor="middle">search</text>
+          <circle class="solid-accent" cx="330" cy="70" r="11"/><text x="330" y="74" text-anchor="middle" style="fill:#fff" font-size="10">6</text><text x="330" y="104" text-anchor="middle">cart</text>
+          <circle class="solid-accent" cx="390" cy="70" r="11"/><text x="390" y="74" text-anchor="middle" style="fill:#fff" font-size="10">7</text><text x="390" y="44" text-anchor="middle">promo</text>
+          <circle class="solid-accent" cx="450" cy="70" r="11"/><text x="450" y="74" text-anchor="middle" style="fill:#fff" font-size="10">8</text><text x="450" y="104" text-anchor="middle">pay</text>
+          <circle class="solid-accent" cx="510" cy="70" r="11"/><text x="510" y="74" text-anchor="middle" style="fill:#fff" font-size="10">9</text><text x="510" y="44" text-anchor="middle">kitchen</text>
+          <circle class="solid-accent" cx="570" cy="70" r="11"/><text x="570" y="74" text-anchor="middle" style="fill:#fff" font-size="10">10</text><text x="570" y="104" text-anchor="middle">rider map</text>
+          <circle class="solid-accent" cx="630" cy="70" r="11"/><text x="630" y="74" text-anchor="middle" style="fill:#fff" font-size="10">11</text><text x="630" y="44" text-anchor="middle">delivered</text>
+          <circle class="solid-accent" cx="690" cy="70" r="11"/><text x="690" y="74" text-anchor="middle" style="fill:#fff" font-size="10">12</text><text x="690" y="104" text-anchor="middle">review</text>
+        </g>
+        <rect class="b-surface" x="20" y="124" width="680" height="34" rx="8" stroke-dasharray="5 4"/>
+        <text x="360" y="146" text-anchor="middle" class="t-muted" font-size="11.5">your job: under each moment, write the service, the data, and the reason</text>
+      </g>
+    </svg></div>
+
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="Four card visuals showing the expected measure values: Total Revenue 591020, Orders 3466, Avg Order Value 170.52, Weekend Revenue 208060.">
-<g transform="translate(10,16)"><rect class="b-surface" x="0" y="0" width="164" height="100" rx="8"/><text x="82" y="54" text-anchor="middle" class="t-head t-accent" font-size="26">591020</text><text x="82" y="80" text-anchor="middle" class="t-muted" font-size="11.5">Total Revenue</text></g><g transform="translate(188,16)"><rect class="b-surface" x="0" y="0" width="164" height="100" rx="8"/><text x="82" y="54" text-anchor="middle" class="t-head t-accent" font-size="26">3466</text><text x="82" y="80" text-anchor="middle" class="t-muted" font-size="11.5">Orders</text></g><g transform="translate(366,16)"><rect class="b-surface" x="0" y="0" width="164" height="100" rx="8"/><text x="82" y="54" text-anchor="middle" class="t-head t-accent" font-size="26">170.52</text><text x="82" y="80" text-anchor="middle" class="t-muted" font-size="11.5">Avg Order Value</text></g><g transform="translate(544,16)"><rect class="b-surface" x="0" y="0" width="164" height="100" rx="8"/><text x="82" y="54" text-anchor="middle" class="t-head t-accent" font-size="26">208060</text><text x="82" y="80" text-anchor="middle" class="t-muted" font-size="11.5">Weekend Revenue</text></g>
-<text x="712" y="140" text-anchor="end" class="t-muted" font-size="10.5" font-style="italic">drawn mock-up · layout may differ by version</text>
-</svg></div>
-      <p>Write each measure once, in the model, so every visual uses the same arithmetic. One formula, one truth. Then prove each one with a <strong>card</strong>.</p>
+      <p>For each of twelve moments in one order, name the Azure service(s) involved, the data read or written, and <em>why</em> that service. By the end, the architecture in <a href="../modules/07-azure-data-services.html#workflow-order">Chapter 07's order workflow</a> should feel like something you could have drawn yourself.</p>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Your <code>kettle-sales.pbix</code>.</p>
+      <p>The worksheet below. Print it (<kbd>Ctrl</kbd>+<kbd>P</kbd> or <kbd>⌘</kbd>+<kbd>P</kbd>, then print only this page range) or copy it into a spreadsheet.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In the <strong>Data</strong> pane click the <code>orders</code> table so new measures are stored there.</li>
-        <li>Choose <strong>Home → New measure</strong> (or <strong>Table tools → New measure</strong>). In the formula bar paste the first measure below and press <kbd>Enter</kbd>. A calculator icon appears next to <code>Total Revenue</code> in the Data pane.</li>
-        <li>Repeat for <code>Orders</code>, <code>Avg Order Value</code> and <code>Weekend Revenue</code>, one at a time.</li>
-        <li>Select <code>Avg Order Value</code> and, under <strong>Measure tools</strong>, set <strong>Decimal places</strong> to <code>2</code>.</li>
-        <li>Go to <strong>Report view</strong>. In the Visualizations pane click the <strong>Card</strong> icon, then tick <code>Total Revenue</code> in the Data pane. Repeat to make one card per measure.</li>
-        <li>If a card shows a shortened number like <code>591.02K</code>, select it, open <strong>Format visual → Callout value</strong> and set <strong>Display units</strong> to <em>None</em>.</li>
+        <li>Read each moment. Picture what the app has to <em>remember</em> or <em>look up</em> at that second.</li>
+        <li>Ask the decision-card questions in your head: what shape is that data, how fast, how long must it live?</li>
+        <li>Fill the three empty columns. Don't peek at Chapter 07 on the first pass: guess, then check. Wrong guesses teach more than copied answers, I promise.</li>
+        <li>Second pass: open the chapter and correct your sheet in a different colour.</li>
       </ol>
-    </div></div>
-    <div class="ex-step"><span class="n">4</span><div>
-      <h3>Commands</h3>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DAX · four measures, one at a time</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre>Total Revenue = SUMX ( orders, orders[quantity] * orders[unit_price_inr] )
-
-Orders = COUNTROWS ( orders )
-
-Avg Order Value = DIVIDE ( [Total Revenue], [Orders] )
-
-Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</pre></div>
-    </div></div>
-    <div class="ex-step"><span class="n">5</span><div>
-      <h3>Expected result</h3>
-      <details class="reveal expected"><summary>Expected result</summary><div class="rv">
-        <div class="table-wrap"><table>
-          <thead><tr><th>Measure</th><th>Card shows</th><th>Check</th></tr></thead>
-          <tbody>
-            <tr><td><code>Total Revenue</code></td><td><strong>591020</strong> (₹5,91,020)</td><td>sum of quantity × price over 3,466 orders</td></tr>
-            <tr><td><code>Orders</code></td><td><strong>3466</strong></td><td>equals the row count from 7.2</td></tr>
-            <tr><td><code>Avg Order Value</code></td><td><strong>170.52</strong></td><td>591020 ÷ 3466 = 170.519…</td></tr>
-            <tr><td><code>Weekend Revenue</code></td><td><strong>208060</strong> (₹2,08,060)</td><td>35.2% of revenue from 9 of 30 days</td></tr>
-          </tbody>
-        </table></div>
-        <p>Weekend days average <strong>₹23,118</strong> each against <strong>₹18,236</strong> on weekdays: about 27% more per day. Same answer as Lab 06. Different tool, same data, same truth.</p>
-      </div></details>
-    </div></div>
-    <div class="ex-step"><span class="n">6</span><div>
-      <h3>If something goes wrong</h3>
-      <ul>
-        <li><strong>Weekend Revenue is blank or equals Total Revenue</strong>: the relationship <code>orders[Order Date]</code> → <code>Date[Date]</code> is missing or inactive (Exercise 7.3, step 6).</li>
-        <li><strong>Total Revenue is far too large</strong>: <code>unit_price_inr</code> or <code>quantity</code> was loaded as text and something odd happened; re-check types in Power Query.</li>
-        <li><strong>“Cannot find table orders”</strong>: you did not rename the query in 7.2. Either rename it now (double-click the table in the Data pane) or use <code>'orders-nov-2026'</code> in the formulas.</li>
-      </ul>
-    </div></div>
-  </div>
-</section>
-
-<section class="ex" id="ex-7-5">
-  <div class="ex-head">
-    <span class="ex-num">Exercise 7.5 · Visuals</span>
-    <h2>Design the report page</h2>
-    <p class="muted">The fun part. Add four visuals and a slicer, each picked with the chart chooser from Chapter 07.3, not because it looks cool.</p>
-    <div class="hero-meta"><span class="chip">Bar</span><span class="chip">Line</span><span class="chip">Donut</span><span class="chip">Slicer</span><span class="chip">20 minutes</span><span class="chip">Chapter 07.3, 07.8</span></div>
-  </div>
-  <div class="ex-body">
-    <div class="ex-step"><span class="n">1</span><div>
-      <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 300" role="img" aria-label="The finished report page: a city slicer, revenue by city bars, daily revenue line with weekend peaks, revenue by category bars and a channel donut.">
-<rect class="ill-paper" x="10" y="10" width="700" height="268" rx="8"/><rect class="b-soft" x="10" y="10" width="700" height="24" rx="8"/><text x="22" y="26" class="t-mono t-muted" font-size="10">Report view · Page 1</text>
-<rect class="b-soft" x="20" y="44" width="110" height="120" rx="6"/><text x="28" y="60" class="t-mono t-muted" font-size="9">SLICER · city</text><rect class="b-surface" x="28" y="70" width="10" height="10" rx="2"/><text x="44" y="79" font-size="10">Bengaluru</text><rect class="b-surface" x="28" y="90" width="10" height="10" rx="2"/><text x="44" y="99" font-size="10">Delhi</text><rect class="b-surface" x="28" y="110" width="10" height="10" rx="2"/><text x="44" y="119" font-size="10">Mumbai</text><rect class="b-surface" x="28" y="130" width="10" height="10" rx="2"/><text x="44" y="139" font-size="10">Pune</text>
-<rect class="b-surface" x="140" y="44" width="120" height="120" rx="6"/><text x="148" y="60" class="t-mono t-muted" font-size="9">A · BY CITY</text>
-<text x="178" y="79.64" text-anchor="end" font-size="9.5">Mumbai</text><rect class="solid-accent" x="186" y="69.96" width="68.0" height="14.1" rx="3"/><text x="260.0" y="79.64" class="t-mono" font-size="8.5"></text><text x="178" y="101.64" text-anchor="end" font-size="9.5">Delhi</text><rect class="solid-accent" x="186" y="91.96" width="43.4" height="14.1" rx="3"/><text x="235.4" y="101.64" class="t-mono" font-size="8.5"></text><text x="178" y="123.64" text-anchor="end" font-size="9.5">Bengal</text><rect class="solid-accent" x="186" y="113.96" width="43.4" height="14.1" rx="3"/><text x="235.4" y="123.64" class="t-mono" font-size="8.5"></text><text x="178" y="145.64" text-anchor="end" font-size="9.5">Pune</text><rect class="solid-accent" x="186" y="135.96" width="26.9" height="14.1" rx="3"/><text x="218.9" y="145.64" class="t-mono" font-size="8.5"></text>
-<rect class="b-surface" x="270" y="44" width="270" height="120" rx="6"/><text x="278" y="58" class="t-mono t-muted" font-size="9">B · REVENUE BY DAY</text>
-<path class="ln-accent" d="M270.0 74.4 L279.0 94.0 L287.9 97.2 L296.9 98.3 L305.9 95.7 L314.8 88.6 L323.8 85.4 L332.8 70.5 L341.7 92.2 L350.7 103.6 L359.7 95.6 L368.6 88.2 L377.6 90.0 L386.6 85.2 L395.5 84.0 L404.5 96.6 L413.4 92.5 L422.4 97.3 L431.4 98.8 L440.3 101.2 L449.3 79.7 L458.3 91.4 L467.2 96.1 L476.2 96.1 L485.2 94.6 L494.1 100.4 L503.1 89.2 L512.1 85.1 L521.0 70.1 L530.0 94.8" stroke-width="1.8"/>
-<rect class="b-surface" x="550" y="44" width="150" height="120" rx="6"/><text x="558" y="60" class="t-mono t-muted" font-size="9">D · CHANNEL</text>
-<circle cx="625" cy="112" r="32" fill="none" stroke="var(--accent)" stroke-width="16" stroke-dasharray="122.9 999"/>
-<circle cx="625" cy="112" r="32" fill="none" stroke="var(--teal)" stroke-width="16" stroke-dasharray="0 122.9 57.8 999"/>
-<rect class="b-surface" x="20" y="174" width="680" height="96" rx="6"/><text x="28" y="190" class="t-mono t-muted" font-size="9">C · BY CATEGORY</text>
-<text x="112" y="206.54" text-anchor="end" font-size="10">Snacks</text><rect class="solid-accent" x="120" y="199.06" width="480.0" height="10.9" rx="3"/><text x="606.0" y="206.54" class="t-mono" font-size="9">2,08,170</text><text x="112" y="223.54" text-anchor="end" font-size="10">Tea</text><rect class="solid-accent" x="120" y="216.06" width="386.5" height="10.9" rx="3"/><text x="512.5" y="223.54" class="t-mono" font-size="9">1,67,610</text><text x="112" y="240.54" text-anchor="end" font-size="10">Cold drinks</text><rect class="solid-accent" x="120" y="233.06" width="362.7" height="10.9" rx="3"/><text x="488.7" y="240.54" class="t-mono" font-size="9">1,57,320</text><text x="112" y="257.54" text-anchor="end" font-size="10">Coffee</text><rect class="solid-accent" x="120" y="250.06" width="133.6" height="10.9" rx="3"/><text x="259.6" y="257.54" class="t-mono" font-size="9">57,920</text>
-<text x="712" y="294" text-anchor="end" class="t-muted" font-size="10.5" font-style="italic">drawn mock-up · layout may differ by version</text>
-</svg></div>
-      <p>Build one page that answers four simple questions: <em>where</em> (city), <em>when</em> (day), <em>what</em> (category) and <em>how</em> (channel) Kettle &amp; Co. sells, with a slicer to focus on one city.</p>
-    </div></div>
-    <div class="ex-step"><span class="n">2</span><div>
-      <h3>Files</h3>
-      <p>Your <code>kettle-sales.pbix</code> with the four measures.</p>
-    </div></div>
-    <div class="ex-step"><span class="n">3</span><div>
-      <h3>Steps</h3>
-      <p>For each visual: click an empty part of the canvas, click the visual's icon in the <strong>Visualizations</strong> pane, then drag the fields into the wells (the boxes under the icons, such as <em>Y-axis</em> and <em>X-axis</em>). Resize by dragging the corners.</p>
       <div class="table-wrap"><table>
-        <thead><tr><th>Visual</th><th>Type</th><th>Fields</th><th>Then</th></tr></thead>
+        <thead><tr><th>#</th><th>Moment in the app</th><th>Service(s)</th><th>Data read or written</th><th>Why this service?</th></tr></thead>
         <tbody>
-          <tr><td>A · Revenue by city</td><td>Clustered bar chart</td><td>Y-axis: <code>stores[city]</code> · X-axis: <code>Total Revenue</code></td><td>Sort: <strong>⋯ → Sort axis → Total Revenue</strong>, descending</td></tr>
-          <tr><td>B · Revenue by day</td><td>Line chart</td><td>X-axis: <code>Date[Date]</code> · Y-axis: <code>Total Revenue</code></td><td>If the axis shows Year/Quarter/Month, click the arrow next to <code>Date</code> in the X-axis well and choose <strong>Date</strong> (not Date Hierarchy)</td></tr>
-          <tr><td>C · Revenue by category</td><td>Clustered bar chart</td><td>Y-axis: <code>menu[category]</code> · X-axis: <code>Total Revenue</code></td><td>Sort descending</td></tr>
-          <tr><td>D · Channel share</td><td>Donut chart</td><td>Legend: <code>orders[channel]</code> · Values: <code>Total Revenue</code></td><td>Three parts only, so a donut is acceptable (Chapter 07.3)</td></tr>
-          <tr><td>Slicer</td><td>Slicer</td><td>Field: <code>stores[city]</code></td><td>Format → Slicer settings → Style: <em>Vertical list</em> (or Tile)</td></tr>
+          <tr><td>1</td><td>The customer opens the app; the home banner and menu photos appear.</td><td></td><td></td><td></td></tr>
+          <tr><td>2</td><td>Types a phone number and taps <strong>Send OTP</strong>.</td><td></td><td></td><td></td></tr>
+          <tr><td>3</td><td>Enters the 6-digit OTP; the app logs them in and remembers them.</td><td></td><td></td><td></td></tr>
+          <tr><td>4</td><td>Picks the Koregaon Park café in Pune and sees its menu.</td><td></td><td></td><td></td></tr>
+          <tr><td>5</td><td>Searches for “masla” (with a typo) and still finds masala chai.</td><td></td><td></td><td></td></tr>
+          <tr><td>6</td><td>Adds 2 masala chai and 1 samosa to the cart, removes one, adds it back.</td><td></td><td></td><td></td></tr>
+          <tr><td>7</td><td>Applies promo code <code>CHAI20</code> (once per customer).</td><td></td><td></td><td></td></tr>
+          <tr><td>8</td><td>Pays by UPI; the order is confirmed and loyalty points are added.</td><td></td><td></td><td></td></tr>
+          <tr><td>9</td><td>The tablet in the café kitchen shows the new order.</td><td></td><td></td><td></td></tr>
+          <tr><td>10</td><td>The customer watches the rider move on a map every few seconds.</td><td></td><td></td><td></td></tr>
+          <tr><td>11</td><td>The order is marked delivered; a PDF receipt is available.</td><td></td><td></td><td></td></tr>
+          <tr><td>12</td><td>Gives 5 stars with a short review; next morning Anika sees it on her dashboard.</td><td></td><td></td><td></td></tr>
         </tbody>
       </table></div>
-      <ol>
-        <li>Give each visual a message title: select it → <strong>Format visual → General → Title</strong>, for example “Mumbai earns most” instead of “Total Revenue by city”. A title should tell the reader the answer, not the field names.</li>
-        <li>Optional: to see weekends at a glance, make a copy of visual B, change it to a <strong>Clustered column chart</strong> and drag <code>Date[Is Weekend]</code> into <strong>Legend</strong>.</li>
-        <li>Save.</li>
-      </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <p>None.</p>
+      <p>None. This is thinking work, the most valuable kind.</p>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
-      <details class="reveal expected"><summary>Expected result</summary><div class="rv">
+      <details class="reveal expected"><summary>My answer key (one good design, not the only one)</summary><div class="rv">
         <div class="table-wrap"><table>
-          <thead><tr><th>Visual</th><th>What you should see</th></tr></thead>
+          <thead><tr><th>#</th><th>Service(s)</th><th>Data</th><th>Why</th></tr></thead>
           <tbody>
-            <tr><td>A · city</td><td>Mumbai 221240 · Delhi 141120 · Bengaluru 141060 · Pune 87600. Delhi and Bengaluru are only ₹60 apart.</td></tr>
-            <tr><td>B · day</td><td>A saw-tooth line with a peak every weekend. Highest: <strong>Sun 29 Nov, 26635</strong>. Lowest: <strong>Tue 10 Nov, 15480</strong>.</td></tr>
-            <tr><td>C · category</td><td>Snacks 208170 · Tea 167610 · Cold drinks 157320 · Coffee 57920</td></tr>
-            <tr><td>D · channel</td><td>till 61.1% (361150) · app 28.7% (169855) · delivery 10.2% (60015)</td></tr>
-            <tr><td>Slicer</td><td>Four cities with tick boxes. Nothing selected means “all”.</td></tr>
+            <tr><td>1</td><td><strong>Blob Storage</strong>, served through a CDN / <strong>Azure Front Door</strong>; the app's back end runs on <strong>App Service</strong></td><td>Reads image files</td><td>Cheap storage for big files, each with a URL; the CDN keeps copies close to customers so photos load fast.</td></tr>
+            <tr><td>2</td><td><strong>Redis cache</strong> (Azure Managed Redis; older set-ups use Azure Cache for Redis) + an SMS service such as Azure Communication Services</td><td>Writes <code>otp:+91…</code> = <code>482913</code> with a 5-minute expiry</td><td>Tiny, temporary, read within seconds. The expiry (TTL) deletes it automatically. Losing it is harmless: the customer just asks again.</td></tr>
+            <tr><td>3</td><td><strong>Redis</strong> (check and delete the OTP, store the session) + <strong>Azure SQL Database</strong> (customer account) + an identity service that issues the sign-in token</td><td>Reads/creates the <code>customers</code> row; writes a session</td><td>The account is relational, must be exact and is joined to orders later. Sessions are short-lived, so they go back to the cache.</td></tr>
+            <tr><td>4</td><td><strong>Azure Cosmos DB for NoSQL</strong> (menu per café, partitioned by café), cached in <strong>Redis</strong>; photos from Blob</td><td>Reads one menu document</td><td>Menu items have different attributes (milk type, sugar level, combos). Read millions of times, changed rarely: documents plus a cache fit well.</td></tr>
+            <tr><td>5</td><td><strong>Azure AI Search</strong>, with an index built from the Cosmos DB menu</td><td>Reads the search index</td><td>Typo-tolerant, ranked text search is a search engine's job. A database <code>LIKE '%masla%'</code> would find nothing.</td></tr>
+            <tr><td>6</td><td><strong>Redis</strong> (cart with a 24-hour expiry)</td><td>Writes the cart many times</td><td>Lots of small, fast changes to temporary data. No need to bother the main database until the customer pays.</td></tr>
+            <tr><td>7</td><td><strong>Azure SQL Database</strong></td><td>Reads <code>promotions</code>, counts earlier uses by this customer</td><td>Rules, exact counting and joins: relational territory.</td></tr>
+            <tr><td>8</td><td><strong>Azure SQL Database</strong>, one <strong>transaction</strong></td><td>Inserts <code>orders</code>, <code>order_lines</code>, <code>payments</code>; updates loyalty points</td><td>All or nothing: money taken, order created, points added. No “money gone, no chai”. ACID is the whole point.</td></tr>
+            <tr><td>9</td><td>A message service (<strong>Azure Service Bus</strong> queue, or an <strong>Event Hubs</strong> event) read by the kitchen app</td><td>Writes an “order placed” message</td><td>The kitchen gets the order reliably even if its tablet is slow or briefly offline. The app and the kitchen don't wait for each other.</td></tr>
+            <tr><td>10</td><td><strong>Event Hubs</strong> (rider GPS events) → <strong>Stream Analytics</strong> → <strong>Cosmos DB</strong> (latest position per order)</td><td>Thousands of tiny events per minute; one small document per order</td><td>A stream, not a table: handled as it flows, and only the latest location is kept for the app to read.</td></tr>
+            <tr><td>11</td><td><strong>Azure SQL Database</strong> (status) + an <strong>Azure Functions</strong> job that writes the PDF to <strong>Blob Storage</strong></td><td>Updates the order; writes a file</td><td>Status is part of the order record. A PDF is a file, so it belongs in object storage; later it can move to a cooler, cheaper tier.</td></tr>
+            <tr><td>12</td><td><strong>Cosmos DB</strong> (review text, stars, optional photo link); copied to the lakehouse in <strong>Microsoft Fabric / OneLake</strong> (or ADLS Gen2) by <strong>mirroring</strong> or a <strong>Data Factory</strong> pipeline; shown in <strong>Power BI</strong></td><td>Writes a review document; overnight or continuous copy for analytics</td><td>Reviews are semi-structured. Analytics must never slow down the live app, so the data is copied to an analytics store first.</td></tr>
           </tbody>
         </table></div>
-        <p>Now compare your line with <a href="../modules/07-visualising-data.html#choose">Figure 7.7</a>: it should be the same shape. If it is, smile. You built that.</p>
-      </div></details>
-    </div></div>
-    <div class="ex-step"><span class="n">6</span><div>
-      <h3>If something goes wrong</h3>
-      <ul>
-        <li><strong>Every bar is the same length</strong> (the grand total): the field came from a table with no relationship to <code>orders</code>. Check Model view.</li>
-        <li><strong>The line has only one point</strong>: the X-axis is using the Year level of a hierarchy. Switch it to <strong>Date</strong> as described.</li>
-        <li><strong>The donut shows “Count of channel”</strong>: you dropped <code>channel</code> into Values. Put <code>Total Revenue</code> in Values and <code>channel</code> in Legend.</li>
-      </ul>
-    </div></div>
-  </div>
-</section>
-
-<section class="ex" id="ex-7-6">
-  <div class="ex-head">
-    <span class="ex-num">Exercise 7.6 · Interact</span>
-    <h2>Interact and explain</h2>
-    <p class="muted">Now be Anika for ten minutes: click, compare, and write down what the report is telling you.</p>
-    <div class="hero-meta"><span class="chip">Cross-filtering</span><span class="chip">10 minutes</span><span class="chip">Chapter 07.7, 07.8</span></div>
-  </div>
-  <div class="ex-body">
-    <div class="ex-step"><span class="n">1</span><div>
-      <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 240" role="img" aria-label="Before and after clicking Mumbai: the cards change from all of November (591020 rupees, 3466 orders) to Mumbai only (221240 rupees, 1303 orders), and the category and channel visuals redraw for Mumbai.">
-<defs><marker id="l76a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
-<text x="20" y="22" class="t-mono t-muted" font-size="11">BEFORE · no selection</text>
-<g transform="translate(20,34)"><rect class="b-surface" x="0" y="0" width="140" height="60" rx="6"/><text x="70" y="30" text-anchor="middle" class="t-head" font-size="18">591020</text><text x="70" y="48" text-anchor="middle" class="t-muted" font-size="10">Total Revenue</text>
-<rect class="b-surface" x="150" y="0" width="120" height="60" rx="6"/><text x="210" y="30" text-anchor="middle" class="t-head" font-size="18">3466</text><text x="210" y="48" text-anchor="middle" class="t-muted" font-size="10">Orders</text></g>
-<text x="92" y="124.88" text-anchor="end" font-size="10.5">Snacks</text><rect class="solid-accent" x="100" y="114.32" width="150.0" height="15.4" rx="3"/><text x="256.0" y="124.88" class="t-mono" font-size="9.5">2,08,170</text><text x="92" y="148.88" text-anchor="end" font-size="10.5">Tea</text><rect class="solid-accent" x="100" y="138.32" width="120.8" height="15.4" rx="3"/><text x="226.8" y="148.88" class="t-mono" font-size="9.5">1,67,610</text><text x="92" y="172.88" text-anchor="end" font-size="10.5">Cold drinks</text><rect class="solid-accent" x="100" y="162.32" width="113.4" height="15.4" rx="3"/><text x="219.4" y="172.88" class="t-mono" font-size="9.5">1,57,320</text><text x="92" y="196.88" text-anchor="end" font-size="10.5">Coffee</text><rect class="solid-accent" x="100" y="186.32" width="41.7" height="15.4" rx="3"/><text x="147.7" y="196.88" class="t-mono" font-size="9.5">57,920</text>
-<path class="ln-accent" d="M330 120 H380" marker-end="url(#l76a)"/><text x="355" y="110" text-anchor="middle" font-size="11" font-weight="600">click</text><text x="355" y="142" text-anchor="middle" font-size="11" font-weight="600">Mumbai</text>
-<text x="400" y="22" class="t-mono t-accent" font-size="11">AFTER · Mumbai selected</text>
-<g transform="translate(400,34)"><rect class="b-accent" x="0" y="0" width="140" height="60" rx="6"/><text x="70" y="30" text-anchor="middle" class="t-head" font-size="18">221240</text><text x="70" y="48" text-anchor="middle" class="t-muted" font-size="10">Total Revenue</text>
-<rect class="b-accent" x="150" y="0" width="120" height="60" rx="6"/><text x="210" y="30" text-anchor="middle" class="t-head" font-size="18">1303</text><text x="210" y="48" text-anchor="middle" class="t-muted" font-size="10">Orders</text></g>
-<text x="472" y="124.88" text-anchor="end" font-size="10.5">Snacks</text><rect class="solid-accent" x="480" y="114.32" width="62.3" height="15.4" rx="3"/><text x="548.3" y="124.88" class="t-mono" font-size="9.5">81,040</text><text x="472" y="148.88" text-anchor="end" font-size="10.5">Tea</text><rect class="solid-accent" x="480" y="138.32" width="46.6" height="15.4" rx="3"/><text x="532.6" y="148.88" class="t-mono" font-size="9.5">60,640</text><text x="472" y="172.88" text-anchor="end" font-size="10.5">Cold drinks</text><rect class="solid-accent" x="480" y="162.32" width="46.0" height="15.4" rx="3"/><text x="532.0" y="172.88" class="t-mono" font-size="9.5">59,880</text><text x="472" y="196.88" text-anchor="end" font-size="10.5">Coffee</text><rect class="solid-accent" x="480" y="186.32" width="15.1" height="15.4" rx="3"/><text x="501.1" y="196.88" class="t-mono" font-size="9.5">19,680</text>
-<text x="550" y="222" text-anchor="middle" class="t-muted" font-size="11">same axis scale as before, so the bars visibly shrink</text>
-</svg></div>
-      <p>See <strong>filter context</strong> in action. This is the moment it clicks for most of my students: one click on Mumbai adds a filter, and every measure on the page recalculates for Mumbai only. Then turn what you see into three insight sentences.</p>
-    </div></div>
-    <div class="ex-step"><span class="n">2</span><div>
-      <h3>Files</h3>
-      <p>Your finished report page.</p>
-    </div></div>
-    <div class="ex-step"><span class="n">3</span><div>
-      <h3>Steps</h3>
-      <ol>
-        <li>In visual A, click the <strong>Mumbai</strong> bar. The other visuals and the cards update. (Click it again, or click an empty part of the visual, to clear the selection.)</li>
-        <li>Note the new values on the four cards, the category bars and the donut.</li>
-        <li>Clear the selection, then tick <strong>Mumbai</strong> in the slicer instead. The page should show the same numbers: a slicer adds the same filter, but it stays visible to the reader.</li>
-        <li>Open <strong>Format → Edit interactions</strong> (in newer versions: select visual A, then <strong>Format</strong> ribbon → <strong>Edit interactions</strong>). Small icons appear on the other visuals: <em>filter</em>, <em>highlight</em> or <em>none</em>. Try switching the donut to <em>none</em>, click Mumbai, and see that it no longer changes. Switch it back.</li>
-        <li>Write three insight sentences in your learning log. My rule: each one must contain a number and a “so what”.</li>
-      </ol>
-    </div></div>
-    <div class="ex-step"><span class="n">4</span><div>
-      <h3>Commands</h3>
-      <p>None.</p>
-    </div></div>
-    <div class="ex-step"><span class="n">5</span><div>
-      <h3>Expected result</h3>
-      <details class="reveal expected"><summary>Expected result</summary><div class="rv">
-        <div class="table-wrap"><table>
-          <thead><tr><th>With Mumbai selected</th><th>Value</th></tr></thead>
-          <tbody>
-            <tr><td>Total Revenue</td><td><strong>221240</strong> (37.4% of all revenue)</td></tr>
-            <tr><td>Orders</td><td><strong>1303</strong></td></tr>
-            <tr><td>Avg Order Value</td><td><strong>169.79</strong> (slightly below the 170.52 overall)</td></tr>
-            <tr><td>Weekend Revenue</td><td><strong>73730</strong> (33.3% of Mumbai's revenue)</td></tr>
-            <tr><td>Categories</td><td>Snacks 81040 · Tea 60640 · Cold drinks 59880 · Coffee 19680</td></tr>
-            <tr><td>Channels</td><td>till 139705 (63.1%) · app 59090 (26.7%) · delivery 22445 (10.1%)</td></tr>
-          </tbody>
-        </table></div>
-        <div class="sample"><span class="sample-label">Example insights</span>
-          <ol>
-            <li>Mumbai's four cafés earn ₹2,21,240, 37% of November revenue, so it is the first place to test new menu items.</li>
-            <li>Weekends earn about 27% more per day than weekdays (₹23,118 against ₹18,236), so rotas should add staff on Saturdays and Sundays.</li>
-            <li>Snacks are the largest category everywhere (₹2,08,170 overall) but Coffee is small (₹57,920), so coffee promotions have the most room to grow.</li>
-          </ol>
+        <div class="block tip"><div class="bh">Other good answers</div>
+          <p>Cart in Cosmos DB with a TTL instead of Redis: fine. Menu in Azure SQL with JSON columns: fine for a small chain. Service Bus vs Event Hubs for the kitchen: both work; Service Bus is the classic choice for “each message must be processed once”. Azure Database for PostgreSQL instead of Azure SQL for accounts and orders: absolutely fine. What would <em>not</em> be fine: OTPs in the orders database, photos inside SQL tables, or dashboards querying the live order database at 9 am when everyone is ordering chai.</p>
         </div>
-        <p>Your sentences will be different, and that's good. Just check each one: does it have a number, and does it say what someone should do?</p>
       </div></details>
     </div></div>
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>Clicking Mumbai changes nothing</strong>: interactions for that visual are set to <em>none</em>; reset them in Edit interactions.</li>
-        <li><strong>The cards show the totals for all cities</strong>: you clicked in the donut or the line, not the city bar. Clear selections (<kbd>Esc</kbd> or click empty space) and try again.</li>
+        <li><strong>You left many boxes empty</strong>: great, that means you were honest. Re-read <a href="../modules/07-azure-data-services.html#service-map">the service map</a> and try again tomorrow. The second attempt is always twice as good.</li>
+        <li><strong>Your answer differs from mine</strong>: check your “why” column. If you can defend the choice with requirements, it is a good answer. Architecture has many right answers and a few clearly wrong ones.</li>
       </ul>
     </div></div>
   </div>
 </section>
 
-<section class="ex" id="ex-7-7">
+<!-- ===================== 7.5 ===================== -->
+<section class="ex" id="ex-7a-5">
   <div class="ex-head">
-    <span class="ex-num">Exercise 7.7 · Finish</span>
-    <h2>Save, publish (optional) and make it accessible</h2>
-    <p class="muted">Keep your work, optionally share it, and make sure everyone can read it, not just people like us.</p>
-    <div class="hero-meta"><span class="chip">.pbix</span><span class="chip">Alt text</span><span class="chip">Themes</span><span class="chip">10 minutes</span><span class="chip">Chapter 07.8</span></div>
+    <span class="ex-num">Exercise 7.5 · Activity pack A</span>
+    <h2>Store it right</h2>
+    <p class="muted">Four Kettle &amp; Co. problems, four kinds of data. Which store does each one belong in?</p>
+    <div class="hero-meta"><span class="chip">4 scenarios</span><span class="chip">30 minutes</span><span class="chip">Chapter 07 · Decision guide</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 200" role="img" aria-label="Finishing: File, Save as kettle-sales.pbix; optional Publish button on the Home ribbon; and the Format pane's General section with an Alt text box filled in with a one-sentence message.">
-<rect class="ill-paper" x="10" y="16" width="210" height="150" rx="8"/><rect class="b-soft" x="10" y="16" width="210" height="24" rx="8"/><text x="22" y="32" class="t-mono t-muted" font-size="10">Save As</text><text x="24" y="62" font-size="10.5">Documents › data-decoded</text><rect class="b-soft" x="24" y="76" width="182" height="22" rx="3"/><text x="32" y="91" class="t-mono" font-size="10">kettle-sales.pbix</text><rect class="solid-accent" x="148" y="132" width="58" height="22" rx="3"/><text x="177" y="147" text-anchor="middle" class="t-on" font-size="10">Save</text>
-<rect class="ill-paper" x="240" y="16" width="210" height="150" rx="8"/><rect class="b-soft" x="240" y="16" width="210" height="24" rx="8"/><text x="252" y="32" class="t-mono t-muted" font-size="10">Home ribbon</text><rect class="b-amber" x="380" y="60" width="58" height="50" rx="6"/><text x="409" y="90" text-anchor="middle" font-size="10.5" font-weight="600">Publish</text><text x="254" y="140" class="t-muted" font-size="10">optional · needs an account</text><text x="254" y="154" class="t-muted" font-size="10">and usually a licence</text>
-<rect class="ill-paper" x="470" y="16" width="240" height="150" rx="8"/><rect class="b-soft" x="470" y="16" width="240" height="24" rx="8"/><text x="482" y="32" class="t-mono t-muted" font-size="10">Format visual › General</text><text x="484" y="60" font-size="10.5" font-weight="600">Alt text</text><rect class="b-soft" x="484" y="68" width="212" height="54" rx="3"/><text x="490" y="86" font-size="9.5">Mumbai earns most: ₹2.2 lakh,</text><text x="490" y="100" font-size="9.5">37% of November revenue.</text>
-<text x="712" y="192" text-anchor="end" class="t-muted" font-size="10.5" font-style="italic">drawn mock-up · layout may differ by version</text>
-</svg></div>
-      <p>Walk away with a saved report you could show in an interview tomorrow, with the accessibility habits from Chapter 07.8 applied to every visual.</p>
+      <p>Choose the right storage service for four very different kinds of data, using the decision card, and name two alternatives you rejected.</p>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Your <code>kettle-sales.pbix</code>.</p>
+      <p>Four blank decision cards (copy <code>decision-card.txt</code> from <a href="#part-b">Part B</a>).</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Steps</h3>
-      <ol>
-        <li><strong>Save</strong>: <kbd>Ctrl</kbd> + <kbd>S</kbd>. The <code>.pbix</code> file holds the data, model, measures and report together.</li>
-        <li><strong>Alt text</strong>: select each visual → <strong>Format visual → General → Alt text</strong>, and type one sentence with its message, for example “Mumbai earns most: ₹2.2 lakh, 37% of November revenue.”</li>
-        <li><strong>Colour and labels</strong>: for visuals A and C turn on <strong>Data labels</strong> in the Format pane, so no one needs colour or gridlines to read a value. On <strong>View → Themes</strong>, look for one of the accessible themes and compare.</li>
-        <li><strong>Reading order</strong>: on the <strong>View</strong> ribbon open <strong>Selection</strong> and use the <strong>Tab order</strong> list to put the cards first, then A, B, C, D. Keyboard and screen-reader users move through visuals in this order.</li>
-        <li><strong>Optional · Publish</strong>: <strong>Home → Publish</strong>, sign in, choose <em>My workspace</em>. Publishing to your own workspace may work with a free account; sharing with other people usually needs a Power BI Pro or Premium Per User licence, or a workspace on Fabric capacity. Check your organisation's setup and the <a href="https://learn.microsoft.com/power-bi/fundamentals/service-features-license-type" rel="noopener">licensing page</a> first. Never publish real company data to a personal account.</li>
-      </ol>
+      <h3>Steps: the scenarios</h3>
+      <div class="card t-accent"><h4>A1 · The loyalty points ledger</h4>
+        <p><em>Memo from Lin (finance):</em> “Customers earn points on every order and burn them on free chai. Every earn and burn must be exact and traceable. I reconcile points against orders every month, and auditors will ask why a customer has 340 points.”</p>
+        <p><strong>Answer:</strong> which service? What tables would you create? What happens if two orders try to update the same customer's points at the same second?</p>
+      </div>
+      <div class="card t-teal"><h4>A2 · Menu photos and promo videos</h4>
+        <p><em>Memo from Anika (operations):</em> “Marketing has 5,000 menu photos and 200 short videos. The app and website show them all day, in every city. A designer suggested storing them inside the database next to each menu item, ‘so everything is in one place’.”</p>
+        <p><strong>Answer:</strong> where should the files live, and where does the information <em>about</em> each file (which item, alt text) live? What do you tell the designer?</p>
+      </div>
+      <div class="card t-blue"><h4>A3 · A menu that is different in every café</h4>
+        <p><em>Memo from Dev (data engineer):</em> “Each café has its own menu. Chai has milk type and sugar level, combos contain other items, the Hyderabad cafés have Irani chai with extra fields, and seasonal items come and go. The app reads menus millions of times a day, and we may open in another country next year.”</p>
+        <p><strong>Answer:</strong> which service and why? If it is Cosmos DB, what would you choose as the partition key?</p>
+      </div>
+      <div class="card t-violet"><h4>A4 · OTP codes and login sessions</h4>
+        <p><em>Memo from Tomás (DBA):</em> “The developers want to store OTP codes and sessions in my orders database. Each OTP lives five minutes, is read within a second, and there are a lot of them at lunchtime. I'm not happy.”</p>
+        <p><strong>Answer:</strong> is Tomás right to be unhappy? Where should this data live, and what feature makes the clean-up automatic?</p>
+      </div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None. Pencils only.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result: model answers</h3>
+      <details class="reveal expected"><summary>A1 · Loyalty points ledger</summary><div class="rv">
+        <div class="table-wrap"><table><tbody>
+          <tr><th>Requirements</th><td>Exact, auditable, consistent with orders; monthly reconciliation.</td></tr>
+          <tr><th>Data shape</th><td>Tables with relationships: <code>customers</code>, <code>orders</code>, <code>points_transactions</code> (one row per earn or burn).</td></tr>
+          <tr><th>Speed</th><td>Normal app speed; correctness matters more than milliseconds.</td></tr>
+          <tr><th>Scale</th><td>Tens of thousands of customers, a few rows per order: small for a relational database.</td></tr>
+          <tr><th>Service</th><td><strong>Azure SQL Database</strong> (or Azure Database for PostgreSQL).</td></tr>
+          <tr><th>Why not</th><td>Cosmos DB: possible, but cross-customer reports and joins to orders are harder, and auditors love SQL. Blob files: no transactions, no constraints.</td></tr>
+        </tbody></table></div>
+        <p><strong>My reasoning:</strong> the magic word in Lin's memo is <em>exact</em>. Never store a balance alone: store every movement as a row, and the balance is a <code>SUM</code>. Two orders at the same second? A transaction with the right isolation makes them queue politely instead of losing points. This is what relational databases were born for.</p>
+        <p><strong>Other good answers:</strong> SQL Managed Instance if Kettle already runs SQL Server features the app needs; a ledger table feature for tamper-evidence is a nice stretch idea.</p>
+      </div></details>
+      <details class="reveal expected"><summary>A2 · Menu photos and promo videos</summary><div class="rv">
+        <div class="table-wrap"><table><tbody>
+          <tr><th>Requirements</th><td>Serve files fast in every city; cheap to keep; easy to replace a photo.</td></tr>
+          <tr><th>Data shape</th><td>Files (unstructured) + a little metadata per file.</td></tr>
+          <tr><th>Speed</th><td>Fast to download, all day.</td></tr>
+          <tr><th>Scale</th><td>Thousands of files, gigabytes, growing with every campaign.</td></tr>
+          <tr><th>Service</th><td><strong>Azure Blob Storage</strong> (hot tier) behind a CDN / <strong>Azure Front Door</strong>. Metadata (item id, alt text, blob URL) in the menu store (Cosmos DB or SQL).</td></tr>
+          <tr><th>Why not</th><td>Inside the database: makes it huge, slow to back up and expensive, and databases are bad file servers. Azure Files: built for shared drives that programs mount, not for serving images to millions of phones.</td></tr>
+        </tbody></table></div>
+        <p><strong>My reasoning:</strong> tell the designer, kindly, “one place” should mean one <em>catalogue</em>, not one <em>box</em>. The database keeps the address of the photo; Blob Storage keeps the photo. Same as a library catalogue card and the book on the shelf.</p>
+        <p><strong>Other good answers:</strong> old campaign videos can move to the cool or cold tier with a lifecycle rule (that's Pack C, scenario C3).</p>
+      </div></details>
+      <details class="reveal expected"><summary>A3 · A different menu in every café</summary><div class="rv">
+        <div class="table-wrap"><table><tbody>
+          <tr><th>Requirements</th><td>Flexible attributes per item; very many reads; future multi-region.</td></tr>
+          <tr><th>Data shape</th><td>Documents (JSON): a menu with nested items and options.</td></tr>
+          <tr><th>Speed</th><td>Single-digit milliseconds for reads.</td></tr>
+          <tr><th>Scale</th><td>Millions of reads a day; possibly global.</td></tr>
+          <tr><th>Service</th><td><strong>Azure Cosmos DB for NoSQL</strong>, partition key <code>/storeId</code>, with a cache in front for the hottest menus.</td></tr>
+          <tr><th>Why not</th><td>Azure SQL: works, but every new attribute means a schema change or a JSON column, and global distribution is not its natural strength. Table storage: key-value only, no rich queries on nested items.</td></tr>
+        </tbody></table></div>
+        <p><strong>My reasoning:</strong> “different fields for different items” is the classic sign of semi-structured data, and “millions of reads, maybe another country” is the classic sign of Cosmos DB. Why <code>/storeId</code>? Because the app almost always asks “give me <em>this café's</em> menu”, so every read hits one partition. A good partition key matches your most common question.</p>
+        <p><strong>Other good answers:</strong> for a 15-café chain that will stay in India, Azure SQL with a JSON column is a perfectly sensible, cheaper start. Say so in an interview: it shows judgement, not just product knowledge.</p>
+      </div></details>
+      <details class="reveal expected"><summary>A4 · OTP codes and login sessions</summary><div class="rv">
+        <div class="table-wrap"><table><tbody>
+          <tr><th>Requirements</th><td>Very fast; temporary; auto-deleted; losing it is harmless.</td></tr>
+          <tr><th>Data shape</th><td>Key–value: <code>otp:+91…</code> → code; <code>session:abc</code> → customer id.</td></tr>
+          <tr><th>Speed</th><td>Sub-millisecond reads; heavy bursts at lunchtime.</td></tr>
+          <tr><th>Scale</th><td>Many small items, each living minutes.</td></tr>
+          <tr><th>Service</th><td>A <strong>Redis cache</strong> (Azure Managed Redis; Azure Cache for Redis in older set-ups) with a <strong>TTL</strong> on every key.</td></tr>
+          <tr><th>Why not</th><td>Orders database: millions of rows written only to be deleted, slowing down the tables that matter. Blob Storage: far too slow and clumsy for tiny, short-lived values.</td></tr>
+        </tbody></table></div>
+        <p><strong>My reasoning:</strong> yes, Tomás is right, and I would buy him a chai for saying it. A cache is a whiteboard; a database is a register. You don't write today's specials board in the account book. The TTL (time to live) is the eraser that wipes the whiteboard for you.</p>
+        <p><strong>Other good answers:</strong> Cosmos DB also supports TTL per item, so it can hold sessions if you already use it and don't want another service.</p>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>You picked the same service for everything</strong>: very common! Go back to the “data shape” line of each card. Four different shapes usually mean more than one service.</li>
+        <li><strong>You could not fill “why not”</strong>: open <a href="../modules/07-azure-data-services.html#confusing-pairs">the confusing pairs</a> and compare your choice with its nearest neighbour.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 7.6 ===================== -->
+<section class="ex" id="ex-7a-6">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 7.6 · Activity pack B</span>
+    <h2>Move it right</h2>
+    <p class="muted">Storing data is half the story. Getting it to the right place, at the right speed, is the other half. These are the services students mix up most.</p>
+    <div class="hero-meta"><span class="chip">4 scenarios</span><span class="chip">30 minutes</span><span class="chip">Chapter 07 · Confusing pairs</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-illus"><svg viewBox="0 0 720 160" role="img" aria-label="Ways to move data: a scheduled pipeline moves batches on a timetable; mirroring or a link keeps a near-real-time analytical copy of an operational database without code; an event stream carries continuous small events that a stream processor handles as they arrive">
+      <defs><marker id="l76a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="11.5">
+        <rect class="b-amber" x="8" y="10" width="226" height="140" rx="12"/>
+        <text x="22" y="34" class="t-mono t-amber" font-size="11">BATCH PIPELINE</text>
+        <text x="22" y="58">“every night at 1 am,</text><text x="22" y="76">copy and transform”</text>
+        <rect class="b-surface" x="22" y="92" width="40" height="28" rx="4"/><rect class="b-surface" x="70" y="92" width="40" height="28" rx="4"/><rect class="b-surface" x="118" y="92" width="40" height="28" rx="4"/>
+        <text x="22" y="140" class="t-muted" font-size="10.5">Data Factory / Fabric pipelines</text>
+        <rect class="b-teal" x="246" y="10" width="226" height="140" rx="12"/>
+        <text x="260" y="34" class="t-mono t-teal" font-size="11">MIRROR / LINK</text>
+        <text x="260" y="58">“keep an analytics copy</text><text x="260" y="76">of my database, always”</text>
+        <rect class="b-surface" x="260" y="92" width="70" height="28" rx="4"/><path class="ln-accent" d="M334 106 H384" marker-end="url(#l76a)"/><rect class="b-surface" x="388" y="92" width="70" height="28" rx="4"/>
+        <text x="260" y="140" class="t-muted" font-size="10.5">Fabric mirroring · Synapse Link</text>
+        <rect class="b-rose" x="484" y="10" width="228" height="140" rx="12"/>
+        <text x="498" y="34" class="t-mono t-rose" font-size="11">STREAM</text>
+        <text x="498" y="58">“never stops; react</text><text x="498" y="76">within seconds”</text>
+        <circle class="solid-accent" cx="510" cy="106" r="5"/><circle class="solid-accent" cx="530" cy="106" r="5"/><circle class="solid-accent" cx="550" cy="106" r="5"/><circle class="solid-accent" cx="570" cy="106" r="5"/><circle class="solid-accent" cx="590" cy="106" r="5"/><path class="ln-accent" d="M600 106 H650" marker-end="url(#l76a)"/>
+        <text x="498" y="140" class="t-muted" font-size="10.5">Event Hubs / IoT Hub → Stream Analytics</text>
+      </g>
+    </svg></div>
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <p>For each scenario, decide <strong>batch, mirror or stream</strong>, then name the services. The trick is in the clock: “by 8 am” and “within two minutes” are very different promises.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>Four blank decision cards.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps: the scenarios</h3>
+      <div class="card t-amber"><h4>B1 · Yesterday's sales by 8 am</h4>
+        <p><em>Memo from Lin:</em> “Every morning by 8 am I need yesterday's sales by café, channel and category in Power BI. The tills and the app write orders into our Azure SQL database. Last month Meera ran a heavy report on that database at 1 pm and the app slowed down for everyone.”</p>
+        <p><strong>Answer:</strong> how does the data get from Azure SQL to the report? Give two options and say which you prefer.</p>
+      </div>
+      <div class="card t-rose"><h4>B2 · The warm fridge</h4>
+        <p><em>Memo from Sam (store manager):</em> “Each café has two fridges with sensors sending a temperature every minute. If a fridge stays above 5 °C for more than two minutes, my phone must buzz. Last summer we threw away a whole day's milk.”</p>
+        <p><strong>Answer:</strong> which services take the readings in, check the rule, and send the alert? Where do readings go for later analysis?</p>
+      </div>
+      <div class="card t-teal"><h4>B3 · Heavy questions on live app data</h4>
+        <p><em>Memo from Meera (analyst):</em> “The app events and reviews live in Cosmos DB. I want to run big aggregations across months of data. Dev says my queries would eat the app's throughput (and our money).”</p>
+        <p><strong>Answer:</strong> how can Meera analyse Cosmos DB data without touching the app's throughput? Name the feature, and say what Microsoft recommends for new projects today.</p>
+      </div>
+      <div class="card t-blue"><h4>B4 · The Monday supplier file</h4>
+        <p><em>Memo from Dev:</em> “Every Monday our dairy supplier drops a CSV price list on an SFTP server. It must land in the lake untouched, then be cleaned into silver. A colleague suggested Stream Analytics because ‘it handles data automatically’.”</p>
+        <p><strong>Answer:</strong> is Stream Analytics right? What would you use, and how is it triggered?</p>
+      </div>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
       <p>None.</p>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
-      <h3>Expected result</h3>
-      <details class="reveal expected"><summary>Expected result</summary><div class="rv">
-        <ul>
-          <li>A <code>kettle-sales.pbix</code> file in your <code>data-decoded</code> folder (a few hundred kilobytes: the data is compressed inside it).</li>
-          <li>Every visual has a message title and alt text, A and C show their values, and the tab order runs cards → A → B → C → D.</li>
-          <li>If you published: the report opens in the browser at <code>app.powerbi.com</code> under <em>My workspace</em>, together with a semantic model of the same name.</li>
-        </ul>
+      <h3>Expected result: model answers</h3>
+      <details class="reveal expected"><summary>B1 · Yesterday's sales by 8 am</summary><div class="rv">
+        <p><strong>Pattern:</strong> batch (or mirror). <strong>Option 1:</strong> a nightly <strong>Data Factory</strong> (or Fabric Data Factory) pipeline copies yesterday's orders into the lakehouse at 1 am, transforms them into gold, and refreshes the Power BI semantic model before 8 am. <strong>Option 2:</strong> <strong>Fabric mirroring</strong> of the Azure SQL database keeps a near-real-time copy in OneLake with no pipeline code; reports read the copy, never the live database.</p>
+        <p><strong>My reasoning:</strong> the real problem in Lin's memo is not the 8 am deadline, it is the 1 pm slowdown. The cure for both is the same: <strong>analytics reads a copy, never the live operational database</strong>. I'd start with mirroring if Kettle uses Fabric (less to build), and a pipeline when the transformations are heavy or the source isn't supported. Check current mirroring support for your source in the docs, as it keeps growing.</p>
+        <p><strong>Why not:</strong> Stream Analytics (nobody needs sales every second); querying Azure SQL directly from Power BI at 8 am (the 1 pm problem all over again).</p>
+      </div></details>
+      <details class="reveal expected"><summary>B2 · The warm fridge</summary><div class="rv">
+        <p><strong>Pattern:</strong> stream. <strong>Ingest:</strong> <strong>IoT Hub</strong> (it knows each device, can send commands back, and handles device security) or <strong>Event Hubs</strong> for a simple event stream. <strong>Process:</strong> <strong>Stream Analytics</strong> with a two-minute window: “average temperature per fridge over 2 minutes &gt; 5”. <strong>Alert:</strong> output to an Azure Function or Logic App that sends the push notification or SMS. <strong>Keep for later:</strong> a second output writes all readings to the lake (ADLS Gen2 / OneLake) for monthly analysis.</p>
+        <p><strong>My reasoning:</strong> “within two minutes” rules out any nightly batch. The habit I want: <em>one stream, two outputs</em>. A fast path for the alert, a slow path for history. In Fabric, the same idea is an <strong>eventstream</strong> feeding an eventhouse, with an alert rule (Activator) on top.</p>
+        <p><strong>Why not:</strong> writing every reading into Azure SQL and polling it every minute (works for 2 fridges, painful for 30 cafés × 2 fridges × 1,440 readings a day); Data Factory (built for scheduled batches, not seconds).</p>
+      </div></details>
+      <details class="reveal expected"><summary>B3 · Heavy questions on live app data</summary><div class="rv">
+        <p><strong>Pattern:</strong> mirror / link. <strong>Azure Synapse Link for Azure Cosmos DB</strong> keeps an <em>analytical store</em> (a column-oriented copy) that analytics engines query without using the app's throughput. For <strong>new projects</strong>, Microsoft now points people to <strong>mirroring Azure Cosmos DB into Microsoft Fabric</strong>, which lands the copy in OneLake; check the current guidance in the docs before you choose.</p>
+        <p><strong>My reasoning:</strong> Dev is right: in Cosmos DB, every query spends request units, and a big scan on the live container can starve the app. Both features solve it the same way: a separate copy, shaped for analytics, kept in sync automatically. Same lesson as B1, different source.</p>
+        <p><strong>Why not:</strong> a nightly export script (more code, stale data); raising throughput so Meera can query live (expensive and still risky for the app).</p>
+      </div></details>
+      <details class="reveal expected"><summary>B4 · The Monday supplier file</summary><div class="rv">
+        <p><strong>Pattern:</strong> batch. A <strong>Data Factory</strong> (or Fabric) pipeline with a <strong>schedule trigger</strong> on Monday mornings (or an event trigger when the file arrives): a copy activity lands the CSV untouched in <strong>bronze</strong> in ADLS Gen2 / OneLake, then a transformation step (data flow, notebook or SQL) writes cleaned rows to <strong>silver</strong>.</p>
+        <p><strong>My reasoning:</strong> no, Stream Analytics is wrong here. It processes <em>continuous streams of events</em>; this is one file a week. Ask “how often does new data arrive?”. Once a week means batch, every time. And “untouched in bronze” is our medallion habit from Chapter 06.</p>
+        <p><strong>Why not:</strong> Stream Analytics (not a stream); Synapse Link or mirroring (they replicate supported databases, not files on an SFTP server).</p>
       </div></details>
     </div></div>
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>Publish asks for a licence or fails</strong>: skip it, no stress. Everything this lab teaches is in the saved file.</li>
-        <li><strong>No Alt text box</strong>: select the visual first; the Format pane only shows options for the selected visual.</li>
+        <li><strong>You mixed up Event Hubs and Stream Analytics</strong>: everyone does. Event Hubs is the <em>pipe</em> (it receives and holds events); Stream Analytics is the <em>chef</em> standing at the pipe, doing something with each event. One carries, the other cooks.</li>
+        <li><strong>Mirroring vs Synapse Link vs pipeline still blurry?</strong> Re-read <a href="../modules/07-azure-data-services.html#confusing-pairs">the confusing pairs</a>, then redo B1 and B3 side by side.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 7.7 ===================== -->
+<section class="ex" id="ex-7a-7">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 7.7 · Activity pack C</span>
+    <h2>Secure it and pay for it right</h2>
+    <p class="muted">The architecture works. Now the two questions every manager asks next: “is it safe?” and “how much will it cost?”.</p>
+    <div class="hero-meta"><span class="chip">4 scenarios</span><span class="chip">30 minutes</span><span class="chip">Chapter 07 · How they talk</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <p>Fix two security problems and two cost problems using identity, Key Vault, roles, storage tiers, tags and budgets. Notice how often the answer is “use what Azure already gives you” rather than “write more code”.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>Four blank decision cards. For these, the “data shape” line can become “what is at risk?”.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps: the scenarios</h3>
+      <div class="card t-rose"><h4>C1 · The password in GitHub</h4>
+        <p><em>Memo from Tomás:</em> “I found our Azure SQL connection string, with the password, in a settings file in our GitHub repository. The web app on App Service uses it to reach the database. It has been there for three months.”</p>
+        <p><strong>Answer:</strong> what do you do today, and how do you design it so there is no password to leak next time?</p>
+      </div>
+      <div class="card t-violet"><h4>C2 · Interns and phone numbers</h4>
+        <p><em>Memo from Anika:</em> “Two interns join Meera's team. They need to analyse sales. They must not see customers' phone numbers. Store managers should only see their own café's numbers.”</p>
+        <p><strong>Answer:</strong> how do you grant access? Which features hide the phone numbers, and which limit store managers to their own café?</p>
+      </div>
+      <div class="card t-amber"><h4>C3 · The storage bill keeps growing</h4>
+        <p><em>Memo from Lin:</em> “Our storage bill grows every month. We keep three years of receipt PDFs, old campaign videos and raw app logs. Almost nobody opens anything older than 60 days, but we must keep receipts for years for tax.”</p>
+        <p><strong>Answer:</strong> what can you change without deleting what must be kept? Which feature does it automatically?</p>
+      </div>
+      <div class="card t-teal"><h4>C4 · A test copy for one week</h4>
+        <p><em>Memo from Dev:</em> “I need a test environment like production for one week to try a new menu feature. Last time a test database ran for two months after the test ended because nobody remembered it.”</p>
+        <p><strong>Answer:</strong> how do you organise it, keep costs visible, and make sure it disappears?</p>
+      </div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None needed. If you want a taste, the tags you created in Exercise 7.1 are exactly the tool for C4.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result: model answers</h3>
+      <details class="reveal expected"><summary>C1 · The password in GitHub</summary><div class="rv">
+        <p><strong>Today:</strong> treat the password as stolen. <strong>Rotate it</strong> (change it) immediately, check the database's audit logs for strange sign-ins, and remove the file from the repository, remembering that Git history still holds the old value. Turn on secret scanning in the repository.</p>
+        <p><strong>Next time:</strong> give the web app a <strong>managed identity</strong> and let it sign in to Azure SQL with <strong>Microsoft Entra authentication</strong>. No password exists, so none can leak. For secrets that truly must exist (say, a payment provider's API key), store them in <strong>Azure Key Vault</strong> and let App Service read them through a Key Vault reference, again using the managed identity.</p>
+        <p><strong>My reasoning:</strong> the best password is the one that doesn't exist. A managed identity is like a staff ID badge the building recognises: nobody has to write the door code on a sticky note.</p>
+      </div></details>
+      <details class="reveal expected"><summary>C2 · Interns and phone numbers</summary><div class="rv">
+        <p><strong>Access:</strong> create a Microsoft Entra <strong>group</strong> (for example <code>grp-analytics-readers</code>), add the interns, and grant the group read access to the <em>analytics</em> data (gold tables or the semantic model), never to the live operational database. Groups, not individuals: when an intern leaves, remove them from one group.</p>
+        <p><strong>Phone numbers:</strong> best of all, don't copy them into analytics at all (replace them with a hashed customer key). Where the column must exist, use <strong>column-level permissions</strong> or <strong>dynamic data masking</strong> so readers see <code>XXXX-XXX-123</code>. <strong>Own café only:</strong> <strong>row-level security</strong>, in the database or in the Power BI semantic model.</p>
+        <p><strong>My reasoning:</strong> least privilege, always. The safest data is the data you never handed over. Masking is a curtain; not copying is a wall.</p>
+      </div></details>
+      <details class="reveal expected"><summary>C3 · The storage bill keeps growing</summary><div class="rv">
+        <p><strong>Use access tiers:</strong> Blob Storage has <strong>hot</strong>, <strong>cool</strong>, <strong>cold</strong> and <strong>archive</strong> tiers. Each is cheaper to store and more expensive (or slower) to read than the one before. A <strong>lifecycle management policy</strong> moves blobs automatically, for example: receipts to cool after 60 days, to archive after a year, deleted after the legal retention period; raw logs deleted after 90 days once they are in the lakehouse.</p>
+        <p><strong>Also check:</strong> redundancy (do practice and log data need geo-redundant copies?), and whether old campaign videos are needed at all. Prices and tier rules change, so check the pricing page and minimum storage durations before setting the policy.</p>
+        <p><strong>My reasoning:</strong> it's like a café storeroom. Today's milk in the fridge by the counter, flour in the back room, old account books in a cheap storage unit across town. Everything kept, nothing in the expensive spot for no reason.</p>
+      </div></details>
+      <details class="reveal expected"><summary>C4 · A test copy for one week</summary><div class="rv">
+        <p><strong>Organise:</strong> one <strong>resource group</strong> for the test (for example <code>rg-kettle-test-menu</code>), or a separate test subscription if the company has one. <strong>Tag</strong> everything: <code>env=test</code>, <code>owner=dev</code>, <code>expires=2027-01-15</code>.</p>
+        <p><strong>Keep costs visible:</strong> a <strong>budget</strong> on that resource group with an alert to Dev and Lin; use the smallest tiers (serverless or free offers where possible, a small App Service plan). <strong>Make it disappear:</strong> a calendar reminder at minimum; better, an automation that deletes resource groups past their <code>expires</code> tag; <strong>Azure Policy</strong> can require the tags in the first place.</p>
+        <p><strong>My reasoning:</strong> you did this in Exercise 7.3! One group means one delete. Tags mean anyone can see what something is and whose it is. Forgotten resources are the number one cause of surprise bills in every company I have worked with.</p>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>You answered “just be careful”</strong>: careful is not a design! Name a feature that makes the mistake impossible or automatic.</li>
+        <li><strong>Unsure about managed identity vs Key Vault</strong>: identity answers “who is this app?”; Key Vault answers “where are the secrets kept?”. Best designs use identity to <em>open</em> Key Vault.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section id="part-c">
+  <h2>Part C · Your own design</h2>
+  <p>You have built a hierarchy, traced an order and argued through twelve scenarios. Now the real test: a blank page and an app of <em>your</em> choice. Why should you care? Because this one page, plus three short decision records, is exactly what you can show in an interview when someone says “tell me about a system you designed”.</p>
+</section>
+
+<!-- ===================== 7.8 ===================== -->
+<section class="ex" id="ex-7a-8">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 7.8 · Design</span>
+    <h2>Draw your own app, and write three decision records</h2>
+    <p class="muted">Pick an app you understand as a user. Draw where its data lives and how it moves. Then explain your three biggest choices, in writing, like a professional.</p>
+    <div class="hero-meta"><span class="chip">diagrams.net or paper</span><span class="chip">60–90 minutes</span><span class="chip">Chapter 07 · Decision guide</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-illus"><svg viewBox="0 0 720 300" role="img" aria-label="Example one-page architecture for a fictional campus canteen pre-order app: students and canteen staff use a mobile app and a web dashboard on App Service; account and orders in Azure SQL Database, menu in Cosmos DB, photos in Blob Storage, OTP and carts in Redis; order events through Service Bus to the kitchen screen; a nightly pipeline copies data into a lakehouse for a Power BI dashboard; Entra ID, managed identity, Key Vault and a budget cover the whole design">
+      <defs><marker id="l78a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="11">
+        <text x="12" y="20" class="t-mono t-muted" font-size="10.5">EXAMPLE · CAMPUS CANTEEN PRE-ORDER APP (fictional) · rg-canteen-prod</text>
+        <rect class="b-surface" x="10" y="32" width="120" height="196" rx="10"/>
+        <text x="70" y="52" text-anchor="middle" class="t-mono t-muted" font-size="10">PEOPLE</text>
+        <rect class="b-soft" x="22" y="62" width="96" height="40" rx="8"/><text x="70" y="86" text-anchor="middle">students</text>
+        <rect class="b-soft" x="22" y="112" width="96" height="40" rx="8"/><text x="70" y="136" text-anchor="middle">canteen staff</text>
+        <rect class="b-soft" x="22" y="162" width="96" height="40" rx="8"/><text x="70" y="186" text-anchor="middle">manager</text>
+        <rect class="b-blue" x="152" y="32" width="140" height="196" rx="10"/>
+        <text x="222" y="52" text-anchor="middle" class="t-mono" font-size="10">APPS</text>
+        <rect class="b-surface" x="164" y="62" width="116" height="40" rx="8"/><text x="222" y="86" text-anchor="middle">mobile app</text>
+        <rect class="b-surface" x="164" y="112" width="116" height="60" rx="8"/><text x="222" y="134" text-anchor="middle">API on</text><text x="222" y="152" text-anchor="middle">App Service</text>
+        <rect class="b-surface" x="164" y="182" width="116" height="36" rx="8"/><text x="222" y="204" text-anchor="middle">kitchen screen</text>
+        <rect class="b-teal" x="314" y="32" width="190" height="196" rx="10"/>
+        <text x="409" y="52" text-anchor="middle" class="t-mono" font-size="10">DATA STORES</text>
+        <text x="326" y="76">Azure SQL · accounts, orders</text>
+        <text x="326" y="100">Cosmos DB · menu</text>
+        <text x="326" y="124">Blob Storage · dish photos</text>
+        <text x="326" y="148">Redis · OTPs, carts</text>
+        <text x="326" y="180">Service Bus · order events</text>
+        <text x="326" y="204" class="t-muted" font-size="10">(a messaging service)</text>
+        <rect class="b-amber" x="526" y="32" width="184" height="196" rx="10"/>
+        <text x="618" y="52" text-anchor="middle" class="t-mono" font-size="10">ANALYTICS</text>
+        <text x="538" y="80">nightly pipeline</text>
+        <text x="538" y="104">lakehouse (bronze →</text><text x="538" y="120">silver → gold)</text>
+        <text x="538" y="148">Power BI: busiest hour,</text><text x="538" y="164">waste, top dishes</text>
+        <path class="ln-accent" d="M118 82 H160" marker-end="url(#l78a)"/>
+        <path class="ln-accent" d="M280 142 H322" marker-end="url(#l78a)"/>
+        <path class="ln-accent" d="M504 120 H532" marker-end="url(#l78a)"/>
+        <rect class="b-green" x="10" y="244" width="700" height="46" rx="10"/>
+        <text x="24" y="264" class="t-mono t-green" font-size="10">ACROSS EVERYTHING</text>
+        <text x="24" y="282">Entra ID sign-in · managed identity (no passwords) · Key Vault · tags + budget alert · backups · least privilege</text>
+      </g>
+    </svg></div>
+
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <p>Produce two things: <strong>one page</strong> showing your app's people, apps, data stores, data movement, analytics and the security layer; and <strong>three Architecture Decision Records</strong> (ADRs) explaining your biggest choices. The picture above is my example for a campus canteen. Yours should be for a different app.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>Nothing to download. Ideas if you are stuck: a campus canteen pre-order app, a clinic appointment booking app, a bus ticket app for your city, a cricket academy fee and attendance app, a gym membership app, a library book reservation app. Pick something you have used and been annoyed by: you already know its requirements!</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li><strong>Write ten requirements</strong> in plain words: what users do (“a student pre-orders lunch before 11 am”) and how well it must work (“the menu loads in under a second”, “payments are never lost”).</li>
+        <li><strong>List the data</strong>: for each kind of data, write its shape (rows, documents, files, key–value, events) and how long it lives.</li>
+        <li><strong>Fill a decision card</strong> for each kind of data. Yes, the same card. It is boring and it works.</li>
+        <li><strong>Draw the page.</strong> Use the six columns from my example: people · apps · data stores · movement · analytics · across everything. In <a href="https://app.diagrams.net/" rel="noopener">diagrams.net</a>, choose <strong>Device</strong> (or your own storage) when it asks where to save, start a blank diagram, and use <strong>+ More Shapes</strong> to switch on the Azure icon library if you like icons (at the time of writing it is listed under Networking). Boxes with clear words beat pretty icons.</li>
+        <li><strong>Check it</strong> against the checklist below, and fix anything that fails.</li>
+        <li><strong>Write three ADRs</strong> using the template: ADR-001 your main transactional database; ADR-002 where files and images live; ADR-003 how data reaches analytics. One page each, maximum.</li>
+        <li><strong>Explain it out loud</strong> to a friend in two minutes. If they get lost, your picture has too much on it.</li>
+      </ol>
+      <h4>The one-page checklist</h4>
+      <ul class="checklist">
+        <li><label><input type="checkbox"><span>Every kind of data has exactly one “home” store, and I can say why.</span></label></li>
+        <li><label><input type="checkbox"><span>Temporary data (OTPs, sessions, carts) is not in my main database.</span></label></li>
+        <li><label><input type="checkbox"><span>Files live in object storage; the database only keeps their address.</span></label></li>
+        <li><label><input type="checkbox"><span>Analytics reads a copy, never the live operational database.</span></label></li>
+        <li><label><input type="checkbox"><span>I can say which movement is batch, which is mirrored and which is streaming.</span></label></li>
+        <li><label><input type="checkbox"><span>No passwords in code: managed identity or Key Vault for every connection.</span></label></li>
+        <li><label><input type="checkbox"><span>Personal data (phones, emails) is identified, and I know who can see it.</span></label></li>
+        <li><label><input type="checkbox"><span>Everything sits in named, tagged resource groups with a budget alert.</span></label></li>
+        <li><label><input type="checkbox"><span>I wrote one sentence on what happens if a region or service goes down.</span></label></li>
+        <li><label><input type="checkbox"><span>A friend understood it in two minutes.</span></label></li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>No terminal commands, but here is the ADR template to copy. Save each record as its own Markdown file: <code>adr-001-transactional-database.md</code> and so on.</p>
+      <div class="prompt"><div class="prompt-bar"><span>ADR template · Markdown</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre># ADR-001: [Short title, e.g. "Store accounts and orders in Azure SQL Database"]
+
+Date: [YYYY-MM-DD]
+Status: [Proposed | Accepted | Replaced by ADR-00X]
+
+## Context
+[What problem are we solving? Which requirements (numbered) does this
+decision serve? What constraints do we have: budget, skills, deadline?]
+
+## Options considered
+1. [Option A] - [one line: what it is]
+2. [Option B] - [one line]
+3. [Option C] - [one line]
+
+## Decision
+We will use [option], because [the two or three reasons that matter most,
+linked to the requirements above].
+
+## Consequences
+- Good: [what gets easier]
+- Bad: [what gets harder or costs more; be honest]
+- Follow-up: [what we must do next, e.g. "set up geo-replication before launch"]
+
+## How we will know it was right
+[A measurable check, e.g. "menu loads in under 1 s at lunchtime peak"]</pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>What “good” looks like, with a short example ADR</summary><div class="rv">
+        <p>A good page fits on one screen, uses words a non-technical manager understands, and passes the checklist. A good ADR is short, names real alternatives and admits the downsides. Here is mine for the canteen example:</p>
+        <div class="output"><div class="out-bar">adr-002-dish-photos.md (example)</div>
+<pre># ADR-002: Keep dish photos in Azure Blob Storage
+
+Status: Accepted
+
+## Context
+R4: the menu with photos must load in under 1 s on campus Wi-Fi.
+R9: canteen staff replace photos weekly. Budget is a student-project budget.
+
+## Options considered
+1. Photos inside Azure SQL (VARBINARY column)
+2. Azure Blob Storage, URL stored with each menu item
+3. Azure Files share
+
+## Decision
+Blob Storage (hot tier), private container, app reads with its managed
+identity and hands phones short-lived SAS links. Cheapest per GB, a URL
+per photo, and it keeps the database small and fast to back up.
+
+## Consequences
+- Good: database stays small; photos can get a CDN later.
+- Bad: two places to update when a dish is deleted (row + blob).
+- Follow-up: a nightly job removes photos no menu item points to.
+
+## How we will know it was right
+Menu screen loads in under 1 s at 12:30 on a weekday.</pre></div>
+        <p>Notice what makes it strong: it points back to numbered requirements, it compares three real options, and it admits a downside. Interviewers notice that honesty more than any service name.</p>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Your page has 40 boxes</strong>: you drew the implementation, not the architecture. Group things. Ten to fifteen boxes is plenty for one page.</li>
+        <li><strong>Every ADR says “because it's popular”</strong>: go back to your requirements. A reason must point to a need (speed, cost, shape, safety), not to fame.</li>
+        <li><strong>Stuck on which app to pick</strong>: do the campus canteen, but change three requirements (say, it must work offline, serve five colleges, and accept cash). Different requirements, different design.</li>
       </ul>
     </div></div>
   </div>
@@ -590,73 +993,86 @@ Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</p
 
 <section id="portfolio">
   <h2><span class="sec-num">★</span>Turn this lab into a portfolio project</h2>
-  <p>Let me be honest with you: almost every data-analyst job post asks for Power BI, and almost every candidate says “I know Power BI”. The ones who get called back can <em>show</em> a report that answers a business question. You are one step away from that. Let's turn this one page into a dashboard you'd be proud to screen-share in an interview.</p>
+  <p>I'll tell you a small secret from hiring rooms. Lots of fresh candidates can write SQL. Very few can explain <em>why</em> a system is built the way it is. If you walk in with a clean architecture page and three honest decision records, you immediately sound like someone who thinks beyond the next query. Let's turn today into exactly that.</p>
   <div class="block def"><div class="bh">Project name</div>
-    <p><strong>Executive Sales Dashboard in Power BI</strong>: a multi-page report that tells Kettle &amp; Co.'s leadership how a full year went, café by café and month by month.</p>
+    <p><strong>Architecture Decision Pack for a Delivery App</strong>: a documented data architecture for a food-delivery style app, with diagrams, decision records, a cost sketch, a security checklist and a tiny deployed slice to prove it is real.</p>
   </div>
   <div class="block imagine"><div class="bh">The real problem it solves</div>
-    <p>Imagine the managing director asking, every Monday, “How are we doing?” and getting five spreadsheets with five different answers. Leadership doesn't want rows; they want one trusted place to see revenue, trends, the new cafés and the product mix, and to click into the detail only when something looks odd. That is exactly what a good executive dashboard does in real companies.</p>
+    <p>Teams pick databases by habit (“we always use X”) and pay for it later: slow apps, leaked passwords, surprise bills, reports that slow down checkout at lunchtime. Real companies fix this with design reviews and written decision records. Your project shows you can run that process end to end.</p>
   </div>
-  <h3>Extend it in five steps</h3>
+  <h3>Extend it in six steps</h3>
   <ol class="steps">
-    <li><strong>Load a whole year.</strong> Replace the November file with the Project Brewery data in <a href="../practice-files/datasets/README.md">practice-files/datasets</a>: <code>orders-2026.csv.gz</code> plus <code>order-lines-2026.csv.gz</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code> and <code>customers.csv.gz</code>. Unzip the <code>.gz</code> files first (or load the clean gold tables from your Lab 06 project, even better). Clean the known issues in Power Query: duplicate orders, odd date formats, messy store ids.</li>
-    <li><strong>Grow the model.</strong> Build the date table for all of 2026 with a month column and a sort order. Add a customer dimension (tier, opt-in) and join prices by validity date, since prices change in July.</li>
-    <li><strong>Write measures leaders actually ask for.</strong> Month-on-month change, running total, share of total, average revenue per open day (fair to the three cafés that opened mid-year), refund rate. Keep them in a display folder so the model stays tidy.</li>
-    <li><strong>Design three pages.</strong> An executive overview (KPI cards plus the monthly trend), a store page (fifteen cafés, with new ones clearly marked), and a product page (seasonality: cold drinks in summer, chai in the monsoon, the Diwali spike). Every title states the message.</li>
-    <li><strong>Add an enterprise touch.</strong> Row-level security so a city manager sees only their city, a tooltip page, and a bookmark that resets all filters. Test RLS with <strong>View as</strong>.</li>
-    <li><strong>Publish the right way.</strong> Export the pages to PDF and take clean screenshots for the README. Do not use “Publish to web” for anything you didn't make public on purpose, and never share a real employer's data. A short screen recording (2 minutes) walking through the story is gold.</li>
+    <li><strong>Pick the app and write the requirements.</strong> The Kettle &amp; Co. app from Exercise 7.4, or your own from Exercise 7.8. Ten to fifteen numbered requirements, split into functional (F1…) and non-functional (N1…).</li>
+    <li><strong>Draw three diagrams.</strong> A context diagram (who uses it), the one-page architecture (Exercise 7.8 style), and one data-flow diagram that follows a single order from tap to dashboard.</li>
+    <li><strong>Write five to seven ADRs.</strong> At least: transactional database, menu/catalogue store, files, cache, messaging, analytics path, identity and secrets.</li>
+    <li><strong>Size it with real data.</strong> Use the Project Brewery datasets in <a href="../practice-files/datasets/README.md">practice-files/datasets</a> (a year of orders, app events, fridge telemetry) to estimate rows per day, storage per year and peak events per minute. Show your working in a table.</li>
+    <li><strong>Sketch the cost and the safety.</strong> Build an estimate in the <a href="https://azure.microsoft.com/pricing/calculator/" rel="noopener">Azure pricing calculator</a> and link it (don't claim prices in your README; they change). Add a security checklist like the one in Exercise 7.8.</li>
+    <li><strong>Deploy a thin slice, then delete it.</strong> Turn Exercises 7.1–7.3 into one script (<code>deploy.sh</code> or <code>deploy.ps1</code> with the <code>az</code> commands) that creates the resource group, storage account and web app, and a <code>teardown</code> script that deletes the group. Screenshot the Resource visualizer as proof. Never commit keys or SAS links.</li>
   </ol>
   <h3>A repo layout that looks professional</h3>
-  <div class="output"><div class="out-bar">kettle-executive-dashboard/</div>
-<pre>README.md               the question, screenshots, measures explained, how to open it
-report/
-  kettle-executive.pbix (or the Power BI project files, if your version saves them)
+  <div class="output"><div class="out-bar">delivery-app-architecture/</div>
+<pre>README.md                 the problem, the one-page picture, key decisions, how to deploy
 docs/
-  screenshots/          overview.png  stores.png  products.png
-  kettle-executive.pdf  exported from Power BI
-  measures.md           every DAX measure with one line on what it means
-  data-model.png        a screenshot of Model view
-data/                   (git-ignored) where the Project Brewery files go</pre></div>
-  <div class="block tip"><div class="bh">Make it easy for a busy reviewer</div>
-    <p>Most recruiters won't install Power BI to look at your work. Put the best screenshot at the very top of the README, then three bullet points of insights with numbers. If they only spend 30 seconds, those 30 seconds should sell you.</p>
+  requirements.md         F1..Fn, N1..Nn
+  sizing.md               estimates from the Project Brewery datasets
+  cost-estimate.md        link to the pricing-calculator estimate, assumptions
+  security-checklist.md
+  diagrams/
+    context.png
+    architecture.png
+    order-data-flow.png
+    architecture.drawio   the editable source
+adr/
+  adr-001-transactional-database.md
+  adr-002-files-and-images.md
+  adr-003-analytics-path.md
+  ...
+infra/
+  deploy.sh  deploy.ps1   az commands for the thin slice
+  teardown.sh             deletes the resource group
+.gitignore                keys, .env, local data</pre></div>
+  <div class="block tip"><div class="bh">Keep it honest</div>
+    <p>Write in the README that Kettle &amp; Co. is a fictional company and the data is synthetic. Show the thin slice as a proof of concept, not a production system. Honesty reads as maturity.</p>
   </div>
   <h3>Two resume bullets to adapt</h3>
   <ul>
-    <li>Designed a [3]-page executive sales dashboard in Power BI over [106,000+] orders and [15] stores, with a star model, [N] DAX measures and row-level security by city, replacing [five] manual spreadsheets with one trusted view.</li>
-    <li>Surfaced [seasonal and store-level] insights, such as [the Diwali-week spike and the ramp-up of three new cafés], and presented them with accessible visuals, alt text and a [2-minute] video walkthrough.</li>
+    <li>Designed the data architecture for a food-delivery style app across [N] Azure services (Azure SQL, Cosmos DB, Blob Storage, Redis, Event Hubs, Fabric) and documented [7] Architecture Decision Records linking each choice to numbered requirements.</li>
+    <li>Sized storage and throughput from [270,000+] synthetic app events and [106,000+] orders, and automated a deploy-and-teardown proof of concept with the Azure CLI that runs in [under 5 minutes] at [zero] standing cost.</li>
   </ul>
-  <p>Replace every [bracket] with your own numbers and findings. Only claim what your report actually shows.</p>
+  <p>Replace every [bracket] with your own numbers. Only claim what your repo actually shows.</p>
   <div class="block next">
-    <div><strong>Full brief: Executive Sales Dashboard in Power BI.</strong> Memo from Anika, milestones, hints, “done when” checks and stretch goals.</div>
-    <a class="btn primary" href="../projects.html#p-sales-dashboard">Open the brief in Project Brewery →</a>
+    <div><strong>Full brief: Architecture Decision Pack for a Delivery App.</strong> Memo, milestones, hints, “done when” checks and stretch goals.</div>
+    <a class="btn primary" href="../projects.html#p-architecture">Open the brief in Project Brewery →</a>
   </div>
 </section>
 
 <section id="recap">
   <h2>What you practised</h2>
   <figure class="fig scroll">
-<svg viewBox="0 0 720 200" role="img" aria-label="What you built: three CSV files became a four-table star model with four measures, which became an interactive, accessible report page answering where, when, what and how Kettle and Co. sells.">
-<defs><marker id="l7r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
-<g font-size="12"><rect class="b-soft" x="10" y="40" width="150" height="110" rx="10"/><text x="24" y="64" font-weight="600">3 CSV files</text><text x="24" y="86" class="t-mono t-muted" font-size="10.5">orders-nov-2026</text><text x="24" y="102" class="t-mono t-muted" font-size="10.5">stores</text><text x="24" y="118" class="t-mono t-muted" font-size="10.5">menu</text>
-<rect class="b-blue" x="200" y="40" width="150" height="110" rx="10"/><text x="214" y="64" font-weight="600">Star model</text><text x="214" y="86" class="t-muted" font-size="11">+ Date table</text><text x="214" y="102" class="t-muted" font-size="11">3 relationships</text>
-<rect class="b-violet" x="390" y="40" width="150" height="110" rx="10"/><text x="404" y="64" font-weight="600">4 measures</text><text x="404" y="86" class="t-muted" font-size="11">revenue · orders</text><text x="404" y="102" class="t-muted" font-size="11">average · weekend</text>
-<rect class="b-green" x="580" y="40" width="130" height="110" rx="10"/><text x="594" y="64" font-weight="600">Report</text><text x="594" y="86" class="t-muted" font-size="11">where · when</text><text x="594" y="102" class="t-muted" font-size="11">what · how</text><text x="594" y="118" class="t-muted" font-size="11">accessible</text></g>
-<path class="ln-accent" d="M160 95 H196" marker-end="url(#l7r)"/><path class="ln-accent" d="M350 95 H386" marker-end="url(#l7r)"/><path class="ln-accent" d="M540 95 H576" marker-end="url(#l7r)"/>
-<text x="360" y="186" text-anchor="middle" class="t-muted" font-size="12.5">The same path scales from 3,466 rows to 3 billion: only the source changes.</text>
-</svg>
+    <svg viewBox="0 0 720 220" role="img" aria-label="Recap: in Part A you built and deleted a resource group with a storage account and a web app, seeing management and data addresses; in Part B you traced an order and solved store, move and secure-and-pay scenarios with the decision card; in Part C you designed your own app with decision records">
+      <defs><marker id="l7r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12">
+        <rect class="b-accent" x="8" y="14" width="220" height="150" rx="12"/><text x="22" y="38" class="t-mono t-accent" font-size="11">7.1–7.3 BUILD</text><text x="22" y="62">resource group = one box</text><text x="22" y="82">plan = kitchen, app = cook</text><text x="22" y="102">resource ID vs blob URL</text><text x="22" y="122">private by default; SAS</text><text x="22" y="148" class="t-muted" font-size="11">one delete cleans it all</text>
+        <rect class="b-amber" x="250" y="14" width="220" height="150" rx="12"/><text x="264" y="38" class="t-mono t-amber" font-size="11">7.4–7.7 THINK</text><text x="264" y="62">12 moments, 12 choices</text><text x="264" y="82">store: shape decides</text><text x="264" y="102">move: the clock decides</text><text x="264" y="122">secure: no passwords</text><text x="264" y="148" class="t-muted" font-size="11">pay: tiers, tags, budgets</text>
+        <rect class="b-green" x="492" y="14" width="220" height="150" rx="12"/><text x="506" y="38" class="t-mono t-green" font-size="11">7.8 DESIGN</text><text x="506" y="62">your own app</text><text x="506" y="82">one-page picture</text><text x="506" y="102">3 decision records</text><text x="506" y="122">10-point checklist</text><text x="506" y="148" class="t-muted" font-size="11">explain it in 2 minutes</text>
+        <path class="ln" d="M228 90 H246" marker-end="url(#l7r)"/><path class="ln" d="M470 90 H488" marker-end="url(#l7r)"/>
+        <text x="360" y="200" text-anchor="middle" class="t-muted" font-size="12">Requirements first, service last. Always.</text>
+      </g>
+    </svg>
   </figure>
   <div class="block takeaway"><div class="bh">Takeaway</div>
-    <p>So, in one line: most of the real work happened <em>before</em> the first chart. Types in Power Query, a star model, a date table and four measures. That is why the visuals were so quick to build, and why they all agree with each other. Pretty charts are the easy part; a good model is the secret.</p>
+    <p>So, in one line: an architect is not someone who knows every product, it is someone who asks “what shape, how fast, how much, how safe, how costly?” before naming any product. You built the boxes, traced the order, argued through twelve real problems and designed your own app. That is a genuinely big step. Well done, really.</p>
   </div>
   <div class="block next">
-    <div><strong>Next: Chapter 08 · Beyond DP-900.</strong> You have now walked every stage of the data journey. In Chapter 08 I show you where each role goes next.</div>
-    <a class="btn primary" href="../modules/08-beyond-dp900.html">Open Chapter 08 →</a>
+    <div><strong>Next: Chapter 08 · Visualising Data.</strong> All that data now lands in the lakehouse. Let's make it speak: charts that tell the truth, and a Power BI report Anika will actually open.</div>
+    <a class="btn primary" href="../modules/08-visualising-data.html">Open Chapter 08 →</a>
   </div>
+  <p class="muted">To revisit any idea, go back to <a href="../modules/07-azure-data-services.html">Chapter 07 · Azure Data Services, Connected</a>.</p>
 </section>
 
 <nav class="page-nav">
-  <a href="../modules/07-visualising-data.html"><small>Previous</small>← Chapter 07 · Visualising Data</a>
-  <a class="next" href="../modules/08-beyond-dp900.html"><small>Next</small>Chapter 08 · Beyond DP-900 →</a>
+  <a href="../modules/07-azure-data-services.html"><small>Previous</small>← Chapter 07 · Azure Data Services, Connected</a>
+  <a class="next" href="../modules/08-visualising-data.html"><small>Next</small>Chapter 08 · Visualising Data →</a>
 </nav>
 
 </article>

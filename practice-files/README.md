@@ -21,4 +21,15 @@ Prepared for Phase 2 (generated from the files above; do not hand-edit the numbe
 | orders-clean.csv | the 27 orders that pass every quality check (₹4,410) | Lab 03 |
 | sql/kettle-azure-sql.sql | T-SQL: creates and loads the four Kettle tables in Azure SQL Database | Lab 04 |
 | app-events-cosmos.json | app events with the `id` property Azure Cosmos DB requires | Lab 05 |
-| orders-nov-2026.csv | a generated month of clean orders (3,466 rows) for analytics and Power BI | Labs 06, 07, capstone |
+| orders-nov-2026.csv | a generated month of clean orders (3,466 rows) for analytics and Power BI | Labs 06, 08, capstone |
+
+## Loading these files into SQL Server
+
+The labs run on a local SQL Server (Developer edition on Windows, a Docker container on macOS).
+SQL Server reads files as its own service account, so copy a file into the database's working
+folder before loading it: `C:\kettle` on Windows, `~/kettle` on macOS (seen inside the
+container as `/kettle`). The SQL cheat sheet (`sql-cheat-sheet.html#load`) shows the
+`BULK INSERT` and `OPENJSON` patterns.
+
+Year-sized datasets for portfolio projects are in `datasets/`. The big ones are `.zip` files with one
+file inside: unzip them first, because SQL Server cannot read compressed files.

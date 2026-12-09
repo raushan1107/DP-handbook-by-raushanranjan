@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Capstone project: design Kettle & Co.'s complete data platform. Requirements, data classification, storage choices, pipeline and medallion architecture, star schema and report, security and governance, cost and operations, a hands-on slice in DuckDB and a presentation with a rubric.">
+<meta name="description" content="Capstone project: design Kettle & Co.'s complete data platform. Requirements, data classification, storage choices, pipeline and medallion architecture, star schema and report, security and governance, cost and operations, a hands-on slice in SQL Server and a presentation with a rubric.">
 <meta name="author" content="Raushan Ranjan">
 <meta name="theme-color" content="#0b6a8f">
 <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
@@ -51,7 +51,7 @@
       </g>
       <path class="ln" d="M182 80 H206" marker-end="url(#cph)"/><path class="ln" d="M548 80 H562" marker-end="url(#cph)"/>
       <text x="360" y="200" text-anchor="middle" class="t-muted" font-size="12.5">Do each part yourself first, then open the reference answer. There is more than one good design: compare reasoning, not wording.</text>
-      <text x="360" y="182" text-anchor="middle" class="t-muted" font-size="12.5">Keep everything in one folder: it becomes your portfolio repository (Chapter 08.7).</text>
+      <text x="360" y="182" text-anchor="middle" class="t-muted" font-size="12.5">Keep everything in one folder: it becomes your portfolio repository (Chapter 09.7).</text>
     </svg>
   </figure>
   <div class="block safe"><div class="bh">All data is fictional</div><p>Kettle &amp; Co., Anika and every number here are invented for training. Part C.8 runs only on your own computer, and no part of the capstone needs an Azure account or costs a single rupee.</p></div>
@@ -64,11 +64,11 @@
       <ul>
         <li>All earlier chapters, at least read. Don't worry if some details are fuzzy: each part links back to the chapter it draws on.</li>
         <li>A drawing tool: paper, a whiteboard photo, PowerPoint, draw.io (free, in the browser) or Excalidraw. Honestly, I still start every design on paper.</li>
-        <li>For C.8 only: DuckDB (<a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>) and <code>orders-nov-2026.csv</code> plus <code>stores.csv</code> from the <a href="../practice-files.html">Practice files</a> page, or Power BI Desktop from <a href="lab-07.html">Lab 07</a>.</li>
+        <li>For C.8 only: SQL Server Developer edition and VS Code with the mssql extension (set up in <a href="lab-01.html">Lab 01</a>), with <code>orders-nov-2026.csv</code> and <code>stores.csv</code> loaded into <code>KettleLakehouse</code> as in <a href="lab-06.html#ex-6-1">Lab 06</a>, or Power BI Desktop from <a href="lab-08.html">Lab 08</a>.</li>
       </ul>
     </div>
     <div class="card t-teal"><h4>Set up your capstone folder</h4>
-      <p>Create a folder called <code>kettle-data-platform</code> next to your <code>practice-files</code> folder, with this layout (Figure 8.15 in <a href="../modules/08-beyond-dp900.html#portfolio">Chapter 08</a>):</p>
+      <p>Create a folder called <code>kettle-data-platform</code> next to your <code>practice-files</code> folder, with this layout (Figure 9.15 in <a href="../modules/09-beyond-dp900.html#portfolio">Chapter 09</a>):</p>
       <ul>
         <li><code>README.md</code> (fill it in at the end)</li>
         <li><code>docs/</code> for your answers to C.1–C.7 and diagrams</li>
@@ -280,7 +280,7 @@ Anika</pre>
     <span class="ex-num">Part C.3 · Design</span>
     <h2>Choose where each kind of data lives</h2>
     <p class="muted">Now we match each source to an operational store (where the app or till writes it) and an analytical home (where it is analysed). And every choice needs a “because”, tied to a requirement.</p>
-    <div class="hero-meta"><span class="chip">45 minutes</span><span class="chip">Chapters 02.9 · 04 · 05.9</span></div>
+    <div class="hero-meta"><span class="chip">45 minutes</span><span class="chip">Chapters 02.9 · 04 · 05.9 · 07</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -299,7 +299,7 @@ Anika</pre>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>docs/02-sources.md</code> from C.2; the decision figure in <a href="../modules/05-non-relational-azure.html#choose">Chapter 05.9</a> and the Azure map in <a href="../modules/02-core-concepts.html#azure-map">Chapter 02.9</a>.</p>
+      <p><code>docs/02-sources.md</code> from C.2; the decision figure in <a href="../modules/05-non-relational-azure.html#choose">Chapter 05.9</a> and the Azure map in <a href="../modules/02-core-concepts.html#azure-map">Chapter 02.9</a>. Most useful of all: the service map in <a href="../modules/07-azure-data-services.html#service-map">Chapter 07</a>, which puts every Azure storage and data service on one page and shows how they connect inside a real app. Keep it open while you choose.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
@@ -711,8 +711,8 @@ Anika</pre>
   <div class="ex-head">
     <span class="ex-num">Part C.8 · Deliver · optional hands-on</span>
     <h2>Build a slice of the gold layer</h2>
-    <p class="muted">Talk is cheap, so let's prove part of the design works: compute gold revenue by city and one more KPI from the full November month, locally, with DuckDB.</p>
-    <div class="hero-meta"><span class="chip">orders-nov-2026.csv</span><span class="chip">stores.csv</span><span class="chip">DuckDB</span><span class="chip">45 minutes</span></div>
+    <p class="muted">Talk is cheap, so let's prove part of the design works: compute gold revenue by city and one more KPI from the full November month, locally, with SQL Server.</p>
+    <div class="hero-meta"><span class="chip">orders-nov-2026.csv</span><span class="chip">stores.csv</span><span class="chip">SQL Server</span><span class="chip">45 minutes</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -722,120 +722,108 @@ Anika</pre>
         <g font-size="12">
           <rect class="b-surface" x="20" y="20" width="170" height="40" rx="8"/><text x="34" y="45" class="t-mono">orders-nov-2026.csv</text>
           <rect class="b-surface" x="20" y="72" width="170" height="40" rx="8"/><text x="34" y="97" class="t-mono">stores.csv</text>
-          <rect class="b-accent" x="260" y="38" width="160" height="56" rx="10"/><text x="274" y="62" font-weight="600">DuckDB SQL</text><text x="274" y="80" class="t-muted" font-size="11">join · group · check</text>
+          <rect class="b-accent" x="260" y="38" width="160" height="56" rx="10"/><text x="274" y="62" font-weight="600">T-SQL</text><text x="274" y="80" class="t-muted" font-size="11">join · group · check</text>
           <rect class="b-green" x="490" y="20" width="210" height="40" rx="8"/><text x="504" y="45">gold: revenue by city</text>
           <rect class="b-green" x="490" y="72" width="210" height="40" rx="8"/><text x="504" y="97">gold: your second KPI</text>
         </g>
         <path class="ln" d="M190 40 C 225 40, 225 60, 256 60" marker-end="url(#cp8a)"/><path class="ln" d="M190 92 C 225 92, 225 74, 256 74" marker-end="url(#cp8a)"/>
         <path class="ln" d="M420 60 C 455 60, 455 40, 486 40" marker-end="url(#cp8a)"/><path class="ln" d="M420 74 C 455 74, 455 92, 486 92" marker-end="url(#cp8a)"/>
       </svg></div>
-      <p>If you prefer Power BI, build the C.5 wireframe as a real page instead, following <a href="lab-07.html">Lab 07</a>, and check the KPI cards against the values in step 5.</p>
+      <p>If you prefer Power BI, build the C.5 wireframe as a real page instead, following <a href="lab-08.html">Lab 08</a>, and check the KPI cards against the values in step 5.</p>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>orders-nov-2026.csv</code> (3,466 orders, 1–30 November 2026) and <code>stores.csv</code> in your practice-files folder. Save the SQL below as <code>sql/03_gold.sql</code> in your capstone folder too.</p>
+      <p><code>orders-nov-2026.csv</code> (3,466 orders, 1–30 November 2026) and <code>stores.csv</code>, already typed and cleaned in the <code>silver</code> schema of your <code>KettleLakehouse</code> database from <a href="lab-06.html#ex-6-2">Lab 06</a>. Save the SQL below as <code>sql/03_gold.sql</code> in your capstone folder too.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
-      <div class="routes">
-        <div role="tablist" aria-label="Open DuckDB in the practice-files folder">
-          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux</button>
-        </div>
-        <div role="tabpanel"><ol><li>Open File Explorer in your <code>practice-files</code> folder, click the address bar, type <code>powershell</code>, press <kbd>Enter</kbd>.</li><li>Type <code>duckdb</code> and press <kbd>Enter</kbd>. The prompt changes to <code>D</code>.</li></ol></div>
-        <div role="tabpanel" hidden><ol><li>Open Terminal, type <code>cd </code> and drag the <code>practice-files</code> folder into the window, press <kbd>Return</kbd>.</li><li>Type <code>duckdb</code> and press <kbd>Return</kbd>. The prompt changes to <code>D</code>.</li></ol></div>
-      </div>
+      <ol>
+        <li>Start SQL Server if it isn't running (on macOS: <code>docker start kettle-sql</code>), open VS Code and connect a new query to your server, as in <a href="lab-01.html">Lab 01</a>.</li>
+        <li>Skipped Lab 06? No problem. Run Lab 06's <a href="lab-06.html#ex-6-1">Exercise 6.1</a> (boxes A to C) and <a href="lab-06.html#ex-6-2">Exercise 6.2</a> (box A) first. That takes about ten minutes and gives you <code>silver.orders</code> and <code>silver.stores</code>.</li>
+        <li>Run boxes A, B and C below, one at a time, and compare with step 5.</li>
+      </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
       <p><strong>A · Check the input first.</strong> I say this in every class: a gold table built on the wrong input is worse than no table at all.</p>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · box A</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c">-- Row count, revenue and date range of the whole month</span>
-<span class="p">D </span>SELECT count(*)                          AS orders,
-       sum(quantity * unit_price_inr)    AS revenue_inr,
-       min(order_ts)                     AS first_order,
-       max(order_ts)                     AS last_order
-FROM 'orders-nov-2026.csv';</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · box A</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE KettleLakehouse;
+GO
+<span class="c">-- Row count, revenue and date range of the whole month</span>
+SELECT COUNT(*)                          AS orders,
+       SUM(quantity * unit_price_inr)    AS revenue_inr,
+       MIN(order_ts)                     AS first_order,
+       MAX(order_ts)                     AS last_order
+FROM silver.orders;</pre></div>
       <p><strong>B · Gold KPI 1: revenue by city.</strong></p>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · box B</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>SELECT s.city,
-       sum(o.quantity * o.unit_price_inr)                     AS revenue_inr,
-       count(*)                                               AS orders,
-       round(sum(o.quantity * o.unit_price_inr) / count(*), 2) AS avg_order_inr
-FROM 'orders-nov-2026.csv' AS o
-JOIN 'stores.csv' AS s ON o.store_id = s.store_id
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · box B</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT s.city,
+       SUM(o.quantity * o.unit_price_inr)                                     AS revenue_inr,
+       COUNT(*)                                                               AS orders,
+       CAST(SUM(o.quantity * o.unit_price_inr) * 1.0 / COUNT(*) AS DECIMAL(10,2)) AS avg_order_inr
+FROM silver.orders AS o
+JOIN silver.stores AS s ON o.store_id = s.store_id
 GROUP BY s.city
 ORDER BY revenue_inr DESC;</pre></div>
       <p><strong>C · Gold KPI 2 (choose one or both).</strong> Option 1: revenue <em>per day</em> by weekday. November 2026 has five Sundays and five Mondays but only four of every other weekday, so raw weekday totals would mislead.</p>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · box C1</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · box C1</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Normalise by the number of such days in the month</span>
-<span class="p">D </span>WITH o AS (
-    SELECT CAST(order_ts AS TIMESTAMP) AS ts, quantity * unit_price_inr AS revenue
-    FROM 'orders-nov-2026.csv'
-)
-SELECT dayname(ts)                                   AS weekday,
-       count(DISTINCT CAST(ts AS DATE))              AS days,
-       sum(revenue)                                  AS revenue_inr,
-       round(sum(revenue) / count(DISTINCT CAST(ts AS DATE)), 2) AS revenue_per_day
-FROM o
-GROUP BY dayname(ts)
+SELECT DATENAME(weekday, order_ts)                       AS weekday,
+       COUNT(DISTINCT CAST(order_ts AS DATE))            AS days,
+       SUM(quantity * unit_price_inr)                    AS revenue_inr,
+       CAST(SUM(quantity * unit_price_inr) * 1.0
+            / COUNT(DISTINCT CAST(order_ts AS DATE)) AS DECIMAL(12,2)) AS revenue_per_day
+FROM silver.orders
+GROUP BY DATENAME(weekday, order_ts)
 ORDER BY revenue_per_day DESC;</pre></div>
       <p>Option 2: the app's share of orders by week of the month (week 1 = days 1–7, … week 5 = days 29–30).</p>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · box C2</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="p">D </span>WITH o AS (
-    SELECT CAST(ceil(day(CAST(order_ts AS TIMESTAMP)) / 7.0) AS INTEGER) AS week_no,
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · box C2</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- (DAY - 1) / 7 + 1 is whole-number division: days 1–7 give week 1</span>
+WITH o AS (
+    SELECT (DAY(order_ts) - 1) / 7 + 1 AS week_no,
            channel
-    FROM 'orders-nov-2026.csv'
+    FROM silver.orders
 )
 SELECT week_no,
-       count(*)                                                        AS orders,
-       round(100.0 * sum(CASE WHEN channel = 'app' THEN 1 ELSE 0 END)
-             / count(*), 1)                                            AS app_share_pct
+       COUNT(*)                                                        AS orders,
+       CAST(100.0 * SUM(CASE WHEN channel = 'app' THEN 1 ELSE 0 END)
+            / COUNT(*) AS DECIMAL(5,1))                                AS app_share_pct
 FROM o
 GROUP BY week_no
 ORDER BY week_no;</pre></div>
-      <p>Type <code>.quit</code> when you are done.</p>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
-      <details class="reveal expected"><summary>Expected values (borders and column widths may look slightly different on your machine)</summary><div class="rv">
+      <details class="reveal expected"><summary>Expected values (VS Code shows a grid; I show plain text, so the layout differs)</summary><div class="rv">
         <div class="output"><div class="out-bar">Box A</div>
-<pre>┌────────┬─────────────┬─────────────────────┬─────────────────────┐
-│ orders │ revenue_inr │     first_order     │     last_order      │
-├────────┼─────────────┼─────────────────────┼─────────────────────┤
-│   3466 │      591020 │ 2026-11-01 07:18:54 │ 2026-11-30 21:31:22 │
-└────────┴─────────────┴─────────────────────┴─────────────────────┘</pre></div>
-        <p class="muted">DuckDB may show the times as text or as timestamps depending on how it detects the column; the values are the same.</p>
+<pre>orders  revenue_inr  first_order          last_order
+------  -----------  -------------------  -------------------
+3466    591020       2026-11-01 07:18:54  2026-11-30 21:31:22</pre></div>
         <div class="output"><div class="out-bar">Box B · revenue by city</div>
-<pre>┌───────────┬─────────────┬────────┬───────────────┐
-│   city    │ revenue_inr │ orders │ avg_order_inr │
-├───────────┼─────────────┼────────┼───────────────┤
-│ Mumbai    │      221240 │   1303 │        169.79 │
-│ Delhi     │      141120 │    829 │        170.23 │
-│ Bengaluru │      141060 │    832 │        169.54 │
-│ Pune      │       87600 │    502 │         174.5 │
-└───────────┴─────────────┴────────┴───────────────┘</pre></div>
+<pre>city       revenue_inr  orders  avg_order_inr
+---------  -----------  ------  -------------
+Mumbai     221240       1303    169.79
+Delhi      141120       829     170.23
+Bengaluru  141060       832     169.54
+Pune       87600        502     174.50</pre></div>
         <div class="output"><div class="out-bar">Box C1 · revenue per day by weekday</div>
-<pre>┌───────────┬──────┬─────────────┬─────────────────┐
-│  weekday  │ days │ revenue_inr │ revenue_per_day │
-├───────────┼──────┼─────────────┼─────────────────┤
-│ Sunday    │    5 │      119865 │         23973.0 │
-│ Saturday  │    4 │       88195 │        22048.75 │
-│ Friday    │    4 │       77020 │         19255.0 │
-│ Monday    │    5 │       92075 │         18415.0 │
-│ Thursday  │    4 │       72290 │         18072.5 │
-│ Wednesday │    4 │       71380 │         17845.0 │
-│ Tuesday   │    4 │       70195 │        17548.75 │
-└───────────┴──────┴─────────────┴─────────────────┘</pre></div>
+<pre>weekday    days  revenue_inr  revenue_per_day
+---------  ----  -----------  ---------------
+Sunday     5     119865       23973.00
+Saturday   4     88195        22048.75
+Friday     4     77020        19255.00
+Monday     5     92075        18415.00
+Thursday   4     72290        18072.50
+Wednesday  4     71380        17845.00
+Tuesday    4     70195        17548.75</pre></div>
         <div class="output"><div class="out-bar">Box C2 · app share by week</div>
-<pre>┌─────────┬────────┬───────────────┐
-│ week_no │ orders │ app_share_pct │
-├─────────┼────────┼───────────────┤
-│       1 │    799 │          24.4 │
-│       2 │    810 │          25.7 │
-│       3 │    795 │          27.9 │
-│       4 │    803 │          31.1 │
-│       5 │    259 │          30.9 │
-└─────────┴────────┴───────────────┘</pre></div>
+<pre>week_no  orders  app_share_pct
+-------  ------  -------------
+1        799     24.4
+2        810     25.7
+3        795     27.9
+4        803     31.1
+5        259     30.9</pre></div>
         <div class="look-for">
           <div class="good"><h4>What it tells Anika</h4><ul>
             <li>Mumbai earns most because it has the most orders, not bigger orders: its average order is the lowest of the four cities.</li>
@@ -855,7 +843,8 @@ ORDER BY week_no;</pre></div>
       <div class="table-wrap"><table>
         <thead><tr><th>You see</th><th>Do this</th></tr></thead>
         <tbody>
-          <tr><td><code>No files found that match the pattern</code></td><td>You are not in the practice-files folder, or <code>orders-nov-2026.csv</code> is not downloaded. <code>.quit</code>, check with <code>ls</code>, and start again.</td></tr>
+          <tr><td><code>Invalid object name 'silver.orders'</code></td><td>You are connected to another database, or Lab 06's silver step hasn't run yet. Pick <code>KettleLakehouse</code> in VS Code, or run Lab 06 Exercises 6.1 and 6.2 first (step 3).</td></tr>
+          <tr><td><code>avg_order_inr</code> shows whole numbers</td><td>The <code>* 1.0</code> went missing, so T-SQL divided whole numbers. Copy box B again.</td></tr>
           <tr><td>City totals add up to less than 591020</td><td>Check <code>stores.csv</code> is the original 12-café file; an edited copy may be missing a store.</td></tr>
           <tr><td>Weekday names in another language or order</td><td>Fine: compare the numbers, not the order of rows with equal values.</td></tr>
           <tr><td>A different revenue total in box A</td><td>Download <code>orders-nov-2026.csv</code> again: the file is generated once and never changes, so any difference means the copy was edited.</td></tr>
@@ -871,7 +860,7 @@ ORDER BY week_no;</pre></div>
     <span class="ex-num">Part C.9 · Deliver</span>
     <h2>Present it</h2>
     <p class="muted">Here's a hard truth from the real world: a design that cannot be explained in five minutes will not be approved. So summarise it on one page, present it, and get it reviewed.</p>
-    <div class="hero-meta"><span class="chip">60 minutes</span><span class="chip">Chapter 07 · Chapter 08.7</span></div>
+    <div class="hero-meta"><span class="chip">60 minutes</span><span class="chip">Chapter 08 · Chapter 09.7</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -897,7 +886,7 @@ ORDER BY week_no;</pre></div>
         <li>Fill in the one-page summary template below as <code>docs/summary.md</code>.</li>
         <li>Prepare the five-minute talk using the outline; use at most four slides or just your architecture diagram.</li>
         <li>Present to a friend, classmate or colleague, with a timer running. Ask them to score you with the rubric. Yes, it feels awkward. Do it anyway: it is the best interview practice you will get.</li>
-        <li>Finish your <code>README.md</code> using the template in <a href="../modules/08-beyond-dp900.html#portfolio">Chapter 08.7</a> and publish the folder as a GitHub repository.</li>
+        <li>Finish your <code>README.md</code> using the template in <a href="../modules/09-beyond-dp900.html#portfolio">Chapter 09.7</a> and publish the folder as a GitHub repository.</li>
       </ol>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">summary.md · template</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre># Kettle &amp; Co. data platform: one-page summary
@@ -966,10 +955,10 @@ One sentence: what you are asking Anika to approve.</pre></div>
   <h3>Build it out in six steps</h3>
   <ol class="steps">
     <li><strong>Start from your design.</strong> Copy <code>docs/</code> from your capstone folder unchanged: requirements, sources, architecture, star schema, security and cost plans. Every build step below should point back to a requirement number (F1, N2…). That traceability is what makes it look enterprise-grade.</li>
-    <li><strong>Batch path: a year of sales.</strong> Using the Project Brewery files in <a href="../practice-files/datasets/README.md">practice-files/datasets</a> (<code>orders-2026.csv.gz</code>, <code>order-lines-2026.csv.gz</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>customers.csv.gz</code>), build bronze, silver and gold with real quality rules and a type 2 price dimension. Hash <code>customer_id</code> in silver, just as your C.6 plan says.</li>
-    <li><strong>Stream path: the fridges (F3).</strong> Replay <code>fridge-telemetry-2026-11.jsonl.gz</code> in time order with a small script and flag any fridge above 5 °C for more than two minutes. Then go further: can you spot a fridge drifting <em>before</em> it fails, one that goes silent, and one whose sensor is stuck? I won't tell you which ones. Find them.</li>
-    <li><strong>App funnel (F4).</strong> From <code>app-events-2026-q4.jsonl.gz</code>, build the open → cart → checkout funnel by platform and app version. If one release behaves very differently from the others, show when it started and when it stopped.</li>
-    <li><strong>Suppliers and customers.</strong> Score on-time and in-full delivery by supplier and quarter from <code>supplier-deliveries-2026.csv.gz</code>. Join <code>reviews-2026.jsonl.gz</code> with <code>staff-shifts-2026-q4.csv.gz</code> and ask why one café's weekend ratings are low. Answer with evidence, not guesses.</li>
+    <li><strong>Batch path: a year of sales.</strong> Using the Project Brewery files in <a href="../practice-files/datasets/README.md">practice-files/datasets</a> (<code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>customers.zip</code>; double-click a <code>.zip</code> to extract its file, because SQL Server can't read compressed files), build bronze, silver and gold in SQL Server locally or in Azure SQL Database with real quality rules and a type 2 price dimension. Hash <code>customer_id</code> in silver, just as your C.6 plan says.</li>
+    <li><strong>Stream path: the fridges (F3).</strong> Unzip <code>fridge-telemetry-2026-11.zip</code>, load the JSON Lines into a one-column table and read it with <code>JSON_VALUE</code> (the same trick you used on the fridge readings in Lab 02), or replay it in time order with a small script and flag any fridge above 5 °C for more than two minutes. Then go further: can you spot a fridge drifting <em>before</em> it fails, one that goes silent, and one whose sensor is stuck? I won't tell you which ones. Find them.</li>
+    <li><strong>App funnel (F4).</strong> From <code>app-events-2026-q4.zip</code> (JSON Lines inside), build the open → cart → checkout funnel by platform and app version. If one release behaves very differently from the others, show when it started and when it stopped.</li>
+    <li><strong>Suppliers and customers.</strong> Score on-time and in-full delivery by supplier and quarter from <code>supplier-deliveries-2026.zip</code>. Join <code>reviews-2026.zip</code> with <code>staff-shifts-2026-q4.zip</code> and ask why one café's weekend ratings are low. Answer with evidence, not guesses.</li>
     <li><strong>Make it operable.</strong> One command rebuilds everything; quality checks stop the run when they fail; a short runbook and a data-quality report live in <code>docs/</code>. Add a Power BI or simple HTML report on top of gold. Optionally, repeat the batch path in a Fabric lakehouse and record the matching totals.</li>
   </ol>
   <h3>A repo layout that looks professional</h3>
@@ -1004,7 +993,7 @@ run.py                    rebuilds everything, stops on a failed check</pre></di
     <li><strong>Your design and one trade-off (40 seconds).</strong> Show the architecture picture. Explain one choice and what you rejected, for example why only the fridge data gets a real-time path.</li>
     <li><strong>One finding with a number (30 seconds).</strong> Pick your best story and say the number out loud. Numbers make people lean in.</li>
     <li><strong>What you'd do next (20 seconds).</strong> Scale, automation, a cloud deployment. This shows you think beyond the assignment.</li>
-    <li><strong>Be ready for “why”.</strong> Why a star schema? Why hash customer ids? Why DuckDB and not a cloud service? Your <code>docs/</code> folder already holds every answer. Read it the night before.</li>
+    <li><strong>Be ready for “why”.</strong> Why a star schema? Why hash customer ids? Why SQL Server locally and Azure SQL in the cloud, and why not Cosmos DB for sales? Your <code>docs/</code> folder already holds every answer. Read it the night before.</li>
   </ol>
   <div class="block next">
     <div><strong>Full brief: Kettle &amp; Co. Data Platform, End to End.</strong> The memo, milestones, hints, “done when” checks and stretch goals.</div>
@@ -1039,7 +1028,7 @@ run.py                    rebuilds everything, stops on a failed check</pre></di
   <div class="block takeaway"><div class="bh">Completion checklist</div>
     <p>Tick each item honestly; nobody is watching but you. Your ticks are saved in this browser.</p>
     <ul class="checklist">
-      <li><label><input type="checkbox" class="persist-check"><span>I finished every lab from Lab 01 to Lab 07, or know which ones to repeat.</span></label></li>
+      <li><label><input type="checkbox" class="persist-check"><span>I finished every lab from Lab 01 to Lab 08, or know which ones to repeat.</span></label></li>
       <li><label><input type="checkbox" class="persist-check"><span>I wrote numbered requirements from a business brief (C.1).</span></label></li>
       <li><label><input type="checkbox" class="persist-check"><span>I classified every data source by shape, velocity and sensitivity (C.2).</span></label></li>
       <li><label><input type="checkbox" class="persist-check"><span>I chose and justified a store for each kind of data (C.3).</span></label></li>
@@ -1050,12 +1039,12 @@ run.py                    rebuilds everything, stops on a failed check</pre></di
       <li><label><input type="checkbox" class="persist-check"><span>I presented the design in five minutes and was scored with the rubric (C.9).</span></label></li>
       <li><label><input type="checkbox" class="persist-check"><span>My capstone is in a public GitHub repository with a README.</span></label></li>
     </ul>
-    <p>All ten ticked? Then congratulations: you have completed <strong>Data, Decoded</strong>. Choose your next road in <a href="../modules/08-beyond-dp900.html#choose">Chapter 08.4</a> and start your 90-day plan. And when you land that first data role, I would love to hear about it.</p>
+    <p>All ten ticked? Then congratulations: you have completed <strong>Data, Decoded</strong>. Choose your next road in <a href="../modules/09-beyond-dp900.html#choose">Chapter 09.4</a> and start your 90-day plan. And when you land that first data role, I would love to hear about it.</p>
   </div>
 </section>
 
 <nav class="page-nav">
-  <a href="../modules/08-beyond-dp900.html"><small>Previous</small>← Chapter 08 · Beyond DP-900</a>
+  <a href="../modules/09-beyond-dp900.html"><small>Previous</small>← Chapter 09 · Beyond DP-900</a>
   <a class="next" href="../index.html"><small>Finish</small>Back to the handbook map →</a>
 </nav>
 

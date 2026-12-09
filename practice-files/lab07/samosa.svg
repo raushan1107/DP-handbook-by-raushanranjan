@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Kettle and Co. menu photo: two samosas on a plate with green chutney">
+  <title>Samosa · Kettle &amp; Co. (fictional, for training)</title>
+  <rect width="400" height="300" fill="#fff6e8"/>
+  <ellipse cx="200" cy="200" rx="160" ry="62" fill="#ffffff" stroke="#d8c3a0" stroke-width="4"/>
+  <ellipse cx="200" cy="200" rx="128" ry="46" fill="#f7efe2"/>
+  <path d="M110 220 L170 110 L230 220 Z" fill="#d99a3e" stroke="#a8691f" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M190 225 L250 120 L305 225 Z" fill="#e3a84b" stroke="#a8691f" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M140 200 l8 -4 M160 170 l8 -4 M220 205 l8 -4 M245 170 l8 -4" stroke="#a8691f" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="300" cy="182" rx="26" ry="12" fill="#5f9a3c"/>
+  <text x="200" y="40" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#6a3d12">Samosa (2 pcs)</text>
+  <text x="200" y="290" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#8a6a48">Kettle &amp; Co. · fictional menu photo for Data, Decoded Lab 07</text>
+</svg>

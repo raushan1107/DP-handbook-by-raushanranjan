@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Kettle and Co. menu photo: a glass of masala chai with steam">
+  <title>Masala chai · Kettle &amp; Co. (fictional, for training)</title>
+  <rect width="400" height="300" fill="#fdf3e4"/>
+  <ellipse cx="200" cy="262" rx="120" ry="14" fill="#e9d6b8"/>
+  <path d="M140 110 H260 L246 250 H154 Z" fill="#ffffff" stroke="#c9a77a" stroke-width="4"/>
+  <path d="M146 140 H254 L245 246 H155 Z" fill="#b5713a"/>
+  <path d="M146 140 H254 L252 158 H148 Z" fill="#d9a26b"/>
+  <path d="M175 95 C165 80,185 70,175 52 M200 95 C190 78,212 68,200 46 M225 95 C215 80,235 70,225 52" fill="none" stroke="#bfa98a" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="300" cy="230" r="7" fill="#7a4b24"/><circle cx="314" cy="238" r="5" fill="#7a4b24"/>
+  <path d="M86 236 l14 -8 l6 12 z" fill="#6b8f3a"/>
+  <text x="200" y="34" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#5b3415">Masala chai</text>
+  <text x="200" y="290" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#8a6a48">Kettle &amp; Co. · fictional menu photo for Data, Decoded Lab 07</text>
+</svg>

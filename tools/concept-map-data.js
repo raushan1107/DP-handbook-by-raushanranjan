@@ -20,7 +20,7 @@ module.exports = [
    ['JSON', 'nested name–value pairs', 'app-events.json.'],
    ['JSON Lines (JSONL)', 'one JSON object per line', 'fridge-readings.jsonl, appended every minute.'],
    ['XML', 'tags around values', 'supplier-prices.xml.'],
-   ['Parquet', 'compressed and columnar', 'The silver and gold layers in Lab 06.'],
+   ['Parquet', 'compressed and columnar', 'Underneath every lakehouse table in Fabric.'],
    ['Column-oriented storage', 'read only the columns you need', '“Revenue by city” reads two columns out of nine.']]],
   ['Quality and care', 'can you trust it, may you use it?', [
    ['Data quality', 'fit for purpose', 'Six problems in orders.csv change revenue from ₹4,410 to ₹4,580.'],
@@ -66,7 +66,7 @@ module.exports = [
    ['DDL', 'define structure', 'CREATE TABLE orders (...).'],
    ['DML', 'read and change rows', 'INSERT, UPDATE, DELETE, SELECT.'],
    ['DCL', 'grant permissions', 'GRANT SELECT to Meera.'],
-   ['T-SQL (Transact-SQL)', 'Microsoft’s dialect', 'SELECT TOP 5 in Azure SQL.'],
+   ['T-SQL (Transact-SQL)', 'Microsoft’s dialect', 'SELECT TOP 5, on your laptop and in Azure SQL.'],
    ['GROUP BY', 'piles for aggregates', 'Revenue per city.'],
    ['Join', 'combine on keys', 'orders JOIN stores for the city.']]],
   ['Guarding and speeding up', 'database objects', [
@@ -74,6 +74,12 @@ module.exports = [
    ['View', 'a saved query', 'v_revenue_by_city.'],
    ['Index', 'fast look-ups', 'On orders(store_id).'],
    ['Stored procedure', 'saved, named statements', 'A nightly clean-up routine.']]],
+  ['Your own SQL Server', 'where the labs run', [
+   ['SQL Server Developer edition', 'free, full, for learning', 'KettleLab on your laptop.'],
+   ['Docker container', 'SQL Server on a Mac', 'kettle-sql, listening on port 1433.'],
+   ['sqlcmd', 'SQL from the terminal', 'sqlcmd -S localhost -E -i build.sql'],
+   ['Staging table', 'land first, clean later', 'stg.orders, every column text.'],
+   ['BULK INSERT', 'load a whole file', 'orders.csv into stg.orders in one statement.']]],
  ]},
  { id: 'azrel', label: ["Relational data","on Azure"], name: 'Relational data on Azure', tone: 'accent', ch: 'Chapter 04', q: 'Where do relational databases live in the cloud, and how are they kept safe?', groups: [
   ['Cloud basics', 'how Azure is organised', [
@@ -124,7 +130,26 @@ module.exports = [
    ['Request unit (RU)', 'cost of each operation', 'Shown in Query Stats.'],
    ['Consistency level', 'how fresh reads are', 'Session for the app.']]],
  ]},
- { id: 'ana', label: ["Analytics, visuals","and beyond"], name: 'Analytics, visualisation and beyond', tone: 'rose', ch: 'Chapters 06–08', q: 'How does data become decisions, and where do you go next?', groups: [
+ { id: 'conn', label: ["Azure services,","connected"], name: 'Azure data services, connected', tone: 'green', ch: 'Chapter 07', q: 'How do all these services work together inside one real app?', groups: [
+  ['Where things live', 'the Azure hierarchy', [
+   ['Management group', 'rules for many subscriptions', 'Kettle’s production and test subscriptions under one policy.'],
+   ['App Service plan', 'the servers you pay for', 'plan-kettle-prod hosts the API and the website.'],
+   ['Azure App Service', 'runs your web code', 'app-kettle-api, the brain behind the app.']]],
+  ['How services talk', 'safely, without passwords', [
+   ['Managed identity', 'an ID for a service', 'The API signs in to Azure SQL with no password in code.'],
+   ['Azure Key Vault', 'a safe for secrets', 'The payment gateway key lives here.']]],
+  ['Inside one order', 'login to delivered chai', [
+   ['Cache', 'remember it briefly', 'The menu, served a thousand times without asking the database.'],
+   ['Azure Cache for Redis', 'in-memory key-value', 'One-time passwords that expire in five minutes.'],
+   ['Azure Front Door', 'fast images everywhere', 'Menu photos from Blob Storage, cached near customers.'],
+   ['Azure AI Search', 'search with typos', '“masla chai” still finds Masala Chai.'],
+   ['Azure Service Bus', 'reliable messages', '“Order 1042 paid” handed to the kitchen system.']]],
+  ['Data on the move', 'from the app to analytics', [
+   ['Azure IoT Hub', 'knows every device', 'Each fridge sensor signs in with its own identity.'],
+   ['Azure Synapse Link', 'operational to analytical', 'Cosmos DB app events analysed without slowing the app.'],
+   ['Mirroring (Microsoft Fabric)', 'a live copy in OneLake', 'Azure SQL orders mirrored for the finance report.']]],
+ ]},
+ { id: 'ana', label: ["Analytics, visuals","and beyond"], name: 'Analytics, visualisation and beyond', tone: 'rose', ch: 'Chapters 06, 08, 09', q: 'How does data become decisions, and where do you go next?', groups: [
   ['Modelling for analysis', 'shape for questions', [
    ['Data warehouse', 'integrated history', 'Kettle’s sales history, cleaned.'],
    ['Star schema', 'facts in the middle', 'fact_sales with four dimensions.'],
@@ -136,7 +161,7 @@ module.exports = [
    ['Data lake', 'everything, as files', 'All raw exports.'],
    ['Lakehouse', 'lake + tables + SQL', 'lh_kettle in Lab 06.'],
    ['Delta Lake', 'transactions on Parquet', 'Tables in Fabric.'],
-   ['Medallion architecture', 'bronze, silver, gold', 'Lab 06 folders.'],
+   ['Medallion architecture', 'bronze, silver, gold', 'The bronze, silver and gold layers in Lab 06.'],
    ['Apache Spark', 'parallel processing', 'Cleaning a year of orders.']]],
   ['Platforms and real time', 'Azure and Fabric services', [
    ['Microsoft Fabric', 'all-in-one analytics', 'Kettle’s future platform.'],
