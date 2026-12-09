@@ -1,0 +1,224 @@
+# Authoring notes · Data, Decoded
+
+Working notes for writing and extending this handbook. Keep every phase consistent with these rules.
+
+## Title
+
+**Data, Decoded** — *The Practical Data Fundamentals Handbook: from "what is data?" to DP-900 and beyond.*
+Brand mark: `DD`. Author line: "Written by Raushan Ranjan (MCT)".
+
+## Who it is for
+
+1. College students and fresh graduates who have never worked with data professionally.
+2. Working professionals (any role) moving towards data, analytics or cloud.
+3. Developers and IT staff who want the data vocabulary and the Azure data map.
+
+Assume **nothing**: no prior SQL, no Azure account, no command line. Every command says *where* to type it, *what* you should see, and *what to do if you don't*.
+
+## Phases (maximum three)
+
+| Phase | Chapters | Labs | Reference |
+| --- | --- | --- | --- |
+| **1 (done 2026-12-09)** | 00 Before You Begin · 01 What Is Data? · 02 Core Data Concepts and Workloads | Lab 01 · Lab 02 | Practice files, Glossary (phase 1 terms), Home page with the full map |
+| 2 | 03 Relational Data and SQL · 04 Relational Data on Azure · 05 Non-Relational Data on Azure | Lab 03 · Lab 04 · Lab 05 | Glossary additions, SQL cheat sheet |
+| 3 | 06 Analytics Workloads (warehouse, lake, lakehouse, Fabric, streaming) · 07 Data Visualisation and Power BI · 08 Beyond DP-900: career and certification paths (DP-300, DP-600, DP-700, DP-100, PL-300, DP-420) | Lab 06 · Lab 07 · Capstone | Concept map, exam-readiness checklist, references, facilitator notes |
+
+DP-900 skills-measured domains (check the live study guide before each phase):
+core data concepts · relational data on Azure · non-relational data on Azure · analytics workloads on Azure.
+
+## Running example: Kettle & Co. (fictional)
+
+A chain of 12 tea-and-snack cafés in four cities, plus a mobile ordering app and delivery partners. It is used in every chapter so learners meet the same data repeatedly.
+
+| Data | Where it comes from | Type | Format used in the book |
+| --- | --- | --- | --- |
+| Orders | Point-of-sale (POS) tills and the mobile app | Structured | `orders.csv`, a SQL table |
+| Menu / products | Head-office catalogue | Structured | `menu.csv` |
+| App events | Mobile app (taps, add-to-cart, checkout) | Semi-structured | `app-events.json` (array), `app-events.jsonl` |
+| Fridge temperatures | IoT sensors in each café, every minute | Semi-structured, streaming | `fridge-readings.jsonl` |
+| Supplier price list | Supplier system export | Semi-structured | `supplier-prices.xml` |
+| Customer reviews | App store, Google reviews, feedback form | Unstructured text | `customer-reviews.txt` |
+| Web server log | Kettle & Co. website | Semi-structured text | `web-access.log` |
+| Store list | Head office spreadsheet | Structured | `stores.csv` |
+| Receipt photos, CCTV footfall, invoices (PDF) | Mentioned only | Unstructured | not supplied |
+
+People at Kettle & Co. (use these names, never real people): **Anika** (operations manager), **Dev** (data engineer, new hire), **Meera** (data analyst), **Tomás** (database administrator), **Lin** (finance lead), **Sam** (store manager, Pune café).
+
+Cities: Pune, Bengaluru, Delhi, Mumbai. Currency: ₹ (INR). Store ids `S01`–`S12`.
+
+## Page anatomy (copy from existing pages)
+
+- `<body data-base=".." data-page="read|practise|files|glossary|home">`, `#site-header`, `#site-footer`, `assets/js/site.js`.
+- Chapter: `.page.has-toc > article.content > header.chapter-head` (crumbs, eyebrow, h1, lead, chips, `hr.rule`), `nav.toc-inline[data-auto]`, then `<section id>` with `<h2><span class="sec-num">01.1</span>Title</h2>`.
+- Every chapter ends with: From the trainer (`.block.voice`), Self-check (`.quiz` + `.selfcheck details`), takeaway, `.block.next` pointing to its lab, `nav.page-nav`.
+- Labs: `section.ex` with `.ex-head` + `.ex-step` numbered steps: **1 Goal · 2 Files · 3 Steps (with OS tabs via `.routes`) · 4 Commands · 5 Expected result (`details.reveal.expected`) · 6 If something goes wrong**.
+
+### Callout blocks
+`.block.def` Definitions · `.block.plain` In plain words · `.block.imagine` Imagine this · `.block.trap` Common trap · `.block.tip` Tip · `.block.safe` Safe practice · `.block.takeaway` · `.try` Try it now (30-second mini task) · `.block.voice` From the trainer.
+
+### Commands
+```html
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># comment</span>
+<span class="p">PS&gt; </span>duckdb
+<span class="o">output line (not copied)</span></pre></div>
+```
+`.p` (prompt symbol) and `.o` (output) are excluded from the copied text. Expected output goes in `.output > .out-bar + pre`.
+
+### Figures
+- Inline SVG only, numbered per chapter: `Figure 1.4 · Title.` in `figcaption`, followed by one or two sentences that teach.
+- Use the SVG classes from `site.css`: boxes `b-accent b-teal b-amber b-blue b-violet b-rose b-green b-surface b-soft`, text `t-head t-muted t-mono t-accent t-teal …`, lines `ln ln-accent ln-dash`, `arrow-fill`/`arrow-accent` markers, illustrations `ill-paper ill-line ill-skin ill-agent ill-bubble`.
+- Marker ids must be unique per page (prefix with figure number, e.g. `f13a`).
+- "Screenshots" are drawn as SVG mock windows (Excel grid, VS Code, terminal) so they stay accurate, light/dark friendly and never go stale.
+- Every SVG has `role="img"` and an `aria-label` describing the picture in one sentence.
+- Wide figures: add `scroll` to `.fig` so they swipe on phones.
+
+## Tone
+
+- British spelling (organisation, analyse, colour), as in the other handbooks.
+- Short sentences. Explain the idea in plain words first, then the term, then the Azure service.
+- Never promote a course or vendor. Azure is the worked example because DP-900 uses it; say what the general idea is called elsewhere when it helps (e.g. "AWS calls this S3").
+- No unverifiable numbers. Prices, free-tier amounts and exam details: say "check the current page" and link to Microsoft Learn.
+- No assumptions in steps: name the app, the menu, the button, the exact text to type, and what you should see.
+
+## Tools used in labs (all free)
+
+- **A text editor**: VS Code (recommended) or Notepad / TextEdit.
+- **A spreadsheet**: Excel, LibreOffice Calc or Google Sheets.
+- **DuckDB CLI**: one small program that runs SQL on CSV, JSON and Parquet files on your laptop. Install with `winget install DuckDB.cli` (Windows) or `brew install duckdb` (macOS); Linux: download from duckdb.org.
+- **Azure free account**: optional in phase 1, needed from phase 2.
+
+## Practice-file answer key (computed from the files; keep labs consistent with it)
+
+`orders.csv` — 31 data rows, 30 distinct `order_id`s. Deliberate problems:
+
+| Row (order_id) | Problem | Quality dimension |
+| --- | --- | --- |
+| 10016 (twice) | exact duplicate row | uniqueness |
+| 10018 | `quantity` = -2 | validity |
+| 10020 | `order_ts` = `02/11/2026 09:55` (other rows `2026-11-02 08:05:12`) | consistency / format |
+| 10022 | `unit_price_inr` blank | completeness |
+| 10023 | `store_id` = S13, not in `stores.csv` | integrity / accuracy |
+| 10029 | `payment_method` = `Upi` (others `UPI`) | consistency |
+| many | `customer_id` blank on cash orders | *not* an error: walk-in cash customers have no id (teach "missing for a reason") |
+
+Because of row 10020, a type-detecting tool (DuckDB, Excel import) reads `order_ts` as **text (VARCHAR)**, not a timestamp: one odd value changes the whole column's type.
+
+Counts: channel till 18 · app 9 · delivery 4. Payment UPI 15 · card 9 · cash 6 · Upi 1.
+
+Revenue = quantity × unit_price_inr:
+- Raw, all 31 rows, blank price ignored: **₹4,580** (includes the duplicate +140, the negative −130 and S13 +160).
+- Cleaned (drop duplicate, negative quantity, blank price, unknown store): **27 rows, ₹4,410**.
+- Cleaned by city: Mumbai ₹1,950 · Bengaluru ₹1,150 · Delhi ₹720 · Pune ₹590.
+- Cleaned by menu category: Snacks ₹1,480 · Tea ₹1,410 · Cold drinks ₹1,280 · Coffee ₹240.
+
+`app-events.json` — 8 events: app_open ×2, add_to_cart ×2, remove_from_cart ×1, checkout ×3. Fields vary by event (only checkouts have `payment`; one has `promo_code`, one `rating_prompt_shown`): the reason it is semi-structured.
+
+`fridge-readings.jsonl` — 20 readings, 2 devices, one per minute 09:00–09:09. S03 door open 09:02–09:06, readings above 5 °C at 09:04 (5.4), 09:05 (6.3), 09:06 (7.1), 09:07 (6.2), 09:08 (5.1). S03 average 5.09 °C, max 7.1. S06 average 3.57, max 3.7. Review 6 in `customer-reviews.txt` mentions S03's fridge open around 9 am: structured, semi-structured and unstructured data telling one story.
+
+`web-access.log` — 7 lines; status codes 200 ×4, 201 ×1, 404 ×1, 500 ×1.
+
+DuckDB commands in the labs have **not yet been run live**: re-run every command and paste real output before publishing a phase.
+
+## Phase 2 additions
+
+Naming: always **Chapter NN** (never "Module"). Figures in Chapter 03 are `Figure 3.n`, etc. Files: `modules/03-relational-sql.html`, `modules/04-relational-azure.html`, `modules/05-non-relational-azure.html`, `labs/lab-03.html`, `labs/lab-04.html`, `labs/lab-05.html`, `sql-cheat-sheet.html`.
+
+### The Kettle & Co. relational model (use everywhere in phase 2)
+
+| Table | Columns (PK **bold**, FK *italic*) |
+| --- | --- |
+| `stores` | **store_id** CHAR(3), store_name, city, opened_on DATE, seats INT (>0), has_drive_thru BOOLEAN/BIT |
+| `menu_items` | **item_id** CHAR(3), item_name, category, price_inr DECIMAL(8,2), is_veg |
+| `orders` | **order_id** INT, order_ts TIMESTAMP/DATETIME2 NOT NULL, *store_id* → stores, channel CHECK IN (till, app, delivery), payment_method CHECK IN (UPI, card, cash), customer_id NULL (walk-in cash customers have none) |
+| `order_lines` | **(order_id, line_no)**, *order_id* → orders, *item_id* → menu_items, quantity INT CHECK > 0, unit_price_inr NOT NULL |
+
+Relationships: stores 1–N orders · orders 1–N order_lines · menu_items 1–N order_lines (orders ↔ menu_items is many-to-many *through* order_lines). In the practice data each order has exactly one line (`line_no` = 1), but the design allows many: explain why (a real basket has several items).
+
+### New practice files (generated from the phase 1 files; do not hand-edit numbers)
+
+- `orders-clean.csv`: the 27 clean rows. Duplicate, negative quantity, blank price and S13 removed; 10020 timestamp fixed to `2026-11-02 09:55:00`; 10029 `Upi` → `UPI`. Revenue ₹4,410.
+- `sql/kettle-azure-sql.sql`: T-SQL script (no `GO` separators, so it runs in the Azure portal query editor). Drops and creates the four tables with PK/FK/CHECK constraints and inserts 12 stores, 10 menu items, 27 orders, 27 order lines. Ends with a check query: stores 12 · menu_items 10 · orders 27 · order_lines 27 · revenue_inr 4410.00.
+- `app-events-cosmos.json`: `app-events.json` with an `id` property (= `event_id`) added to each item, because Azure Cosmos DB requires `id`. Upload in Data Explorer with **Upload Item**.
+
+### Answers to reuse (clean data)
+
+Revenue by city: Mumbai 1,950 · Bengaluru 1,150 · Delhi 720 · Pune 590. By category: Snacks 1,480 · Tea 1,410 · Cold drinks 1,280 · Coffee 240. Orders by channel (clean 27): compute from `orders-clean.csv` if used.
+
+### Azure facts: hedge and link, never state amounts as permanent
+
+- Azure SQL Database **free offer** (a monthly allowance of vCore seconds and storage per database, a limited number of free databases per subscription): link to https://learn.microsoft.com/azure/azure-sql/database/free-offer and say "check current limits".
+- Azure Cosmos DB **free tier** (a fixed throughput and storage allowance, one account per subscription) and **Try Azure Cosmos DB free** (no subscription, time-limited): link https://learn.microsoft.com/azure/cosmos-db/free-tier and https://learn.microsoft.com/azure/cosmos-db/try-free.
+- **Azure Data Studio was retired (28 February 2026)**: recommend VS Code with the **SQL Server (mssql)** extension, SSMS, or the portal **Query editor**.
+- **Azure Database for MariaDB was retired (September 2025)**: mention only as "retired; MariaDB workloads move to Azure Database for MySQL".
+- Azure SQL Edge is retired: do not teach it.
+- Name the open-source services **Azure Database for PostgreSQL flexible server** and **Azure Database for MySQL flexible server**.
+- Prices: never quote numbers; point to the Azure pricing calculator.
+- Every Azure lab: create a dedicated resource group (`rg-data-decoded`), set a **budget alert** first (Lab 04 teaches it), and finish with **Clean up: delete the resource group**, including how to check it has gone.
+
+## Phase 3 additions
+
+Files: `modules/06-analytics.html`, `modules/07-visualising-data.html`, `modules/08-beyond-dp900.html`, `labs/lab-06.html`, `labs/lab-07.html`, `labs/capstone.html`; Keep pages `concept-map.html`, `exam-readiness.html`, `references.html`.
+
+### orders-nov-2026.csv (generated: `node tools/generate-month.js`, seeded, never hand-edit)
+
+3,466 clean orders, 1–30 November 2026, same columns as `orders-clean.csv`, order_id 20001–23466 in time order, one line per order. Revenue ₹5,91,020 · average order ₹170.52 · 187,528 bytes.
+By city: Mumbai 2,21,240 · Delhi 1,41,120 · Bengaluru 1,41,060 · Pune 87,600. By category: Snacks 2,08,170 · Tea 1,67,610 · Cold drinks 1,57,320 · Coffee 57,920. By channel: till 3,61,150 · app 1,69,855 · delivery 60,015. Weekday 3,82,960 · weekend 2,08,060 (9 weekend days: Sat 7, 14, 21, 28 and Sun 1, 8, 15, 22, 29). Any other figure: compute it with node from the file.
+Write Indian amounts in the lakh style used here (₹5,91,020) in prose, plain digits in query output.
+
+### Phase 3 facts: hedge and link
+
+- **Microsoft Fabric**: SaaS analytics platform; **OneLake** (one logical lake per tenant, Delta Parquet tables), workloads: Data Factory, Data Engineering (lakehouse, notebooks, Spark), Data Warehouse, Data Science, Real-Time Intelligence (eventstreams, eventhouses, KQL), Power BI, Databases (SQL database in Fabric). Capacity-based (F SKUs). **Fabric trial**: time-limited free trial capacity; needs a work or school (Microsoft Entra) account, not a personal Gmail/Outlook address — link https://learn.microsoft.com/fabric/fundamentals/fabric-trial and say "check current eligibility".
+- Lakehouse → automatic **SQL analytics endpoint** (read-only T-SQL) and default semantic model behaviour has changed over time: hedge.
+- **Azure Synapse Analytics**: still exists; Microsoft positions Fabric for new analytics projects. **Azure Databricks**: Apache Spark lakehouse platform, Delta Lake.
+- **Delta Lake**: open table format over Parquet files adding transactions (ACID), versioning/time travel.
+- **Power BI Desktop** is free and Windows-only (Microsoft Store or download). Publishing and sharing needs a Power BI account and, for sharing, usually a Pro/PPU licence or Fabric capacity: hedge. macOS users: Windows VM/cloud PC, or build the report in the Power BI service / Fabric trial in the browser; Excel PivotCharts as a last-resort substitute.
+- DAX basics only: `SUM`, `SUMX`, `DIVIDE`, `COUNTROWS`, `DISTINCTCOUNT`, `CALCULATE` with a simple filter.
+- Certifications (Chapter 08): DP-300 Azure Database Administrator Associate · DP-700 Fabric Data Engineer Associate (DP-203 retired 2025) · DP-600 Fabric Analytics Engineer Associate · PL-300 Power BI Data Analyst Associate · DP-100 Azure Data Scientist Associate · DP-420 Azure Cosmos DB Developer Specialty. Associate/specialty certifications need yearly free online renewal; Fundamentals do not expire. Always: "Microsoft updates and retires exams: check Learn". Never quote prices or passing details beyond "score 700 or more out of 1000" (true across Microsoft role-based exams; still say check).
+
+## The voice: Raushan teaching in the room (applies to EVERY page)
+
+The handbook must read as if **Raushan Ranjan (MCT) is personally teaching the reader**, not like a neutral textbook. Readers should feel they are sitting in his class.
+
+- **First person, talking to "you".** "Let me show you…", "In my classes, this is where people get stuck…", "Here's the trick I use…", "Try this with me." Use "we" when doing something together.
+- **Simple words first.** Everyday vocabulary; the technical term comes *after* the idea, introduced like "and this has a name: …". Short sentences. One idea per paragraph.
+- **Warm, encouraging, a little fun.** Light humour, chai-and-café metaphors, "don't worry, everyone gets this wrong the first time". Never sarcastic, never hype, no emojis.
+- **Classroom moments.** Occasional "a student once asked me…", "when I teach this, I draw…". Keep them plausible and generic: no invented names of real people, no invented companies.
+- **Signposting like a trainer.** Open each section with why it matters ("Why should you care? Because…"); close important sections with a one-line recap ("So, in one line: …").
+- **Keep it accurate.** Voice never changes facts, numbers, commands, ids, links, figures or quiz answers.
+- Keep British spelling and the existing callout boxes.
+
+Before → after example:
+
+> *Before:* A transaction is a group of changes treated as one unit: either all of them succeed or none of them do.
+>
+> *After:* Picture this. You tap “Pay” in the Kettle app. Three things must happen: the money leaves your account, the order is created, your loyalty points go up. Now imagine the power goes out after step one. Money gone, no chai. Not fun! So databases wrap those steps in a **transaction**: either *all* of them happen, or *none* of them do. All or nothing. That's it.
+
+Rewrites are checked with `node tools/voice-guard.js <copy-of-original> <edited>`: SVGs, `<pre>`, `<code>`, ids, links, quiz answers and table numbers must be unchanged.
+
+## Project Brewery (portfolio projects for students and career-switchers)
+
+Page: `projects.html` ("Project Brewery · Brew Your Portfolio"). Nav label "Project Brewery". Audience: students and career-switchers who need resume-worthy, enterprise-style projects.
+
+Levels: **Mini** (1–3 days, one skill), **Minor** (1–2 weeks, several skills, a small pipeline or report), **Major** (3–6 weeks, end-to-end platform with a write-up).
+
+Each project brief: the business problem as a short memo from a Kettle & Co. person · the dataset(s) · what you will build · milestones with hints (doable, not step-by-step) · "done when" acceptance checks · stretch goals · tools (free first) · how to present it (repo layout, README sections, screenshots, a 2-minute demo) · two resume bullets (action + tool + measurable result).
+
+Every lab and the capstone ends with a section `id="portfolio"` titled **"Turn this lab into a portfolio project"**: a project name, the real problem it solves, 4–6 steps to extend it into a repo, the repo layout, and resume bullets. It links to the matching Project Brewery brief.
+
+### The Project Brewery datasets (practice-files/datasets/, `node tools/generate-datasets.js`, seeded; never hand-edit)
+
+| File | Rows (incl. header) | What it is |
+| --- | --- | --- |
+| `stores-2026.csv` | 16 | 15 cafés; S13 Hitech City (Hyderabad) opens 2026-03-02, S14 Anna Nagar (Chennai) 2026-06-15, S15 Banjara Hills (Hyderabad) 2026-10-05 |
+| `menu-price-history.csv` | 24 | 12 items, type 2 price history: most prices rise on 2026-07-01 (`valid_from`, `valid_to`, `is_current`) |
+| `customers.csv.gz` | 24,001 | synthetic customers with **fake PII** (names from generic lists, `@example.com` emails, invalid `+91-0…` phones), tier, opt-in |
+| `orders-2026.csv.gz` | 106,559 | order headers for all of 2026 (106,161 orders + 397 duplicate rows); status completed/refunded/cancelled; promo codes |
+| `order-lines-2026.csv.gz` | 181,328 | order lines with quantity, unit price (a few blank), discount |
+| `app-events-2026-q4.jsonl.gz` | 270,355 events | app sessions Oct–Dec: app_open, view_menu, add/remove_from_cart, checkout_started/completed/failed, app_crash |
+| `fridge-telemetry-2026-11.jsonl.gz` | 259,092 readings | 30 fridges (2 per café, 15 cafés) × every 5 minutes for November |
+| `reviews-2026.jsonl.gz` | 5,487 reviews | free-text reviews with stars and source |
+| `supplier-deliveries-2026.csv.gz` | 4,734 | purchase orders: ordered vs delivered quantity, promised vs delivered date |
+| `staff-shifts-2026-q4.csv.gz` | 4,129 | staff on each shift, per café per day, Oct–Dec |
+
+Hidden stories (verified from the files): iOS app **3.5.0** checkout failure **18.2%** vs ~1.5% elsewhere (3–19 Nov) · **FR-S06-02** drifts from ~4 °C to ~7 °C (12–23 Nov) then fails at ~11.7 °C · **FR-S10-01** offline 9 hours on 17 Nov · **FR-S04-02** stuck at 4.0 from 20 Nov · **Deccan Dairy Co.** average delay Q1 0.56 → Q2 1.32 → Q3 2.35 → Q4 3.20 days, plus short deliveries in the monsoon · **S06** weekend reviews 2.80 stars vs 4.05 weekdays, with evening shifts fixed at 2 staff · seasonality (cold drinks Apr–May, chai/vada pav monsoon, Diwali spike 8 Nov) · data quality: 397 duplicate order rows, 1,902 `dd/mm/yyyy hh:mm` timestamps from S01/S07 tills in Jan–Mar, ~200 store ids with stray space/lower case, 38 future-dated (2027) orders, ~0.15% blank prices. Monthly orders range ≈7,400 (Feb) to ≈10,600 (Nov). DuckDB reads `.csv.gz` / `.jsonl.gz` directly.

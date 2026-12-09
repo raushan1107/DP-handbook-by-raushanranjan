@@ -1,0 +1,16 @@
+store_id,store_name,city,opened_on,seats,has_drive_thru
+S01,Kettle & Co. Koregaon Park,Pune,2019-04-12,48,false
+S02,Kettle & Co. Baner,Pune,2021-08-01,36,true
+S03,Kettle & Co. Indiranagar,Bengaluru,2020-01-20,52,false
+S04,Kettle & Co. Whitefield,Bengaluru,2022-11-05,40,true
+S05,Kettle & Co. HSR Layout,Bengaluru,2023-06-18,30,false
+S06,Kettle & Co. Connaught Place,Delhi,2018-09-30,60,false
+S07,Kettle & Co. Saket,Delhi,2021-02-14,44,false
+S08,Kettle & Co. Dwarka,Delhi,2024-03-09,38,true
+S09,Kettle & Co. Bandra,Mumbai,2019-12-01,42,false
+S10,Kettle & Co. Andheri,Mumbai,2020-10-10,50,true
+S11,Kettle & Co. Powai,Mumbai,2023-01-25,34,false
+S12,Kettle & Co. Lower Parel,Mumbai,2025-07-07,46,false
+S13,Kettle & Co. Hitech City,Hyderabad,2026-03-02,44,false
+S14,Kettle & Co. Anna Nagar,Chennai,2026-06-15,40,true
+S15,Kettle & Co. Banjara Hills,Hyderabad,2026-10-05,36,false

@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Hands-on lab: set an Azure budget alert, create a free Azure SQL Database, load the Kettle & Co. sample data with the portal Query editor, query it in T-SQL, connect from VS Code, explore backups and security, and clean up.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<title>Lab 04 · Kettle &amp; Co. in Azure SQL Database | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-base=".." data-page="practise">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Lab 04">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Lab 04</div>
+  <span class="eyebrow">Workbook · Lab 04</span>
+  <h1>Kettle &amp; Co. in Azure SQL Database</h1>
+  <p class="lead">This is the hands-on side of <a href="../modules/04-relational-azure.html">Chapter 04</a>, and today we go to the cloud! First I'll help you set up your Azure account safely, with a budget alert. Then you'll create a free Azure SQL Database and load Kettle &amp; Co.'s tables with one script. You'll ask the same questions you asked on your laptop, now in the cloud and in T-SQL. You'll connect from VS Code, peek at the database's safety net, and finally clean up so nothing keeps billing. Don't worry, I'll be with you at every click.</p>
+  <div class="hero-meta"><span class="chip accent">7 exercises</span><span class="chip">Azure portal</span><span class="chip">T-SQL</span><span class="chip">Free offer</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes</span></div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<section id="how">
+  <h2>How every exercise works</h2>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 132" role="img" aria-label="Six steps in every exercise: goal, files, steps, commands, expected result, and what to do if something goes wrong">
+      <defs><marker id="l4h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12.5">
+        <rect class="b-surface" x="4" y="22" width="104" height="64" rx="10"/><text x="56" y="49" text-anchor="middle" font-weight="600">1 · Goal</text><text x="56" y="69" text-anchor="middle" class="t-muted" font-size="11">what and why</text>
+        <rect class="b-teal" x="126" y="22" width="104" height="64" rx="10"/><text x="178" y="49" text-anchor="middle" font-weight="600">2 · Files</text><text x="178" y="69" text-anchor="middle" class="t-muted" font-size="11">what you need</text>
+        <rect class="b-amber" x="248" y="22" width="104" height="64" rx="10"/><text x="300" y="49" text-anchor="middle" font-weight="600">3 · Steps</text><text x="300" y="69" text-anchor="middle" class="t-muted" font-size="11">every click</text>
+        <rect class="b-accent" x="370" y="22" width="104" height="64" rx="10"/><text x="422" y="49" text-anchor="middle" font-weight="600">4 · Commands</text><text x="422" y="69" text-anchor="middle" class="t-muted" font-size="11">copy and run</text>
+        <rect class="b-green" x="492" y="22" width="104" height="64" rx="10"/><text x="544" y="49" text-anchor="middle" font-weight="600">5 · Expected</text><text x="544" y="69" text-anchor="middle" class="t-muted" font-size="11">compare</text>
+        <rect class="b-rose" x="614" y="22" width="102" height="64" rx="10"/><text x="665" y="49" text-anchor="middle" font-weight="600">6 · If stuck</text><text x="665" y="69" text-anchor="middle" class="t-muted" font-size="11">common fixes</text>
+      </g>
+      <path class="ln" d="M108 54 H122" marker-end="url(#l4h)"/><path class="ln" d="M230 54 H244" marker-end="url(#l4h)"/><path class="ln" d="M352 54 H366" marker-end="url(#l4h)"/><path class="ln" d="M474 54 H488" marker-end="url(#l4h)"/><path class="ln" d="M596 54 H610" marker-end="url(#l4h)"/>
+      <text x="360" y="112" text-anchor="middle" class="t-muted" font-size="12.5">Each step says why you are doing it, so you can adapt if the portal looks different from the drawings.</text>
+    </svg>
+  </figure>
+  <div class="block safe"><div class="bh">All data is fictional, and the lab is designed to cost nothing</div><p>Kettle &amp; Co. and every number are invented. We use the Azure SQL Database free offer and we start with a budget alert. And please, follow Exercise 4.7 (clean up) at the end, every single time. I'll keep reminding you, because it matters.</p></div>
+</section>
+
+<section id="before">
+  <h2>Before you start</h2>
+  <div class="grid g2">
+    <div class="card t-accent"><h4>You need</h4>
+      <ul>
+        <li>A computer with a modern web browser (Edge, Chrome, Firefox or Safari).</li>
+        <li>An email address you can receive mail at, and a phone for sign-in verification.</li>
+        <li>The file <a href="../practice-files/sql/kettle-azure-sql.sql" download>kettle-azure-sql.sql</a> saved in your <code>practice-files/sql</code> folder (right-click → <strong>Save link as…</strong> if your browser opens it instead of downloading).</li>
+        <li>A text editor to open that file: VS Code (from <a href="../modules/00-before-you-begin.html#step-editor">setup step 3</a>), Notepad or TextEdit.</li>
+        <li>Optional for Exercise 4.5: VS Code.</li>
+      </ul>
+    </div>
+    <div class="card t-amber"><h4>Know before you click</h4>
+      <ul>
+        <li><strong>The portal changes.</strong> Microsoft loves moving buttons and renaming tabs. My drawings show the layout at the time of writing, but each step also tells you <em>what you are trying to achieve</em>. So if a button has moved, look for the thing that does the same job.</li>
+        <li><strong>Offers change.</strong> Free amounts and eligibility are set by Microsoft. Read the current terms on the linked pages.</li>
+        <li><strong>Use your own names.</strong> Where the lab says <code>rr1234</code>, use your initials and four digits.</li>
+        <li><strong>Keep a note</strong> of the server name, admin login and password in a password manager or a private note. Never put the password in a shared file. Ever. (I've seen passwords on public GitHub. It's not a fun day.)</li>
+      </ul>
+    </div>
+  </div>
+  <p>Open the T-SQL script in your editor now and give it a quick skim. You'll recognise an old friend, the design from <a href="lab-03.html">Lab 03</a>: the four tables <code>stores</code>, <code>menu_items</code>, <code>orders</code> and <code>order_lines</code>, with primary keys, foreign keys and checks, followed by the 27 clean orders. Small differences are the T-SQL dialect: <code>NVARCHAR</code> for text that may hold any language, <code>BIT</code> for true/false (1/0), <code>DATETIME2</code> for timestamps and the <code>dbo.</code> prefix (the default <em>schema</em>, a namespace inside the database).</p>
+</section>
+
+<!-- ===================== 4.1 ===================== -->
+<section class="ex" id="ex-4-1">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 4.1 · Account and safety first</span>
+    <h2>Get an Azure account ready</h2>
+    <p class="muted">Safety first, always. Before we create anything, we sign in, find your subscription, create the project's resource group and set a budget alert.</p>
+    <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">20 minutes</span><span class="chip">Chapter 04.2, 04.11</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="Four steps in order: sign up or sign in, find your subscription, create the resource group rg-data-decoded, and set a budget with an email alert">
+        <defs><marker id="l41a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <g font-size="12">
+          <rect class="b-surface" x="10" y="30" width="150" height="70" rx="10"/><text x="85" y="58" text-anchor="middle" font-weight="600">1 · Account</text><text x="85" y="78" text-anchor="middle" class="t-muted" font-size="11">students or free</text>
+          <rect class="b-amber" x="190" y="30" width="150" height="70" rx="10"/><text x="265" y="58" text-anchor="middle" font-weight="600">2 · Subscription</text><text x="265" y="78" text-anchor="middle" class="t-muted" font-size="11">who pays</text>
+          <rect class="b-teal" x="370" y="30" width="150" height="70" rx="10"/><text x="445" y="58" text-anchor="middle" font-weight="600">3 · Resource group</text><text x="445" y="78" text-anchor="middle" class="t-mono" font-size="10.5">rg-data-decoded</text>
+          <rect class="b-rose" x="550" y="30" width="160" height="70" rx="10"/><text x="630" y="58" text-anchor="middle" font-weight="600">4 · Budget alert</text><text x="630" y="78" text-anchor="middle" class="t-muted" font-size="11">email before spend</text>
+        </g>
+        <path class="ln" d="M160 65 H186" marker-end="url(#l41a)"/><path class="ln" d="M340 65 H366" marker-end="url(#l41a)"/><path class="ln" d="M520 65 H546" marker-end="url(#l41a)"/>
+        <text x="360" y="128" text-anchor="middle" class="t-muted" font-size="12">Safety first: the alert exists before anything that could cost money.</text>
+      </svg></div>
+      <p>Think of this as putting on your seatbelt before you drive. You'll get a working subscription and two safety nets: a single resource group for everything in this handbook (one box, easy to empty), and a budget that emails you the moment any spending starts.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None. You need only a browser, an email address and a phone.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <h4>A · Get an account (skip if you already have one)</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Account type">
+          <button role="tab" type="button">I am a student</button><button role="tab" type="button">Everyone else</button><button role="tab" type="button">Through work</button>
+        </div>
+        <div role="tabpanel"><ol>
+          <li>Go to <a href="https://azure.microsoft.com/free/students/" rel="noopener">Azure for Students</a> and choose the option to start for free.</li>
+          <li>Sign in with, or create, a Microsoft account, then verify you are a student with your <strong>university or college email address</strong> when asked.</li>
+          <li>Complete the phone verification. This offer normally needs <strong>no credit card</strong> and gives a fixed credit. When the credit is used up, services stop rather than charging you.</li>
+          <li>Eligibility and the credit amount are set by Microsoft and vary by country: read the current terms on the page.</li>
+        </ol></div>
+        <div role="tabpanel" hidden><ol>
+          <li>Go to the <a href="https://azure.microsoft.com/free/" rel="noopener">Azure free account</a> page and choose to start free.</li>
+          <li>Sign in with, or create, a Microsoft account.</li>
+          <li>Enter your details and a <strong>card for identity verification</strong>. The free account gives a time-limited credit and some always-free services; read the current terms on the page so you know what happens when the credit period ends.</li>
+          <li>Finish the sign-up. It can take a few minutes for the subscription to appear.</li>
+        </ol></div>
+        <div role="tabpanel" hidden><ol>
+          <li>If your employer gives you an Azure subscription for learning (often called a sandbox or dev/test subscription), ask your cloud team <strong>which subscription</strong> and <strong>which region</strong> to use, and whether you may create resource groups.</li>
+          <li>Ask whether budgets are already set. If you cannot create a resource group, ask for one named <code>rg-data-decoded-&lt;yourname&gt;</code> with <em>Contributor</em> access.</li>
+        </ol></div>
+      </div>
+
+      <h4>B · Sign in and find your subscription</h4>
+      <ol class="steps">
+        <li>Open <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a> and sign in with the same account.</li>
+        <li>Click the <strong>search box</strong> at the top, type <code>Subscriptions</code> and choose <strong>Subscriptions</strong> under <em>Services</em>.</li>
+        <li>You should see one row, named something like <em>Azure for Students</em> or <em>Azure subscription 1</em>, with status <strong>Active</strong>. Note its name.</li>
+      </ol>
+
+      <h4>C · Create the resource group</h4>
+      <ol class="steps">
+        <li>In the search box type <code>Resource groups</code> and open it. Click <strong>+ Create</strong>.</li>
+        <li><strong>Subscription</strong>: your subscription from step B.</li>
+        <li><strong>Resource group</strong>: type <code>rg-data-decoded</code>.</li>
+        <li><strong>Region</strong>: the region nearest to you that you noted in Chapter 04 (for example <em>Central India</em>). This is where the group's information is kept; you will use the same region for the database.</li>
+        <li>Click <strong>Review + create</strong>, wait for “Validation passed”, then click <strong>Create</strong>. A notification (bell icon, top right) says the resource group was created.</li>
+      </ol>
+
+      <h4>D · Set a budget with an alert</h4>
+      <ol class="steps">
+        <li>In the search box type <code>Budgets</code> and open <strong>Budgets</strong> (it belongs to <em>Cost Management</em>).</li>
+        <li>Check the <strong>Scope</strong> shown at the top is your subscription. If not, click it and choose your subscription.</li>
+        <li>Click <strong>+ Add</strong>. Fill in the budget details: <strong>Name</strong> <code>budget-data-decoded</code>; <strong>Reset period</strong> <em>Monthly</em>; leave the dates as offered; <strong>Amount</strong> a small figure in your currency that you would be unhappy to exceed (for example the price of a meal).</li>
+        <li>Click <strong>Next</strong> to <em>Set alerts</em>. Add an alert condition: <strong>Type</strong> <em>Actual</em>, <strong>% of budget</strong> <code>50</code>. Add a second: <em>Forecasted</em>, <code>100</code>.</li>
+        <li>In <strong>Alert recipients (email)</strong> type your email address. Click <strong>Create</strong>.</li>
+      </ol>
+      <div class="block plain"><div class="bh">Why a budget if the database is free?</div><p>Great question, and students ask me this every batch. Because mistakes happen: a wrong option, a forgotten resource, an offer that quietly ended. The budget does not stop spending. It tells you early, while the amount is still small enough to laugh about.</p></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None: this exercise is all portal clicks. Nice and gentle.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>What you should have now</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Check</th><th>Where to look</th><th>You should see</th></tr></thead>
+          <tbody>
+            <tr><td>Subscription</td><td>Subscriptions</td><td>One subscription, status <strong>Active</strong></td></tr>
+            <tr><td>Resource group</td><td>Resource groups</td><td><code>rg-data-decoded</code> in your region, with <em>No resources to display</em> when opened</td></tr>
+            <tr><td>Budget</td><td>Budgets</td><td><code>budget-data-decoded</code>, monthly, with two alert conditions and your email</td></tr>
+          </tbody>
+        </table></div>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>“You don't have any subscriptions”</strong>: sign-up may still be completing; wait five minutes and refresh. Make sure you signed in with the same account you signed up with (check the account picture, top right).</li>
+        <li><strong>Budgets is greyed out or says the offer is not supported</strong>: some subscription types, including some student and sponsored offers, do not support budgets. A student offer stops services when its credit runs out; check your remaining credit on the <a href="https://www.microsoftazuresponsorships.com/" rel="noopener">Azure Sponsorships</a> or Education page, and carry on.</li>
+        <li><strong>“You do not have authorisation”</strong> on a work subscription: you lack permission; ask your cloud team (Step A, “Through work”).</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 4.2 ===================== -->
+<section class="ex" id="ex-4-2">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 4.2 · Create</span>
+    <h2>Create Azure SQL Database with the free offer</h2>
+    <p class="muted">Now the exciting bit. We create a logical server and a database called <code>kettledb</code>, using the free offer, and open it only to your own computer.</p>
+    <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">20 minutes</span><span class="chip">Chapter 04.4, 04.7, 04.8</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="What you will create: inside rg-data-decoded, a logical SQL server named kettle-sql plus your initials, holding the database kettledb, with a firewall rule that admits only your computer's IP address">
+        <defs><marker id="l42a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <rect class="b-teal" x="10" y="10" width="480" height="130" rx="14"/>
+        <text x="26" y="32" class="t-mono t-teal" font-size="11">rg-data-decoded</text>
+        <rect class="b-surface" x="30" y="44" width="300" height="84" rx="10"/>
+        <text x="44" y="64" class="t-mono t-muted" font-size="10.5">LOGICAL SERVER · kettle-sql-rr1234</text>
+        <g transform="translate(60,72)"><path class="b-accent" d="M0 8v30c0 5 14 8 32 8s32-3 32-8V8"/><ellipse class="b-accent" cx="32" cy="8" rx="32" ry="8"/></g>
+        <text x="140" y="104" font-size="12.5" font-weight="600">kettledb</text><text x="140" y="120" class="t-muted" font-size="11">free offer</text>
+        <rect class="b-amber" x="350" y="44" width="120" height="84" rx="10"/><text x="410" y="70" text-anchor="middle" font-size="11.5" font-weight="600">Firewall</text><text x="410" y="90" text-anchor="middle" class="t-muted" font-size="10.5">your IP only</text>
+        <rect class="b-green" x="560" y="50" width="150" height="70" rx="10"/><text x="635" y="80" text-anchor="middle" font-size="12" font-weight="600">Your computer</text><text x="635" y="100" text-anchor="middle" class="t-mono" font-size="10">current client IP</text>
+        <path class="ln" d="M556 86 H474" marker-end="url(#l42a)"/>
+      </svg></div>
+      <p>We're building the cloud home for Kettle &amp; Co.'s data. And here's what I love about this exercise: every idea from Chapter 04 shows up as a real box on the screen. The logical server, the database, the free offer, authentication and the firewall. Theory, meet reality.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None yet. Keep a private note open for the server name, admin login and password.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <h4>A · Start creating</h4>
+      <ol class="steps">
+        <li>In the portal search box type <code>SQL databases</code> and open <strong>SQL databases</strong>. Click <strong>+ Create</strong>. (Alternatively: <strong>Create a resource</strong> → search <code>SQL Database</code> → <strong>Create</strong>.)</li>
+        <li>Look at the top of the <strong>Basics</strong> tab for a banner offering the free Azure SQL Database (wording such as <em>“Want to try Azure SQL Database for free?”</em> with an <strong>Apply offer</strong> button). Click <strong>Apply offer</strong>. If there is no banner, read the box <em>“No free offer?”</em> below before continuing.</li>
+      </ol>
+
+      <figure class="fig inline scroll">
+        <svg viewBox="0 0 720 400" role="img" aria-label="Drawn Create SQL Database page, Basics tab: a free-offer banner with an Apply offer button; Project details with Subscription and Resource group set to rg-data-decoded; Database details with Database name kettledb, Server with a Create new link, Want to use SQL elastic pool set to No, Workload environment Development, and Compute plus storage showing the free offer; tabs along the top Basics, Networking, Security, Additional settings, Tags, Review plus create.">
+          <rect class="ill-paper" x="10" y="10" width="700" height="380" rx="10"/>
+          <text x="28" y="38" class="t-head" font-size="17">Create SQL Database</text>
+          <g font-size="12"><text x="28" y="66" class="t-accent" font-weight="700">Basics</text><text x="88" y="66" class="t-muted">Networking</text><text x="176" y="66" class="t-muted">Security</text><text x="246" y="66" class="t-muted">Additional settings</text><text x="380" y="66" class="t-muted">Tags</text><text x="428" y="66" class="t-muted">Review + create</text></g>
+          <path class="ln-accent" d="M28 72h46" stroke-width="3"/>
+          <rect class="b-accent" x="28" y="84" width="664" height="40" rx="6"/>
+          <text x="44" y="108" font-size="12.5">Want to try Azure SQL Database for free? Get a free database each month.</text>
+          <rect class="solid-accent" x="580" y="92" width="96" height="24" rx="4"/><text x="628" y="109" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--surface)">Apply offer</text>
+          <g font-size="12.5">
+            <text x="28" y="152" class="t-head" font-size="14">Project details</text>
+            <text x="44" y="178">Subscription *</text><rect class="b-surface" x="260" y="164" width="300" height="22" rx="4"/><text x="270" y="180" font-size="12">Azure for Students</text>
+            <text x="44" y="206">Resource group *</text><rect class="b-surface" x="260" y="192" width="300" height="22" rx="4"/><text x="270" y="208" font-size="12" class="t-mono">rg-data-decoded</text>
+            <text x="28" y="240" class="t-head" font-size="14">Database details</text>
+            <text x="44" y="266">Database name *</text><rect class="b-surface" x="260" y="252" width="300" height="22" rx="4"/><text x="270" y="268" font-size="12" class="t-mono">kettledb</text>
+            <text x="44" y="294">Server *</text><rect class="b-surface" x="260" y="280" width="300" height="22" rx="4"/><text x="270" y="296" font-size="12" class="t-muted">Select a server</text><text x="570" y="296" class="t-accent" font-size="12" font-weight="600">Create new</text>
+            <text x="44" y="322">Want to use SQL elastic pool?</text><text x="270" y="322" font-size="12">◉ No   ○ Yes</text>
+            <text x="44" y="350">Workload environment</text><text x="270" y="350" font-size="12">◉ Development   ○ Production</text>
+            <text x="44" y="378">Compute + storage</text><text x="270" y="378" font-size="12">General Purpose · Serverless · free offer applied</text>
+          </g>
+        </svg>
+        <figcaption><b>The Basics tab, drawn.</b> The free-offer banner sits at the top. After you apply it, <em>Compute + storage</em> shows the free settings and a new option appears about what happens when the free limit is reached.</figcaption>
+      </figure>
+
+      <h4>B · Fill in the Basics tab</h4>
+      <ol class="steps">
+        <li><strong>Subscription</strong>: yours. <strong>Resource group</strong>: <code>rg-data-decoded</code>.</li>
+        <li><strong>Database name</strong>: <code>kettledb</code>.</li>
+        <li><strong>Server</strong>: click <strong>Create new</strong>. A side pane opens (see the drawing below).
+          <ul>
+            <li><strong>Server name</strong>: <code>kettle-sql-</code> followed by your initials and four digits, for example <code>kettle-sql-rr1234</code>. It must be unique across all of Azure, lowercase, letters, digits and hyphens. A green tick means it is available. The full address will be <code>kettle-sql-rr1234.database.windows.net</code>.</li>
+            <li><strong>Location</strong>: the same region as your resource group.</li>
+            <li><strong>Authentication method</strong>: choose <strong>Use both SQL and Microsoft Entra authentication</strong>. Then:
+              <ul>
+                <li>Under <em>Set Microsoft Entra admin</em> click <strong>Set admin</strong> and select your own account.</li>
+                <li><strong>Server admin login</strong>: <code>kettleadmin</code>.</li>
+                <li><strong>Password</strong> and <strong>Confirm password</strong>: a strong password (at least 8 characters with upper case, lower case, a digit and a symbol). Save it in your private note now.</li>
+              </ul>
+              If your account cannot be set as Entra admin, choose <strong>Use SQL authentication</strong> and set only the admin login and password.</li>
+            <li>Click <strong>OK</strong>.</li>
+          </ul>
+        </li>
+        <li><strong>Want to use SQL elastic pool?</strong>: <strong>No</strong>.</li>
+        <li><strong>Workload environment</strong>: <strong>Development</strong> (it chooses smaller defaults).</li>
+        <li><strong>Compute + storage</strong>: if the free offer is applied, leave it as set. Look for the setting about <strong>behaviour when the free limit is reached</strong> and choose the option that <strong>auto-pauses the database until next month</strong> (wording varies), so it can never bill you.</li>
+        <li><strong>Backup storage redundancy</strong>, if shown and editable: <strong>Locally-redundant backup storage</strong> is enough for a lab.</li>
+      </ol>
+
+      <figure class="fig inline scroll">
+        <svg viewBox="0 0 720 330" role="img" aria-label="Drawn Create SQL Database Server side pane: Server name kettle-sql-rr1234 with a green tick and the suffix .database.windows.net; Location Central India; Authentication method radio buttons with Use both SQL and Microsoft Entra authentication selected; Set Microsoft Entra admin; Server admin login kettleadmin; Password and Confirm password fields; an OK button.">
+          <rect class="ill-paper" x="200" y="10" width="510" height="310" rx="10"/>
+          <rect class="b-soft" x="10" y="10" width="180" height="310" rx="10"/><text x="100" y="170" text-anchor="middle" class="t-muted" font-size="11.5">(Basics tab behind)</text>
+          <text x="218" y="38" class="t-head" font-size="16">Create SQL Database Server</text>
+          <g font-size="12">
+            <text x="218" y="70">Server name *</text><rect class="b-surface" x="380" y="56" width="230" height="22" rx="4"/><text x="390" y="72" class="t-mono" font-size="11.5">kettle-sql-rr1234</text><text x="600" y="72" class="t-green" font-weight="700">✓</text>
+            <text x="618" y="72" class="t-muted" font-size="10.5">.database.windows.net</text>
+            <text x="218" y="102">Location *</text><rect class="b-surface" x="380" y="88" width="230" height="22" rx="4"/><text x="390" y="104" font-size="11.5">(Asia Pacific) Central India</text>
+            <text x="218" y="134">Authentication method</text>
+            <text x="380" y="134" font-size="11.5">○ Use Microsoft Entra-only authentication</text>
+            <text x="380" y="154" font-size="11.5" font-weight="600">◉ Use both SQL and Microsoft Entra authentication</text>
+            <text x="380" y="174" font-size="11.5">○ Use SQL authentication</text>
+            <text x="218" y="204">Set Microsoft Entra admin</text><text x="380" y="204" class="t-accent" font-weight="600">Set admin</text>
+            <text x="218" y="234">Server admin login *</text><rect class="b-surface" x="380" y="220" width="230" height="22" rx="4"/><text x="390" y="236" class="t-mono" font-size="11.5">kettleadmin</text>
+            <text x="218" y="264">Password *</text><rect class="b-surface" x="380" y="250" width="230" height="22" rx="4"/><text x="390" y="266">●●●●●●●●●●●●</text>
+            <text x="218" y="294">Confirm password *</text><rect class="b-surface" x="380" y="280" width="230" height="22" rx="4"/><text x="390" y="296">●●●●●●●●●●●●</text>
+          </g>
+          <rect class="solid-accent" x="630" y="282" width="60" height="26" rx="4"/><text x="660" y="300" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--surface)">OK</text>
+        </svg>
+        <figcaption><b>The new-server pane, drawn.</b> The server name becomes part of every connection address, so it must be unique worldwide. The admin login is the “master key”: use it for setup only.</figcaption>
+      </figure>
+
+      <h4>C · Networking tab</h4>
+      <ol class="steps">
+        <li>Click <strong>Next: Networking</strong> (or the <strong>Networking</strong> tab).</li>
+        <li><strong>Connectivity method</strong>: <strong>Public endpoint</strong>.</li>
+        <li><strong>Allow Azure services and resources to access this server</strong>: <strong>No</strong>. (Yes would admit traffic from <em>any</em> Azure customer's services, not just yours. You do not need it.)</li>
+        <li><strong>Add current client IP address</strong>: <strong>Yes</strong>. This creates the firewall rule for the computer you are using right now.</li>
+        <li>Leave the other settings (connection policy, minimum TLS version) as offered.</li>
+      </ol>
+
+      <figure class="fig inline scroll">
+        <svg viewBox="0 0 720 250" role="img" aria-label="Drawn Networking tab: Connectivity method with Public endpoint selected; Firewall rules section with Allow Azure services and resources to access this server set to No and Add current client IP address set to Yes.">
+          <rect class="ill-paper" x="10" y="10" width="700" height="230" rx="10"/>
+          <g font-size="12"><text x="28" y="38" class="t-muted">Basics</text><text x="86" y="38" class="t-accent" font-weight="700">Networking</text><text x="176" y="38" class="t-muted">Security</text><text x="246" y="38" class="t-muted">Additional settings</text></g>
+          <path class="ln-accent" d="M86 44h70" stroke-width="3"/>
+          <g font-size="12.5">
+            <text x="28" y="76" class="t-head" font-size="14">Network connectivity</text>
+            <text x="44" y="104">Connectivity method *</text>
+            <text x="300" y="104" font-size="12">○ No access   ◉ Public endpoint   ○ Private endpoint</text>
+            <text x="28" y="140" class="t-head" font-size="14">Firewall rules</text>
+            <text x="44" y="168">Allow Azure services and resources to access this server</text>
+            <rect class="b-surface" x="470" y="154" width="44" height="22" rx="4"/><text x="482" y="170" font-size="12">Yes</text>
+            <rect class="b-accent" x="516" y="154" width="44" height="22" rx="4"/><text x="530" y="170" font-size="12" font-weight="700">No</text>
+            <text x="44" y="204">Add current client IP address</text>
+            <rect class="b-accent" x="470" y="190" width="44" height="22" rx="4"/><text x="480" y="206" font-size="12" font-weight="700">Yes</text>
+            <rect class="b-surface" x="516" y="190" width="44" height="22" rx="4"/><text x="530" y="206" font-size="12">No</text>
+          </g>
+        </svg>
+        <figcaption><b>The Networking tab, drawn.</b> This is the first layer of Chapter 04's defence in depth: only your computer may knock on the door.</figcaption>
+      </figure>
+
+      <h4>D · Security, Additional settings, Tags, then create</h4>
+      <ol class="steps">
+        <li><strong>Security</strong> tab: if offered a <strong>Microsoft Defender for SQL</strong> trial, choose <strong>Not now</strong> (it is a paid feature after the trial). Leave the rest.</li>
+        <li><strong>Additional settings</strong> tab: <strong>Use existing data</strong> = <strong>None</strong> (you will load Kettle &amp; Co.'s data yourself; the <em>Sample</em> option would load a different demo database).</li>
+        <li><strong>Tags</strong> tab: add <code>project</code> = <code>data-decoded</code>.</li>
+        <li>Click <strong>Review + create</strong>. Check the cost summary says the free offer is applied (or shows the small cost you expected). Click <strong>Create</strong>.</li>
+        <li>Wait for <em>“Your deployment is complete”</em> (usually a few minutes). Click <strong>Go to resource</strong>.</li>
+      </ol>
+
+      <div class="block tip"><div class="bh">No free offer?</div><p>If no banner appears, your subscription may not be eligible or may already have used its free databases. Two choices: (1) in <strong>Compute + storage</strong> click <strong>Configure database</strong> and choose the smallest option (for example the <em>Basic</em> tier in the DTU model, or <em>General Purpose · Serverless</em> with the lowest maximum vCores and auto-pause on), relying on your budget alert and on deleting it at the end of the lab; or (2) do Exercises 4.3 and 4.4 against DuckDB on your laptop (Lab 03) and read the rest. Check the <a href="https://learn.microsoft.com/azure/azure-sql/database/free-offer" rel="noopener">free offer page</a> for current eligibility.</p></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None: this exercise is all portal clicks. (In real jobs, people often script this with the Azure CLI or templates. But the portal shows you every option on screen, and that's why I prefer it for learning.)</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>The database Overview page</summary><div class="rv">
+        <figure class="fig inline scroll">
+          <svg viewBox="0 0 720 230" role="img" aria-label="Drawn database Overview page for kettledb: Resource group rg-data-decoded, Status Online, Location Central India, Server name kettle-sql-rr1234.database.windows.net, Pricing tier General Purpose serverless with free offer, and command buttons Copy, Restore, Export, Set server firewall, Delete.">
+            <rect class="ill-paper" x="10" y="10" width="700" height="210" rx="10"/>
+            <text x="28" y="38" class="t-head" font-size="17">kettledb (kettle-sql-rr1234/kettledb)</text>
+            <text x="28" y="56" class="t-muted" font-size="11.5">SQL database</text>
+            <g font-size="11.5"><rect class="b-soft" x="28" y="66" width="56" height="22" rx="4"/><text x="38" y="81">Copy</text><rect class="b-soft" x="90" y="66" width="68" height="22" rx="4"/><text x="100" y="81">Restore</text><rect class="b-soft" x="164" y="66" width="64" height="22" rx="4"/><text x="174" y="81">Export</text><rect class="b-soft" x="234" y="66" width="130" height="22" rx="4"/><text x="244" y="81">Set server firewall</text><rect class="b-soft" x="370" y="66" width="62" height="22" rx="4"/><text x="380" y="81">Delete</text></g>
+            <g font-size="12.5">
+              <text x="28" y="122" class="t-muted">Resource group</text><text x="200" y="122" class="t-accent">rg-data-decoded</text>
+              <text x="28" y="146" class="t-muted">Status</text><text x="200" y="146" class="t-green" font-weight="600">Online</text>
+              <text x="28" y="170" class="t-muted">Location</text><text x="200" y="170">Central India</text>
+              <text x="380" y="122" class="t-muted">Server name</text><text x="470" y="122" class="t-mono" font-size="11">kettle-sql-rr1234.database.windows.net</text>
+              <text x="380" y="146" class="t-muted">Pricing tier</text><text x="470" y="146" font-size="12">General Purpose · Serverless</text>
+              <text x="380" y="170" class="t-muted">Free offer</text><text x="470" y="170" font-size="12">applied (allowance remaining)</text>
+            </g>
+            <text x="28" y="206" class="t-muted" font-size="11.5">Copy the Server name now: you need it in Exercise 4.5.</text>
+          </svg>
+          <figcaption><b>What you should see.</b> Status <em>Online</em> (or <em>Paused</em> if it has already auto-paused, which is fine: it wakes on the next connection). The exact layout of the Overview page varies.</figcaption>
+        </figure>
+        <p>In <code>rg-data-decoded</code> you now have <strong>two</strong> resources: the SQL server <code>kettle-sql-rr1234</code> and the SQL database <code>kettledb</code>.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>“The specified server name is already in use”</strong>: someone somewhere in the world got there first. Just change the digits.</li>
+        <li><strong>Password rejected</strong>: it must not contain the login name and must mix character types. Try a longer passphrase with a digit and a symbol.</li>
+        <li><strong>Deployment failed, region not available / quota</strong>: some regions restrict new SQL servers for certain subscription types. Delete any half-created resources in the group, then start again choosing another nearby region (for example <em>South India</em> or <em>Southeast Asia</em>).</li>
+        <li><strong>Policy error on a work subscription</strong>: your organisation may forbid public endpoints. Ask the cloud team, or use a personal student or free account for the lab.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 4.3 ===================== -->
+<section class="ex" id="ex-4-3">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 4.3 · Load</span>
+    <h2>Load Kettle &amp; Co.'s data with the Query editor</h2>
+    <p class="muted">You'll sign in to the database right from your browser, run one script that creates the four tables and inserts the clean data, and check the totals.</p>
+    <div class="hero-meta"><span class="chip">kettle-azure-sql.sql</span><span class="chip">Query editor</span><span class="chip">15 minutes</span><span class="chip">Chapter 04.10</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="The script file on your laptop is copied into the Query editor in the browser and run against kettledb, which creates four tables and loads 12 stores, 10 menu items, 27 orders and 27 order lines">
+        <defs><marker id="l43a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <g transform="translate(20,28)"><path class="ill-paper" d="M0 0h60l16 16v66H0z"/><path class="ill-paper" d="M60 0v16h16"/><text x="38" y="48" text-anchor="middle" class="t-mono" font-size="10">.sql</text></g>
+        <text x="58" y="128" text-anchor="middle" class="t-muted" font-size="11">kettle-azure-sql.sql</text>
+        <path class="ln" d="M110 70 H170" marker-end="url(#l43a)"/><text x="140" y="60" text-anchor="middle" class="t-muted" font-size="10.5">copy · paste</text>
+        <rect class="b-surface" x="176" y="20" width="220" height="100" rx="8"/><text x="190" y="42" class="t-mono t-muted" font-size="10.5">QUERY EDITOR (PREVIEW)</text><path class="ill-line" d="M190 58h170M190 72h140M190 86h160"/><rect class="solid-green" x="330" y="96" width="52" height="18" rx="3"/><text x="356" y="109" text-anchor="middle" font-size="10" style="fill:var(--surface)">▶ Run</text>
+        <path class="ln" d="M400 70 H450" marker-end="url(#l43a)"/>
+        <g transform="translate(456,26)"><path class="b-accent" d="M0 10v50c0 6 16 10 36 10s36-4 36-10V10"/><ellipse class="b-accent" cx="36" cy="10" rx="36" ry="10"/></g>
+        <g font-size="11.5"><text x="560" y="40">12 stores</text><text x="560" y="60">10 menu items</text><text x="560" y="80">27 orders</text><text x="560" y="100">27 order lines</text><text x="560" y="120" font-weight="600">₹4,410 revenue</text></g>
+      </svg></div>
+      <p>An empty database is like a café with no menu. So let's put real data in it and make sure all of it arrived. The script is the same design you built in Lab 03, just written in T-SQL.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>practice-files/sql/kettle-azure-sql.sql</code>. It is safe to run more than once: it begins by dropping the four tables if they exist.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>On the <code>kettledb</code> page, in the left menu, click <strong>Query editor (preview)</strong>.</li>
+        <li>Sign in:
+          <ul>
+            <li><strong>SQL server authentication</strong>: Login <code>kettleadmin</code>, Password from your note, then <strong>OK</strong>; or</li>
+            <li><strong>Microsoft Entra authentication</strong>: click <strong>Continue as</strong> <em>your account</em> (works if you set yourself as Entra admin).</li>
+          </ul>
+        </li>
+        <li>If you see an error saying your client IP address is not allowed, click the link in the message that offers to <strong>allowlist</strong> your IP (it adds a firewall rule), then sign in again. This happens if your internet address changed since Exercise 4.2.</li>
+        <li>If the database had auto-paused, the first sign-in may take up to a minute while it resumes. Wait and retry once.</li>
+        <li>Open <code>kettle-azure-sql.sql</code> in your text editor. Select everything (<kbd>Ctrl</kbd>+<kbd>A</kbd> or <kbd>⌘</kbd>+<kbd>A</kbd>) and copy it (<kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>⌘</kbd>+<kbd>C</kbd>).</li>
+        <li>Click in the Query editor's query pane (the <em>Query 1</em> tab), paste, and click <strong>▶ Run</strong>.</li>
+        <li>When it finishes, look at the <strong>Results</strong> tab under the query (the last statement's check row) and the <strong>Messages</strong> tab.</li>
+        <li>In the left object explorer, expand <strong>Tables</strong> (click the refresh icon if it looks empty). You should see the four tables, each with the <code>dbo.</code> prefix.</li>
+      </ol>
+
+      <figure class="fig inline scroll">
+        <svg viewBox="0 0 720 330" role="img" aria-label="Drawn Query editor: left object explorer listing Tables dbo.menu_items, dbo.order_lines, dbo.orders, dbo.stores; right query pane showing the end of the script; Run button; Results tab showing one row with stores 12, menu_items 10, orders 27, order_lines 27, revenue_inr 4410.00; status Query succeeded.">
+          <rect class="ill-paper" x="10" y="10" width="700" height="310" rx="10"/>
+          <text x="28" y="36" class="t-head" font-size="15">kettledb | Query editor (preview)</text>
+          <rect class="b-surface" x="20" y="48" width="180" height="262" rx="6"/>
+          <g font-size="11.5"><text x="32" y="70" class="t-muted" font-weight="600">kettledb (kettleadmin)</text><text x="32" y="94">▾ Tables</text><text x="48" y="114" class="t-mono" font-size="10.5">dbo.menu_items</text><text x="48" y="132" class="t-mono" font-size="10.5">dbo.order_lines</text><text x="48" y="150" class="t-mono" font-size="10.5">dbo.orders</text><text x="48" y="168" class="t-mono" font-size="10.5">dbo.stores</text><text x="32" y="192">▸ Views</text><text x="32" y="212">▸ Stored Procedures</text></g>
+          <rect class="b-soft" x="210" y="48" width="490" height="26" rx="4"/>
+          <g font-size="11.5"><rect class="solid-green" x="218" y="52" width="56" height="18" rx="3"/><text x="246" y="65" text-anchor="middle" style="fill:var(--surface)">▶ Run</text><text x="286" y="65">⊘ Cancel query</text><text x="390" y="65">⤓ Save query</text></g>
+          <rect x="210" y="80" width="490" height="110" style="fill:var(--code-bg)"/>
+          <g class="t-mono" font-size="10.5" style="fill:#eef0f6"><text x="220" y="100">SELECT (SELECT COUNT(*) FROM dbo.stores) AS stores,</text><text x="220" y="116">       (SELECT COUNT(*) FROM dbo.menu_items) AS menu_items,</text><text x="220" y="132">       (SELECT COUNT(*) FROM dbo.orders) AS orders,</text><text x="220" y="148">       (SELECT COUNT(*) FROM dbo.order_lines) AS order_lines,</text><text x="220" y="164">       (SELECT SUM(quantity * unit_price_inr) …) AS revenue_inr;</text></g>
+          <g font-size="11.5"><text x="220" y="212" class="t-accent" font-weight="700">Results</text><text x="280" y="212" class="t-muted">Messages</text></g>
+          <rect class="b-surface" x="210" y="222" width="490" height="52" rx="4"/>
+          <g font-size="11.5" class="t-mono"><text x="222" y="240" class="t-muted">stores</text><text x="300" y="240" class="t-muted">menu_items</text><text x="400" y="240" class="t-muted">orders</text><text x="470" y="240" class="t-muted">order_lines</text><text x="580" y="240" class="t-muted">revenue_inr</text>
+            <text x="222" y="262">12</text><text x="300" y="262">10</text><text x="400" y="262">27</text><text x="470" y="262">27</text><text x="580" y="262">4410.00</text></g>
+          <text x="210" y="298" class="t-green" font-size="12" font-weight="600">✓ Query succeeded</text>
+        </svg>
+        <figcaption><b>The Query editor after running the script, drawn.</b> Only the last statement's result appears in <em>Results</em>; the earlier CREATE and INSERT statements report in <em>Messages</em>.</figcaption>
+      </figure>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>The whole script is in the file. Its last statement is the check, which you can rerun on its own at any time:</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Query editor</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Expect 12 stores, 10 menu items, 27 orders, 27 order lines, revenue 4410.00</span>
+SELECT (SELECT COUNT(*) FROM dbo.stores)      AS stores,
+       (SELECT COUNT(*) FROM dbo.menu_items)  AS menu_items,
+       (SELECT COUNT(*) FROM dbo.orders)      AS orders,
+       (SELECT COUNT(*) FROM dbo.order_lines) AS order_lines,
+       (SELECT SUM(quantity * unit_price_inr) FROM dbo.order_lines) AS revenue_inr;</pre></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>The check row</summary><div class="rv">
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>stores</th><th>menu_items</th><th>orders</th><th>order_lines</th><th>revenue_inr</th></tr></thead>
+          <tbody><tr><td>12</td><td>10</td><td>27</td><td>27</td><td>4410.00</td></tr></tbody>
+        </table></div>
+        <p>See that ₹4,410? It's the same cleaned revenue you calculated in Lab 02 from the raw files. Same number, now living in the cloud. The cloud database holds the clean data only: the duplicate, the negative quantity, the missing price and the unknown store S13 were removed, the odd date in order 10020 was fixed and <code>Upi</code> became <code>UPI</code>. Revenue shows two decimal places because <code>unit_price_inr</code> is <code>DECIMAL(8,2)</code>.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Login failed for user 'kettleadmin'</strong>: password typo, or you used SQL login while the server is set to Entra-only. Use <em>Continue as</em>, or reset the admin password on the <strong>SQL server</strong> resource → <strong>Overview</strong> → <strong>Reset password</strong>.</li>
+        <li><strong>Client with IP address … is not allowed</strong>: use the allowlist link in the message, or go to the SQL server → <strong>Networking</strong> → <strong>Add your client IPv4 address</strong> → <strong>Save</strong>, then retry after a minute.</li>
+        <li><strong>The INSERT statement conflicted with the FOREIGN KEY constraint</strong>: only part of the script was pasted (the orders were inserted before the stores). Select all in the editor, paste the complete file again and run it: it drops and recreates everything.</li>
+        <li><strong>Only the check row is missing</strong>: the editor showed the Messages tab. Click <strong>Results</strong>.</li>
+        <li><strong>Database is paused / takes long to respond</strong>: normal for serverless after idle time. Wait for it to resume.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 4.4 ===================== -->
+<section class="ex" id="ex-4-4">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 4.4 · Query</span>
+    <h2>Ask Kettle &amp; Co.'s questions in the cloud</h2>
+    <p class="muted">We run head office's questions in T-SQL, spot how the dialect differs from DuckDB, and once again watch the database refuse bad data.</p>
+    <div class="hero-meta"><span class="chip">Query editor</span><span class="chip">T-SQL</span><span class="chip">20 minutes</span><span class="chip">Chapter 03 · SELECT and JOIN</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 130" role="img" aria-label="Same question, two dialects: DuckDB uses LIMIT 5 at the end of the query; T-SQL uses TOP 5 straight after SELECT. Everything else in the query is the same SQL.">
+        <rect class="b-surface" x="10" y="16" width="330" height="96" rx="10"/>
+        <text x="24" y="38" class="t-mono t-muted" font-size="11">DUCKDB · LAB 03</text>
+        <text x="24" y="62" class="t-mono" font-size="11.5">SELECT order_id, …</text><text x="24" y="80" class="t-mono" font-size="11.5">ORDER BY value DESC</text><text x="24" y="98" class="t-mono t-accent" font-size="11.5" font-weight="700">LIMIT 5;</text>
+        <rect class="b-teal" x="380" y="16" width="330" height="96" rx="10"/>
+        <text x="394" y="38" class="t-mono t-teal" font-size="11">T-SQL · AZURE SQL</text>
+        <text x="394" y="62" class="t-mono" font-size="11.5">SELECT <tspan class="t-accent" font-weight="700">TOP (5)</tspan> order_id, …</text><text x="394" y="80" class="t-mono" font-size="11.5">ORDER BY value DESC;</text>
+        <text x="360" y="70" text-anchor="middle" font-size="18" class="t-muted">≈</text>
+      </svg></div>
+      <p>Here's the confidence boost I want you to get: your SQL skills travel to the cloud with only small dialect changes. And the constraints from Chapter 03 keep guarding the data here too.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None: the data is already in <code>kettledb</code>.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>In the Query editor, open a fresh query tab (<strong>+ New query</strong>, or select and delete the old text).</li>
+        <li>Run each query below <strong>on its own</strong>: paste it, click <strong>▶ Run</strong>, read the Results, then replace it with the next. (To run just part of a longer text, select it first, then Run.)</li>
+        <li>Before running each one, predict the answer from what you know about the data. Then compare. This little guessing game is how you build real data instinct.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q1 · the five most valuable orders</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- TOP (5) is T-SQL's way of saying LIMIT 5. order_id breaks the tie at 360.</span>
+SELECT TOP (5)
+       o.order_id, o.store_id, o.order_ts,
+       ol.quantity * ol.unit_price_inr AS order_value_inr
+FROM dbo.orders AS o
+JOIN dbo.order_lines AS ol ON ol.order_id = o.order_id
+ORDER BY order_value_inr DESC, o.order_id;</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q2 · revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT s.city,
+       COUNT(*)                            AS order_lines,
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
+FROM dbo.order_lines AS ol
+JOIN dbo.orders      AS o ON o.order_id = ol.order_id
+JOIN dbo.stores      AS s ON s.store_id = o.store_id
+GROUP BY s.city
+ORDER BY revenue_inr DESC;</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q3 · revenue by menu category</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT m.category,
+       SUM(ol.quantity)                    AS items_sold,
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
+FROM dbo.order_lines AS ol
+JOIN dbo.menu_items  AS m ON m.item_id = ol.item_id
+GROUP BY m.category
+ORDER BY revenue_inr DESC;</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q4 · orders with no customer id</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- NULL is never "= NULL": use IS NULL</span>
+SELECT payment_method, COUNT(*) AS orders_without_customer
+FROM dbo.orders
+WHERE customer_id IS NULL
+GROUP BY payment_method;</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q5 · try to break the rules (this should fail)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Store S13 does not exist. The foreign key should refuse this order.</span>
+INSERT INTO dbo.orders (order_id, order_ts, store_id, channel, payment_method, customer_id)
+VALUES (10099, '2026-11-02 11:30:00', 'S13', 'till', 'cash', NULL);</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q6 · and the check constraint (this should fail too)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- A quantity of -2 was in the raw file. The CHECK (quantity &gt; 0) refuses it.</span>
+INSERT INTO dbo.order_lines (order_id, line_no, item_id, quantity, unit_price_inr)
+VALUES (10001, 2, 'M08', -2, 65);</pre></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Expected results for Q1–Q6</summary><div class="rv">
+        <div class="output"><div class="out-bar">Q1 · five most valuable orders</div>
+<pre>order_id  store_id  order_ts              order_value_inr
+10011     S03       2026-11-02 09:03:58   360.00
+10028     S12       2026-11-02 10:40:13   360.00
+10021     S10       2026-11-02 10:02:18   300.00
+10005     S09       2026-11-02 08:22:10   280.00
+10025     S11       2026-11-02 10:20:20   250.00</pre></div>
+        <div class="output"><div class="out-bar">Q2 · revenue by city</div>
+<pre>city       order_lines  revenue_inr
+Mumbai     9            1950.00
+Bengaluru  7            1150.00
+Delhi      6            720.00
+Pune       5            590.00</pre></div>
+        <div class="output"><div class="out-bar">Q3 · revenue by menu category</div>
+<pre>category     items_sold  revenue_inr
+Snacks       23          1480.00
+Tea          21          1410.00
+Cold drinks  10          1280.00
+Coffee       3           240.00</pre></div>
+        <div class="output"><div class="out-bar">Q4 · orders with no customer id</div>
+<pre>payment_method  orders_without_customer
+cash            5</pre></div>
+        <div class="output"><div class="out-bar">Q5 · Messages tab (an error, as intended)</div>
+<pre>The INSERT statement conflicted with the FOREIGN KEY constraint "FK__orders__store_id__…".
+The conflict occurred in database "kettledb", table "dbo.stores", column 'store_id'.</pre></div>
+        <div class="output"><div class="out-bar">Q6 · Messages tab (an error, as intended)</div>
+<pre>The INSERT statement conflicted with the CHECK constraint "CK__order_lin__quant__…".
+The conflict occurred in database "kettledb", table "dbo.order_lines", column 'quantity'.</pre></div>
+        <div class="look-for">
+          <div class="good"><h4>What it shows</h4><ul>
+            <li>The numbers match Lab 02 and Lab 03 exactly: same data, same SQL ideas, different place.</li>
+            <li>Every order without a customer id is a cash order: “missing for a reason”, not an error (Chapter 01).</li>
+            <li>The database itself refused an unknown store and a negative quantity. In Lab 01 you had to <em>find</em> those problems; with constraints they cannot get in.</li>
+          </ul></div>
+          <div class="bad"><h4>Small differences you may see</h4><ul>
+            <li>The Query editor shows results as a grid, not text; the values are what matter.</li>
+            <li>The constraint names end in generated letters and digits (shown as …) and will differ from these.</li>
+            <li>Timestamps may show as <code>2026-11-02T09:03:58</code> or with extra zeros.</li>
+          </ul></div>
+        </div>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Incorrect syntax near 'LIMIT'</strong>: your fingers remembered DuckDB's <code>LIMIT</code>. Happens to everyone! T-SQL uses <code>TOP (n)</code> after <code>SELECT</code>.</li>
+        <li><strong>Invalid object name 'orders'</strong>: Exercise 4.3 did not finish, or you are connected to a different database. Rerun the check query from 4.3.</li>
+        <li><strong>Q5 or Q6 succeeded</strong>: the constraints were not created, which means an edited script was run. Rerun the full original script from 4.3.</li>
+        <li><strong>Ambiguous column name</strong>: a column exists in two joined tables; prefix it with the table alias, as in <code>o.order_id</code>.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 4.5 ===================== -->
+<section class="ex" id="ex-4-5">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 4.5 · Optional</span>
+    <h2>Connect from VS Code</h2>
+    <p class="muted">Now let's connect a desktop tool to the cloud database using the server name, database and login, exactly the way an application would.</p>
+    <div class="hero-meta"><span class="chip">VS Code</span><span class="chip">SQL Server (mssql) extension</span><span class="chip">15 minutes</span><span class="chip">Chapter 04.10</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 130" role="img" aria-label="VS Code on your laptop connects over the internet on port 1433 through the server firewall to kettledb, using the server name, database name and the kettleadmin login">
+        <defs><marker id="l45a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <rect x="10" y="20" width="200" height="90" rx="8" style="fill:#1e1e1e"/><text x="24" y="42" class="t-mono" font-size="10.5" style="fill:#c8c8c8">VS Code · mssql</text><text x="24" y="66" class="t-mono" font-size="10.5" style="fill:#9cdcfe">SELECT TOP (5) …</text><text x="24" y="86" class="t-mono" font-size="10.5" style="fill:#6fd08c">▶ Execute</text>
+        <path class="ln" d="M214 65 H 380" marker-end="url(#l45a)"/>
+        <text x="297" y="56" text-anchor="middle" class="t-mono" font-size="10.5">port 1433 · TLS</text>
+        <rect class="b-amber" x="386" y="30" width="90" height="70" rx="8"/><text x="431" y="70" text-anchor="middle" font-size="11" font-weight="600">firewall</text>
+        <path class="ln" d="M480 65 H 560" marker-end="url(#l45a)"/>
+        <g transform="translate(570,26)"><path class="b-accent" d="M0 10v50c0 6 16 10 36 10s36-4 36-10V10"/><ellipse class="b-accent" cx="36" cy="10" rx="36" ry="10"/></g>
+        <text x="606" y="122" text-anchor="middle" class="t-mono" font-size="10.5">kettledb</text>
+      </svg></div>
+      <p>You'll use the connection details from Chapter 04's connection-string figure in a real tool. And I'll show you the one network problem that trips up almost everyone on office or college Wi-Fi, so it never confuses you again.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None. You need the server name from the database's Overview page (for example <code>kettle-sql-rr1234.database.windows.net</code>), the login <code>kettleadmin</code> and your password.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>Open VS Code. Click the <strong>Extensions</strong> icon in the left bar (four squares) or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> on macOS).</li>
+        <li>Search <code>mssql</code>. Install <strong>SQL Server (mssql)</strong> published by <strong>Microsoft</strong>. A new <strong>SQL Server</strong> icon (a database cylinder) appears in the left bar.</li>
+        <li>Click that icon, then <strong>Add Connection</strong> (a <strong>+</strong> button). A connection form opens.</li>
+        <li>Fill in (field names vary slightly between versions):
+          <ul>
+            <li><strong>Server name</strong>: your full server name, e.g. <code>kettle-sql-rr1234.database.windows.net</code></li>
+            <li><strong>Authentication type</strong>: <strong>SQL Login</strong></li>
+            <li><strong>User name</strong>: <code>kettleadmin</code>; <strong>Password</strong>: yours (you may tick <em>Save password</em> on your own computer only)</li>
+            <li><strong>Database name</strong>: <code>kettledb</code></li>
+            <li><strong>Encrypt</strong>: <strong>Mandatory</strong> (or <em>True</em>); leave <em>Trust server certificate</em> unticked</li>
+            <li><strong>Profile name</strong> (optional): <code>Kettle cloud</code></li>
+          </ul>
+          Click <strong>Connect</strong>.
+        </li>
+        <li>When the connection appears with a green dot, right-click it and choose <strong>New Query</strong>.</li>
+        <li>Paste Q2 from Exercise 4.4 and run it with the <strong>▶ Run</strong> (Execute Query) button at the top right of the editor, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>). Results open in a panel beside the query.</li>
+        <li>Save the query as <code>kettle-queries.sql</code> in your <code>data-decoded</code> folder. From now on your queries live in a file you can reuse, and that file is the seed of your portfolio (more on that at the end).</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>Run this first to confirm where you are connected:</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT DB_NAME()      AS database_name,
+       SUSER_SNAME()  AS signed_in_as,
+       @@SERVERNAME   AS server_name;</pre></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>What you should see</summary><div class="rv">
+        <div class="output"><div class="out-bar">Connection check</div>
+<pre>database_name  signed_in_as  server_name
+kettledb       kettleadmin   kettle-sql-rr1234</pre></div>
+        <p>Then Q2 returns the same four cities and totals as in Exercise 4.4: Mumbai 1950.00, Bengaluru 1150.00, Delhi 720.00, Pune 590.00. Your server name appears instead of <code>kettle-sql-rr1234</code>.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Timeout / “A network-related or instance-specific error”</strong>: many office, college and public Wi-Fi networks block outgoing port 1433. Try a home network or a phone hotspot. The portal Query editor (Exercise 4.3) works because it runs inside the browser over normal web traffic.</li>
+        <li><strong>Client with IP address … is not allowed</strong>: your laptop's public address differs from the one in the firewall rule (for example, you changed networks). Add it: SQL server → <strong>Networking</strong> → <strong>Add your client IPv4 address</strong> → <strong>Save</strong>.</li>
+        <li><strong>Login failed</strong>: check the user name is <code>kettleadmin</code> without the server suffix, and the password.</li>
+        <li><strong>Certificate errors</strong>: make sure the server name ends in <code>.database.windows.net</code> exactly; do not tick <em>Trust server certificate</em> to “fix” it.</li>
+        <li><strong>No VS Code?</strong> On Windows, SQL Server Management Studio (SSMS) uses the same four details. The retired Azure Data Studio is not needed.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 4.6 ===================== -->
+<section class="ex" id="ex-4-6">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 4.6 · Observe</span>
+    <h2>Look at the safety net</h2>
+    <p class="muted">A little sightseeing tour. We find, without changing, the pages that control backups, compute, auditing and threat protection.</p>
+    <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">10 minutes</span><span class="chip">Chapter 04.7–04.9</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 130" role="img" aria-label="Four portal pages to visit, each linked to a Chapter 04 idea: Backups for point-in-time restore, Compute plus storage for serverless and auto-pause, Auditing for the record of who did what, and Microsoft Defender for Cloud for threat protection">
+        <g font-size="12">
+          <rect class="b-green" x="10" y="20" width="166" height="90" rx="10"/><text x="24" y="44" font-weight="600">Backups / Restore</text><text x="24" y="64" class="t-muted" font-size="11">point-in-time restore</text><text x="24" y="84" class="t-muted" font-size="11">retention days</text>
+          <rect class="b-amber" x="186" y="20" width="166" height="90" rx="10"/><text x="200" y="44" font-weight="600">Compute + storage</text><text x="200" y="64" class="t-muted" font-size="11">tier · vCores</text><text x="200" y="84" class="t-muted" font-size="11">auto-pause delay</text>
+          <rect class="b-violet" x="362" y="20" width="166" height="90" rx="10"/><text x="376" y="44" font-weight="600">Auditing</text><text x="376" y="64" class="t-muted" font-size="11">who did what, when</text><text x="376" y="84" class="t-muted" font-size="11">where logs go</text>
+          <rect class="b-rose" x="538" y="20" width="172" height="90" rx="10"/><text x="552" y="44" font-weight="600">Microsoft Defender</text><text x="552" y="64" class="t-muted" font-size="11">vulnerability checks</text><text x="552" y="84" class="t-muted" font-size="11">threat alerts</text>
+        </g>
+      </svg></div>
+      <p>I want you to connect each idea in Chapter 04.7–04.9 to the real page that controls it. This is look-don't-touch: please don't change settings, because some changes remove the free offer or add cost.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None. Keep a note with one line per page: <em>page name · what it controls · current value</em>.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li><strong>Restore</strong>: on the <code>kettledb</code> Overview page, click <strong>Restore</strong> in the command bar. Read the form: it asks for a <em>restore point</em> (date and time) and a <strong>new database name</strong>. Note the earliest restore point offered. Then click <strong>Cancel</strong> or close the pane without creating.</li>
+        <li><strong>Backup retention</strong>: open the <strong>SQL server</strong> resource (<code>kettle-sql-rr1234</code>) and in its left menu find <strong>Backups</strong> (under <em>Data management</em>). Open the <strong>Retention policies</strong> tab and note the point-in-time restore retention days for <code>kettledb</code>.</li>
+        <li><strong>Compute + storage</strong>: back on <code>kettledb</code>, in the left menu under <em>Settings</em>, open <strong>Compute + storage</strong>. Note the <em>service tier</em>, <em>compute tier</em> (provisioned or serverless), max vCores and the <em>auto-pause delay</em>. Close it <strong>without saving</strong>.</li>
+        <li><strong>Auditing</strong>: on <code>kettledb</code>, under <em>Security</em>, open <strong>Auditing</strong>. Note whether it is on and where logs would be sent (storage, Log Analytics or Event Hub). Do not enable it.</li>
+        <li><strong>Defender</strong>: under <em>Security</em>, open <strong>Microsoft Defender for Cloud</strong>. Note whether Defender for SQL is enabled and what it would add. Do not enable it.</li>
+        <li><strong>Connection strings</strong>: under <em>Settings</em>, open <strong>Connection strings</strong>. Compare the ADO.NET string with Figure 4.17 in Chapter 04: find the server, port, database and the placeholder where the password would go.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>Optional: see encryption at rest from inside the database. TDE should report as encrypted.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Query editor</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- 1 means transparent data encryption is on for this database</span>
+SELECT name, is_encrypted
+FROM sys.databases
+WHERE name = DB_NAME();</pre></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>A completed observation note</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Page</th><th>Controls</th><th>Typical value you will see</th></tr></thead>
+          <tbody>
+            <tr><td>Restore</td><td>Creating a new database as it was at a chosen moment</td><td>Earliest restore point: around when you created the database (it cannot go back before it existed)</td></tr>
+            <tr><td>Backups → Retention policies</td><td>How many days of point-in-time restore are kept</td><td>7 days is the usual default; free and lower tiers may differ</td></tr>
+            <tr><td>Compute + storage</td><td>Service tier, compute tier, vCores, auto-pause</td><td>General Purpose, Serverless, small max vCores, auto-pause on (free offer)</td></tr>
+            <tr><td>Auditing</td><td>Recording database events and where to store them</td><td>Off</td></tr>
+            <tr><td>Microsoft Defender for Cloud</td><td>Vulnerability assessment and threat alerts</td><td>Not enabled (you chose <em>Not now</em>)</td></tr>
+            <tr><td>Connection strings</td><td>Ready-made strings for ADO.NET, JDBC, ODBC, PHP, Go…</td><td><code>Server=tcp:kettle-sql-rr1234.database.windows.net,1433;…Password={your_password};…</code></td></tr>
+          </tbody>
+        </table></div>
+        <div class="output"><div class="out-bar">Encryption query</div>
+<pre>name      is_encrypted
+kettledb  1</pre></div>
+        <p>Now notice what you did <em>not</em> have to do. You didn't schedule backups, buy a second server for high availability or switch on disk encryption. Someone else did all that for you, and that is the platform-as-a-service promise from Chapter 04.3.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Can't find a menu item</strong>: type its name into the search box at the top of the resource's own left menu (“Search (Ctrl+/)”).</li>
+        <li><strong>You restored by accident</strong>: a new database (for example <code>kettledb_2026-…</code>) appears on the server. Open it and click <strong>Delete</strong>; it is a separate, billable database.</li>
+        <li><strong>You saved a change on Compute + storage</strong>: check the free offer is still shown on the Overview page. If not, delete the database in Exercise 4.7 today rather than later.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 4.7 ===================== -->
+<section class="ex" id="ex-4-7">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 4.7 · Always do this</span>
+    <h2>Clean up</h2>
+    <p class="muted">My favourite habit to teach. We remove what you created so nothing can bill you, and prove it has gone.</p>
+    <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">5 minutes</span><span class="chip">Chapter 04.11</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="Two clean-up choices. Continuing to Lab 05: delete only the SQL server, which deletes kettledb with it, and keep the empty resource group. Stopping here: delete the whole resource group rg-data-decoded, which deletes everything inside.">
+        <rect class="b-teal" x="10" y="14" width="340" height="112" rx="12"/>
+        <text x="26" y="38" class="t-mono t-teal" font-size="11">GOING ON TO LAB 05</text>
+        <text x="26" y="62" font-size="12.5" font-weight="600">Delete the SQL server only</text>
+        <text x="26" y="82" class="t-muted" font-size="11.5">its databases go with it;</text>
+        <text x="26" y="98" class="t-muted" font-size="11.5">keep rg-data-decoded for Lab 05</text>
+        <rect class="b-rose" x="370" y="14" width="340" height="112" rx="12"/>
+        <text x="386" y="38" class="t-mono t-rose" font-size="11">STOPPING HERE</text>
+        <text x="386" y="62" font-size="12.5" font-weight="600">Delete resource group</text>
+        <text x="386" y="82" class="t-muted" font-size="11.5">rg-data-decoded and everything</text>
+        <text x="386" y="98" class="t-muted" font-size="11.5">inside it; recreate it in Lab 05</text>
+      </svg></div>
+      <p>Let's finish like professionals. Yes, the free offer would pause the database rather than bill you. But good habits shouldn't depend on remembering which resources happen to be free. Leave the café, switch off the lights. Every time.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None. Before deleting, make sure you saved anything you want to keep (for example <code>kettle-queries.sql</code> from Exercise 4.5). The data itself can always be recreated with the script.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Clean-up choice">
+          <button role="tab" type="button">Going on to Lab 05</button><button role="tab" type="button">Stopping here</button>
+        </div>
+        <div role="tabpanel"><ol>
+          <li>Open <strong>Resource groups</strong> → <code>rg-data-decoded</code>.</li>
+          <li>Click the <strong>SQL server</strong> resource (<code>kettle-sql-rr1234</code>, type <em>SQL server</em>), not the database.</li>
+          <li>On its Overview page click <strong>Delete</strong>. Type the server name to confirm, tick the acknowledgement if asked, and click <strong>Delete</strong>. Deleting a logical server deletes all its databases.</li>
+          <li>Wait for the notification that the deletion succeeded.</li>
+        </ol></div>
+        <div role="tabpanel" hidden><ol>
+          <li>Open <strong>Resource groups</strong> → <code>rg-data-decoded</code>.</li>
+          <li>Click <strong>Delete resource group</strong> in the command bar.</li>
+          <li>Type <code>rg-data-decoded</code> in the confirmation box and click <strong>Delete</strong> (confirm again if asked).</li>
+          <li>Wait for the notification that the resource group was deleted. It can take several minutes.</li>
+        </ol></div>
+      </div>
+      <h4>Prove it has gone</h4>
+      <ol class="steps">
+        <li>In the search box type <code>All resources</code> and open it. Click <strong>Refresh</strong>.</li>
+        <li>Make sure the subscription filter includes your subscription. There should be no <em>SQL server</em> and no <em>SQL database</em> in the list.</li>
+        <li>Keep the <strong>budget</strong>: it costs nothing and protects Lab 05.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None needed. (For the curious: the Azure CLI command <code>az group delete --name rg-data-decoded</code> does the same as the “Stopping here” route. You will meet the CLI later.)</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>What a clean subscription looks like</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Route</th><th>All resources shows</th><th>Resource groups shows</th></tr></thead>
+          <tbody>
+            <tr><td>Going on to Lab 05</td><td>No SQL server, no SQL database</td><td><code>rg-data-decoded</code>, empty</td></tr>
+            <tr><td>Stopping here</td><td>Nothing from this handbook</td><td>No <code>rg-data-decoded</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>Over the next day, check <strong>Cost Management → Cost analysis</strong> for your subscription: the total for this lab should be zero (free offer) or a very small amount.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Delete button greyed out / “resource lock”</strong>: someone added a lock (common on work subscriptions). Open <strong>Locks</strong> in the resource group menu; ask the owner to remove it.</li>
+        <li><strong>The resource group still appears</strong>: deletion runs in the background. Refresh after a few minutes and check the notifications (bell icon) for success or an error message.</li>
+        <li><strong>A database you don't recognise remains</strong> (for example a restored copy from Exercise 4.6): delete it too, or delete the whole resource group.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section id="portfolio">
+  <h2><span class="sec-num">★</span>Turn this lab into a portfolio project</h2>
+  <p>Let me be honest with you: “I created an Azure SQL Database” on a résumé doesn't excite anyone. Everyone has clicked through that wizard. But “I built a <em>secure</em> cloud sales database where each store manager sees only their own store, and customer emails are masked”? Now an interviewer leans forward. That's real enterprise work. So let's grow this lab into exactly that.</p>
+  <div class="grid g2">
+    <div class="card t-accent"><h4>Project name</h4>
+      <p><strong>Secure Cloud Sales Database on Azure SQL</strong></p>
+      <p class="muted">Rename it if you like, but keep the word “secure”. That's the selling point.</p>
+    </div>
+    <div class="card t-teal"><h4>The real problem it solves</h4>
+      <p>Kettle &amp; Co. wants head office, store managers and analysts to query one shared cloud database. But Sam at Baner must not see Bandra's numbers, and nobody outside marketing should read customer emails or phone numbers. You'll build the database <em>and</em> the access rules.</p>
+    </div>
+  </div>
+  <h3>Steps to extend it (one to two weeks)</h3>
+  <ol>
+    <li><strong>Load a real volume.</strong> Clean a slice of the Project Brewery data in DuckDB first (for example one quarter of <code>practice-files/datasets/orders-2026.csv.gz</code> and <code>order-lines-2026.csv.gz</code>, plus <code>customers.csv.gz</code> and <code>stores-2026.csv</code>). Export it with DuckDB's <code>COPY … TO 'file.csv'</code>, then bulk-load it into Azure SQL. Hint: the portal Query editor is for small scripts; for thousands of rows use the <code>bcp</code> bulk copy tool or a short Python script. Check the current docs for the exact options.</li>
+    <li><strong>Create users with least privilege.</strong> Make at least three database users or roles: an analyst who can only read, a store manager, and a loader that can only insert. Hint: look up contained database users and the built-in <code>db_datareader</code> role.</li>
+    <li><strong>Add row-level security.</strong> Write a security policy so a store manager's login sees only orders for their own <code>store_id</code>. Prove it in the README with two screenshots: same query, two logins, different rows.</li>
+    <li><strong>Mask the personal data.</strong> The customers file has fake emails and phones, which makes it perfect practice. Apply dynamic data masking to <code>email</code> and <code>phone</code>, and show that the analyst sees <code>aXXX@XXXX.com</code>-style values while an admin sees the real ones.</li>
+    <li><strong>Script the setup.</strong> Put the resource creation in an Azure CLI script (<code>infra/create.sh</code>) and the teardown in another (<code>infra/delete.sh</code>), so anyone can rebuild and remove the whole thing on their own subscription.</li>
+    <li><strong>Write it up.</strong> README with an architecture diagram, the security model as a small table (role → what it can see), the cost you actually paid, and what you'd change for production (private endpoints, Entra-only sign-in, auditing).</li>
+  </ol>
+  <div class="block trap"><div class="bh">Cost and safety rules for this project (read twice)</div>
+    <ul>
+      <li><strong>Keep your budget alert on</strong> for the whole project, and stay on the free offer or the smallest tier.</li>
+      <li><strong>Delete the resources</strong> (Exercise 4.7) when you finish each work session if you're not on the free offer. Your scripts make rebuilding painless.</li>
+      <li><strong>Never commit passwords or connection strings.</strong> Not in code, not in a notebook, not “just for a minute”. Bots scan public GitHub for secrets within minutes of a push.</li>
+      <li>Keep secrets in environment variables or a local <code>.env</code> file, and list that file in <code>.gitignore</code> <em>before</em> your first commit. Commit a <code>.env.example</code> with blank values instead.</li>
+    </ul>
+  </div>
+  <h3>Suggested repo layout</h3>
+  <div class="output"><div class="out-bar">secure-cloud-sales-db/</div>
+<pre>secure-cloud-sales-db/
+├── README.md               problem, architecture, security model, cost
+├── infra/
+│   ├── create.sh           az CLI: group, server, database, firewall
+│   └── delete.sh           az group delete … (always provide this!)
+├── sql/
+│   ├── 01_schema.sql
+│   ├── 02_users_roles.sql
+│   ├── 03_row_level_security.sql
+│   └── 04_masking.sql
+├── load/prepare.sql        DuckDB: clean + export the slice
+├── docs/screenshots/
+├── .env.example            SQL_SERVER=  SQL_USER=  (no values)
+└── .gitignore              .env, *.csv, *.duckdb</pre></div>
+  <h3>Résumé bullets (fill in your own numbers)</h3>
+  <ul>
+    <li>Deployed an Azure SQL Database for a [15]-store retail dataset ([N] orders), scripting setup and teardown with the Azure CLI and keeping monthly cost at [₹0 / ₹X] with budget alerts.</li>
+    <li>Implemented least-privilege access with [3] database roles, row-level security per store and dynamic data masking on customer PII, verified with role-by-role test queries.</li>
+  </ul>
+  <div class="block next">
+    <div><strong>Want the full brief?</strong> The Project Brewery version has milestones, “done when” checks and stretch goals.</div>
+    <a class="btn primary" href="../projects.html#p-cloud-sql">Open the Secure Cloud SQL brief →</a>
+  </div>
+</section>
+
+<section id="recap">
+  <h2>What you practised</h2>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 220" role="img" aria-label="Recap: budget and resource group first, then create a logical server and free database with a firewall, load the data with a script, query it in T-SQL and see constraints refuse bad rows, connect from VS Code, observe backups and security, and finally clean up.">
+      <defs><marker id="l4r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="11.5">
+        <rect class="b-rose" x="10" y="20" width="96" height="80" rx="10"/><text x="58" y="48" text-anchor="middle" font-weight="600">4.1</text><text x="58" y="66" text-anchor="middle">budget +</text><text x="58" y="82" text-anchor="middle">group</text>
+        <rect class="b-accent" x="112" y="20" width="96" height="80" rx="10"/><text x="160" y="48" text-anchor="middle" font-weight="600">4.2</text><text x="160" y="66" text-anchor="middle">server +</text><text x="160" y="82" text-anchor="middle">free DB</text>
+        <rect class="b-teal" x="214" y="20" width="96" height="80" rx="10"/><text x="262" y="48" text-anchor="middle" font-weight="600">4.3</text><text x="262" y="66" text-anchor="middle">load</text><text x="262" y="82" text-anchor="middle">script</text>
+        <rect class="b-blue" x="316" y="20" width="96" height="80" rx="10"/><text x="364" y="48" text-anchor="middle" font-weight="600">4.4</text><text x="364" y="66" text-anchor="middle">T-SQL +</text><text x="364" y="82" text-anchor="middle">constraints</text>
+        <rect class="b-violet" x="418" y="20" width="96" height="80" rx="10"/><text x="466" y="48" text-anchor="middle" font-weight="600">4.5</text><text x="466" y="66" text-anchor="middle">VS Code</text><text x="466" y="82" text-anchor="middle">connect</text>
+        <rect class="b-green" x="520" y="20" width="96" height="80" rx="10"/><text x="568" y="48" text-anchor="middle" font-weight="600">4.6</text><text x="568" y="66" text-anchor="middle">safety</text><text x="568" y="82" text-anchor="middle">net</text>
+        <rect class="b-amber" x="622" y="20" width="88" height="80" rx="10"/><text x="666" y="48" text-anchor="middle" font-weight="600">4.7</text><text x="666" y="66" text-anchor="middle">clean</text><text x="666" y="82" text-anchor="middle">up</text>
+      </g>
+      <path class="ln" d="M106 60 H110" marker-end="url(#l4r)"/><path class="ln" d="M208 60 H212" marker-end="url(#l4r)"/><path class="ln" d="M310 60 H314" marker-end="url(#l4r)"/><path class="ln" d="M412 60 H416" marker-end="url(#l4r)"/><path class="ln" d="M514 60 H518" marker-end="url(#l4r)"/><path class="ln" d="M616 60 H620" marker-end="url(#l4r)"/>
+      <text x="360" y="140" text-anchor="middle" font-size="13" font-weight="600">Same data and SQL as on your laptop, now on a managed cloud database.</text>
+      <text x="360" y="164" text-anchor="middle" class="t-muted" font-size="12.5">You chose the service, secured the network, loaded and queried the data, saw the safety net, and left nothing running.</text>
+      <text x="360" y="188" text-anchor="middle" class="t-muted" font-size="12.5">Add three lines to your learning log: what you did, what surprised you, what is still unclear.</text>
+    </svg>
+  </figure>
+  <p>Take a moment here. You just ran a real database in the cloud and left nothing running. That's more than many people do in their first month on the job. To revisit any idea, go back to <a href="../modules/04-relational-azure.html">Chapter 04 · Relational Data on Azure</a>. Next, Chapter 05 leaves tables behind: files, documents and key–value data in Azure Storage and Azure Cosmos DB. So, in one line: same SQL, new home, and you're the one holding the keys.</p>
+  <div class="block next">
+    <div><strong>Next: Chapter 05 · Non-Relational Data on Azure.</strong> Where Kettle &amp; Co.'s app events, sensor readings and files belong.</div>
+    <a class="btn primary" href="../modules/05-non-relational-azure.html">Open Chapter 05 →</a>
+  </div>
+</section>
+
+<nav class="page-nav">
+  <a href="../modules/04-relational-azure.html"><small>Previous</small>← Chapter 04 · Relational Data on Azure</a>
+  <a class="next" href="../modules/05-non-relational-azure.html"><small>Next</small>Chapter 05 · Non-Relational Data on Azure →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

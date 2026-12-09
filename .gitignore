@@ -1,0 +1,5 @@
+.DS_Store
+Thumbs.db
+*.duckdb
+*.duckdb.wal
+node_modules/

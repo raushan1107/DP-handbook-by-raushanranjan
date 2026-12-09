@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="References and further reading for the Data, Decoded handbook: official Microsoft documentation, open data standards, tools and open data sources, grouped by chapter.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<title>References and Further Reading | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-base="." data-page="keep">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="References">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="index.html">Handbook</a> / <a href="index.html#keep">Part III · Keep</a> / References</div>
+  <span class="eyebrow">Part III · Keep</span>
+  <h1>References and Further Reading</h1>
+  <p class="lead">Where to go deeper, grouped by chapter. Only official documentation, open standards and free tools are listed. No paid course is recommended, and nothing here is sponsored.</p>
+  <div class="hero-meta"><span class="chip accent">Official sources first</span><span class="chip">Free</span><span class="chip">No affiliations</span></div>
+  <hr class="rule">
+</header>
+
+<section id="rule">
+  <h2>One rule for every source</h2>
+  <div class="block def"><div class="bh">Trust order</div>
+    <ol>
+      <li><strong>Official documentation</strong> (Microsoft Learn, a standard's own site) for what a service does today.</li>
+      <li><strong>This handbook</strong> for the idea underneath and how it connects to everything else.</li>
+      <li><strong>Blogs and videos</strong> for experience and tips, after checking their date: cloud advice ages fast.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="certification">
+  <h2>Certification and exam preparation</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/credentials/certifications/azure-data-fundamentals/" rel="noopener">Microsoft Certified: Azure Data Fundamentals (DP-900)</a> · the certification page, with the free learning path, format and booking.</li>
+    <li><a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-900" rel="noopener">DP-900 study guide</a> · the official list of skills measured and recent changes.</li>
+    <li><a href="https://learn.microsoft.com/credentials/certifications/practice-assessments-for-microsoft-certifications" rel="noopener">Free practice assessments</a> · official practice questions for many Microsoft exams.</li>
+    <li><a href="https://learn.microsoft.com/credentials/" rel="noopener">Microsoft Learn Credentials</a> · browse every current certification, including the paths in <a href="modules/08-beyond-dp900.html#certifications">Chapter 08</a>.</li>
+  </ul>
+</section>
+
+<section id="ch01">
+  <h2>Chapter 01 · What Is Data?</h2>
+  <ul>
+    <li><a href="https://www.rfc-editor.org/rfc/rfc4180" rel="noopener">RFC 4180</a> · the common description of the CSV format, including how quotes and commas inside values work.</li>
+    <li><a href="https://www.json.org/" rel="noopener">json.org</a> · the JSON format on one page, with railroad diagrams.</li>
+    <li><a href="https://jsonlines.org/" rel="noopener">jsonlines.org</a> · JSON Lines, one record per line.</li>
+    <li><a href="https://www.w3.org/XML/" rel="noopener">W3C XML</a> · the XML standard.</li>
+    <li><a href="https://parquet.apache.org/" rel="noopener">Apache Parquet</a> · the columnar file format and how it stores data.</li>
+    <li><a href="https://www.meity.gov.in/" rel="noopener">Ministry of Electronics and Information Technology (India)</a> · official source for the Digital Personal Data Protection Act, 2023 and its rules.</li>
+    <li><a href="https://commission.europa.eu/law/law-topic/data-protection_en" rel="noopener">European Commission · Data protection</a> · official overview of the GDPR.</li>
+  </ul>
+</section>
+
+<section id="ch02">
+  <h2>Chapter 02 · Core Data Concepts and Workloads</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/azure/architecture/" rel="noopener">Azure Architecture Center</a> · reference architectures and guides, including the data sections.</li>
+    <li><a href="https://learn.microsoft.com/azure/architecture/data-guide/" rel="noopener">Azure data architecture guide</a> · OLTP, OLAP, batch, streaming and how to choose data stores.</li>
+  </ul>
+</section>
+
+<section id="ch03">
+  <h2>Chapter 03 · Relational Data and SQL</h2>
+  <ul>
+    <li><a href="https://duckdb.org/docs/" rel="noopener">DuckDB documentation</a> · the SQL engine used in Labs 01–03 and 06, including the SQL reference.</li>
+    <li><a href="https://learn.microsoft.com/sql/t-sql/language-reference" rel="noopener">Transact-SQL reference</a> · T-SQL as used by SQL Server and Azure SQL.</li>
+    <li><a href="https://www.postgresql.org/docs/" rel="noopener">PostgreSQL documentation</a> · a well-written, free explanation of SQL and relational design.</li>
+  </ul>
+</section>
+
+<section id="ch04">
+  <h2>Chapter 04 · Relational Data on Azure</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/azure/azure-sql/" rel="noopener">Azure SQL documentation</a> · SQL Database, Managed Instance and SQL Server on VMs.</li>
+    <li><a href="https://learn.microsoft.com/azure/azure-sql/database/free-offer" rel="noopener">Azure SQL Database free offer</a> · current limits and how to apply it.</li>
+    <li><a href="https://learn.microsoft.com/azure/postgresql/" rel="noopener">Azure Database for PostgreSQL</a> and <a href="https://learn.microsoft.com/azure/mysql/" rel="noopener">Azure Database for MySQL</a> documentation.</li>
+    <li><a href="https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets" rel="noopener">Create and manage budgets</a> · the budget alert used in Lab 04.</li>
+    <li><a href="https://azure.microsoft.com/pricing/calculator/" rel="noopener">Azure pricing calculator</a> · estimate costs before you create anything.</li>
+  </ul>
+</section>
+
+<section id="ch05">
+  <h2>Chapter 05 · Non-Relational Data on Azure</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/azure/storage/" rel="noopener">Azure Storage documentation</a> · Blob, Data Lake Storage, Files, Queues and Tables.</li>
+    <li><a href="https://learn.microsoft.com/azure/cosmos-db/" rel="noopener">Azure Cosmos DB documentation</a> · APIs, partitioning, request units and consistency levels.</li>
+    <li><a href="https://learn.microsoft.com/azure/cosmos-db/free-tier" rel="noopener">Cosmos DB free tier</a> and <a href="https://learn.microsoft.com/azure/cosmos-db/try-free" rel="noopener">Try Azure Cosmos DB free</a>.</li>
+  </ul>
+</section>
+
+<section id="ch06">
+  <h2>Chapter 06 · Analytics Workloads</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/fabric/" rel="noopener">Microsoft Fabric documentation</a> · OneLake, lakehouses, warehouses, Data Factory and Real-Time Intelligence.</li>
+    <li><a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial" rel="noopener">Fabric trial</a> · eligibility and how to start it (used in Lab 06, Part B).</li>
+    <li><a href="https://learn.microsoft.com/azure/databricks/" rel="noopener">Azure Databricks documentation</a>.</li>
+    <li><a href="https://learn.microsoft.com/purview/" rel="noopener">Microsoft Purview documentation</a> · data governance, catalogue and lineage.</li>
+    <li><a href="https://delta.io/" rel="noopener">Delta Lake</a> and <a href="https://spark.apache.org/" rel="noopener">Apache Spark</a> · the open-source projects underneath most lakehouses.</li>
+  </ul>
+</section>
+
+<section id="ch07">
+  <h2>Chapter 07 · Visualising Data</h2>
+  <ul>
+    <li><a href="https://learn.microsoft.com/power-bi/" rel="noopener">Power BI documentation</a> · Desktop, the service, data modelling and DAX.</li>
+    <li><a href="https://learn.microsoft.com/dax/" rel="noopener">DAX reference</a> · every DAX function with examples.</li>
+    <li><a href="https://learn.microsoft.com/power-bi/create-reports/desktop-accessibility-overview" rel="noopener">Accessibility in Power BI reports</a> · alt text, contrast and keyboard navigation.</li>
+  </ul>
+</section>
+
+<section id="ch08">
+  <h2>Chapter 08 · Beyond DP-900, and open data to practise with</h2>
+  <ul>
+    <li><a href="https://data.gov.in/" rel="noopener">Open Government Data Platform India</a> · thousands of public datasets for portfolio projects.</li>
+    <li><a href="https://learn.microsoft.com/training/" rel="noopener">Microsoft Learn training</a> · free learning paths for every certification in Chapter 08.</li>
+    <li><a href="https://docs.github.com/get-started" rel="noopener">GitHub Docs · Get started</a> · how to publish a portfolio repository.</li>
+  </ul>
+  <div class="block tip"><div class="bh">Open data checklist</div><p>Before you use a public dataset, read its licence, check when it was last updated, and look for personal data. If it contains any, do not republish it.</p></div>
+</section>
+
+<section id="cite">
+  <h2>Citing this handbook</h2>
+  <p>Ranjan, R. (2026). <em>Data, Decoded: The Practical Data Fundamentals Handbook.</em> https://raushan1107.github.io/DP-handbook-by-raushanranjan/</p>
+  <p class="muted">Product names are trademarks of their owners. This handbook is independent and not affiliated with or endorsed by Microsoft. All Kettle &amp; Co. data is fictional.</p>
+</section>
+
+<nav class="page-nav">
+  <a href="glossary.html"><small>Also</small>← Glossary</a>
+  <a class="next" href="index.html"><small>Back</small>Handbook home →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

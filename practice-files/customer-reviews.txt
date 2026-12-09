@@ -1,0 +1,20 @@
+KETTLE & CO. CUSTOMER FEEDBACK EXPORT (fictional, for training)
+Exported: 2026-11-03
+
+[Review 1] Source: app store | Store: S03 Indiranagar | 5 stars
+Masala chai was perfect, just like home. The app order was ready in 4 minutes. Will come back!
+
+[Review 2] Source: Google reviews | Store: S06 Connaught Place | 2 stars
+Tea was good but I waited 25 minutes on Saturday evening. Only one person at the counter. Not worth the wait.
+
+[Review 3] Source: feedback form | Store: S09 Bandra | 4 stars
+Love the bun maska. Cold coffee was a bit too sweet this time. Staff were friendly.
+
+[Review 4] Source: app store | Store: unknown | 1 star
+App crashed twice at checkout and charged my UPI but no order was created!!! Refund took 3 days.
+
+[Review 5] Source: Google reviews | Store: S02 Baner | 5 stars
+Drive-thru is super quick in the morning. Ginger lemon tea is my daily fix.
+
+[Review 6] Source: feedback form | Store: S03 Indiranagar | 3 stars
+Paneer puff was cold. Fridge near the counter looked open for a long time around 9am.

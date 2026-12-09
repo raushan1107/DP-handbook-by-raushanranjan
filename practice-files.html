@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="The eight fictional Kettle & Co. practice files used in the Data, Decoded labs: CSV, JSON, JSON Lines, XML, text and log files, with previews and downloads.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<title>Practice Files | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-base="." data-page="files">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Practice files">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="index.html">Handbook</a> / <a href="index.html#keep">Part III · Keep</a> / Practice files</div>
+  <span class="eyebrow">Part III · Keep</span>
+  <h1>Practice Files</h1>
+  <p class="lead">Every lab uses these small files from Kettle &amp; Co., our fictional café chain. The first eight are the raw data; the rest are prepared from them for Phases 2 and 3. Download them all into <code>Documents/data-decoded/practice-files</code> before you start Lab 01; save <code>kettle-azure-sql.sql</code> in the same folder (<a href="modules/00-before-you-begin.html#step-files">setup step 2</a> explains how).</p>
+  <div class="hero-meta"><span class="chip accent">12 files</span><span class="chip">≈ 210 KB in total</span><span class="chip">All fictional</span><span class="chip">Safe for any tool</span></div>
+  <hr class="rule">
+</header>
+
+<section id="overview">
+  <h2>The set at a glance</h2>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 200" role="img" aria-label="The eight practice files arranged by shape: three structured CSV files, four semi-structured files (JSON, JSON Lines, XML, log) and one unstructured text file">
+      <rect class="b-green" x="10" y="20" width="200" height="160" rx="14"/>
+      <text x="26" y="44" class="t-mono t-green" font-size="11.5">STRUCTURED</text>
+      <g font-size="13" class="t-mono"><text x="26" y="76">orders.csv</text><text x="26" y="100">stores.csv</text><text x="26" y="124">menu.csv</text></g>
+      <text x="26" y="160" class="t-muted" font-size="12">fixed columns, every row alike</text>
+      <rect class="b-amber" x="226" y="20" width="300" height="160" rx="14"/>
+      <text x="242" y="44" class="t-mono t-amber" font-size="11.5">SEMI-STRUCTURED</text>
+      <g font-size="13" class="t-mono"><text x="242" y="76">app-events.json</text><text x="242" y="100">fridge-readings.jsonl</text><text x="242" y="124">supplier-prices.xml</text><text x="242" y="148">web-access.log</text></g>
+      <text x="242" y="170" class="t-muted" font-size="12">labelled, but records can differ</text>
+      <rect class="b-rose" x="542" y="20" width="168" height="160" rx="14"/>
+      <text x="558" y="44" class="t-mono t-rose" font-size="11.5">UNSTRUCTURED</text>
+      <g font-size="13" class="t-mono"><text x="558" y="76">customer-</text><text x="558" y="94">reviews.txt</text></g>
+      <text x="558" y="160" class="t-muted" font-size="12">free text, no fields</text>
+    </svg>
+    <figcaption><b>The eight files by shape.</b> Chapter 01 explains these three shapes. Lab 01, Exercise 1.1 asks you to sort the files yourself before you look at this picture too closely.</figcaption>
+  </figure>
+  <div class="block safe"><div class="bh">All data is fictional</div><p>Kettle &amp; Co., its cafés, people, customers, suppliers and every number are invented for training. IP addresses in the web log come from ranges reserved for documentation. Use the files in any tool you like.</p></div>
+  <div class="block trainer"><div class="bh">Looking for the big files?</div><p>The year-sized datasets for portfolio projects (orders, customers, app events, fridge telemetry and more, about 7 MB compressed) live in <a href="practice-files/datasets/README.md">practice-files/datasets/</a>. <a href="projects.html#datasets">Project Brewery</a> explains each one and how to open the <code>.gz</code> files straight from DuckDB.</p></div>
+  <div class="block tip"><div class="bh">Opening a file in the browser instead of downloading it?</div><p>Some browsers show text files instead of saving them. Right-click <strong>Download</strong> and choose <strong>Save link as…</strong>, then keep the exact file name.</p></div>
+</section>
+
+
+<section id="pf-orders-csv">
+  <h2>orders.csv</h2>
+  <div class="hero-meta"><span class="chip accent">Structured</span><span class="chip">Source: Tills and the mobile app</span><span class="chip">1,767 bytes</span></div>
+  <p>One row per order line: when, which café, which channel, which item, how many, price, payment, customer. Contains six deliberate data-quality problems for you to find.</p>
+  <div class="doc">
+    <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>orders.csv</span><span class="doc-tag">preview</span>
+      <a class="doc-dl" href="practice-files/orders.csv" download="orders.csv">Download</a></div>
+<pre>order_id,order_ts,store_id,channel,item_id,quantity,unit_price_inr,payment_method,customer_id
+10001,2026-11-02 08:05:12,S01,till,M01,2,60,UPI,C1042
+10002,2026-11-02 08:07:40,S01,till,M07,3,50,cash,
+10003,2026-11-02 08:15:03,S03,app,M05,1,80,card,C2210
+10004,2026-11-02 08:21:55,S06,till,M02,2,70,UPI,C3307
+10005,2026-11-02 08:22:10,S09,delivery,M06,2,140,card,C4120
+10006,2026-11-02 08:30:41,S02,app,M01,1,60,UPI,C1043
+10007,2026-11-02 08:31:02,S04,till,M10,4,45,cash,
+10008,2026-11-02 08:45:19,S06,till,M09,1,150,card,C3301
+10009,2026-11-02 08:52:33,S10,app,M04,2,120,UPI,C4188
+10010,2026-11-02 09:01:07,S07,till,M08,2,65,UPI,C3315
+10011,2026-11-02 09:03:58,S03,till,M01,6,60,UPI,C2210
+…</pre>
+  </div>
+  <p class="muted">Used in: Lab 01 · 1.1, 1.2, 1.4, 1.5 · Lab 02 · 2.2, 2.3</p>
+</section>
+
+<section id="pf-stores-csv">
+  <h2>stores.csv</h2>
+  <div class="hero-meta"><span class="chip accent">Structured</span><span class="chip">Source: Head-office spreadsheet</span><span class="chip">698 bytes</span></div>
+  <p>The 12 cafés: id, name, city, opening date, seats and whether it has a drive-thru.</p>
+  <div class="doc">
+    <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>stores.csv</span><span class="doc-tag">preview</span>
+      <a class="doc-dl" href="practice-files/stores.csv" download="stores.csv">Download</a></div>
+<pre>store_id,store_name,city,opened_on,seats,has_drive_thru
+S01,Kettle &amp; Co. Koregaon Park,Pune,2019-04-12,48,false
+S02,Kettle &amp; Co. Baner,Pune,2021-08-01,36,true
+S03,Kettle &amp; Co. Indiranagar,Bengaluru,2020-01-20,52,false
+S04,Kettle &amp; Co. Whitefield,Bengaluru,2022-11-05,40,true
+S05,Kettle &amp; Co. HSR Layout,Bengaluru,2023-06-18,30,false
+S06,Kettle &amp; Co. Connaught Place,Delhi,2018-09-30,60,false
+S07,Kettle &amp; Co. Saket,Delhi,2021-02-14,44,false
+S08,Kettle &amp; Co. Dwarka,Delhi,2024-03-09,38,true
+S09,Kettle &amp; Co. Bandra,Mumbai,2019-12-01,42,false
+S10,Kettle &amp; Co. Andheri,Mumbai,2020-10-10,50,true
+S11,Kettle &amp; Co. Powai,Mumbai,2023-01-25,34,false
+S12,Kettle &amp; Co. Lower Parel,Mumbai,2025-07-07,46,false</pre>
+  </div>
+  <p class="muted">Used in: Lab 01 · Lab 02 · Lab 03</p>
+</section>
+
+<section id="pf-menu-csv">
+  <h2>menu.csv</h2>
+  <div class="hero-meta"><span class="chip accent">Structured</span><span class="chip">Source: Head-office catalogue</span><span class="chip">373 bytes</span></div>
+  <p>The 10 menu items with category, price in ₹ and whether each is vegetarian.</p>
+  <div class="doc">
+    <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>menu.csv</span><span class="doc-tag">preview</span>
+      <a class="doc-dl" href="practice-files/menu.csv" download="menu.csv">Download</a></div>
+<pre>item_id,item_name,category,price_inr,is_veg
+M01,Masala Chai,Tea,60,true
+M02,Ginger Lemon Tea,Tea,70,true
+M03,Kashmiri Kahwa,Tea,110,true
+M04,Iced Peach Tea,Cold drinks,120,true
+M05,Filter Coffee,Coffee,80,true
+M06,Cold Coffee,Cold drinks,140,true
+M07,Vada Pav,Snacks,50,true
+M08,Paneer Puff,Snacks,65,true
+M09,Chicken Sandwich,Snacks,150,false
+M10,Bun Maska,Snacks,45,true</pre>
+  </div>
+  <p class="muted">Used in: Lab 01 · Lab 02 · Lab 03</p>
+</section>
+
+<section id="pf-app-events-json">
+  <h2>app-events.json</h2>
+  <div class="hero-meta"><span class="chip accent">Semi-structured</span><span class="chip">Source: Mobile app</span><span class="chip">2,473 bytes</span></div>
+  <p>Eight app events (open, add to cart, remove, checkout) as a JSON array. Fields differ from event to event, and some are nested.</p>
+  <div class="doc">
+    <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>app-events.json</span><span class="doc-tag">preview</span>
+      <a class="doc-dl" href="practice-files/app-events.json" download="app-events.json">Download</a></div>
+<pre>[
+  {
+    "event_id": "e-90001",
+    "event_type": "app_open",
+    "ts": "2026-11-02T08:28:10Z",
+    "user": { "customer_id": "C1043", "city": "Pune" },
+    "device": { "os": "Android", "app_version": "3.4.1" }
+  },
+  {
+    "event_id": "e-90002",
+    "event_type": "add_to_cart",
+    "ts": "2026-11-02T08:29:02Z",
+    "user": { "customer_id": "C1043", "city": "Pune" },
+    "device": { "os": "Android", "app_version": "3.4.1" },
+    "cart": { "store_id": "S02", "items": [ { "item_id": "M01", "qty": 1 } ] }
+  },
+  {
+    "event_id": "e-90003",
+    "event_type": "checkout",
+    "ts": "2026-11-02T08:30:41Z",
+…</pre>
+  </div>
+  <p class="muted">Used in: Lab 01 · 1.1, 1.3, 1.5 · Lab 05 · 5.2</p>
+</section>
+
+<section id="pf-fridge-readings-jsonl">
+  <h2>fridge-readings.jsonl</h2>
+  <div class="hero-meta"><span class="chip accent">Semi-structured · streaming</span><span class="chip">Source: IoT temperature sensors</span><span class="chip">2,035 bytes</span></div>
+  <p>One JSON object per line: a reading every minute from two café fridges. One fridge door is left open.</p>
+  <div class="doc">
+    <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>fridge-readings.jsonl</span><span class="doc-tag">preview</span>
+      <a class="doc-dl" href="practice-files/fridge-readings.jsonl" download="fridge-readings.jsonl">Download</a></div>
+<pre>{"device_id":"FR-S03-01","store_id":"S03","ts":"2026-11-02T09:00:00Z","temp_c":3.8,"door_open":false}
+{"device_id":"FR-S03-01","store_id":"S03","ts":"2026-11-02T09:01:00Z","temp_c":3.9,"door_open":false}
+{"device_id":"FR-S03-01","store_id":"S03","ts":"2026-11-02T09:02:00Z","temp_c":4.1,"door_open":true}
+{"device_id":"FR-S03-01","store_id":"S03","ts":"2026-11-02T09:03:00Z","temp_c":4.6,"door_open":true}
+{"device_id":"FR-S03-01","store_id":"S03","ts":"2026-11-02T09:04:00Z","temp_c":5.4,"door_open":true}
+{"device_id":"FR-S03-01","store_id":"S03","ts":"2026-11-02T09:05:00Z","temp_c":6.3,"door_open":true}
+…</pre>
+  </div>
+  <p class="muted">Used in: Lab 01 · 1.5 · Lab 02 · 2.4 · Lab 05 · 5.2</p>
+</section>
+
+<section id="pf-supplier-prices-xml">
+  <h2>supplier-prices.xml</h2>
+  <div class="hero-meta"><span class="chip accent">Semi-structured</span><span class="chip">Source: Supplier system export</span><span class="chip">896 bytes</span></div>
+  <p>A supplier price list in XML: products as elements, the supplier and currency as attributes.</p>
+  <div class="doc">
+    <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>supplier-prices.xml</span><span class="doc-tag">preview</span>
+      <a class="doc-dl" href="practice-files/supplier-prices.xml" download="supplier-prices.xml">Download</a></div>
+<pre>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!-- Fictional supplier price list for Kettle &amp; Co. training use only --&gt;
+&lt;priceList supplier="Nilgiri Leaf Traders" currency="INR" validFrom="2026-11-01"&gt;
+  &lt;product sku="TEA-ASSAM-1KG"&gt;
+    &lt;name&gt;Assam CTC tea, 1 kg&lt;/name&gt;
+    &lt;unit&gt;kg&lt;/unit&gt;
+    &lt;price&gt;420.00&lt;/price&gt;
+    &lt;minOrder&gt;10&lt;/minOrder&gt;
+  &lt;/product&gt;
+  &lt;product sku="TEA-KAHWA-500G"&gt;
+    &lt;name&gt;Kashmiri kahwa blend, 500 g&lt;/name&gt;
+    &lt;unit&gt;pack&lt;/unit&gt;
+    &lt;price&gt;610.00&lt;/price&gt;
+    &lt;minOrder&gt;4&lt;/minOrder&gt;
+…</pre>
+  </div>
+  <p class="muted">Used in: Lab 01 · 1.1</p>
+</section>
+
+<section id="pf-customer-reviews-txt">
+  <h2>customer-reviews.txt</h2>
+  <div class="hero-meta"><span class="chip accent">Unstructured</span><span class="chip">Source: App store, Google reviews, feedback form</span><span class="chip">1,025 bytes</span></div>
+  <p>Six customer reviews in free text with a star rating. One of them connects to the fridge readings.</p>
+  <div class="doc">
+    <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>customer-reviews.txt</span><span class="doc-tag">preview</span>
+      <a class="doc-dl" href="practice-files/customer-reviews.txt" download="customer-reviews.txt">Download</a></div>
+<pre>KETTLE &amp; CO. CUSTOMER FEEDBACK EXPORT (fictional, for training)
+Exported: 2026-11-03
+
+[Review 1] Source: app store | Store: S03 Indiranagar | 5 stars
+Masala chai was perfect, just like home. The app order was ready in 4 minutes. Will come back!
+
+[Review 2] Source: Google reviews | Store: S06 Connaught Place | 2 stars
+Tea was good but I waited 25 minutes on Saturday evening. Only one person at the counter. Not worth the wait.
+
+…</pre>
+  </div>
+  <p class="muted">Used in: Lab 01 · 1.1 · Lab 05 · 5.2, 5.3</p>
+</section>
+
+<section id="pf-web-access-log">
+  <h2>web-access.log</h2>
+  <div class="hero-meta"><span class="chip accent">Semi-structured text</span><span class="chip">Source: Kettle &amp; Co. website server</span><span class="chip">916 bytes</span></div>
+  <p>Seven lines of a web server access log: visitor address, time, page requested, status code, size and browser.</p>
+  <div class="doc">
+    <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>web-access.log</span><span class="doc-tag">preview</span>
+      <a class="doc-dl" href="practice-files/web-access.log" download="web-access.log">Download</a></div>
+<pre>203.0.113.24 - - [02/Nov/2026:08:01:12 +0530] "GET / HTTP/1.1" 200 5123 "-" "Mozilla/5.0 (Windows NT 10.0)"
+203.0.113.24 - - [02/Nov/2026:08:01:14 +0530] "GET /menu HTTP/1.1" 200 8840 "https://kettleandco.example/" "Mozilla/5.0 (Windows NT 10.0)"
+198.51.100.7 - - [02/Nov/2026:08:03:40 +0530] "GET /stores/pune HTTP/1.1" 200 4410 "-" "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)"
+198.51.100.7 - - [02/Nov/2026:08:03:52 +0530] "GET /stores/S02 HTTP/1.1" 200 3012 "https://kettleandco.example/stores/pune" "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)"
+192.0.2.55 - - [02/Nov/2026:08:10:05 +0530] "GET /careers HTTP/1.1" 404 512 "-" "Mozilla/5.0 (X11; Linux x86_64)"
+203.0.113.90 - - [02/Nov/2026:08:12:31 +0530] "POST /api/feedback HTTP/1.1" 201 64 "https://kettleandco.example/contact" "Mozilla/5.0 (Macintosh)"
+192.0.2.55 - - [02/Nov/2026:08:15:47 +0530] "GET /menu HTTP/1.1" 500 230 "-" "Mozilla/5.0 (X11; Linux x86_64)"</pre>
+  </div>
+  <p class="muted">Used in: Lab 01 · 1.1</p>
+</section>
+
+<section id="pf-orders-clean-csv">
+  <h2>orders-clean.csv</h2>
+  <div class="hero-meta"><span class="chip accent">Structured</span><span class="chip">Origin: Cleaned from orders.csv</span><span class="chip">1,557 bytes</span></div>
+  <p>The 27 orders that pass every quality check: duplicate, negative quantity, blank price and unknown store removed; one date and one payment spelling fixed. Revenue ₹4,410.</p>
+  <div class="doc">
+    <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>orders-clean.csv</span><span class="doc-tag">preview</span>
+      <a class="doc-dl" href="practice-files/orders-clean.csv" download="orders-clean.csv">Download</a></div>
+<pre>order_id,order_ts,store_id,channel,item_id,quantity,unit_price_inr,payment_method,customer_id
+10001,2026-11-02 08:05:12,S01,till,M01,2,60,UPI,C1042
+10002,2026-11-02 08:07:40,S01,till,M07,3,50,cash,
+10003,2026-11-02 08:15:03,S03,app,M05,1,80,card,C2210
+10004,2026-11-02 08:21:55,S06,till,M02,2,70,UPI,C3307
+10005,2026-11-02 08:22:10,S09,delivery,M06,2,140,card,C4120
+10006,2026-11-02 08:30:41,S02,app,M01,1,60,UPI,C1043
+10007,2026-11-02 08:31:02,S04,till,M10,4,45,cash,
+…</pre>
+  </div>
+  <p class="muted">Used in: Lab 03 · 3.3</p>
+</section>
+
+<section id="pf-sql-kettle-azure-sql-sql">
+  <h2>sql/kettle-azure-sql.sql</h2>
+  <div class="hero-meta"><span class="chip accent">SQL script (T-SQL)</span><span class="chip">Origin: Written for Lab 04</span><span class="chip">6,687 bytes</span></div>
+  <p>Creates the four Kettle &amp; Co. tables with primary keys, foreign keys and checks in Azure SQL Database, inserts the clean data, and ends with a check query (12 · 10 · 27 · 27 · 4410.00). Safe to run more than once.</p>
+  <div class="doc">
+    <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>kettle-azure-sql.sql</span><span class="doc-tag">preview</span>
+      <a class="doc-dl" href="practice-files/sql/kettle-azure-sql.sql" download="kettle-azure-sql.sql">Download</a></div>
+<pre>/* =========================================================
+   Kettle &amp; Co. sample database for Azure SQL Database (T-SQL)
+   Data, Decoded · Lab 04 · fictional training data
+   Safe to run more than once: it drops and recreates the tables.
+   ========================================================= */
+
+DROP TABLE IF EXISTS dbo.order_lines;
+DROP TABLE IF EXISTS dbo.orders;
+DROP TABLE IF EXISTS dbo.menu_items;
+DROP TABLE IF EXISTS dbo.stores;
+
+CREATE TABLE dbo.stores (
+    store_id        CHAR(3)        NOT NULL PRIMARY KEY,
+    store_name      NVARCHAR(100)  NOT NULL,
+    city            NVARCHAR(50)   NOT NULL,
+    opened_on       DATE           NOT NULL,
+    seats           INT            NOT NULL CHECK (seats &gt; 0),
+    has_drive_thru  BIT            NOT NULL
+);
+
+CREATE TABLE dbo.menu_items (
+    item_id    CHAR(3)       NOT NULL PRIMARY KEY,
+    item_name  NVARCHAR(100) NOT NULL,
+    category   NVARCHAR(30)  NOT NULL,
+    price_inr  DECIMAL(8,2)  NOT NULL CHECK (price_inr &gt;= 0),
+    is_veg     BIT           NOT NULL
+);
+
+CREATE TABLE dbo.orders (
+    order_id        INT           NOT NULL PRIMARY KEY,
+…</pre>
+  </div>
+  <p class="muted">Used in: Lab 04 · 4.3</p>
+</section>
+
+<section id="pf-orders-nov-2026-csv">
+  <h2>orders-nov-2026.csv</h2>
+  <div class="hero-meta"><span class="chip accent">Structured</span><span class="chip">Origin: Generated by tools/generate-month.js</span><span class="chip">187,528 bytes</span></div>
+  <p>A whole fictional month of clean orders (3,466 rows, November 2026) with realistic patterns: morning and evening peaks, busier weekends, a new café growing, app use rising. Big enough for real trends.</p>
+  <div class="doc">
+    <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>orders-nov-2026.csv</span><span class="doc-tag">preview</span>
+      <a class="doc-dl" href="practice-files/orders-nov-2026.csv" download="orders-nov-2026.csv">Download</a></div>
+<pre>order_id,order_ts,store_id,channel,item_id,quantity,unit_price_inr,payment_method,customer_id
+20001,2026-11-01 07:18:54,S08,till,M09,2,150,UPI,C3499
+20002,2026-11-01 07:19:01,S02,till,M02,6,70,UPI,C1716
+20003,2026-11-01 07:19:31,S09,till,M08,6,65,UPI,C3389
+20004,2026-11-01 07:30:09,S09,app,M08,3,65,UPI,C1473
+20005,2026-11-01 07:41:20,S06,app,M01,2,60,UPI,C1043
+20006,2026-11-01 07:56:00,S06,app,M09,1,150,card,C3600
+20007,2026-11-01 08:05:32,S11,till,M07,2,50,UPI,C1415
+…</pre>
+  </div>
+  <p class="muted">Used in: Lab 06 · Lab 07 · Capstone</p>
+</section>
+
+<section id="pf-app-events-cosmos-json">
+  <h2>app-events-cosmos.json</h2>
+  <div class="hero-meta"><span class="chip accent">Semi-structured</span><span class="chip">Origin: Prepared from app-events.json</span><span class="chip">3,329 bytes</span></div>
+  <p>The same eight app events with an <code>id</code> property added to each, because Azure Cosmos DB requires one. Upload it with Data Explorer's Upload Item.</p>
+  <div class="doc">
+    <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>app-events-cosmos.json</span><span class="doc-tag">preview</span>
+      <a class="doc-dl" href="practice-files/app-events-cosmos.json" download="app-events-cosmos.json">Download</a></div>
+<pre>[
+  {
+    "id": "e-90001",
+    "event_id": "e-90001",
+    "event_type": "app_open",
+    "ts": "2026-11-02T08:28:10Z",
+    "user": {
+      "customer_id": "C1043",
+      "city": "Pune"
+    },
+    "device": {
+      "os": "Android",
+      "app_version": "3.4.1"
+    }
+…</pre>
+  </div>
+  <p class="muted">Used in: Lab 05 · 5.6</p>
+</section>
+
+<nav class="page-nav">
+  <a href="index.html"><small>Back</small>← Handbook home</a>
+  <a class="next" href="labs/lab-01.html"><small>Use them</small>Lab 01 · Meet Kettle &amp; Co.'s Data →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

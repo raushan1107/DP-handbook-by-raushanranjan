@@ -1,0 +1,1434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Project Brewery: fourteen enterprise-style data projects (mini, minor and major) built on large fictional Kettle &amp; Co. datasets, with memos, milestones, acceptance checks, GitHub layouts and resume bullets for students and career-switchers.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<title>Project Brewery · Brew Your Portfolio | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-base="." data-page="projects">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Project Brewery">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="index.html">Handbook</a> / Project Brewery</div>
+  <span class="eyebrow">Project Brewery · For students and career-switchers</span>
+  <h1>Project Brewery · Brew Your Portfolio</h1>
+  <p class="lead">Labs teach you the moves. Projects prove you can play the game. On this page I give you fourteen real business problems from Kettle &amp; Co., the big data files to solve them with, and everything you need to turn your work into a GitHub project you can proudly put on your resume and talk about in an interview.</p>
+  <div class="hero-meta"><span class="chip accent">14 projects</span><span class="chip">4 mini · 6 minor · 4 major</span><span class="chip">10 large fictional datasets</span><span class="chip">Free tools first</span><span class="chip">Resume bullets included</span></div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<section id="welcome">
+  <h2>Welcome to the brewery</h2>
+  <p>Let me tell you what happens in almost every batch I teach. Somebody finishes the labs, passes DP-900, and then asks me: <em>“Sir, now what do I show the recruiter?”</em> A certificate says you know the words. A project shows you can actually <strong>do</strong> the work. That is why I built this page.</p>
+  <p>Think of it like a café kitchen. The labs were the training shifts: I stood next to you and told you exactly what to pour. Here, you get the order ticket from a manager, the ingredients, and a few hints. The brewing is yours. That is exactly how real data jobs feel, so this is the best practice you can get before your first one.</p>
+  <figure class="fig scroll" id="fig-overview">
+    <svg viewBox="0 0 1000 540" role="img" aria-label="Map of all fourteen Project Brewery projects in three columns. Mini projects: Sales Data Quality Audit, Cold-Chain Alert Rules, What Are Customers Saying, Menu Price History. Minor projects: Sales Database and SQL Analytics Pack, Secure Cloud Sales Database, App Checkout Funnel, Supplier Scorecard, Staffing versus Demand Planner, Executive Sales Dashboard. Major projects: Medallion Lakehouse, Customer 360 with Privacy by Design, Real-Time Cold-Chain Monitoring, and the End-to-End Data Platform. Coloured dots show which roles each project suits: database administrator, data engineer, analytics engineer, data analyst and data scientist.">
+      <g font-size="13">
+        <rect class="b-teal" x="20" y="16" width="300" height="46" rx="10"/><text x="170" y="38" text-anchor="middle" font-weight="700">MINI · 1–3 days</text><text x="170" y="54" text-anchor="middle" class="t-muted" font-size="11">one skill, one clear answer</text>
+        <rect class="b-amber" x="350" y="16" width="300" height="46" rx="10"/><text x="500" y="38" text-anchor="middle" font-weight="700">MINOR · 1–2 weeks</text><text x="500" y="54" text-anchor="middle" class="t-muted" font-size="11">several skills, a small pipeline or report</text>
+        <rect class="b-violet" x="680" y="16" width="300" height="46" rx="10"/><text x="830" y="38" text-anchor="middle" font-weight="700">MAJOR · 3–6 weeks</text><text x="830" y="54" text-anchor="middle" class="t-muted" font-size="11">end-to-end platform with a write-up</text>
+      </g>
+      <g font-size="12.5">
+        <!-- Mini -->
+        <rect class="b-surface" x="20" y="76" width="300" height="52" rx="8"/><text x="32" y="98" font-weight="600">Sales Data Quality Audit</text><text x="32" y="117" class="t-muted" font-size="11">grows from Lab 01</text>
+        <circle class="b-blue" cx="262" cy="112" r="7"/><circle class="b-teal" cx="280" cy="112" r="7"/><circle class="b-amber" cx="298" cy="112" r="7"/>
+        <rect class="b-surface" x="20" y="136" width="300" height="52" rx="8"/><text x="32" y="158" font-weight="600">Cold-Chain Alert Rules</text><text x="32" y="177" class="t-muted" font-size="11">grows from Lab 02</text>
+        <circle class="b-teal" cx="280" cy="172" r="7"/><circle class="b-rose" cx="298" cy="172" r="7"/>
+        <rect class="b-surface" x="20" y="196" width="300" height="52" rx="8"/><text x="32" y="218" font-weight="600">What Are Customers Saying?</text><text x="32" y="237" class="t-muted" font-size="11">text data</text>
+        <circle class="b-amber" cx="280" cy="232" r="7"/><circle class="b-rose" cx="298" cy="232" r="7"/>
+        <rect class="b-surface" x="20" y="256" width="300" height="52" rx="8"/><text x="32" y="278" font-weight="600">Menu Price History and Its Impact</text><text x="32" y="297" class="t-muted" font-size="11">slowly changing dimension</text>
+        <circle class="b-violet" cx="280" cy="292" r="7"/><circle class="b-amber" cx="298" cy="292" r="7"/>
+        <!-- Minor -->
+        <rect class="b-surface" x="350" y="76" width="300" height="52" rx="8"/><text x="362" y="98" font-weight="600">Sales Database and SQL Pack</text><text x="362" y="117" class="t-muted" font-size="11">grows from Lab 03</text>
+        <circle class="b-blue" cx="610" cy="112" r="7"/><circle class="b-amber" cx="628" cy="112" r="7"/>
+        <rect class="b-surface" x="350" y="136" width="300" height="52" rx="8"/><text x="362" y="158" font-weight="600">Secure Cloud Sales Database</text><text x="362" y="177" class="t-muted" font-size="11">grows from Lab 04 · Azure SQL</text>
+        <circle class="b-blue" cx="610" cy="172" r="7"/><circle class="b-teal" cx="628" cy="172" r="7"/>
+        <rect class="b-surface" x="350" y="196" width="300" height="52" rx="8"/><text x="362" y="218" font-weight="600">App Checkout Funnel and Release Health</text><text x="362" y="237" class="t-muted" font-size="11">grows from Lab 05</text>
+        <circle class="b-teal" cx="610" cy="232" r="7"/><circle class="b-amber" cx="628" cy="232" r="7"/>
+        <rect class="b-surface" x="350" y="256" width="300" height="52" rx="8"/><text x="362" y="278" font-weight="600">Supplier On-Time-In-Full Scorecard</text><text x="362" y="297" class="t-muted" font-size="11">operations analytics</text>
+        <circle class="b-teal" cx="592" cy="292" r="7"/><circle class="b-violet" cx="610" cy="292" r="7"/><circle class="b-amber" cx="628" cy="292" r="7"/>
+        <rect class="b-surface" x="350" y="316" width="300" height="52" rx="8"/><text x="362" y="338" font-weight="600">Staffing versus Demand Planner</text><text x="362" y="357" class="t-muted" font-size="11">joining two worlds</text>
+        <circle class="b-amber" cx="610" cy="352" r="7"/><circle class="b-rose" cx="628" cy="352" r="7"/>
+        <rect class="b-surface" x="350" y="376" width="300" height="52" rx="8"/><text x="362" y="398" font-weight="600">Executive Sales Dashboard</text><text x="362" y="417" class="t-muted" font-size="11">grows from Lab 07 · Power BI</text>
+        <circle class="b-violet" cx="610" cy="412" r="7"/><circle class="b-amber" cx="628" cy="412" r="7"/>
+        <!-- Major -->
+        <rect class="b-surface" x="680" y="76" width="300" height="52" rx="8"/><text x="692" y="98" font-weight="600">Medallion Lakehouse for a Year</text><text x="692" y="117" class="t-muted" font-size="11">grows from Lab 06</text>
+        <circle class="b-teal" cx="940" cy="112" r="7"/><circle class="b-violet" cx="958" cy="112" r="7"/>
+        <rect class="b-surface" x="680" y="136" width="300" height="52" rx="8"/><text x="692" y="158" font-weight="600">Customer 360, Privacy by Design</text><text x="692" y="177" class="t-muted" font-size="11">segments, masking, access rules</text>
+        <circle class="b-blue" cx="922" cy="172" r="7"/><circle class="b-violet" cx="940" cy="172" r="7"/><circle class="b-rose" cx="958" cy="172" r="7"/>
+        <rect class="b-surface" x="680" y="196" width="300" height="52" rx="8"/><text x="692" y="218" font-weight="600">Real-Time Cold-Chain Monitoring</text><text x="692" y="237" class="t-muted" font-size="11">streams and windows</text>
+        <circle class="b-teal" cx="940" cy="232" r="7"/><circle class="b-rose" cx="958" cy="232" r="7"/>
+        <rect class="b-surface" x="680" y="256" width="300" height="52" rx="8"/><text x="692" y="278" font-weight="600">Kettle &amp; Co. Data Platform</text><text x="692" y="297" class="t-muted" font-size="11">grows from the Capstone</text>
+        <circle class="b-blue" cx="886" cy="292" r="7"/><circle class="b-teal" cx="904" cy="292" r="7"/><circle class="b-violet" cx="922" cy="292" r="7"/><circle class="b-amber" cx="940" cy="292" r="7"/><circle class="b-rose" cx="958" cy="292" r="7"/>
+        <text x="830" y="350" text-anchor="middle" class="t-muted" font-size="12">Majors combine several minors.</text>
+        <text x="830" y="368" text-anchor="middle" class="t-muted" font-size="12">Do one of these and you have a story</text>
+        <text x="830" y="386" text-anchor="middle" class="t-muted" font-size="12">for every interview question.</text>
+      </g>
+      <g font-size="12">
+        <rect class="b-soft" x="20" y="452" width="960" height="70" rx="10"/>
+        <text x="36" y="476" class="t-mono t-muted" font-size="11">WHICH ROLE IT SHOWS OFF</text>
+        <circle class="b-blue" cx="44" cy="502" r="7"/><text x="58" y="506">Database administrator (DP-300)</text>
+        <circle class="b-teal" cx="286" cy="502" r="7"/><text x="300" y="506">Data engineer (DP-700)</text>
+        <circle class="b-violet" cx="466" cy="502" r="7"/><text x="480" y="506">Analytics engineer (DP-600)</text>
+        <circle class="b-amber" cx="672" cy="502" r="7"/><text x="686" y="506">Data analyst (PL-300)</text>
+        <circle class="b-rose" cx="842" cy="502" r="7"/><text x="856" y="506">Data scientist (DP-100)</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure P.1 · The whole brewery on one page.</b> Fourteen projects, three sizes, five roles. Pick by the colour of the role you want, not by how big the project looks. A small project finished well beats a big project half done, every single time.</figcaption>
+  </figure>
+  <div class="block safe"><div class="bh">All data here is fictional</div><p>Kettle &amp; Co., its cafés, customers, suppliers and numbers are invented for training. The customer names come from generic lists, emails use the reserved <code>example.com</code> domain and phone numbers are deliberately invalid. You can publish everything you build here on GitHub without any privacy worry.</p></div>
+</section>
+
+<section id="why">
+  <h2>Why projects beat certificates alone</h2>
+  <p>Why should you care? Because a recruiter looks at your resume for about the time it takes to sip chai once. In that sip, “Microsoft Certified: Azure Data Fundamentals” tells them you studied. A line like “Built a data-quality audit over 1 lakh+ order rows and cut reporting errors” tells them you can <em>help their team on Monday morning</em>. Both are good. Together they are powerful.</p>
+  <p>When I sit on the other side of the table, interviewing people for data roles, here is what I quietly look for:</p>
+  <div class="grid g2">
+    <div class="card t-accent"><h4>A real problem, not a toy</h4><p>“Analysed the Titanic dataset” has been seen a million times. “Found why one café's weekend ratings drop” sounds like a job.</p></div>
+    <div class="card t-teal"><h4>Messy data, handled honestly</h4><p>Real data has duplicates, odd dates and missing prices. Show me how you found them and what you decided. That is the work.</p></div>
+    <div class="card t-amber"><h4>A number at the end</h4><p>Every good project ends with a result someone can act on: a percentage, a list of fridges to fix, a supplier to call.</p></div>
+    <div class="card t-violet"><h4>You can explain it in two minutes</h4><p>If you cannot explain it simply, you do not own it yet. Your README and your demo are where you practise that.</p></div>
+  </div>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 900 190" role="img" aria-label="The journey from lab to job: a lab you followed becomes a project you own, the project lives in a GitHub repository, the repository gives you two resume bullets, and the bullets become a story you tell in an interview">
+      <defs><marker id="pb2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="13">
+        <rect class="b-surface" x="10" y="30" width="150" height="90" rx="12"/><text x="85" y="62" text-anchor="middle" font-weight="700">Lab</text><text x="85" y="84" text-anchor="middle" class="t-muted" font-size="11.5">I showed you</text><text x="85" y="100" text-anchor="middle" class="t-muted" font-size="11.5">every step</text>
+        <rect class="b-teal" x="192" y="30" width="150" height="90" rx="12"/><text x="267" y="62" text-anchor="middle" font-weight="700">Project</text><text x="267" y="84" text-anchor="middle" class="t-muted" font-size="11.5">bigger data, your</text><text x="267" y="100" text-anchor="middle" class="t-muted" font-size="11.5">own decisions</text>
+        <rect class="b-amber" x="374" y="30" width="150" height="90" rx="12"/><text x="449" y="62" text-anchor="middle" font-weight="700">Repo</text><text x="449" y="84" text-anchor="middle" class="t-muted" font-size="11.5">code, README,</text><text x="449" y="100" text-anchor="middle" class="t-muted" font-size="11.5">diagram, results</text>
+        <rect class="b-accent" x="556" y="30" width="150" height="90" rx="12"/><text x="631" y="62" text-anchor="middle" font-weight="700">Resume</text><text x="631" y="84" text-anchor="middle" class="t-muted" font-size="11.5">two bullets with</text><text x="631" y="100" text-anchor="middle" class="t-muted" font-size="11.5">a real number</text>
+        <rect class="b-green" x="738" y="30" width="150" height="90" rx="12"/><text x="813" y="62" text-anchor="middle" font-weight="700">Interview</text><text x="813" y="84" text-anchor="middle" class="t-muted" font-size="11.5">a two-minute</text><text x="813" y="100" text-anchor="middle" class="t-muted" font-size="11.5">story you own</text>
+      </g>
+      <path class="ln" d="M160 75 H188" marker-end="url(#pb2a)"/><path class="ln" d="M342 75 H370" marker-end="url(#pb2a)"/><path class="ln" d="M524 75 H552" marker-end="url(#pb2a)"/><path class="ln" d="M706 75 H734" marker-end="url(#pb2a)"/>
+      <text x="450" y="160" text-anchor="middle" class="t-muted" font-size="12.5">Each arrow is a small step. Skip one and the chain breaks: a project nobody can see does not get you the call.</text>
+    </svg>
+    <figcaption><b>Figure P.2 · From lab to interview story.</b> This is the chain I want every one of you to complete at least once. The labs already gave you the first box for free.</figcaption>
+  </figure>
+  <p>So, in one line: <strong>a certificate opens the door, a project gets you through it.</strong></p>
+</section>
+
+<section id="how">
+  <h2>How to pick your project</h2>
+  <p>A student once told me, “Sir, I'll do all fourteen!” Two months later, he had six half-finished folders and nothing to show. Please don't do that. Pick <strong>one</strong>, finish it, publish it, then pick the next.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 900 260" role="img" aria-label="Three sizes of project drawn as drinks. Mini is a small chai glass: one to three days, one skill, one clear answer. Minor is a teapot: one to two weeks, several skills, a small pipeline or report. Major is a big kettle: three to six weeks, an end-to-end platform with a write-up.">
+      <g>
+        <!-- glass -->
+        <path class="ill-paper" d="M110 70 L170 70 L162 150 L118 150 Z"/><path class="ill-line-accent" d="M116 96 H164"/><path class="ill-line" d="M126 58 q6 -12 0 -22 M146 58 q6 -12 0 -22"/>
+        <!-- teapot -->
+        <ellipse class="ill-paper" cx="450" cy="118" rx="62" ry="40"/><path class="ill-paper" d="M512 108 q30 -6 36 -34" fill="none"/><path class="ill-line" d="M388 100 q-30 0 -30 24 q0 20 30 20"/><rect class="ill-paper" x="430" y="70" width="40" height="10" rx="4"/><path class="ill-line-accent" d="M400 126 H500"/>
+        <!-- kettle -->
+        <path class="ill-paper" d="M720 160 L730 70 Q780 40 830 70 L840 160 Z"/><path class="ill-line" d="M745 62 q35 -40 70 0"/><path class="ill-paper" d="M840 120 l36 -30" fill="none"/><path class="ill-line-accent" d="M732 110 H836 M734 132 H838"/>
+      </g>
+      <g font-size="13" text-anchor="middle">
+        <text x="140" y="186" font-weight="700">Mini</text><text x="140" y="206" class="t-muted" font-size="12">1–3 days · one skill</text><text x="140" y="224" class="t-muted" font-size="12">one clear answer</text>
+        <text x="450" y="186" font-weight="700">Minor</text><text x="450" y="206" class="t-muted" font-size="12">1–2 weeks · several skills</text><text x="450" y="224" class="t-muted" font-size="12">a small pipeline or report</text>
+        <text x="780" y="186" font-weight="700">Major</text><text x="780" y="206" class="t-muted" font-size="12">3–6 weeks · end to end</text><text x="780" y="224" class="t-muted" font-size="12">a platform plus a write-up</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure P.3 · A glass, a teapot and a kettle.</b> Same chai, different amounts of brewing. The time estimates assume a few focused hours a day around college or a job; go slower if you need to, nobody is timing you.</figcaption>
+  </figure>
+  <h3>My honest advice on where to start</h3>
+  <ul>
+    <li><strong>Just finished the labs?</strong> Start with a mini project that grows from a lab you enjoyed. You already know half the answer.</li>
+    <li><strong>Applying for jobs in the next two months?</strong> One minor project, finished properly with a great README, is worth more than a major one still in progress.</li>
+    <li><strong>Switching careers and have a few months?</strong> Do one mini, then one minor, then one major that reuses both. Your portfolio then tells a story of growth, which interviewers love.</li>
+  </ul>
+  <h3>Choose by the job you want</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>If you want to become a…</th><th>Start with (mini)</th><th>Then (minor)</th><th>Show-stopper (major)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Database administrator</strong><br><span class="muted">DP-300 path</span></td><td><a href="#p-data-quality-audit">Sales Data Quality Audit</a></td><td><a href="#p-sales-database">Sales Database and SQL Analytics Pack</a>, <a href="#p-cloud-sql">Secure Cloud Sales Database</a></td><td><a href="#p-customer-360">Customer 360 with Privacy by Design</a></td></tr>
+      <tr><td><strong>Data engineer</strong><br><span class="muted">DP-700 path</span></td><td><a href="#p-fridge-alerts">Cold-Chain Alert Rules</a></td><td><a href="#p-app-funnel">App Checkout Funnel</a>, <a href="#p-supplier-scorecard">Supplier Scorecard</a></td><td><a href="#p-lakehouse">Medallion Lakehouse</a> or <a href="#p-realtime-coldchain">Real-Time Cold-Chain</a></td></tr>
+      <tr><td><strong>Analytics engineer</strong><br><span class="muted">DP-600 path</span></td><td><a href="#p-menu-price-history">Menu Price History</a></td><td><a href="#p-sales-dashboard">Executive Sales Dashboard</a>, <a href="#p-supplier-scorecard">Supplier Scorecard</a></td><td><a href="#p-lakehouse">Medallion Lakehouse</a> or <a href="#p-platform">the full Data Platform</a></td></tr>
+      <tr><td><strong>Data analyst</strong><br><span class="muted">PL-300 path</span></td><td><a href="#p-review-insights">What Are Customers Saying?</a></td><td><a href="#p-sales-dashboard">Executive Sales Dashboard</a>, <a href="#p-staffing">Staffing versus Demand</a></td><td><a href="#p-platform">the full Data Platform</a> (analyst-led)</td></tr>
+      <tr><td><strong>Data scientist</strong><br><span class="muted">DP-100 path</span></td><td><a href="#p-review-insights">What Are Customers Saying?</a></td><td><a href="#p-staffing">Staffing versus Demand</a> (with a forecast)</td><td><a href="#p-customer-360">Customer 360</a> (segments) or <a href="#p-realtime-coldchain">Real-Time Cold-Chain</a> (anomalies)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Not sure which job you want yet? Totally normal. Read <a href="modules/08-beyond-dp900.html">Chapter 08</a> first, then come back. And if you are still unsure, start with the data-quality audit: every single data role needs that skill.</p>
+  <p>So, in one line: <strong>pick one project for the job you want, finish it, publish it.</strong></p>
+</section>
+
+<section id="datasets">
+  <h2>The datasets: your big bag of ingredients</h2>
+  <p>The labs used tiny files so you could see every row. Real companies do not have 31 orders. So I generated a full year of Kettle &amp; Co. data: more than a lakh orders, a quarter of app clicks, a month of fridge readings and more. It is big enough to feel real, and small enough to run on a normal laptop with DuckDB.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>File</th><th>Rows</th><th>Size</th><th>What is inside</th></tr></thead>
+    <tbody>
+      <tr><td><a href="practice-files/datasets/stores-2026.csv" download>stores-2026.csv</a></td><td>15</td><td>0.9 KB</td><td>15 cafés in six cities, including three that open during 2026</td></tr>
+      <tr><td><a href="practice-files/datasets/menu-price-history.csv" download>menu-price-history.csv</a></td><td>23</td><td>1.3 KB</td><td>12 menu items with their price history (<code>valid_from</code>, <code>valid_to</code>, <code>is_current</code>)</td></tr>
+      <tr><td><a href="practice-files/datasets/customers.csv.gz" download>customers.csv.gz</a></td><td>24,000</td><td>573 KB</td><td>synthetic customers with <em>fake</em> personal data, loyalty tier and marketing opt-in</td></tr>
+      <tr><td><a href="practice-files/datasets/orders-2026.csv.gz" download>orders-2026.csv.gz</a></td><td>106,558</td><td>1.1 MB</td><td>order headers for all of 2026: time, café, channel, payment, customer, promo, status</td></tr>
+      <tr><td><a href="practice-files/datasets/order-lines-2026.csv.gz" download>order-lines-2026.csv.gz</a></td><td>181,327</td><td>618 KB</td><td>the items in each order: quantity, unit price, discount</td></tr>
+      <tr><td><a href="practice-files/datasets/app-events-2026-q4.jsonl.gz" download>app-events-2026-q4.jsonl.gz</a></td><td>270,355</td><td>3.9 MB</td><td>mobile app events, October–December, nested JSON (user, device, cart)</td></tr>
+      <tr><td><a href="practice-files/datasets/fridge-telemetry-2026-11.jsonl.gz" download>fridge-telemetry-2026-11.jsonl.gz</a></td><td>259,092</td><td>866 KB</td><td>30 fridges (two per café) reporting temperature every 5 minutes in November</td></tr>
+      <tr><td><a href="practice-files/datasets/reviews-2026.jsonl.gz" download>reviews-2026.jsonl.gz</a></td><td>5,487</td><td>43 KB</td><td>customer reviews with stars, source and free text</td></tr>
+      <tr><td><a href="practice-files/datasets/supplier-deliveries-2026.csv.gz" download>supplier-deliveries-2026.csv.gz</a></td><td>4,733</td><td>42 KB</td><td>purchase orders: ordered vs delivered quantity, promised vs delivered date</td></tr>
+      <tr><td><a href="practice-files/datasets/staff-shifts-2026-q4.csv.gz" download>staff-shifts-2026-q4.csv.gz</a></td><td>4,128</td><td>12 KB</td><td>staff on each shift, per café per day, October–December</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Rows are data rows, without the header line. Also there: <a href="practice-files/datasets/README.md" download>README.md</a> (a short description) and <a href="practice-files/datasets/manifest.json" download>manifest.json</a> (exact row counts and byte sizes, handy for checking your download).</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 900 300" role="img" aria-label="How the datasets join. Orders link to stores by store_id, to customers by customer_id and to order lines by order_id. Order lines link to the menu price history by item_id and the order date. App events link to customers and stores. Fridge telemetry, supplier deliveries, staff shifts and reviews all link to stores by store_id.">
+      <defs><marker id="pb4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12.5" text-anchor="middle">
+        <rect class="b-accent" x="370" y="120" width="160" height="56" rx="10"/><text x="450" y="144" font-weight="700">stores</text><text x="450" y="162" class="t-mono t-muted" font-size="10.5">store_id</text>
+        <rect class="b-teal" x="140" y="120" width="160" height="56" rx="10"/><text x="220" y="144" font-weight="700">orders</text><text x="220" y="162" class="t-mono t-muted" font-size="10.5">order_id</text>
+        <rect class="b-teal" x="10" y="226" width="160" height="56" rx="10"/><text x="90" y="250" font-weight="700">order lines</text><text x="90" y="268" class="t-mono t-muted" font-size="10.5">order_id, item_id</text>
+        <rect class="b-amber" x="200" y="226" width="170" height="56" rx="10"/><text x="285" y="250" font-weight="700">menu price history</text><text x="285" y="268" class="t-mono t-muted" font-size="10.5">item_id + date</text>
+        <rect class="b-blue" x="140" y="14" width="160" height="56" rx="10"/><text x="220" y="38" font-weight="700">customers</text><text x="220" y="56" class="t-mono t-muted" font-size="10.5">customer_id</text>
+        <rect class="b-violet" x="370" y="14" width="160" height="56" rx="10"/><text x="450" y="38" font-weight="700">app events</text><text x="450" y="56" class="t-mono t-muted" font-size="10.5">session_id</text>
+        <rect class="b-rose" x="600" y="14" width="160" height="56" rx="10"/><text x="680" y="38" font-weight="700">reviews</text><text x="680" y="56" class="t-mono t-muted" font-size="10.5">review_id</text>
+        <rect class="b-green" x="620" y="120" width="170" height="56" rx="10"/><text x="705" y="144" font-weight="700">fridge telemetry</text><text x="705" y="162" class="t-mono t-muted" font-size="10.5">device_id + ts</text>
+        <rect class="b-surface" x="420" y="226" width="180" height="56" rx="10"/><text x="510" y="250" font-weight="700">supplier deliveries</text><text x="510" y="268" class="t-mono t-muted" font-size="10.5">po_id</text>
+        <rect class="b-surface" x="640" y="226" width="160" height="56" rx="10"/><text x="720" y="250" font-weight="700">staff shifts</text><text x="720" y="268" class="t-mono t-muted" font-size="10.5">date + shift</text>
+      </g>
+      <g>
+        <path class="ln" d="M300 148 H366" marker-end="url(#pb4a)"/>
+        <path class="ln" d="M220 120 V74" marker-end="url(#pb4a)"/>
+        <path class="ln" d="M180 176 L110 222" marker-end="url(#pb4a)"/>
+        <path class="ln" d="M170 254 H196" marker-end="url(#pb4a)"/>
+        <path class="ln-dash" d="M370 42 H304" marker-end="url(#pb4a)"/>
+        <path class="ln-dash" d="M450 70 V116" marker-end="url(#pb4a)"/>
+        <path class="ln" d="M650 70 L520 118" marker-end="url(#pb4a)"/>
+        <path class="ln" d="M620 148 H534" marker-end="url(#pb4a)"/>
+        <path class="ln" d="M500 226 L470 180" marker-end="url(#pb4a)"/>
+        <path class="ln" d="M680 226 L520 178" marker-end="url(#pb4a)"/>
+      </g>
+      <text x="860" y="292" text-anchor="end" class="t-muted" font-size="11">solid: store_id, order_id, item_id · dashed: customer_id, store_id inside the app JSON</text>
+    </svg>
+    <figcaption><b>Figure P.4 · How the files fit together.</b> <code>stores</code> sits in the middle, so almost everything can be sliced by café and city. Keep this picture open while you work: half of all project bugs are a join on the wrong column.</figcaption>
+  </figure>
+
+  <h3>What “fictional but realistic” means</h3>
+  <p>I wrote a small program, <code>tools/generate-datasets.js</code>, that invents this data with a fixed random seed. So everyone in the world gets <em>exactly</em> the same files, and the numbers I quote below will match yours. But I did not make it clean and boring. Real data is messy, and real businesses have real problems hiding in their data. So this data has both.</p>
+  <div class="block imagine"><div class="bh">There is at least one real problem hiding in these files</div>
+    <p>On purpose, I have buried business problems in the data, the kind a manager would happily pay someone to find. I will not tell you what they are. Each brief below tells you <em>where to look</em>, and that is all. When you find one, you will know, and you will have the best line on your resume. Please don't spoil it for your friends; let them have the “aha!” too.</p>
+  </div>
+
+  <h3>Open the big files with DuckDB (no unzipping needed)</h3>
+  <p>Here's a trick I love: DuckDB reads <code>.gz</code> files directly. You do not need to unzip anything. Download the files into one folder, open a terminal in that folder, and try this with me. If DuckDB is new to you, install it first as shown in <a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>.</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · Windows (Terminal on macOS is the same)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># Go to the folder where you saved the datasets, then open a database file</span>
+<span class="p">PS&gt; </span>cd $HOME\Downloads\datasets
+<span class="p">PS&gt; </span>duckdb brewery.duckdb</pre></div>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · first look</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Keep all times in UTC so your numbers match mine</span>
+<span class="p">D </span>SET TimeZone = 'UTC';
+<span class="c">-- Count rows straight from the compressed file</span>
+<span class="p">D </span>SELECT count(*) FROM 'orders-2026.csv.gz';
+<span class="o">106558</span>
+<span class="c">-- See which columns DuckDB found and their types</span>
+<span class="p">D </span>DESCRIBE SELECT * FROM 'orders-2026.csv.gz';
+<span class="c">-- JSON Lines work the same way; nested fields use a dot</span>
+<span class="p">D </span>SELECT event_type, device.os, count(*) AS events
+   FROM read_json_auto('app-events-2026-q4.jsonl.gz')
+   GROUP BY ALL ORDER BY events DESC LIMIT 5;</pre></div>
+  <div class="block tip"><div class="bh">Tip: make a table once, query it many times</div><p>Reading a compressed file every time is slow-ish. Load it once with <code>CREATE TABLE orders_raw AS SELECT * FROM 'orders-2026.csv.gz';</code> and everything after that is instant, because <code>brewery.duckdb</code> keeps the table on disk between sessions.</p></div>
+  <div class="block trap"><div class="bh">Common trap: the dates are not all the same shape</div><p>If DuckDB reads <code>order_ts</code> as text (VARCHAR) instead of a timestamp, that is not a bug in DuckDB. It is telling you something about the data. Remember that feeling: it is your first clue in the <a href="#p-data-quality-audit">data quality audit</a>.</p></div>
+  <p>So, in one line: <strong>ten files, one fictional company, real problems inside, and DuckDB opens all of it on your laptop.</strong></p>
+</section>
+
+<!-- ========================= MINI ========================= -->
+<section id="mini">
+  <h2>Mini projects · 1–3 days</h2>
+  <figure class="fig">
+    <svg viewBox="0 0 720 120" role="img" aria-label="Mini project illustration: one chai glass, one dataset file, one magnifying glass, and one answer card">
+      <defs><marker id="pb5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <path class="ill-paper" d="M60 30 L100 30 L95 90 L65 90 Z"/><path class="ill-line-accent" d="M64 50 H96"/>
+      <rect class="ill-paper" x="190" y="26" width="70" height="70" rx="6"/><path class="ill-line" d="M202 46 H248 M202 60 H240 M202 74 H248"/>
+      <circle class="ill-paper" cx="380" cy="56" r="24"/><path class="ill-line" d="M397 73 L418 94"/>
+      <rect class="b-teal" x="500" y="30" width="170" height="60" rx="10"/><text x="585" y="56" text-anchor="middle" font-weight="700" font-size="13">One clear answer</text><text x="585" y="76" text-anchor="middle" class="t-muted" font-size="11.5">and how you got it</text>
+      <path class="ln" d="M120 60 H182" marker-end="url(#pb5a)"/><path class="ln" d="M268 60 H350" marker-end="url(#pb5a)"/><path class="ln" d="M424 60 H494" marker-end="url(#pb5a)"/>
+    </svg>
+    <figcaption><b>Figure P.5 · A mini project is one glass of chai.</b> One dataset, one skill, one answer. Perfect for a weekend, and perfect for your first pinned repository.</figcaption>
+  </figure>
+  <p>Why start small? Because finishing feels amazing, and that feeling carries you into the next one. Each of these fits into a long weekend.</p>
+</section>
+
+<section class="ex" id="p-data-quality-audit">
+  <div class="ex-head">
+    <span class="ex-num">Mini project 1 · 1–3 days</span>
+    <h2>Sales Data Quality Audit</h2>
+    <p class="muted">Before anyone trusts a dashboard, someone has to check the data. This project makes you that someone.</p>
+    <div class="hero-meta"><span class="chip accent">Mini</span><span class="chip">1–3 days</span><span class="chip">Data profiling · SQL</span><span class="chip">DuckDB</span><a class="chip" href="labs/lab-01.html">Started in Lab 01</a></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>The memo</h3>
+      <div class="block imagine"><div class="bh">From Lin, finance lead</div><p>“Every month my revenue number and Anika's dashboard disagree, and every month we waste a day arguing. I don't want another argument; I want an audit. Go through this year's orders and order lines, tell me every kind of problem in them, how many rows each one hits, and what rule we should apply to fix it. Then give me one revenue number we can both trust.”</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Datasets and what you'll build</h3>
+      <p><strong>Datasets:</strong> <code>orders-2026.csv.gz</code>, <code>order-lines-2026.csv.gz</code>, <code>stores-2026.csv</code>.</p>
+      <p><strong>You'll build:</strong> a repeatable SQL audit script that lists each data-quality issue with a count, a cleaned <code>orders_clean</code> table, and a one-page audit report with your cleaning rules and the trusted revenue figure.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Milestones and hints</h3>
+      <ol>
+        <li><strong>Load everything as text first.</strong> When you audit, don't let the tool “helpfully” guess types and hide problems. Hint: <code>all_varchar = true</code>.</li>
+        <li><strong>Profile every column.</strong> For each one: how many blanks, how many distinct values, the smallest and largest value. The problems will start waving at you.</li>
+        <li><strong>Check the keys.</strong> Is <code>order_id</code> really unique? Do all <code>store_id</code> values match the store list? Does every order have lines?</li>
+        <li><strong>Check the dates.</strong> How many shapes of timestamp are there? Are any orders from the future?</li>
+        <li><strong>Write one rule per problem</strong> (remove, fix, or flag) and build <code>orders_clean</code> from those rules.</li>
+        <li><strong>Calculate revenue</strong> from the clean tables, and write down exactly which rules you applied.</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · starter queries</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Load as text so nothing is hidden from you</span>
+<span class="p">D </span>CREATE TABLE orders_raw AS
+   SELECT * FROM read_csv('orders-2026.csv.gz', all_varchar = true);
+<span class="p">D </span>SELECT count(*) AS row_count, count(DISTINCT order_id) AS distinct_orders
+   FROM orders_raw;
+<span class="c">-- How many ways is store_id written?</span>
+<span class="p">D </span>SELECT store_id, count(*) AS n FROM orders_raw GROUP BY ALL ORDER BY store_id;
+<span class="c">-- Try two date shapes; anything still NULL is a third problem</span>
+<span class="p">D </span>SELECT order_ts,
+          coalesce(try_strptime(order_ts, '%Y-%m-%d %H:%M:%S'),
+                   try_strptime(order_ts, '%d/%m/%Y %H:%M')) AS order_time
+   FROM orders_raw LIMIT 10;</pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Done when</h3>
+      <ul>
+        <li>Your raw count is <strong>106,558</strong> rows and you find <strong>106,161</strong> distinct order ids. Explain the gap.</li>
+        <li>After cleaning, every <code>store_id</code> matches one of the <strong>15</strong> stores, and every timestamp parses.</li>
+        <li>Your audit lists at least <strong>five different kinds</strong> of problem across the two files, each with a row count and a rule.</li>
+        <li>Revenue check: counting <em>completed</em>, de-duplicated orders, dropping orders dated in the future, skipping lines with a blank price and subtracting <code>discount_inr</code>, you get <strong>₹2,22,86,576</strong> (plain digits: 22286576). Different rules give a different number, and that is fine, as long as your report says why.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Stretch goals</h3>
+      <ul>
+        <li>Turn the checks into tests that fail loudly: for example a query that must return zero rows. This is how real pipelines guard quality.</li>
+        <li>Try the same audit in Python with pandas or with dbt tests, and compare the effort.</li>
+        <li>Estimate the money impact of each problem: how much would revenue be wrong if you ignored it?</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>Show it off</h3>
+      <p><strong>Repo name:</strong> <code>kettle-sales-data-quality-audit</code>. <strong>Layout:</strong> <code>sql/01_load.sql</code>, <code>sql/02_profile.sql</code>, <code>sql/03_clean.sql</code>, <code>sql/04_revenue.sql</code>, <code>docs/audit-report.md</code>, <code>README.md</code>. <strong>README sections:</strong> problem, data, issues found (a table), cleaning rules, final number, how to run. <strong>Picture:</strong> a before → after bar chart of row counts, or a screenshot of your issues table.</p>
+      <div class="compare">
+        <div class="strong"><h4>Resume bullet 1</h4><blockquote>Audited 1 lakh+ sales records with SQL (DuckDB), identifying [N] categories of data-quality issues affecting [X%] of rows and defining a cleaning rule for each.</blockquote></div>
+        <div class="strong"><h4>Resume bullet 2</h4><blockquote>Built a repeatable cleaning script that reconciled two conflicting revenue figures into one audited total, documented in a one-page report for finance.</blockquote></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="p-fridge-alerts">
+  <div class="ex-head">
+    <span class="ex-num">Mini project 2 · 1–3 days</span>
+    <h2>Cold-Chain Alert Rules</h2>
+    <p class="muted">A warm fridge means thrown-away milk and unhappy food inspectors. Design the alert rules that catch it early, and test them on a whole month.</p>
+    <div class="hero-meta"><span class="chip accent">Mini</span><span class="chip">1–3 days</span><span class="chip">Window functions · IoT data</span><span class="chip">DuckDB</span><a class="chip" href="labs/lab-02.html">Started in Lab 02</a></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>The memo</h3>
+      <div class="block imagine"><div class="bh">From Anika, operations manager</div><p>“We have 30 fridges sending a temperature every 5 minutes, and right now nobody looks at them until something smells. I need three things: a rule for <em>too warm</em>, a rule for <em>a sensor that has gone quiet</em>, and a rule for <em>a sensor I shouldn't trust</em>. Test them on November and tell me which fridges you would have flagged, and when. I don't want an alarm every time someone opens the door, though.”</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Datasets and what you'll build</h3>
+      <p><strong>Datasets:</strong> <code>fridge-telemetry-2026-11.jsonl.gz</code>, <code>stores-2026.csv</code>.</p>
+      <p><strong>You'll build:</strong> three alert queries (too warm, gone quiet, suspicious sensor), an alerts table with one row per alert (device, start, end, rule, peak value), and a short write-up of which fridges need a technician.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Milestones and hints</h3>
+      <ol>
+        <li><strong>Load and check.</strong> Each fridge should send one reading every 5 minutes. Work out how many readings a fridge should have in November, then compare.</li>
+        <li><strong>Too warm.</strong> A single high reading is often just the door. Use a rolling average over the last 30 minutes, and maybe ignore readings with <code>door_open = true</code>.</li>
+        <li><strong>Gone quiet.</strong> Use <code>lag()</code> to find the gap between one reading and the one before it.</li>
+        <li><strong>Can't trust it.</strong> A real thermometer wobbles a little. What would a broken one look like? Think about variety.</li>
+        <li><strong>Turn rows into incidents.</strong> Ten bad readings in a row are one incident, not ten alerts. Group consecutive rows (search for “gaps and islands”).</li>
+        <li><strong>Also look slowly.</strong> Plot daily average per fridge. Some problems are not spikes; they creep.</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · starter queries</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>CREATE TABLE readings AS
+   SELECT device_id, store_id,
+          strptime(ts, '%Y-%m-%dT%H:%M:%SZ') AS ts,
+          temp_c, door_open
+   FROM read_json('fridge-telemetry-2026-11.jsonl.gz',
+        format = 'newline_delimited',
+        columns = {device_id: 'VARCHAR', store_id: 'VARCHAR', ts: 'VARCHAR',
+                   temp_c: 'DOUBLE', door_open: 'BOOLEAN'});
+<span class="c">-- Rolling 30-minute average (this row and the 5 before it)</span>
+<span class="p">D </span>SELECT device_id, ts, temp_c,
+          avg(temp_c) OVER (PARTITION BY device_id ORDER BY ts
+                            ROWS BETWEEN 5 PRECEDING AND CURRENT ROW) AS avg_30min
+   FROM readings LIMIT 10;
+<span class="c">-- Gaps longer than 10 minutes</span>
+<span class="p">D </span>SELECT device_id, ts,
+          ts - lag(ts) OVER (PARTITION BY device_id ORDER BY ts) AS gap
+   FROM readings
+   QUALIFY gap &gt; INTERVAL 10 MINUTE;</pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Done when</h3>
+      <ul>
+        <li>You load <strong>259,092</strong> readings from <strong>30</strong> devices, and you know that a full month is <strong>8,640</strong> readings per fridge (30 days × 288).</li>
+        <li>Each of your three rules is a query with a written threshold and a one-line reason for that threshold.</li>
+        <li>Your alerts table has incidents, not individual readings, and door-open moments alone do not trigger “too warm”.</li>
+        <li>Your write-up names the fridges you would send a technician to, in priority order, with dates. There is at least one real problem hiding in this file. More than one, honestly.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Stretch goals</h3>
+      <ul>
+        <li>Measure your rules: how many alerts per week would Anika get? Tune until it is useful, not noisy.</li>
+        <li>Add an “early warning” rule that fires days before a fridge actually fails.</li>
+        <li>Carry on into <a href="#p-realtime-coldchain">Real-Time Cold-Chain Monitoring</a> and run the same rules on a live stream.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>Show it off</h3>
+      <p><strong>Repo name:</strong> <code>kettle-cold-chain-alerts</code>. <strong>Layout:</strong> <code>sql/rules/too_warm.sql</code>, <code>gone_quiet.sql</code>, <code>stuck_sensor.sql</code>, <code>sql/incidents.sql</code>, <code>docs/findings.md</code>, <code>images/</code>. <strong>README:</strong> problem, rules with thresholds, results table, the fridges to fix. <strong>Picture:</strong> a line chart of one problem fridge with the threshold drawn on it. That one picture explains the whole project.</p>
+      <div class="compare">
+        <div class="strong"><h4>Resume bullet 1</h4><blockquote>Designed three IoT alert rules (temperature, sensor outage, stuck sensor) with SQL window functions over 2.5 lakh+ readings, flagging [N] incidents across [M] fridges.</blockquote></div>
+        <div class="strong"><h4>Resume bullet 2</h4><blockquote>Reduced false alarms by [X%] by grouping readings into incidents and ignoring door-open events, keeping the alert volume to [N] per week.</blockquote></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="p-review-insights">
+  <div class="ex-head">
+    <span class="ex-num">Mini project 3 · 1–3 days</span>
+    <h2>What Are Customers Saying?</h2>
+    <p class="muted">Five thousand reviews, and nobody has time to read them. Turn free text into a clear list of what to fix, and where.</p>
+    <div class="hero-meta"><span class="chip accent">Mini</span><span class="chip">1–3 days</span><span class="chip">Unstructured text · keywords · sentiment</span><span class="chip">DuckDB or Python</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>The memo</h3>
+      <div class="block imagine"><div class="bh">From Sam, store manager</div><p>“Head office keeps telling me ‘ratings are fine overall’. Fine overall is not fine for every café. I want to know what customers actually complain about, which cafés get which complaints, and whether it changes by day of week or month. Give me the top three things to fix, per café if possible.”</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Datasets and what you'll build</h3>
+      <p><strong>Datasets:</strong> <code>reviews-2026.jsonl.gz</code>, <code>stores-2026.csv</code>.</p>
+      <p><strong>You'll build:</strong> a theme dictionary (keywords that map to themes like <em>wait time</em>, <em>cold food</em>, <em>staff</em>), a table of themes per café per month, star ratings sliced by café, weekday and source, and a “top three fixes” page.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Milestones and hints</h3>
+      <ol>
+        <li><strong>Read 50 reviews by hand.</strong> Seriously. Write down the themes you see. Every good text project starts by reading.</li>
+        <li><strong>Build a keyword list per theme.</strong> Use <code>lower(text) LIKE '%wait%'</code> or <code>regexp_matches</code> to tag each review with one or more themes.</li>
+        <li><strong>Slice the stars.</strong> Average stars and review counts by café, by month, by source and by day of week. Averages lie when the count is small, so always show the count too.</li>
+        <li><strong>Compare.</strong> For each café, which themes appear far more often than the company average?</li>
+        <li><strong>Write the top three fixes</strong> in plain words a store manager can act on tomorrow.</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · starter queries</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>CREATE TABLE reviews AS
+   SELECT *, dayname(CAST(review_date AS DATE)) AS day_name
+   FROM read_json_auto('reviews-2026.jsonl.gz');
+<span class="p">D </span>SELECT source, count(*) AS reviews, round(avg(stars), 2) AS avg_stars
+   FROM reviews GROUP BY ALL ORDER BY reviews DESC;
+<span class="c">-- Tag one theme, then build the rest yourself</span>
+<span class="p">D </span>SELECT store_id, count(*) AS wait_complaints
+   FROM reviews
+   WHERE lower(text) LIKE '%wait%' OR lower(text) LIKE '%slow%'
+   GROUP BY ALL ORDER BY wait_complaints DESC;</pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Done when</h3>
+      <ul>
+        <li>You load <strong>5,487</strong> reviews: 2,484 from Google, 1,903 from the app store and 1,100 from the feedback form. The overall average is <strong>3.91</strong> stars.</li>
+        <li>At least 80% of reviews get at least one theme from your dictionary (check what the untagged ones say and improve it).</li>
+        <li>Every average you report shows its review count next to it.</li>
+        <li>You found a café, or a time, where the story is very different from “fine overall”. There is at least one real problem hiding in this file, and the staff-shift file may help explain it.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Stretch goals</h3>
+      <ul>
+        <li>Use a proper sentiment library (for example VADER in Python) and compare it with the stars. Where do they disagree, and why?</li>
+        <li>Try an Azure AI Language sentiment call on a sample of 100 reviews (check the current free tier on the Azure pricing page first).</li>
+        <li>Join reviews with <code>staff-shifts-2026-q4.csv.gz</code> for Q4: do complaints line up with how many people were on shift?</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>Show it off</h3>
+      <p><strong>Repo name:</strong> <code>kettle-review-insights</code>. <strong>Layout:</strong> <code>sql/</code> or <code>notebooks/</code>, <code>data/theme_keywords.csv</code>, <code>docs/top-fixes.md</code>, <code>images/</code>. <strong>README:</strong> question, method (with your keyword list), findings with counts, limitations of keyword matching. <strong>Picture:</strong> a heatmap of themes by café.</p>
+      <div class="compare">
+        <div class="strong"><h4>Resume bullet 1</h4><blockquote>Classified 5,000+ free-text customer reviews into [N] themes using SQL keyword rules (DuckDB), achieving [X%] coverage and surfacing the top complaint per café.</blockquote></div>
+        <div class="strong"><h4>Resume bullet 2</h4><blockquote>Identified a café whose [weekend / evening] rating was [X] stars below its average and linked it to [root cause], producing three actionable fixes for store managers.</blockquote></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="p-menu-price-history">
+  <div class="ex-head">
+    <span class="ex-num">Mini project 4 · 1–3 days</span>
+    <h2>Menu Price History and Its Impact</h2>
+    <p class="muted">Prices went up in July. Did people buy less? Learn the slowly changing dimension the way analytics engineers actually use it.</p>
+    <div class="hero-meta"><span class="chip accent">Mini</span><span class="chip">1–3 days</span><span class="chip">Type 2 dimension · date-range joins</span><span class="chip">DuckDB</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>The memo</h3>
+      <div class="block imagine"><div class="bh">From Meera, data analyst</div><p>“We raised most prices on 1 July. The board wants to know two things: did the tills actually charge the new prices from that day, and did customers buy fewer items after the rise? I keep getting confused joining sales to the price list because each item has two prices. Can you build it properly?”</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Datasets and what you'll build</h3>
+      <p><strong>Datasets:</strong> <code>menu-price-history.csv</code>, <code>order-lines-2026.csv.gz</code>, <code>orders-2026.csv.gz</code>.</p>
+      <p><strong>You'll build:</strong> a date-range join from each order line to the price that was valid on the order date, a mismatch report (line price vs list price), and a before/after comparison of units sold per item per day.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Milestones and hints</h3>
+      <ol>
+        <li><strong>Understand the price table.</strong> Each version of an item has <code>valid_from</code>, <code>valid_to</code> and <code>is_current</code>. This pattern has a name: a <em>type 2 slowly changing dimension</em>. The <a href="glossary.html">glossary</a> can remind you.</li>
+        <li><strong>Get a clean order date</strong> per order (the audit hints help here: two date shapes).</li>
+        <li><strong>Join on a range</strong>, not just on <code>item_id</code>. A blank <code>valid_to</code> means “still valid”.</li>
+        <li><strong>Find mismatches</strong> where the line price differs from the list price. Count them per item and per café.</li>
+        <li><strong>Compare volumes fairly.</strong> Compare units per day, not totals, and be careful: seasons change too. Compare June with July, and also the same months for an item whose price did <em>not</em> change.</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · the range join</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>CREATE TABLE menu_hist AS SELECT * FROM 'menu-price-history.csv';
+<span class="c">-- One row per line, with the list price valid on that day</span>
+<span class="c">-- (orders_clean with a DATE column order_date comes from the audit project)</span>
+<span class="p">D </span>SELECT l.order_id, l.item_id, o.order_date,
+          l.unit_price_inr AS charged, m.price_inr AS list_price
+   FROM order_lines l
+   JOIN orders_clean o USING (order_id)
+   JOIN menu_hist m
+     ON m.item_id = l.item_id
+    AND o.order_date BETWEEN m.valid_from
+                         AND coalesce(m.valid_to, DATE '9999-12-31')
+   LIMIT 10;</pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Done when</h3>
+      <ul>
+        <li>Your price table has <strong>23</strong> rows for <strong>12</strong> items; <strong>11</strong> items changed price, so exactly 12 rows are current.</li>
+        <li>Every order line with a price joins to <strong>exactly one</strong> price row (check that the joined count equals the line count, no more, no less).</li>
+        <li>Your mismatch report explains any differences, including lines with a blank price.</li>
+        <li>Your before/after table shows units per day per item, and your conclusion mentions at least one thing other than price that could explain a change.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Stretch goals</h3>
+      <ul>
+        <li>Estimate a rough price elasticity per item: % change in units ÷ % change in price.</li>
+        <li>Build the dimension yourself: write the SQL that would close the old row and insert a new one when a price changes.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>Show it off</h3>
+      <p><strong>Repo name:</strong> <code>kettle-price-change-impact</code>. <strong>Layout:</strong> <code>sql/01_scd2_join.sql</code>, <code>sql/02_mismatches.sql</code>, <code>sql/03_before_after.sql</code>, <code>docs/findings.md</code>. <strong>README:</strong> explain type 2 dimensions in three sentences with a tiny example table. Interviewers <em>love</em> asking about SCD type 2, and your README becomes your rehearsal. <strong>Picture:</strong> units per day for two items, with a vertical line on 1 July.</p>
+      <div class="compare">
+        <div class="strong"><h4>Resume bullet 1</h4><blockquote>Modelled a type 2 slowly changing price dimension and joined 1.8 lakh order lines to the correct historical price with date-range SQL, finding [N] pricing mismatches.</blockquote></div>
+        <div class="strong"><h4>Resume bullet 2</h4><blockquote>Measured the effect of a mid-year price rise on units sold across 12 products, estimating a [X%] change in daily volume after controlling for [season / a control item].</blockquote></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========================= MINOR ========================= -->
+<section id="minor">
+  <h2>Minor projects · 1–2 weeks</h2>
+  <figure class="fig">
+    <svg viewBox="0 0 720 130" role="img" aria-label="Minor project illustration: a teapot pouring into three cups labelled load, model and report, showing several skills joined into a small pipeline">
+      <defs><marker id="pb6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <ellipse class="ill-paper" cx="90" cy="70" rx="50" ry="32"/><path class="ill-line" d="M140 62 q22 -4 28 -24"/><path class="ill-line" d="M40 56 q-24 0 -24 18 q0 16 24 16"/><path class="ill-line-accent" d="M50 76 H130"/>
+      <g font-size="12.5" text-anchor="middle">
+        <rect class="b-teal" x="220" y="40" width="130" height="56" rx="10"/><text x="285" y="66" font-weight="700">Load</text><text x="285" y="84" class="t-muted" font-size="11">files to tables</text>
+        <rect class="b-amber" x="390" y="40" width="130" height="56" rx="10"/><text x="455" y="66" font-weight="700">Model</text><text x="455" y="84" class="t-muted" font-size="11">clean and join</text>
+        <rect class="b-accent" x="560" y="40" width="140" height="56" rx="10"/><text x="630" y="66" font-weight="700">Report</text><text x="630" y="84" class="t-muted" font-size="11">answer the memo</text>
+      </g>
+      <path class="ln" d="M172 66 H214" marker-end="url(#pb6a)"/><path class="ln" d="M350 68 H384" marker-end="url(#pb6a)"/><path class="ln" d="M520 68 H554" marker-end="url(#pb6a)"/>
+    </svg>
+    <figcaption><b>Figure P.6 · A minor project is a teapot.</b> Several skills poured together: load, model, report. This is the size of a typical two-week ticket at work, which is exactly why recruiters like it.</figcaption>
+  </figure>
+  <p>Now we are cooking. Each of these joins several skills into one small, complete piece of work. Two weeks of evenings is plenty.</p>
+</section>
+
+<section class="ex" id="p-sales-database">
+  <div class="ex-head">
+    <span class="ex-num">Minor project 1 · 1–2 weeks</span>
+    <h2>Sales Database and SQL Analytics Pack</h2>
+    <p class="muted">Design a proper relational database for a year of sales, load it, protect it with constraints, and answer the ten questions every manager asks.</p>
+    <div class="hero-meta"><span class="chip accent">Minor</span><span class="chip">1–2 weeks</span><span class="chip">Data modelling · keys · constraints · SQL</span><span class="chip">DuckDB (or SQL Server / PostgreSQL)</span><a class="chip" href="labs/lab-03.html">Started in Lab 03</a></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>The memo</h3>
+      <div class="block imagine"><div class="bh">From Tomás, database administrator</div><p>“The Lab 03 database was lovely for twelve cafés and a handful of orders. Now we have fifteen cafés, twenty-four thousand customers and a full year of sales. I need a schema that will not let bad data in, a load process I can re-run, and a pack of tested queries that the analysts can reuse instead of each writing their own slightly-wrong version.”</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Datasets and what you'll build</h3>
+      <p><strong>Datasets:</strong> <code>stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>customers.csv.gz</code>, <code>orders-2026.csv.gz</code>, <code>order-lines-2026.csv.gz</code>.</p>
+      <p><strong>You'll build:</strong> an entity-relationship diagram, a <code>schema.sql</code> with primary keys, foreign keys, NOT NULL and CHECK constraints, a re-runnable <code>load.sql</code> that cleans on the way in, and an analytics pack of at least ten named queries or views.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Milestones and hints</h3>
+      <ol>
+        <li><strong>Draw the model first.</strong> Five tables, their keys and the lines between them. Pen and paper is fine; photograph it.</li>
+        <li><strong>Write the schema</strong> with constraints. Ask for each column: can it be blank? can it be negative? must it match another table?</li>
+        <li><strong>Load through staging.</strong> Load raw files into <code>stg_</code> tables as text, then <code>INSERT ... SELECT</code> into the real tables with cleaning. Let the constraints reject what slips through, and read the errors: they are free quality checks.</li>
+        <li><strong>Make it re-runnable.</strong> Running the load twice must not double the data.</li>
+        <li><strong>Write the pack.</strong> Ideas: revenue by month and city, top items, average order value by channel, repeat customers, promo-code uplift, refunds by café, new cafés' first 90 days, busiest hours.</li>
+        <li><strong>Add indexes</strong> where your slowest queries filter or join, and note the before/after timings.</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · a schema to start from</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>CREATE TABLE stores (
+     store_id   VARCHAR PRIMARY KEY,
+     store_name VARCHAR NOT NULL,
+     city       VARCHAR NOT NULL,
+     opened_on  DATE    NOT NULL
+   );
+<span class="p">D </span>CREATE TABLE orders (
+     order_id    INTEGER   PRIMARY KEY,
+     order_time  TIMESTAMP NOT NULL,
+     store_id    VARCHAR   NOT NULL REFERENCES stores(store_id),
+     channel     VARCHAR   CHECK (channel IN ('till', 'app', 'delivery')),
+     customer_id VARCHAR,
+     status      VARCHAR   NOT NULL
+   );
+<span class="c">-- Your turn: customers, menu_items (or a price-history table), order_lines</span></pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Done when</h3>
+      <ul>
+        <li>The loaded tables hold <strong>15</strong> stores, <strong>24,000</strong> customers, <strong>106,161</strong> orders (or fewer, if your rules drop some, with each drop explained) and up to <strong>181,327</strong> order lines.</li>
+        <li>Running <code>load.sql</code> a second time leaves every count unchanged.</li>
+        <li>Each of your queries has a comment saying the business question it answers. Quick check: by order count, the channels are till <strong>66,264</strong>, app <strong>29,064</strong> and delivery <strong>10,833</strong> (all statuses, duplicates removed).</li>
+        <li>Your diagram in the README matches your actual schema.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Stretch goals</h3>
+      <ul>
+        <li>Port it to SQL Server or PostgreSQL in Docker and note what changed in the syntax.</li>
+        <li>Add a star schema on top (a fact table and dimensions) for reporting, and explain why it differs from your normalised design.</li>
+        <li>Carry on into <a href="#p-cloud-sql">Secure Cloud Sales Database</a> and put it on Azure.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>Show it off</h3>
+      <p><strong>Repo name:</strong> <code>kettle-sales-database</code>. <strong>Layout:</strong> <code>docs/erd.png</code>, <code>sql/schema.sql</code>, <code>sql/load.sql</code>, <code>sql/analytics/01_revenue_by_month.sql</code> …, <code>tests/</code>. <strong>README:</strong> the ERD at the top, design decisions (why each constraint), how to run, the query pack as a table of question → file. <strong>Demo:</strong> run the load, then show a constraint rejecting a bad row. Very convincing in two minutes.</p>
+      <div class="compare">
+        <div class="strong"><h4>Resume bullet 1</h4><blockquote>Designed and built a normalised 5-table sales database with primary/foreign keys and CHECK constraints, loading 2.8 lakh+ rows through a re-runnable staging process in SQL.</blockquote></div>
+        <div class="strong"><h4>Resume bullet 2</h4><blockquote>Delivered a library of [N] tested analytics queries (revenue, retention, promo uplift) and cut the slowest query from [X] to [Y] ms with targeted indexes.</blockquote></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="p-cloud-sql">
+  <div class="ex-head">
+    <span class="ex-num">Minor project 2 · 1–2 weeks</span>
+    <h2>Secure Cloud Sales Database on Azure SQL</h2>
+    <p class="muted">Take the sales database to the cloud and lock it down the way a real company would: who can see what, how it is backed up, and how you would prove it.</p>
+    <div class="hero-meta"><span class="chip accent">Minor</span><span class="chip">1–2 weeks</span><span class="chip">Cloud database · security · backup</span><span class="chip">Azure SQL Database</span><a class="chip" href="labs/lab-04.html">Started in Lab 04</a></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>The memo</h3>
+      <div class="block imagine"><div class="bh">From Tomás, database administrator</div><p>“The board signed off moving sales data to Azure SQL. Before go-live, the auditors will ask: who can read customer phone numbers, who can change data, how fast can we recover if someone deletes a table, and who logged in last Tuesday? I need answers to all four, and I need them demonstrated, not promised.”</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Datasets and what you'll build</h3>
+      <p><strong>Datasets:</strong> the tables from <a href="#p-sales-database">Sales Database</a>, or load <code>customers.csv.gz</code>, <code>stores-2026.csv</code> and a few months of orders if you are starting fresh. The free offer has limits, so a sample is fine: say so in the README.</p>
+      <p><strong>You'll build:</strong> an Azure SQL database with three roles (analyst, store manager, admin), dynamic data masking on personal columns, row-level security so a store manager sees only their café, a documented restore test, and an access-review script.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Milestones and hints</h3>
+      <ol>
+        <li><strong>Create the database</strong> with the free offer, as in <a href="labs/lab-04.html">Lab 04</a>. Check the current free-offer limits on the Azure page before you start.</li>
+        <li><strong>Load data.</strong> Small tables via the portal query editor; larger ones with <code>bcp</code>, the import wizard in SQL Server Management Studio, or by generating <code>INSERT</code> batches from DuckDB.</li>
+        <li><strong>Roles and least privilege.</strong> Create database roles and grant only what each role needs. Try to do something you shouldn't and screenshot the error.</li>
+        <li><strong>Mask personal data.</strong> Add dynamic data masking to email and phone. Log in as the analyst and show the masked values.</li>
+        <li><strong>Row-level security.</strong> A security policy with a predicate function on <code>store_id</code>. Search Microsoft Learn for “row-level security Azure SQL”.</li>
+        <li><strong>Restore test.</strong> Delete a table (on purpose!), then use point-in-time restore to a new database and time how long it takes.</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Azure SQL query editor</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Mask email and phone for anyone without UNMASK permission</span>
+ALTER TABLE dbo.customers
+  ALTER COLUMN email ADD MASKED WITH (FUNCTION = 'email()');
+ALTER TABLE dbo.customers
+  ALTER COLUMN phone ADD MASKED WITH (FUNCTION = 'partial(0,"XXXX-XXX-",3)');
+
+CREATE ROLE analyst;
+GRANT SELECT ON SCHEMA::dbo TO analyst;</pre></div>
+      <div class="block safe"><div class="bh">Safe practice: watch your bill</div><p>Use the free offer, set a budget alert in Cost Management, and delete the resource group when you finish. Never put a password or connection string in your GitHub repo; use a placeholder like <code>&lt;your-server&gt;</code>.</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Done when</h3>
+      <ul>
+        <li>Logged in as each role, you can show what it can and cannot do (screenshots of both).</li>
+        <li>The analyst sees masked emails and phones; the admin sees them in full.</li>
+        <li>A store-manager login for S05 counts only S05's orders with <code>SELECT count(*) FROM orders</code>.</li>
+        <li>You restored the deleted table and wrote down the restore point and the time it took.</li>
+        <li>There are no secrets anywhere in your repository.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Stretch goals</h3>
+      <ul>
+        <li>Switch to Microsoft Entra authentication only, and explain why it is better than SQL logins.</li>
+        <li>Turn on auditing to a storage account and query who ran what.</li>
+        <li>Script the whole setup with Bicep or the Azure CLI so anyone can recreate it.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>Show it off</h3>
+      <p><strong>Repo name:</strong> <code>kettle-secure-azure-sql</code>. <strong>Layout:</strong> <code>sql/01_schema.sql</code>, <code>sql/02_roles.sql</code>, <code>sql/03_masking.sql</code>, <code>sql/04_rls.sql</code>, <code>docs/restore-test.md</code>, <code>docs/architecture.png</code>, <code>images/</code>. <strong>README:</strong> a “security controls” table (control, why, how tested, evidence screenshot). That table is the kind of thing auditors and hiring DBAs read with a smile.</p>
+      <div class="compare">
+        <div class="strong"><h4>Resume bullet 1</h4><blockquote>Deployed a sales database on Azure SQL Database with role-based access, dynamic data masking and row-level security, restricting personal data to [N] of [M] roles.</blockquote></div>
+        <div class="strong"><h4>Resume bullet 2</h4><blockquote>Validated disaster recovery with a point-in-time restore test, recovering a deleted table in [X] minutes and documenting the runbook.</blockquote></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="p-app-funnel">
+  <div class="ex-head">
+    <span class="ex-num">Minor project 3 · 1–2 weeks</span>
+    <h2>App Checkout Funnel and Release Health</h2>
+    <p class="muted">Quarter of a million app clicks. Where do people give up, and did a new app version make things worse?</p>
+    <div class="hero-meta"><span class="chip accent">Minor</span><span class="chip">1–2 weeks</span><span class="chip">Semi-structured JSON · funnels · sessions</span><span class="chip">DuckDB (optional Cosmos DB)</span><a class="chip" href="labs/lab-05.html">Started in Lab 05</a></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>The memo</h3>
+      <div class="block imagine"><div class="bh">From Dev, data engineer</div><p>“Product says app sales feel lower than they should in November, and support had a few angry ‘payment failed’ emails. The app team ships a new version every few weeks. Build me a funnel from opening the app to a completed checkout, broken down by OS and app version and day, so we can see where people drop out and whether any release is to blame.”</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Datasets and what you'll build</h3>
+      <p><strong>Datasets:</strong> <code>app-events-2026-q4.jsonl.gz</code> (nested JSON), <code>customers.csv.gz</code>, <code>stores-2026.csv</code>.</p>
+      <p><strong>You'll build:</strong> a flattened events table, a session table (one row per session with the furthest step reached), a funnel by OS × app version × week, a daily checkout-failure rate, and a short release-health report.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Milestones and hints</h3>
+      <ol>
+        <li><strong>Flatten the JSON.</strong> Pull <code>user.customer_id</code>, <code>device.os</code>, <code>device.app_version</code> into plain columns. Look at which fields appear only on some event types.</li>
+        <li><strong>Sessions.</strong> Group by <code>session_id</code>; for each, record whether it reached each step (<code>bool_or(event_type = 'add_to_cart')</code> is your friend).</li>
+        <li><strong>Funnel.</strong> Count sessions at each step and the conversion between steps. Surprise! It does not shrink neatly: <strong>48,504</strong> sessions add to cart but only <strong>43,368</strong> view the menu, because some people re-order straight from the home screen and skip the menu. Don't panic, that is real app behaviour. Pick a definition and write it down: either “sessions that reached each step at least once” (simple), or a sequence-aware funnel that only counts a step if the earlier steps happened before it in time (stricter, and a lovely window-function exercise).</li>
+        <li><strong>Slice it.</strong> By OS, by app version, by day. A failure rate is <em>failed ÷ (completed + failed)</em> checkouts; agree that definition before you start.</li>
+        <li><strong>Look at the errors.</strong> Failed checkouts carry an <code>error_code</code>. Which codes, for whom, when?</li>
+        <li><strong>Write the release-health report:</strong> what happened, when, who was affected, and how much revenue was likely lost (state your assumptions).</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · flatten and funnel</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>SET TimeZone = 'UTC';
+<span class="p">D </span>CREATE TABLE events AS
+   SELECT event_id, event_type, CAST(ts AS TIMESTAMP) AS ts, session_id,
+          "user".customer_id AS customer_id,
+          device.os AS os, device.app_version AS app_version,
+          error_code, amount_inr
+   FROM read_json_auto('app-events-2026-q4.jsonl.gz');
+<span class="p">D </span>CREATE TABLE sessions AS
+   SELECT session_id, any_value(os) AS os, any_value(app_version) AS app_version,
+          bool_or(event_type = 'add_to_cart')        AS added,
+          bool_or(event_type = 'checkout_started')   AS started,
+          bool_or(event_type = 'checkout_completed') AS completed,
+          bool_or(event_type = 'checkout_failed')    AS failed
+   FROM events GROUP BY session_id;</pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Done when</h3>
+      <ul>
+        <li>You load <strong>270,355</strong> events in <strong>78,468</strong> sessions (one <code>app_open</code> each).</li>
+        <li>Your event counts match: 34,952 <code>checkout_started</code>, 34,047 <code>checkout_completed</code>, 905 <code>checkout_failed</code>, 121 <code>app_crash</code>.</li>
+        <li>Your funnel chart shows sessions at each step and the drop between steps, overall and by OS, and the README states which funnel definition you used (with “reached at least once”, 48,504 sessions add to cart and 34,952 start checkout).</li>
+        <li>Your report points to a specific <em>who</em> and <em>when</em>. There is at least one real problem hiding in this file; the company-wide average hides it nicely, which is exactly why we slice.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Stretch goals</h3>
+      <ul>
+        <li>Load a sample into Azure Cosmos DB for NoSQL (as in <a href="labs/lab-05.html">Lab 05</a>) with a sensible partition key, and run one funnel query there. Explain your partition key choice.</li>
+        <li>Write it as a reusable “release-health check” query that takes an app version as input.</li>
+        <li>Join to <code>customers</code>: are loyalty members affected more or less?</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>Show it off</h3>
+      <p><strong>Repo name:</strong> <code>kettle-app-funnel-release-health</code>. <strong>Layout:</strong> <code>sql/01_flatten.sql</code>, <code>sql/02_sessions.sql</code>, <code>sql/03_funnel.sql</code>, <code>sql/04_release_health.sql</code>, <code>docs/incident-report.md</code>, <code>images/funnel.png</code>. <strong>README:</strong> write the findings like a short incident report: summary, timeline, impact, root-cause hypothesis, recommendation. <strong>Picture:</strong> a daily failure-rate line per app version.</p>
+      <div class="compare">
+        <div class="strong"><h4>Resume bullet 1</h4><blockquote>Flattened 2.7 lakh nested JSON app events into a session-level funnel with SQL (DuckDB), measuring conversion at [N] steps by OS and app version.</blockquote></div>
+        <div class="strong"><h4>Resume bullet 2</h4><blockquote>Detected a release-specific checkout failure rate of [X%] versus a [Y%] baseline, estimated ₹[Z] in lost orders and recommended a rollback window.</blockquote></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="p-supplier-scorecard">
+  <div class="ex-head">
+    <span class="ex-num">Minor project 4 · 1–2 weeks</span>
+    <h2>Supplier On-Time-In-Full Scorecard</h2>
+    <p class="muted">A café cannot sell chai without milk. Score every supplier on the metric real supply chains live by: OTIF.</p>
+    <div class="hero-meta"><span class="chip accent">Minor</span><span class="chip">1–2 weeks</span><span class="chip">KPIs · date maths · trend analysis</span><span class="chip">DuckDB + Power BI or Excel</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>The memo</h3>
+      <div class="block imagine"><div class="bh">From Lin, finance lead</div><p>“Contracts with our five suppliers come up for renewal in January. I need a scorecard: for each supplier, how often they deliver on time and in full, how late they are when they are late, and whether it is getting better or worse through the year. If someone is slipping, I want to walk into that meeting with the numbers.”</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Datasets and what you'll build</h3>
+      <p><strong>Datasets:</strong> <code>supplier-deliveries-2026.csv.gz</code>, <code>stores-2026.csv</code>.</p>
+      <p><strong>You'll build:</strong> a clean deliveries table with <code>days_late</code>, <code>on_time</code>, <code>in_full</code> and <code>otif</code> flags; a scorecard per supplier per quarter; a trend chart; and a one-page brief for the renewal meeting.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Milestones and hints</h3>
+      <ol>
+        <li><strong>Define the KPIs in writing first.</strong> On time: <code>delivered_on ≤ promised_on</code>. In full: <code>delivered_qty ≥ ordered_qty</code>. OTIF: both. What about a purchase order with no delivery date at all?</li>
+        <li><strong>Compute the flags</strong> and <code>days_late = delivered_on − promised_on</code>.</li>
+        <li><strong>Score by supplier and quarter</strong>: OTIF %, average days late (only for late ones), fill rate (delivered ÷ ordered quantity).</li>
+        <li><strong>Look for trends and seasons.</strong> A yearly average can hide a supplier getting steadily worse. Monthly is better.</li>
+        <li><strong>Turn it into a scorecard</strong>: one row per supplier, traffic-light colours, and a sparkline of the trend.</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · OTIF flags</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>CREATE TABLE deliveries AS
+   SELECT *,
+          delivered_on - promised_on                          AS days_late,
+          delivered_on IS NOT NULL AND delivered_on &lt;= promised_on AS on_time,
+          delivered_qty &gt;= ordered_qty                         AS in_full
+   FROM 'supplier-deliveries-2026.csv.gz';
+<span class="p">D </span>SELECT supplier_name, count(*) AS pos,
+          round(100 * avg(CASE WHEN on_time AND in_full THEN 1 ELSE 0 END), 1) AS otif_pct
+   FROM deliveries GROUP BY ALL ORDER BY otif_pct;</pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Done when</h3>
+      <ul>
+        <li>You load <strong>4,733</strong> purchase orders from <strong>5</strong> suppliers, and you handled the <strong>34</strong> that have no delivery date.</li>
+        <li>Using the definitions above (undelivered counts as a miss), the company-wide OTIF is <strong>63.8%</strong>.</li>
+        <li>Your scorecard shows each supplier by quarter, with the trend visible at a glance.</li>
+        <li>Your one-page brief names which supplier Lin should worry about, with evidence. There is at least one real problem hiding in this file; the trend over the year is where to look.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Stretch goals</h3>
+      <ul>
+        <li>Connect supplier problems to the shop floor: did short deliveries of an item line up with fewer sales of products that need it?</li>
+        <li>Estimate the cost of lateness, and propose a penalty clause based on your numbers.</li>
+        <li>Build the scorecard in Power BI with a supplier slicer.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>Show it off</h3>
+      <p><strong>Repo name:</strong> <code>kettle-supplier-otif-scorecard</code>. <strong>Layout:</strong> <code>sql/</code>, <code>docs/kpi-definitions.md</code>, <code>docs/renewal-brief.md</code>, <code>report/</code> (a .pbix or Excel file), <code>images/scorecard.png</code>. <strong>README:</strong> KPI definitions up front (interviewers love precise definitions), then the scorecard image, then the brief.</p>
+      <div class="compare">
+        <div class="strong"><h4>Resume bullet 1</h4><blockquote>Built a supplier OTIF scorecard over 4,700+ purchase orders with SQL and Power BI, defining on-time, in-full and fill-rate KPIs for contract renewal.</blockquote></div>
+        <div class="strong"><h4>Resume bullet 2</h4><blockquote>Identified a supplier whose average delay grew [X]× over the year, giving finance the evidence to renegotiate [N] contracts.</blockquote></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="p-staffing">
+  <div class="ex-head">
+    <span class="ex-num">Minor project 5 · 1–2 weeks</span>
+    <h2>Staffing versus Demand Planner</h2>
+    <p class="muted">Too few staff and the queue gets angry. Too many and the money leaks. Line up orders against people, café by café, hour by hour.</p>
+    <div class="hero-meta"><span class="chip accent">Minor</span><span class="chip">1–2 weeks</span><span class="chip">Joins across sources · time buckets · simple forecasting</span><span class="chip">DuckDB + a spreadsheet or Python</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>The memo</h3>
+      <div class="block imagine"><div class="bh">From Sam, store manager</div><p>“Shift plans are made once a year and copied forward. Some of my evenings feel chaotic and some afternoons feel empty, but I can't prove it. Show me orders per staff member for every café, day of week and shift in Q4, and tell me where we are under- or over-staffed. Bonus points if you can tell me what next quarter should look like.”</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Datasets and what you'll build</h3>
+      <p><strong>Datasets:</strong> <code>staff-shifts-2026-q4.csv.gz</code>, <code>orders-2026.csv.gz</code>, <code>stores-2026.csv</code>; optionally <code>reviews-2026.jsonl.gz</code>.</p>
+      <p><strong>You'll build:</strong> an orders-per-shift table (café × date × shift), an “orders per staff member” heatmap, an under/over-staffing list with a threshold you justify, and a simple next-quarter staffing suggestion.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Milestones and hints</h3>
+      <ol>
+        <li><strong>Clean the order times</strong> (yes, again; reuse your audit rules) and keep Q4 only.</li>
+        <li><strong>Bucket each order into a shift</strong> using the shift's start and end times. Watch the boundaries: is 12:00 morning or afternoon?</li>
+        <li><strong>Join</strong> orders-per-shift to staff-per-shift on café, date and shift.</li>
+        <li><strong>Compute orders per staff member</strong>, then the typical (median) value per café and shift. Flag shifts well above or below it.</li>
+        <li><strong>Day-of-week pattern.</strong> Average by weekday × shift. Weekends usually look different.</li>
+        <li><strong>Suggest next quarter.</strong> A simple, explainable rule beats a fancy model: “staff = ceiling(expected orders ÷ target orders per person)”.</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · bucket orders into shifts</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>CREATE TABLE shifts AS SELECT * FROM 'staff-shifts-2026-q4.csv.gz';
+<span class="c">-- orders_clean (with order_time and a trimmed, upper-case store_id) comes from the audit</span>
+<span class="p">D </span>SELECT o.store_id, CAST(o.order_time AS DATE) AS shift_date,
+          CASE WHEN hour(o.order_time) &lt; 12 THEN 'morning'
+               WHEN hour(o.order_time) &lt; 16 THEN 'afternoon'
+               ELSE 'evening' END AS shift,
+          count(*) AS orders
+   FROM orders_clean o
+   WHERE o.order_time &gt;= TIMESTAMP '2026-10-01'
+   GROUP BY ALL;</pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Done when</h3>
+      <ul>
+        <li>You load <strong>4,128</strong> shift rows: <strong>1,376</strong> each for morning (07:00–12:00), afternoon (12:00–16:00) and evening (16:00–22:00), across <strong>15</strong> cafés.</li>
+        <li>Every Q4 shift has an order count (zero is a valid count; missing is not), and you checked what happens for cafés that opened during the quarter.</li>
+        <li>Your heatmap makes the worst-staffed shifts obvious without reading a single number.</li>
+        <li>Your list of problem shifts gives café, weekday and shift, with a reason. There is at least one real problem hiding in these files; the reviews can help you confirm it.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Stretch goals</h3>
+      <ul>
+        <li>Forecast next quarter's orders per café and shift with a seasonal average or a simple model in Python (Prophet, statsmodels or scikit-learn), and compare it with last year's same months.</li>
+        <li>Put a rupee figure on it: estimate staff cost per shift with an assumed hourly rate and show the cost of over-staffing.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>Show it off</h3>
+      <p><strong>Repo name:</strong> <code>kettle-staffing-vs-demand</code>. <strong>Layout:</strong> <code>sql/01_orders_per_shift.sql</code>, <code>sql/02_join_staff.sql</code>, <code>notebooks/forecast.ipynb</code> (optional), <code>docs/recommendations.md</code>, <code>images/heatmap.png</code>. <strong>README:</strong> the heatmap first, then the three shifts to change, then the method.</p>
+      <div class="compare">
+        <div class="strong"><h4>Resume bullet 1</h4><blockquote>Joined Q4 sales and rota data across 15 cafés to measure orders per staff member by shift, identifying [N] chronically under-staffed shifts.</blockquote></div>
+        <div class="strong"><h4>Resume bullet 2</h4><blockquote>Proposed a demand-based staffing rule that would rebalance [X] staff-hours per week, with a seasonal forecast for the next quarter in Python.</blockquote></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="p-sales-dashboard">
+  <div class="ex-head">
+    <span class="ex-num">Minor project 6 · 1–2 weeks</span>
+    <h2>Executive Sales Dashboard in Power BI</h2>
+    <p class="muted">One page the leadership team opens every Monday. A star schema underneath, honest measures on top.</p>
+    <div class="hero-meta"><span class="chip accent">Minor</span><span class="chip">1–2 weeks</span><span class="chip">Star schema · DAX · report design</span><span class="chip">Power BI Desktop</span><a class="chip" href="labs/lab-07.html">Started in Lab 07</a></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>The memo</h3>
+      <div class="block imagine"><div class="bh">From Anika, operations manager</div><p>“Lab 07's November report was great. Now the leadership team wants the same thing for the whole year: revenue, orders and average order value, by month, city, channel and café, compared with last month. They have five minutes on Monday morning. If they need a manual to read it, it has failed.”</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Datasets and what you'll build</h3>
+      <p><strong>Datasets:</strong> cleaned orders and order lines (from the <a href="#p-data-quality-audit">audit</a> or the <a href="#p-lakehouse">lakehouse</a>), <code>stores-2026.csv</code>, <code>menu-price-history.csv</code>.</p>
+      <p><strong>You'll build:</strong> a star schema (a sales fact plus date, store, item and channel dimensions), a set of DAX measures, and a one-page executive report with a drill-through page per café.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Milestones and hints</h3>
+      <ol>
+        <li><strong>Prepare clean files.</strong> Export your cleaned tables from DuckDB to CSV or Parquet (<code>COPY ... TO 'fact_sales.parquet'</code>). Power BI imports both.</li>
+        <li><strong>Build the star.</strong> One fact table at order-line grain, a proper date table, and one-to-many relationships from each dimension.</li>
+        <li><strong>Measures.</strong> Revenue, Orders (<code>DISTINCTCOUNT</code>), Average order value (<code>DIVIDE</code>), Revenue previous month, and % change.</li>
+        <li><strong>Design the page</strong> for five minutes: three or four KPI cards on top, a trend line, a breakdown by city or channel, and a café table. Nothing else.</li>
+        <li><strong>Drill-through</strong> from a café to its own page.</li>
+        <li><strong>Test it</strong> against your SQL numbers. If the dashboard and the SQL disagree, the dashboard is wrong until proven otherwise.</li>
+      </ol>
+      <div class="prompt"><div class="prompt-bar"><span>DAX · starter measures</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>Revenue = SUMX ( fact_sales, fact_sales[quantity] * fact_sales[unit_price_inr] - fact_sales[discount_inr] )
+Orders = DISTINCTCOUNT ( fact_sales[order_id] )
+Avg Order Value = DIVIDE ( [Revenue], [Orders] )
+Revenue PM = CALCULATE ( [Revenue], DATEADD ( dim_date[date], -1, MONTH ) )
+Revenue MoM % = DIVIDE ( [Revenue] - [Revenue PM], [Revenue PM] )</pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Done when</h3>
+      <ul>
+        <li>Your model is a star: the fact table in the middle, no relationships between dimensions.</li>
+        <li>Total revenue in the report equals your SQL total to the rupee (with the audit rules above: ₹2,22,86,576).</li>
+        <li>A person who has never seen it can answer “which city grew most last month?” in under 30 seconds. Test this on a friend.</li>
+        <li>The three new cafés do not look like “bad performers” just because they opened mid-year. Show it fairly.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Stretch goals</h3>
+      <ul>
+        <li>Add row-level security so each city manager sees only their city.</li>
+        <li>Add a “like for like” measure that compares only cafés open in both periods.</li>
+        <li>Publish to the Power BI service or a Fabric trial workspace (check the current licence and trial rules), and set a scheduled refresh.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>Show it off</h3>
+      <p><strong>Repo name:</strong> <code>kettle-executive-sales-dashboard</code>. <strong>Layout:</strong> <code>data-prep/</code> (SQL), <code>report/kettle-sales.pbix</code>, <code>docs/measures.md</code> (every DAX measure explained), <code>docs/model.png</code>, <code>images/dashboard.png</code>, <code>demo.gif</code>. <strong>README:</strong> the dashboard screenshot first, then the model diagram, then the measures. A short GIF of you clicking through it is worth a thousand words; most recruiters will not open a .pbix file.</p>
+      <div class="compare">
+        <div class="strong"><h4>Resume bullet 1</h4><blockquote>Designed a star-schema semantic model and a one-page executive dashboard in Power BI over a year of sales (1.8 lakh+ order lines), with [N] DAX measures including month-on-month growth.</blockquote></div>
+        <div class="strong"><h4>Resume bullet 2</h4><blockquote>Reconciled every dashboard KPI to source SQL to the rupee and added like-for-like comparisons, cutting the leadership team's weekly reporting time from [X] to [Y].</blockquote></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ========================= MAJOR ========================= -->
+<section id="major">
+  <h2>Major projects · 3–6 weeks</h2>
+  <figure class="fig">
+    <svg viewBox="0 0 720 150" role="img" aria-label="Major project illustration: a big kettle feeding a full platform of ingest, store, transform, serve and govern, ending in a written case study">
+      <defs><marker id="pb7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <path class="ill-paper" d="M24 120 L32 40 Q72 16 112 40 L120 120 Z"/><path class="ill-line" d="M44 34 q28 -30 56 0"/><path class="ill-line-accent" d="M30 76 H116 M28 98 H118"/>
+      <g font-size="12" text-anchor="middle">
+        <rect class="b-teal" x="150" y="44" width="100" height="50" rx="9"/><text x="200" y="74" font-weight="700">Ingest</text>
+        <rect class="b-blue" x="266" y="44" width="100" height="50" rx="9"/><text x="316" y="74" font-weight="700">Store</text>
+        <rect class="b-amber" x="382" y="44" width="100" height="50" rx="9"/><text x="432" y="74" font-weight="700">Transform</text>
+        <rect class="b-accent" x="498" y="44" width="100" height="50" rx="9"/><text x="548" y="74" font-weight="700">Serve</text>
+        <rect class="b-rose" x="150" y="108" width="448" height="30" rx="8"/><text x="374" y="128" font-weight="600" font-size="11.5">Govern and secure: access, privacy, quality, lineage</text>
+        <rect class="ill-paper" x="626" y="34" width="80" height="100" rx="6"/><text x="666" y="64" font-weight="700" font-size="11">Case</text><text x="666" y="80" font-weight="700" font-size="11">study</text><path class="ill-line" d="M640 96 H692 M640 110 H684"/>
+      </g>
+      <path class="ln" d="M120 70 H146" marker-end="url(#pb7a)"/><path class="ln" d="M250 69 H262" marker-end="url(#pb7a)"/><path class="ln" d="M366 69 H378" marker-end="url(#pb7a)"/><path class="ln" d="M482 69 H494" marker-end="url(#pb7a)"/><path class="ln" d="M598 69 H622" marker-end="url(#pb7a)"/>
+    </svg>
+    <figcaption><b>Figure P.7 · A major project is the whole kettle.</b> Every layer of a real data platform, plus a written case study that explains your decisions. One of these, done well, can carry an entire interview.</figcaption>
+  </figure>
+  <p>These are the big ones. Take your time. Break each into the milestones, and publish your repo after the first milestone, not the last. A growing repo with honest commits looks far better than one giant upload on the final day.</p>
+</section>
+
+<section class="ex" id="p-lakehouse">
+  <div class="ex-head">
+    <span class="ex-num">Major project 1 · 3–6 weeks</span>
+    <h2>Medallion Lakehouse for a Year of Sales</h2>
+    <p class="muted">Bronze, silver, gold: build the layered lakehouse every data-engineering job description mentions, for a full year of messy sales data.</p>
+    <div class="hero-meta"><span class="chip accent">Major</span><span class="chip">3–6 weeks</span><span class="chip">Data engineering · Parquet · incremental loads · data quality</span><span class="chip">DuckDB, then optional Microsoft Fabric</span><a class="chip" href="labs/lab-06.html">Started in Lab 06</a></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>The memo</h3>
+      <div class="block imagine"><div class="bh">From Dev, data engineer</div><p>“Lab 06 proved the medallion idea on one month. Now I want it for real: all of 2026, loaded month by month as if each month arrived on its own, with every cleaning rule written down and tested, and a gold layer that the dashboard and the finance team both read from. If we re-run January, nothing should change. If a bad file arrives, the pipeline should complain, not quietly eat it.”</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Datasets and what you'll build</h3>
+      <p><strong>Datasets:</strong> <code>orders-2026.csv.gz</code>, <code>order-lines-2026.csv.gz</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>customers.csv.gz</code>.</p>
+      <p><strong>You'll build:</strong> a folder-based lakehouse (<code>bronze/</code>, <code>silver/</code>, <code>gold/</code>) of Parquet files partitioned by month, an incremental pipeline script, data-quality checks between layers, a gold star schema, and a pipeline run log.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Milestones and hints</h3>
+      <ol>
+        <li><strong>Split the year into monthly drops.</strong> Write each month of raw orders into <code>landing/2026-01/</code> and so on, to imitate daily or monthly file arrivals.</li>
+        <li><strong>Bronze:</strong> copy each drop as-is into Parquet, adding <code>_ingested_at</code> and <code>_source_file</code> columns. Never clean here.</li>
+        <li><strong>Silver:</strong> apply your audit rules (types, dates, store ids, duplicates, future dates, blank prices). Rows you reject go to a <code>quarantine/</code> folder with a reason column, never silently dropped.</li>
+        <li><strong>Gold:</strong> <code>fact_sales</code> plus <code>dim_date</code>, <code>dim_store</code>, <code>dim_item</code> (type 2, from the price history), <code>dim_customer</code>. Add a few ready-made aggregates.</li>
+        <li><strong>Make it incremental and idempotent:</strong> process only new months, and make re-processing a month replace it rather than add to it.</li>
+        <li><strong>Quality gates:</strong> row counts must reconcile (bronze = silver + quarantine), keys must be unique, revenue must not be negative. Fail the run if not.</li>
+        <li><strong>Optional cloud step:</strong> rebuild it in a Microsoft Fabric lakehouse with notebooks or Dataflows (trial needs a work or school account; check current eligibility on Microsoft Learn).</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · write partitioned Parquet</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Bronze: one landing drop in, as raw text, plus lineage columns</span>
+<span class="p">D </span>COPY (
+     SELECT *, current_timestamp AS _ingested_at,
+            filename AS _source_file
+     FROM read_csv('landing/2026-01/*.csv', all_varchar = true, filename = true)
+   ) TO 'bronze/orders/2026-01.parquet' (FORMAT parquet);
+<span class="c">-- Same again for 2026-02 and onwards: a small script can loop over the months.</span>
+<span class="c">-- Hint: some rows inside a drop have dd/mm/yyyy dates. Fix them in silver, not here.</span></pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Done when</h3>
+      <ul>
+        <li>Bronze holds all <strong>106,558</strong> order rows exactly as received.</li>
+        <li>Silver plus quarantine adds up to bronze, every time, and silver has <strong>106,161</strong> or fewer unique orders with each removal explained.</li>
+        <li>Gold revenue matches your audit: with the rules from the <a href="#p-data-quality-audit">audit project</a>, <strong>₹2,22,86,576</strong>.</li>
+        <li>Running the pipeline twice for the same month changes nothing; feeding it a deliberately broken file makes it fail with a clear message.</li>
+        <li>Your gold tables power the <a href="#p-sales-dashboard">Executive Sales Dashboard</a> without any extra cleaning in Power BI.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Stretch goals</h3>
+      <ul>
+        <li>Use Delta Lake tables (in Fabric, Databricks Community Edition or with the <code>delta</code> extension) and demonstrate time travel to undo a bad load.</li>
+        <li>Orchestrate with a simple scheduler (a GitHub Actions workflow that runs the pipeline on a sample) and show a green badge in the README.</li>
+        <li>Rewrite the transforms as dbt models with tests and generated documentation.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>Show it off</h3>
+      <p><strong>Repo name:</strong> <code>kettle-medallion-lakehouse</code>. <strong>Layout:</strong> <code>pipeline/</code> (one script per layer), <code>tests/</code> (quality gates), <code>docs/architecture.png</code>, <code>docs/data-contracts.md</code>, <code>docs/case-study.md</code>, <code>logs/sample-run.txt</code>. Keep <code>landing/</code>, <code>bronze/</code>, <code>silver/</code> and <code>gold/</code> out of Git with <code>.gitignore</code>; the README tells people how to regenerate them. <strong>Demo:</strong> run the pipeline for one new month, show the log, then show the dashboard updating.</p>
+      <div class="compare">
+        <div class="strong"><h4>Resume bullet 1</h4><blockquote>Built an incremental bronze-silver-gold lakehouse in DuckDB and Parquet for a year of sales (2.8 lakh+ rows), with quarantine handling and reconciliation checks between every layer.</blockquote></div>
+        <div class="strong"><h4>Resume bullet 2</h4><blockquote>Delivered an idempotent monthly pipeline and gold star schema that reduced analyst data preparation from [X] hours to [Y] minutes and fed a Power BI executive dashboard.</blockquote></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="p-customer-360">
+  <div class="ex-head">
+    <span class="ex-num">Major project 2 · 3–6 weeks</span>
+    <h2>Customer 360 with Privacy by Design</h2>
+    <p class="muted">Know your customers well enough to serve them better, while protecting their personal data like a grown-up company should.</p>
+    <div class="hero-meta"><span class="chip accent">Major</span><span class="chip">3–6 weeks</span><span class="chip">Customer analytics · RFM segments · PII protection · access control</span><span class="chip">DuckDB, Python, optional Azure SQL</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>The memo</h3>
+      <div class="block imagine"><div class="bh">From Meera, data analyst (with Tomás copied)</div><p>“Marketing wants a single view of each customer: what they buy, how often, through which channel, and how they use the app, so they can send the right offer to the right people. Tomás reminded everyone that this is exactly the kind of table that ends up in a data-breach headline. So: build the customer view and the segments, but design the privacy in from the start. Only opted-in customers get marketing; analysts never see raw emails or phones.”</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Datasets and what you'll build</h3>
+      <p><strong>Datasets:</strong> <code>customers.csv.gz</code> (fake PII), <code>orders-2026.csv.gz</code>, <code>order-lines-2026.csv.gz</code>, <code>app-events-2026-q4.jsonl.gz</code>, <code>stores-2026.csv</code>.</p>
+      <p><strong>You'll build:</strong> a data classification sheet (which columns are personal, how sensitive), a pseudonymised customer key, a <code>customer_360</code> table, RFM (recency, frequency, monetary) segments, a marketing audience that respects opt-in, and an access design showing who can see what.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Milestones and hints</h3>
+      <ol>
+        <li><strong>Classify the data.</strong> List every customer column and label it: direct identifier, quasi-identifier (birth year plus city can narrow someone down!), or non-personal.</li>
+        <li><strong>Pseudonymise.</strong> Replace <code>customer_id</code> in the analytics layer with a salted hash, and keep the mapping in a separate, restricted table. Never commit the salt.</li>
+        <li><strong>Build the 360.</strong> Per customer: first and last order, orders, revenue, favourite item, favourite café, main channel, app sessions in Q4.</li>
+        <li><strong>RFM segments.</strong> Score recency, frequency and money 1–5 with <code>ntile(5)</code>, then name segments people understand: “Loyal regulars”, “At risk”, “New”, and so on.</li>
+        <li><strong>Privacy rules in code.</strong> The marketing audience must filter on <code>marketing_opt_in</code>. Analysts get a view with no direct identifiers; birth year becomes an age band.</li>
+        <li><strong>Access design.</strong> A table of roles × data, and (optional) implement it in Azure SQL with masking and roles, reusing the <a href="#p-cloud-sql">cloud SQL project</a>.</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · pseudonymise and score</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Use your own secret salt, and keep it out of Git</span>
+<span class="p">D </span>SET VARIABLE salt = 'replace-with-your-own-secret';
+<span class="p">D </span>CREATE TABLE customer_key AS
+   SELECT customer_id, sha256(customer_id || getvariable('salt')) AS customer_key
+   FROM read_csv('customers.csv.gz');
+<span class="c">-- RFM scores (customer_orders = one row per customer with recency, frequency, monetary)</span>
+<span class="p">D </span>SELECT customer_key,
+          ntile(5) OVER (ORDER BY days_since_last_order DESC) AS r,
+          ntile(5) OVER (ORDER BY orders)                     AS f,
+          ntile(5) OVER (ORDER BY revenue)                    AS m
+   FROM customer_orders;</pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Done when</h3>
+      <ul>
+        <li>Your 360 covers all <strong>24,000</strong> customers; <strong>22,452</strong> of them appear on at least one order (de-duplicated, any status). You know what the rest are.</li>
+        <li>You explain the orders with no customer at all: <strong>92,991</strong> of the 106,161 unique orders carry a customer id; the others are walk-ins.</li>
+        <li>No table or view that an analyst can read contains an email, phone or name; your repo contains no salt.</li>
+        <li>Your marketing audience contains only opted-in customers (there are <strong>10,153</strong> in total) and you can prove it with one query.</li>
+        <li>Each segment has a name, a size, a description and one suggested action.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Stretch goals</h3>
+      <ul>
+        <li>Train a simple churn model in Python (scikit-learn): who is likely not to come back next month? Report precision and recall honestly.</li>
+        <li>Write a short data protection impact note: what could go wrong, and how your design reduces it. Read India's Digital Personal Data Protection Act summary on an official government site for context, without claiming legal advice.</li>
+        <li>Classify the columns in Microsoft Purview (trial) and screenshot the labels.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>Show it off</h3>
+      <p><strong>Repo name:</strong> <code>kettle-customer-360-privacy</code>. <strong>Layout:</strong> <code>docs/data-classification.csv</code>, <code>docs/access-matrix.md</code>, <code>sql/01_pseudonymise.sql</code>, <code>sql/02_customer_360.sql</code>, <code>sql/03_rfm.sql</code>, <code>notebooks/churn.ipynb</code> (optional), <code>docs/case-study.md</code>, <code>images/segments.png</code>. <strong>README:</strong> lead with the privacy design, then the segments. Most portfolio projects ignore privacy; yours won't, and that stands out.</p>
+      <div class="compare">
+        <div class="strong"><h4>Resume bullet 1</h4><blockquote>Built a Customer 360 and RFM segmentation for 24,000 customers using SQL and Python, defining [N] actionable segments covering [X%] of revenue.</blockquote></div>
+        <div class="strong"><h4>Resume bullet 2</h4><blockquote>Designed privacy controls (salted pseudonymisation, opt-in filtering, role-based access matrix) so analysts could work without seeing direct identifiers.</blockquote></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="p-realtime-coldchain">
+  <div class="ex-head">
+    <span class="ex-num">Major project 3 · 3–6 weeks</span>
+    <h2>Real-Time Cold-Chain Monitoring</h2>
+    <p class="muted">Replay a month of fridge readings as a live stream, catch problems in minutes instead of days, and show it on a live board.</p>
+    <div class="hero-meta"><span class="chip accent">Major</span><span class="chip">3–6 weeks</span><span class="chip">Streaming · windows · anomaly detection · alerting</span><span class="chip">Python + DuckDB; optional Fabric Real-Time Intelligence or Azure Event Hubs</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>The memo</h3>
+      <div class="block imagine"><div class="bh">From Anika, operations manager</div><p>“The alert rules from the mini project were brilliant, but they ran after the month was over. By then, the milk was already in the bin. I want the same checks running live: a reading comes in, and within a minute the right café knows if something is wrong. And I want a screen at head office showing every fridge, green or red.”</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Datasets and what you'll build</h3>
+      <p><strong>Datasets:</strong> <code>fridge-telemetry-2026-11.jsonl.gz</code>, <code>stores-2026.csv</code>.</p>
+      <p><strong>You'll build:</strong> a replay script that sends the readings in time order (sped up, for example one simulated hour per second), a stream processor with tumbling and sliding windows, live alert output, an early-warning anomaly rule, and a live status board.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Milestones and hints</h3>
+      <ol>
+        <li><strong>Replay.</strong> A small Python script reads the file in order of <code>ts</code> and emits readings at a sped-up pace: to the screen, to a local file that grows, or to a message queue.</li>
+        <li><strong>Process in windows.</strong> Keep the last 30 minutes per device in memory (or micro-batch every few seconds into DuckDB) and compute the rolling average.</li>
+        <li><strong>Alert in real time.</strong> Reuse your three rules from <a href="#p-fridge-alerts">Cold-Chain Alert Rules</a>: too warm, gone quiet (no reading arrives when one is expected), suspicious sensor.</li>
+        <li><strong>Early warning.</strong> Compare each fridge with its own normal behaviour (for example, a z-score against its last 24 hours, or a daily trend). Catch the slow creep before it becomes a failure.</li>
+        <li><strong>Live board.</strong> A simple Streamlit page, a terminal table that refreshes, or a Power BI/Fabric real-time dashboard: every fridge as a green, amber or red tile.</li>
+        <li><strong>Measure latency:</strong> how many simulated minutes between the problem starting and your alert firing?</li>
+        <li><strong>Optional cloud step:</strong> send the replay into an Azure Event Hub or a Fabric eventstream and query it with KQL in an eventhouse. Check current free and trial options on Microsoft Learn before you start, and delete resources afterwards.</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Python · replay skeleton</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>import gzip, json, time
+
+SPEED = 3600   # 1 simulated hour per real second
+with gzip.open("fridge-telemetry-2026-11.jsonl.gz", "rt") as f:
+    readings = sorted((json.loads(line) for line in f), key=lambda r: r["ts"])
+
+previous = None
+for r in readings:
+    # sleep for the simulated gap, sped up
+    # (parse r["ts"] with datetime.fromisoformat after replacing "Z" with "+00:00")
+    process(r)   # your windowing and alert logic goes here</pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Done when</h3>
+      <ul>
+        <li>Your replay sends all <strong>259,092</strong> readings in time order, and you can start, pause and speed it up.</li>
+        <li>Every incident your mini-project rules found after the fact is also raised live, and you report the detection delay for each.</li>
+        <li>“Gone quiet” fires while the sensor is silent, not after it comes back. (This is harder than it sounds, and a great interview story.)</li>
+        <li>Your early-warning rule fires at least a day before a hard failure for at least one fridge. There is at least one real problem hiding in this file that creeps rather than jumps.</li>
+        <li>The live board shows all <strong>30</strong> fridges and changes colour during the replay.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Stretch goals</h3>
+      <ul>
+        <li>Send alerts to a real channel you own: an email to yourself, or a Teams or Slack webhook.</li>
+        <li>Add a cost view: stock value per fridge, and the rupees saved by each early alert.</li>
+        <li>Compare your Python windows with the same logic in KQL or Azure Stream Analytics.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>Show it off</h3>
+      <p><strong>Repo name:</strong> <code>kettle-realtime-cold-chain</code>. <strong>Layout:</strong> <code>replay/replay.py</code>, <code>processor/windows.py</code>, <code>processor/rules.py</code>, <code>dashboard/app.py</code>, <code>tests/</code>, <code>docs/architecture.png</code>, <code>docs/case-study.md</code>, <code>demo.gif</code>. <strong>README:</strong> an architecture diagram, a GIF of the board turning red, and a table of incidents with detection delays. <strong>Demo:</strong> start the replay, wait for the first red tile, and explain the rule that caught it. That is a two-minute demo people remember.</p>
+      <div class="compare">
+        <div class="strong"><h4>Resume bullet 1</h4><blockquote>Built a streaming cold-chain monitor in Python that processes 2.5 lakh+ IoT readings with sliding windows and raises temperature, outage and stuck-sensor alerts within [X] simulated minutes.</blockquote></div>
+        <div class="strong"><h4>Resume bullet 2</h4><blockquote>Added a per-device anomaly rule that predicted a fridge failure [N] days early, and a live status board for 30 devices across 15 sites.</blockquote></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="ex" id="p-platform">
+  <div class="ex-head">
+    <span class="ex-num">Major project 4 · 4–6 weeks</span>
+    <h2>Kettle &amp; Co. Data Platform, End to End</h2>
+    <p class="muted">The capstone, grown up. Every source, every layer, every role, and a written case study explaining why you built it that way.</p>
+    <div class="hero-meta"><span class="chip accent">Major</span><span class="chip">4–6 weeks</span><span class="chip">Architecture · pipelines · modelling · reporting · governance</span><span class="chip">DuckDB, Power BI; optional Azure and Fabric</span><a class="chip" href="labs/capstone.html">Started in the Capstone</a></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>The memo</h3>
+      <div class="block imagine"><div class="bh">From Anika, on behalf of the leadership team</div><p>“Every team has its own spreadsheet and its own version of the truth. Next year we open more cafés, and we cannot run like this. We want one data platform: sales, app, fridges, suppliers, staff and reviews, all in one place, with a dashboard each team actually uses and rules about who sees what. Show us a working version on this year's data, and a short document explaining your choices, what it costs to run and what you would do next.”</p></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Datasets and what you'll build</h3>
+      <p><strong>Datasets:</strong> all ten files in <a href="#datasets">the datasets table</a>.</p>
+      <p><strong>You'll build:</strong> an architecture diagram, a lakehouse with all sources (bronze, silver, gold), a gold model for sales plus at least two operational subject areas (for example suppliers and fridges), three role-specific reports (leadership, operations, finance), a governance design (classification, access, quality checks), and a 6–10 page case study.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Milestones and hints</h3>
+      <ol>
+        <li><strong>Architecture first.</strong> One diagram: sources, ingestion (batch and stream), storage layers, serving, consumers, and the governance band across the bottom. Redraw the capstone diagram with real file names this time.</li>
+        <li><strong>Reuse, don't rewrite.</strong> Plug in the <a href="#p-lakehouse">lakehouse</a>, the <a href="#p-data-quality-audit">audit rules</a> and any minor projects you have done. A platform is mostly good parts joined well.</li>
+        <li><strong>Add the operational sources</strong>: deliveries, shifts, fridge daily summaries, reviews with themes, app sessions.</li>
+        <li><strong>One semantic model, three reports.</strong> Leadership (sales trend), operations (fridges, staffing, reviews), finance (revenue, refunds, supplier OTIF).</li>
+        <li><strong>Governance.</strong> Classify sensitive columns, define roles, and add quality checks that run with every load. Write a short data dictionary.</li>
+        <li><strong>The findings.</strong> Your platform should surface the hidden problems from across the files in one place. List what you found, with evidence and a recommended action for each.</li>
+        <li><strong>The case study.</strong> Problem, architecture, key decisions and trade-offs, results, a rough running-cost discussion (with “check current pricing”, no invented numbers), and what you would do next.</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Done when</h3>
+      <ul>
+        <li>A single command (or a short, documented sequence) rebuilds the whole platform from the ten raw files.</li>
+        <li>Your numbers reconcile with the minor projects: <strong>106,161</strong> unique orders, revenue <strong>₹2,22,86,576</strong> under the audit rules, OTIF <strong>63.8%</strong>, <strong>78,468</strong> app sessions, <strong>259,092</strong> fridge readings.</li>
+        <li>Each of the three reports answers its team's top question on the first page.</li>
+        <li>Your findings list covers sales, app, fridges, suppliers and a café-level problem, each with evidence. There is at least one real problem hiding in nearly every file.</li>
+        <li>A friend outside data can read your case study's first page and explain what you built.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Stretch goals</h3>
+      <ul>
+        <li>Build it in a Microsoft Fabric trial workspace (work or school account; check current eligibility): lakehouse, pipelines or notebooks, semantic model and reports in one place.</li>
+        <li>Add CI: a GitHub Actions workflow that runs your quality checks on a sample of the data on every push.</li>
+        <li>Record a five-minute walkthrough video and link it at the top of your README.</li>
+      </ul>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>Show it off</h3>
+      <p><strong>Repo name:</strong> <code>kettle-data-platform</code>. <strong>Layout:</strong> <code>docs/architecture.png</code>, <code>docs/case-study.md</code>, <code>docs/data-dictionary.md</code>, <code>docs/findings.md</code>, <code>pipeline/</code>, <code>models/</code>, <code>reports/</code>, <code>tests/</code>, <code>images/</code>. <strong>README:</strong> a one-paragraph summary, the architecture image, three report screenshots, the findings table, then how to run it. Pin this repo first on your GitHub profile.</p>
+      <div class="compare">
+        <div class="strong"><h4>Resume bullet 1</h4><blockquote>Designed and built an end-to-end data platform (batch and streaming, bronze-silver-gold) integrating 10 sources and 9 lakh+ records for a 15-site retail business, with governance and automated quality checks.</blockquote></div>
+        <div class="strong"><h4>Resume bullet 2</h4><blockquote>Delivered three role-based Power BI reports and a case study that surfaced [N] operational issues (supplier delays, a failing release, at-risk equipment) with an estimated impact of ₹[X].</blockquote></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section id="byod">
+  <h2>Bring your own data</h2>
+  <p>Finished a Kettle project and want to prove it was not a one-trick pony? Brilliant. Every brief on this page works with public data too. Same skills, a new dataset, and a new story for your portfolio. Here are three sources I trust for practice:</p>
+  <div class="grid g3">
+    <div class="card t-accent"><h4>Open Government Data Platform India</h4><p>Thousands of datasets from Indian ministries and states: agriculture, transport, health, economy. Great for the quality audit and dashboard projects.</p><p><a href="https://data.gov.in/" rel="noopener">data.gov.in</a></p></div>
+    <div class="card t-teal"><h4>NYC TLC Trip Record Data</h4><p>Hundreds of millions of taxi trips as Parquet files. Perfect for the lakehouse project: a month alone is bigger than all of Kettle &amp; Co.</p><p><a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page" rel="noopener">nyc.gov TLC trip data</a></p></div>
+    <div class="card t-violet"><h4>Microsoft SQL Server sample databases</h4><p>AdventureWorks, Wide World Importers and more, with ready-made schemas. Ideal for the sales database and cloud SQL projects.</p><p><a href="https://github.com/microsoft/sql-server-samples" rel="noopener">microsoft/sql-server-samples</a></p></div>
+  </div>
+  <h3>My five-point checklist before you use anyone's data</h3>
+  <ol class="steps">
+    <li><strong>Read the licence.</strong> Can you share derived results publicly? Do you need to credit the source? Put the credit in your README.</li>
+    <li><strong>Don't commit big raw files.</strong> Link to the source and write a download script instead. GitHub is not a data warehouse.</li>
+    <li><strong>No personal data, ever.</strong> If a dataset contains names, phone numbers or anything that identifies a person, leave it. Scraped social media data is a no for a public portfolio.</li>
+    <li><strong>Write down the date you downloaded it.</strong> Public data changes; your numbers should be reproducible.</li>
+    <li><strong>Ask a real question.</strong> “Explore the data” is not a project. “Which routes lose the most time to traffic on weekday mornings?” is.</li>
+  </ol>
+  <p>So, in one line: <strong>same brief, new data, new story, and always check the licence.</strong></p>
+</section>
+
+<section id="showcase">
+  <h2>Show it off: GitHub, resume, LinkedIn, interview</h2>
+  <p>Here's the hard truth I tell every batch: <em>a project nobody can understand in 30 seconds may as well not exist.</em> Recruiters skim. So let me show you how to package your work so it gets read.</p>
+
+  <h3>The repository layout</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 760 330" role="img" aria-label="A recommended GitHub repository layout: README.md at the top, then folders for docs with the architecture diagram, case study and findings; sql or pipeline for the code; tests; reports; images for screenshots; a data folder holding only a README and a download script; and a .gitignore that excludes large data and secrets">
+      <rect class="b-soft" x="10" y="10" width="740" height="310" rx="12"/>
+      <g font-size="13" class="t-mono">
+        <text x="34" y="44" font-weight="700">kettle-&lt;project-name&gt;/</text>
+        <text x="54" y="74">├── README.md</text>
+        <text x="54" y="100">├── docs/</text>
+        <text x="54" y="126">│   ├── architecture.png</text>
+        <text x="54" y="152">│   ├── case-study.md</text>
+        <text x="54" y="178">│   └── findings.md</text>
+        <text x="54" y="204">├── sql/  or  pipeline/</text>
+        <text x="54" y="230">├── tests/</text>
+        <text x="54" y="256">├── images/</text>
+        <text x="54" y="282">├── data/README.md</text>
+        <text x="54" y="308">└── .gitignore</text>
+      </g>
+      <g font-size="12">
+        <text x="400" y="78" class="t-accent" font-weight="600">← the shop window: read first, by everyone</text>
+        <text x="400" y="130" class="t-muted">← one picture of the whole design</text>
+        <text x="400" y="156" class="t-muted">← your decisions and trade-offs</text>
+        <text x="400" y="182" class="t-muted">← what you discovered, with evidence</text>
+        <text x="400" y="208" class="t-muted">← numbered files: 01_load, 02_clean …</text>
+        <text x="400" y="234" class="t-muted">← checks that prove it works</text>
+        <text x="400" y="260" class="t-muted">← screenshots and the demo GIF</text>
+        <text x="400" y="286" class="t-muted">← where to download data, not the data</text>
+        <text x="400" y="312" class="t-muted">← keeps data, .env and secrets out</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure P.8 · A repository a recruiter can read in 30 seconds.</b> The README is the shop window; everything else is the kitchen. Number your scripts in the order they run, so a stranger can follow your recipe.</figcaption>
+  </figure>
+
+  <h3>A README template you can copy</h3>
+  <p>Copy this into your <code>README.md</code> and fill the brackets. Keep it short; link to the docs folder for depth.</p>
+  <div class="prompt"><div class="prompt-bar"><span>README.md template</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre># [Project name]: [one-line result, e.g. "Found why checkout failed for 1 in 5 iPhone users"]
+
+> Built on the fictional Kettle &amp; Co. datasets from the free handbook "Data, Decoded" by Raushan Ranjan. All data is synthetic.
+
+![Architecture or main screenshot](images/main.png)
+
+## The problem
+[2–3 sentences: who asked, what they needed, why it mattered.]
+
+## The data
+| File | Rows | What it is |
+| --- | --- | --- |
+| [file] | [rows] | [description] |
+
+## What I built
+- [Component 1: e.g. a re-runnable SQL cleaning script]
+- [Component 2]
+- [Component 3]
+
+## Key findings
+1. [Finding with a number]
+2. [Finding with a number]
+3. [Recommendation]
+
+## How to run it
+1. Install [DuckDB / Python 3.x / Power BI Desktop].
+2. Download the datasets into `data/` (see `data/README.md`).
+3. Run `[command]`.
+
+## Decisions and trade-offs
+- [Why I chose X over Y]
+
+## What I would do next
+- [Next step]
+
+## Tools
+[DuckDB · SQL · Python · Power BI · Azure ...]</pre></div>
+
+  <h3>Writing resume bullets that get read</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 820 170" role="img" aria-label="Resume bullet formula: an action verb, plus what you built, plus the tool, plus a measurable result. Example: Detected, a release-specific checkout failure, using SQL in DuckDB, affecting a stated percentage of iPhone sessions">
+      <g font-size="13" text-anchor="middle">
+        <rect class="b-teal" x="10" y="20" width="170" height="64" rx="10"/><text x="95" y="48" font-weight="700">Action verb</text><text x="95" y="68" class="t-muted" font-size="11.5">built · found · cut</text>
+        <text x="200" y="58" font-size="22" class="t-muted">+</text>
+        <rect class="b-amber" x="220" y="20" width="170" height="64" rx="10"/><text x="305" y="48" font-weight="700">What</text><text x="305" y="68" class="t-muted" font-size="11.5">the thing you made</text>
+        <text x="410" y="58" font-size="22" class="t-muted">+</text>
+        <rect class="b-violet" x="430" y="20" width="170" height="64" rx="10"/><text x="515" y="48" font-weight="700">Tool</text><text x="515" y="68" class="t-muted" font-size="11.5">SQL · Power BI · Azure</text>
+        <text x="620" y="58" font-size="22" class="t-muted">+</text>
+        <rect class="b-green" x="640" y="20" width="170" height="64" rx="10"/><text x="725" y="48" font-weight="700">Result</text><text x="725" y="68" class="t-muted" font-size="11.5">a number someone cares about</text>
+      </g>
+      <text x="410" y="122" text-anchor="middle" font-size="12.5"><tspan font-weight="700">Detected</tspan> a release-specific checkout failure <tspan class="t-muted">using</tspan> SQL (DuckDB) <tspan class="t-muted">affecting</tspan> [X%] of iPhone sessions</text>
+      <text x="410" y="150" text-anchor="middle" class="t-muted" font-size="12">Replace every [bracket] with your own result. Never copy a number you did not measure.</text>
+    </svg>
+    <figcaption><b>Figure P.9 · The resume bullet formula.</b> Action, what, tool, result. If a bullet is missing the result, it is a task description, not an achievement.</figcaption>
+  </figure>
+  <div class="compare">
+    <div class="weak"><h4>Weak</h4><blockquote>Worked on a data project using SQL and Power BI.</blockquote><ul><li>No problem, no result.</li><li>Could describe anyone's homework.</li></ul></div>
+    <div class="strong"><h4>Strong</h4><blockquote>Built a supplier OTIF scorecard over 4,700+ purchase orders with SQL and Power BI, exposing a supplier whose average delay grew [X]× in a year.</blockquote><ul><li>Clear action, tool and scale.</li><li>A finding a manager would act on.</li></ul></div>
+  </div>
+  <div class="compare">
+    <div class="weak"><h4>Weak</h4><blockquote>Familiar with ETL, data lakes, data warehousing, big data and cloud.</blockquote><ul><li>A list of buzzwords, no proof.</li></ul></div>
+    <div class="strong"><h4>Strong</h4><blockquote>Built an incremental bronze-silver-gold pipeline in DuckDB and Parquet with reconciliation checks, processing a year of sales (2.8 lakh+ rows) in under [N] seconds.</blockquote><ul><li>The same buzzwords, now backed by a repo.</li></ul></div>
+  </div>
+
+  <h3>A LinkedIn post outline</h3>
+  <p>When you finish a project, tell people. Keep it humble and specific. Here's a shape that works:</p>
+  <ol class="steps">
+    <li><strong>Hook:</strong> the problem in one line. “What do you do when finance and operations disagree on revenue every month?”</li>
+    <li><strong>What you built</strong>, in two or three lines, with the tools.</li>
+    <li><strong>One surprising finding</strong>, with a number.</li>
+    <li><strong>One thing you learned</strong> (people love honest lessons, including mistakes).</li>
+    <li><strong>One picture</strong> (your dashboard or diagram) and the GitHub link.</li>
+    <li><strong>Credit:</strong> say it is fictional training data from the free <em>Data, Decoded</em> handbook.</li>
+  </ol>
+
+  <h3>Talking about it in an interview</h3>
+  <p>Interviewers often say, “Tell me about a project you're proud of.” Use the STAR shape, in plain words:</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 820 150" role="img" aria-label="The STAR shape for talking about a project: Situation, what was going on; Task, what you were asked to do; Action, what you did and why; Result, what changed, with a number">
+      <defs><marker id="pb10a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="13" text-anchor="middle">
+        <rect class="b-surface" x="10" y="20" width="180" height="90" rx="12"/><text x="100" y="48" font-weight="700">S · Situation</text><text x="100" y="70" class="t-muted" font-size="11.5">“A café chain's app</text><text x="100" y="86" class="t-muted" font-size="11.5">sales dipped in Nov…”</text>
+        <rect class="b-teal" x="220" y="20" width="180" height="90" rx="12"/><text x="310" y="48" font-weight="700">T · Task</text><text x="310" y="70" class="t-muted" font-size="11.5">“I had to find where</text><text x="310" y="86" class="t-muted" font-size="11.5">customers dropped out”</text>
+        <rect class="b-amber" x="430" y="20" width="180" height="90" rx="12"/><text x="520" y="48" font-weight="700">A · Action</text><text x="520" y="70" class="t-muted" font-size="11.5">“I flattened the JSON,</text><text x="520" y="86" class="t-muted" font-size="11.5">built a funnel, sliced…”</text>
+        <rect class="b-green" x="640" y="20" width="170" height="90" rx="12"/><text x="725" y="48" font-weight="700">R · Result</text><text x="725" y="70" class="t-muted" font-size="11.5">“…found one release</text><text x="725" y="86" class="t-muted" font-size="11.5">failing [X%] of checkouts”</text>
+      </g>
+      <path class="ln" d="M190 65 H216" marker-end="url(#pb10a)"/><path class="ln" d="M400 65 H426" marker-end="url(#pb10a)"/><path class="ln" d="M610 65 H636" marker-end="url(#pb10a)"/>
+      <text x="410" y="138" text-anchor="middle" class="t-muted" font-size="12.5">Spend most of your two minutes on Action and Result. That is where you show how you think.</text>
+    </svg>
+    <figcaption><b>Figure P.10 · STAR, in plain words.</b> What was going on, what you had to do, what you did, what changed. Practise it out loud three times. Seriously, out loud: it feels silly, and it works.</figcaption>
+  </figure>
+  <p>Then expect the follow-ups, because that is where interviews are won: <em>“Why that threshold?”</em>, <em>“What would you do with ten times the data?”</em>, <em>“What went wrong along the way?”</em> If your README has a “Decisions and trade-offs” section, you have already rehearsed the answers.</p>
+
+  <div class="block trap"><div class="bh">The honesty rule (please don't skip this)</div>
+    <p>Always say the data is <strong>fictional, synthetic training data</strong>: in the README, on your resume if there is room (“on a synthetic retail dataset”), and in interviews. Never present Kettle &amp; Co. as a real employer or client, and never claim the findings saved a real company money. Interviewers respect “I practised on realistic synthetic data and here is exactly what I found” far more than a story that falls apart at the second question. Honesty is a skill too, and data people are trusted with a lot of it.</p>
+  </div>
+  <p>So, in one line: <strong>a clear README, two bullets with numbers, one honest story told well.</strong></p>
+</section>
+
+<section id="from-the-trainer">
+  <h2>From the trainer</h2>
+  <div class="block voice"><div class="voice-head"><span class="avatar" aria-hidden="true">RR</span><div><b>From the trainer · Raushan Ranjan (MCT)</b><span>Why I want you to finish just one</span></div></div>
+    <p>Over the years, I have watched many people move into data roles from all sorts of places: fresh graduates, support engineers, accountants, even a chef or two. The ones who got there fastest were never the ones with the most certificates. They were the ones who could open a laptop in an interview and say, <em>“Let me show you something I built, and what I found.”</em></p>
+    <p>So here is my request. Don't bookmark this page and forget it. Pick one project tonight. Download the files. Open DuckDB. Run the first count. That first query is the hardest one; after that, the data starts talking to you, and honestly, it is fun.</p>
+    <ol class="steps">
+      <li>Choose one project from Figure P.1 that matches the job you want.</li>
+      <li>Create the GitHub repo <em>today</em>, empty, with just the README title. Commit as you go.</li>
+      <li>When you find your first hidden problem, write it down in plain words before you make a single chart.</li>
+      <li>Finish, publish, post, and only then start the next one.</li>
+    </ol>
+    <p>And when you finish, I would love to hear what you found. Happy brewing!</p>
+  </div>
+  <div class="block takeaway"><div class="bh">Takeaway</div>
+    <p>Fourteen briefs, ten realistic datasets, real problems hidden inside. Pick one that fits the role you want, solve it honestly, package it with a clear README and two measurable resume bullets, and practise telling its story in two minutes.</p>
+  </div>
+</section>
+
+<nav class="page-nav">
+  <a href="index.html"><small>Previous</small>← Handbook home</a>
+  <a class="next" href="labs/capstone.html"><small>Next</small>Capstone · the end-to-end project →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

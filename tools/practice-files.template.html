@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="The eight fictional Kettle & Co. practice files used in the Data, Decoded labs: CSV, JSON, JSON Lines, XML, text and log files, with previews and downloads.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<title>Practice Files | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-base="." data-page="files">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Practice files">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="index.html">Handbook</a> / <a href="index.html#keep">Part III · Keep</a> / Practice files</div>
+  <span class="eyebrow">Part III · Keep</span>
+  <h1>Practice Files</h1>
+  <p class="lead">Every lab uses these small files from Kettle &amp; Co., our fictional café chain. The first eight are the raw data; the rest are prepared from them for Phases 2 and 3. Download them all into <code>Documents/data-decoded/practice-files</code> before you start Lab 01; save <code>kettle-azure-sql.sql</code> in the same folder (<a href="modules/00-before-you-begin.html#step-files">setup step 2</a> explains how).</p>
+  <div class="hero-meta"><span class="chip accent"><!--COUNT--> files</span><span class="chip">≈ 210 KB in total</span><span class="chip">All fictional</span><span class="chip">Safe for any tool</span></div>
+  <hr class="rule">
+</header>
+
+<section id="overview">
+  <h2>The set at a glance</h2>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 200" role="img" aria-label="The eight practice files arranged by shape: three structured CSV files, four semi-structured files (JSON, JSON Lines, XML, log) and one unstructured text file">
+      <rect class="b-green" x="10" y="20" width="200" height="160" rx="14"/>
+      <text x="26" y="44" class="t-mono t-green" font-size="11.5">STRUCTURED</text>
+      <g font-size="13" class="t-mono"><text x="26" y="76">orders.csv</text><text x="26" y="100">stores.csv</text><text x="26" y="124">menu.csv</text></g>
+      <text x="26" y="160" class="t-muted" font-size="12">fixed columns, every row alike</text>
+      <rect class="b-amber" x="226" y="20" width="300" height="160" rx="14"/>
+      <text x="242" y="44" class="t-mono t-amber" font-size="11.5">SEMI-STRUCTURED</text>
+      <g font-size="13" class="t-mono"><text x="242" y="76">app-events.json</text><text x="242" y="100">fridge-readings.jsonl</text><text x="242" y="124">supplier-prices.xml</text><text x="242" y="148">web-access.log</text></g>
+      <text x="242" y="170" class="t-muted" font-size="12">labelled, but records can differ</text>
+      <rect class="b-rose" x="542" y="20" width="168" height="160" rx="14"/>
+      <text x="558" y="44" class="t-mono t-rose" font-size="11.5">UNSTRUCTURED</text>
+      <g font-size="13" class="t-mono"><text x="558" y="76">customer-</text><text x="558" y="94">reviews.txt</text></g>
+      <text x="558" y="160" class="t-muted" font-size="12">free text, no fields</text>
+    </svg>
+    <figcaption><b>The eight files by shape.</b> Chapter 01 explains these three shapes. Lab 01, Exercise 1.1 asks you to sort the files yourself before you look at this picture too closely.</figcaption>
+  </figure>
+  <div class="block safe"><div class="bh">All data is fictional</div><p>Kettle &amp; Co., its cafés, people, customers, suppliers and every number are invented for training. IP addresses in the web log come from ranges reserved for documentation. Use the files in any tool you like.</p></div>
+  <div class="block trainer"><div class="bh">Looking for the big files?</div><p>The year-sized datasets for portfolio projects (orders, customers, app events, fridge telemetry and more, about 7 MB compressed) live in <a href="practice-files/datasets/README.md">practice-files/datasets/</a>. <a href="projects.html#datasets">Project Brewery</a> explains each one and how to open the <code>.gz</code> files straight from DuckDB.</p></div>
+  <div class="block tip"><div class="bh">Opening a file in the browser instead of downloading it?</div><p>Some browsers show text files instead of saving them. Right-click <strong>Download</strong> and choose <strong>Save link as…</strong>, then keep the exact file name.</p></div>
+</section>
+
+<!--CARDS-->
+<nav class="page-nav">
+  <a href="index.html"><small>Back</small>← Handbook home</a>
+  <a class="next" href="labs/lab-01.html"><small>Use them</small>Lab 01 · Meet Kettle &amp; Co.'s Data →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

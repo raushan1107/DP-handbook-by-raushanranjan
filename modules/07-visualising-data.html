@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Visualising data explained visually: why charts work, choosing the right chart, charts that mislead, and Power BI from data model and DAX measures to reports, sharing and row-level security, using a fictional café chain.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<title>Chapter 07 · Visualising Data | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-base=".." data-page="read">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Chapter 07">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#read">Part I · Read</a> / Chapter 07</div>
+  <span class="eyebrow">Chapter 07</span>
+  <h1>Visualising Data</h1>
+  <p class="lead">Everything so far has been about getting data right: collecting it, cleaning it, storing it and modelling it. Honest work, but mostly invisible. This chapter is about the last step, the one people actually see. And let me tell you, it's the step that gets you noticed at work. Together we'll look at why a good chart beats a table for most questions, how to pick the right chart for a question, how charts mislead (by accident or on purpose), and how Power BI turns Kettle &amp; Co.'s month of orders into a report Anika can read before she finishes her first chai.</p>
+  <div class="hero-meta">
+    <span class="chip accent">Concepts</span><span class="chip">Choosing charts</span><span class="chip">Honest charts</span><span class="chip">Power BI</span><span class="chip">DAX basics</span><span class="chip">Sharing and security</span>
+  </div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<!-- 07.1 -->
+<section id="outcomes">
+  <h2><span class="sec-num">07.1</span>What this chapter gives you</h2>
+  <p>In <a href="06-analytics.html">Chapter 06</a> you shaped Kettle &amp; Co.'s orders into an analytical model. That model now holds a whole month: <strong>3,466 orders</strong> worth <strong>₹5,91,020</strong> from <code>orders-nov-2026.csv</code>. Now be honest: would you read 3,466 rows? Nobody would. Nobody can. A chart lets a person see the answer in seconds, and a report puts the right charts in front of the right people. Why should you care? Because the best analysis in the world is useless if nobody understands it.</p>
+  <figure class="fig scene scroll">
+<svg viewBox="0 0 720 250" role="img" aria-label="A table of 3,466 order rows turns into a bar chart of revenue by city, and Anika reads it and decides to put extra staff in Mumbai at weekends.">
+<defs><marker id="f71a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+<g transform="translate(14,30)">
+  <rect class="ill-paper" x="0" y="0" width="200" height="170" rx="8"/>
+  <rect class="b-accent" x="0" y="0" width="200" height="24" rx="8"/>
+  <text x="10" y="16" class="t-mono" font-size="9.5">order_id · order_ts · store_id · …</text>
+  <text x="10" y="44" class="t-mono t-muted" font-size="9.5">20001 · 2026-11-01 · S01 · …</text><text x="10" y="61" class="t-mono t-muted" font-size="9.5">20498 · 2026-11-05 · S06 · …</text><text x="10" y="78" class="t-mono t-muted" font-size="9.5">20995 · 2026-11-09 · S11 · …</text><text x="10" y="95" class="t-mono t-muted" font-size="9.5">21492 · 2026-11-13 · S04 · …</text><text x="10" y="112" class="t-mono t-muted" font-size="9.5">21989 · 2026-11-17 · S09 · …</text><text x="10" y="129" class="t-mono t-muted" font-size="9.5">22486 · 2026-11-21 · S02 · …</text><text x="10" y="146" class="t-mono t-muted" font-size="9.5">22983 · 2026-11-25 · S07 · …</text>
+  <text x="100" y="190" text-anchor="middle" class="t-muted" font-size="12">3,466 rows: true, but silent</text>
+</g>
+<path class="ln-accent" d="M222 112 H262" marker-end="url(#f71a)"/>
+<g transform="translate(270,30)">
+  <rect class="ill-paper" x="0" y="0" width="220" height="170" rx="8"/>
+  <text x="12" y="22" class="t-mono t-muted" font-size="10">REVENUE BY CITY · NOV 2026</text>
+  <text x="68" y="52.6" text-anchor="end" font-size="11.5">Mumbai</text><rect class="solid-accent" x="76" y="39.4" width="82.0" height="19.2" rx="3"/><text x="164.0" y="52.6" class="t-mono" font-size="10.5">2,21,240</text><text x="68" y="82.6" text-anchor="end" font-size="11.5">Delhi</text><rect class="solid-accent" x="76" y="69.4" width="52.3" height="19.2" rx="3"/><text x="134.3" y="82.6" class="t-mono" font-size="10.5">1,41,120</text><text x="68" y="112.6" text-anchor="end" font-size="11.5">Bengaluru</text><rect class="solid-accent" x="76" y="99.4" width="52.3" height="19.2" rx="3"/><text x="134.3" y="112.6" class="t-mono" font-size="10.5">1,41,060</text><text x="68" y="142.6" text-anchor="end" font-size="11.5">Pune</text><rect class="solid-accent" x="76" y="129.4" width="32.5" height="19.2" rx="3"/><text x="114.5" y="142.6" class="t-mono" font-size="10.5">87,600</text>
+  <text x="110" y="190" text-anchor="middle" class="t-muted" font-size="12">the same data, in two seconds</text>
+</g>
+<path class="ln-accent" d="M498 112 H534" marker-end="url(#f71a)"/>
+<g transform="translate(550,96)"><circle class="ill-skin" cx="22" cy="16" r="14"/><path class="ill-skin" d="M0 78q0-34 22-34t22 34z"/></g>
+<text x="572" y="196" text-anchor="middle" class="t-muted" font-size="12">Anika</text>
+<rect class="ill-bubble-agent" x="560" y="16" width="152" height="64" rx="10"/>
+<text x="572" y="38" font-size="12" font-weight="600">“Mumbai earns most.</text>
+<text x="572" y="55" font-size="12" font-weight="600">Extra staff there</text>
+<text x="572" y="72" font-size="12" font-weight="600">at weekends.”</text>
+</svg>
+<figcaption><b>Figure 7.1 · From rows to a decision.</b> A visual is not decoration, not the icing on the cake. It is the step that turns information into a decision, the top of the staircase from <a href="01-what-is-data.html#dikw">Chapter 01</a>. The same four numbers sat in the table all along.</figcaption>
+</figure>
+  <div class="grid g2">
+    <div class="card"><h4>By the end you can</h4>
+      <ul>
+        <li>Explain why charts work, using position, length and colour.</li>
+        <li>Choose the right chart for a question and avoid the common misleading ones.</li>
+        <li>Describe the parts of Power BI: Desktop, the service, Power Query, the model, DAX measures, reports and dashboards.</li>
+        <li>Explain relationships, a date table, the difference between a measure and a calculated column, and filter context.</li>
+        <li>Say how reports are shared and secured with row-level security.</li>
+      </ul>
+    </div>
+    <div class="card"><h4>Practise it in</h4>
+      <p><a href="../labs/lab-07.html">Lab 07</a>: build Kettle &amp; Co.'s November sales report in Power BI Desktop, from three CSV files to a filtered, accessible report page.</p>
+      <p class="muted">Lab 07 needs Windows for Power BI Desktop. On a Mac? Don't worry, the lab explains your options.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07.2 -->
+<section id="why">
+  <h2><span class="sec-num">07.2</span>Why visualise?</h2>
+  <p>Let me be fair to tables first. A table is perfect when someone needs an exact value: Lin in finance wants the precise revenue of S07 to reconcile it, down to the last rupee. But most questions people ask are about <em>comparison, change or pattern</em>: which café earned most, are weekends busier, is the app growing? For those, your eyes are far faster at reading shapes than reading digits. Try it yourself with the next figure.</p>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 330" role="img" aria-label="The same twelve café revenue figures as an unsorted table and as a sorted bar chart. In the chart S10 Mumbai is obviously the highest at 78,895 rupees; in the table you have to read every number.">
+<text x="20" y="22" class="t-mono t-muted" font-size="11.5">A · AS A TABLE (store order)</text>
+<text x="290" y="22" class="t-mono t-accent" font-size="11.5">B · AS A SORTED BAR CHART</text>
+<rect class="b-soft" x="14" y="34" width="240" height="282" rx="8"/>
+<text x="30" y="56" font-size="12" font-weight="600">store</text><text x="236" y="56" text-anchor="end" font-size="12" font-weight="600">revenue ₹</text>
+<text x="30" y="80" class="t-mono" font-size="12">S01</text><text x="236" y="80" text-anchor="end" class="t-mono" font-size="12">49,515</text><text x="30" y="99.5" class="t-mono" font-size="12">S02</text><text x="236" y="99.5" text-anchor="end" class="t-mono" font-size="12">38,085</text><text x="30" y="119" class="t-mono" font-size="12">S03</text><text x="236" y="119" text-anchor="end" class="t-mono" font-size="12">62,940</text><text x="30" y="138.5" class="t-mono" font-size="12">S04</text><text x="236" y="138.5" text-anchor="end" class="t-mono" font-size="12">45,700</text><text x="30" y="158" class="t-mono" font-size="12">S05</text><text x="236" y="158" text-anchor="end" class="t-mono" font-size="12">32,420</text><text x="30" y="177.5" class="t-mono" font-size="12">S06</text><text x="236" y="177.5" text-anchor="end" class="t-mono" font-size="12">67,585</text><text x="30" y="197" class="t-mono" font-size="12">S07</text><text x="236" y="197" text-anchor="end" class="t-mono" font-size="12">44,655</text><text x="30" y="216.5" class="t-mono" font-size="12">S08</text><text x="236" y="216.5" text-anchor="end" class="t-mono" font-size="12">28,880</text><text x="30" y="236" class="t-mono" font-size="12">S09</text><text x="236" y="236" text-anchor="end" class="t-mono" font-size="12">68,690</text><text x="30" y="255.5" class="t-mono" font-size="12">S10</text><text x="236" y="255.5" text-anchor="end" class="t-mono" font-size="12">78,895</text><text x="30" y="275" class="t-mono" font-size="12">S11</text><text x="236" y="275" text-anchor="end" class="t-mono" font-size="12">42,205</text><text x="30" y="294.5" class="t-mono" font-size="12">S12</text><text x="236" y="294.5" text-anchor="end" class="t-mono" font-size="12">31,450</text>
+<text x="396" y="48.57" text-anchor="end" font-size="11.5">S10 Mumbai</text><rect class="solid-accent" x="404" y="38.23" width="250.0" height="15.0" rx="3"/><text x="660.0" y="48.57" class="t-mono" font-size="10.5">78,895</text><text x="396" y="72.07" text-anchor="end" font-size="11.5">S09 Mumbai</text><rect class="solid-teal" x="404" y="61.73" width="217.7" height="15.0" rx="3"/><text x="627.7" y="72.07" class="t-mono" font-size="10.5">68,690</text><text x="396" y="95.57" text-anchor="end" font-size="11.5">S06 Delhi</text><rect class="solid-teal" x="404" y="85.23" width="214.2" height="15.0" rx="3"/><text x="624.2" y="95.57" class="t-mono" font-size="10.5">67,585</text><text x="396" y="119.07" text-anchor="end" font-size="11.5">S03 Bengaluru</text><rect class="solid-teal" x="404" y="108.73" width="199.4" height="15.0" rx="3"/><text x="609.4" y="119.07" class="t-mono" font-size="10.5">62,940</text><text x="396" y="142.57" text-anchor="end" font-size="11.5">S01 Pune</text><rect class="solid-teal" x="404" y="132.23" width="156.9" height="15.0" rx="3"/><text x="566.9" y="142.57" class="t-mono" font-size="10.5">49,515</text><text x="396" y="166.07" text-anchor="end" font-size="11.5">S04 Bengaluru</text><rect class="solid-teal" x="404" y="155.73" width="144.8" height="15.0" rx="3"/><text x="554.8" y="166.07" class="t-mono" font-size="10.5">45,700</text><text x="396" y="189.57" text-anchor="end" font-size="11.5">S07 Delhi</text><rect class="solid-teal" x="404" y="179.23" width="141.5" height="15.0" rx="3"/><text x="551.5" y="189.57" class="t-mono" font-size="10.5">44,655</text><text x="396" y="213.07" text-anchor="end" font-size="11.5">S11 Mumbai</text><rect class="solid-teal" x="404" y="202.73" width="133.7" height="15.0" rx="3"/><text x="543.7" y="213.07" class="t-mono" font-size="10.5">42,205</text><text x="396" y="236.57" text-anchor="end" font-size="11.5">S02 Pune</text><rect class="solid-teal" x="404" y="226.23" width="120.7" height="15.0" rx="3"/><text x="530.7" y="236.57" class="t-mono" font-size="10.5">38,085</text><text x="396" y="260.07" text-anchor="end" font-size="11.5">S05 Bengaluru</text><rect class="solid-teal" x="404" y="249.73" width="102.7" height="15.0" rx="3"/><text x="512.7" y="260.07" class="t-mono" font-size="10.5">32,420</text><text x="396" y="283.57" text-anchor="end" font-size="11.5">S12 Mumbai</text><rect class="solid-teal" x="404" y="273.23" width="99.7" height="15.0" rx="3"/><text x="509.7" y="283.57" class="t-mono" font-size="10.5">31,450</text><text x="396" y="307.07" text-anchor="end" font-size="11.5">S08 Delhi</text><rect class="solid-teal" x="404" y="296.73" width="91.5" height="15.0" rx="3"/><text x="501.5" y="307.07" class="t-mono" font-size="10.5">28,880</text>
+</svg>
+<figcaption><b>Figure 7.2 · The same twelve numbers, two ways.</b> To answer “which café earned most?” from table A you must read and compare all twelve values. In chart B the answer is simply the top bar. Notice that sorting the bars did half of the work for you.</figcaption>
+</figure>
+  <h3>Why charts work: pre-attentive attributes</h3>
+  <p>Here's a fun bit of brain science. Your brain notices some visual differences <em>before</em> you consciously look: where something is (position), how long it is (length), and a colour that stands out from its neighbours. One red cup on a tray of white cups? You spot it instantly, without searching. Designers have a fancy name for these: <strong>pre-attentive attributes</strong>. The trick is simple: good charts put the important comparison into one of them.</p>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 260" role="img" aria-label="Six café revenues shown four ways: as numbers, as dots on a scale, as bar lengths, and as bars with the highest one coloured. The highest value, S06, is found almost instantly in the last two panels.">
+<g transform="translate(4,0)"><rect class="b-surface" x="0" y="10" width="170" height="220" rx="10"/><text x="12" y="32" class="t-mono t-muted" font-size="10.5">1 · NUMBERS</text><text x="14" y="60" class="t-mono" font-size="12">S03  62,940</text><text x="14" y="86" class="t-mono" font-size="12">S04  45,700</text><text x="14" y="112" class="t-mono" font-size="12">S05  32,420</text><text x="14" y="138" class="t-mono" font-size="12">S06  67,585</text><text x="14" y="164" class="t-mono" font-size="12">S07  44,655</text><text x="14" y="190" class="t-mono" font-size="12">S08  28,880</text><text x="14" y="220" class="t-muted" font-size="11">read and compare all six</text></g>
+<g transform="translate(184,0)"><rect class="b-surface" x="0" y="10" width="170" height="220" rx="10"/><text x="12" y="32" class="t-mono t-muted" font-size="10.5">2 · POSITION</text><path class="ln" d="M14 210 H156"/><circle class="solid-accent" cx="141.7" cy="56" r="5"/><text x="14" y="60" class="t-mono t-muted" font-size="9.5">S03</text><circle class="solid-accent" cx="106.7" cy="82" r="5"/><text x="14" y="86" class="t-mono t-muted" font-size="9.5">S04</text><circle class="solid-accent" cx="79.8" cy="108" r="5"/><text x="14" y="112" class="t-mono t-muted" font-size="9.5">S05</text><circle class="solid-accent" cx="151.1" cy="134" r="5"/><text x="14" y="138" class="t-mono t-muted" font-size="9.5">S06</text><circle class="solid-accent" cx="104.6" cy="160" r="5"/><text x="14" y="164" class="t-mono t-muted" font-size="9.5">S07</text><circle class="solid-accent" cx="72.6" cy="186" r="5"/><text x="14" y="190" class="t-mono t-muted" font-size="9.5">S08</text><text x="14" y="226" class="t-muted" font-size="11">further right = more</text></g>
+<g transform="translate(364,0)"><rect class="b-surface" x="0" y="10" width="170" height="220" rx="10"/><text x="12" y="32" class="t-mono t-muted" font-size="10.5">3 · LENGTH</text><text x="14" y="60" class="t-mono t-muted" font-size="9.5">S03</text><rect class="solid-teal" x="40" y="48" width="104.3" height="14" rx="2"/><text x="14" y="86" class="t-mono t-muted" font-size="9.5">S04</text><rect class="solid-teal" x="40" y="74" width="75.7" height="14" rx="2"/><text x="14" y="112" class="t-mono t-muted" font-size="9.5">S05</text><rect class="solid-teal" x="40" y="100" width="53.7" height="14" rx="2"/><text x="14" y="138" class="t-mono t-muted" font-size="9.5">S06</text><rect class="solid-teal" x="40" y="126" width="112.0" height="14" rx="2"/><text x="14" y="164" class="t-mono t-muted" font-size="9.5">S07</text><rect class="solid-teal" x="40" y="152" width="74.0" height="14" rx="2"/><text x="14" y="190" class="t-mono t-muted" font-size="9.5">S08</text><rect class="solid-teal" x="40" y="178" width="47.9" height="14" rx="2"/><text x="14" y="220" class="t-muted" font-size="11">longest bar wins</text></g>
+<g transform="translate(544,0)"><rect class="b-surface" x="0" y="10" width="170" height="220" rx="10"/><text x="12" y="32" class="t-mono t-muted" font-size="10.5">4 · COLOUR</text><text x="14" y="60" class="t-mono t-muted" font-size="9.5">S03</text><rect class="b-soft" x="40" y="48" width="104.3" height="14" rx="2"/><text x="14" y="86" class="t-mono t-muted" font-size="9.5">S04</text><rect class="b-soft" x="40" y="74" width="75.7" height="14" rx="2"/><text x="14" y="112" class="t-mono t-muted" font-size="9.5">S05</text><rect class="b-soft" x="40" y="100" width="53.7" height="14" rx="2"/><text x="14" y="138" class="t-mono t-muted" font-size="9.5">S06</text><rect class="solid-rose" x="40" y="126" width="112.0" height="14" rx="2"/><text x="14" y="164" class="t-mono t-muted" font-size="9.5">S07</text><rect class="b-soft" x="40" y="152" width="74.0" height="14" rx="2"/><text x="14" y="190" class="t-mono t-muted" font-size="9.5">S08</text><rect class="b-soft" x="40" y="178" width="47.9" height="14" rx="2"/><text x="14" y="220" class="t-muted" font-size="11">one colour pops out</text></g>
+<text x="360" y="254" text-anchor="middle" class="t-muted" font-size="12">Which café earned most? Time yourself on each panel. (S06 Connaught Place, ₹67,585)</text>
+</svg>
+<figcaption><b>Figure 7.3 · Four ways to show six numbers.</b> Position and length are read most accurately, which is why bar and dot charts are the workhorses. Colour is best used sparingly, to point at the one thing that matters; it is poor at showing exact size.</figcaption>
+</figure>
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>Data visualisation</strong> is the representation of data as graphics (position, length, area, colour, shape) so that patterns, comparisons and outliers can be seen and understood quickly.</p>
+    <p><strong>Pre-attentive attributes</strong> are visual properties the brain processes almost instantly, without deliberate attention, such as position, length, colour hue and size.</p>
+  </div>
+  <h3>Summary numbers can hide the story</h3>
+  <p>There's a famous lesson in statistics: very different datasets can share exactly the same averages. Kettle &amp; Co. has its own version of this, and I love showing it in class: two cafés that look like twins in a summary table, but are living very different lives.</p>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 270" role="img" aria-label="Two cafés with almost the same monthly revenue and daily average. Split by half-month, S05 is flat (up 4 percent) while S12 is growing fast (up 27 percent).">
+<g font-size="12.5">
+  <rect class="b-teal" x="10" y="14" width="210" height="104" rx="10"/>
+  <text x="24" y="38" class="t-head" font-size="15">S05 HSR Layout</text>
+  <text x="24" y="62">Month: <tspan class="t-mono">₹32,420</tspan></text>
+  <text x="24" y="84">Daily average: <tspan class="t-mono">₹1,081</tspan></text>
+  <text x="24" y="106" class="t-muted" font-size="11.5">Bengaluru · 30 seats</text>
+  <rect class="b-amber" x="10" y="132" width="210" height="104" rx="10"/>
+  <text x="24" y="156" class="t-head" font-size="15">S12 Lower Parel</text>
+  <text x="24" y="180">Month: <tspan class="t-mono">₹31,450</tspan></text>
+  <text x="24" y="202">Daily average: <tspan class="t-mono">₹1,048</tspan></text>
+  <text x="24" y="224" class="t-muted" font-size="11.5">Mumbai · opened July 2025</text>
+</g>
+<text x="250" y="70" class="t-muted" font-size="12">Summary numbers:</text>
+<text x="250" y="88" class="t-muted" font-size="12">“about the same”</text>
+<path class="ln-dash" d="M236 130 H286"/>
+<text x="300" y="30" class="t-mono t-muted" font-size="11">REVENUE BY HALF-MONTH (₹)</text>
+<path class="ln" d="M300 210 H710"/>
+<rect class="solid-teal" x="320" y="77.8" width="44" height="132.2" rx="3"/><text x="342" y="71.8" text-anchor="middle" class="t-mono" font-size="11">15,865</text><rect class="solid-teal" x="372" y="72.0" width="44" height="138.0" rx="3"/><text x="394" y="66.0" text-anchor="middle" class="t-mono" font-size="11">16,555</text>
+<text x="368" y="228" text-anchor="middle" font-size="12">S05</text><text x="368" y="244" text-anchor="middle" class="t-mono t-muted" font-size="10.5">1–15 · 16–30</text>
+<text x="368" y="262" text-anchor="middle" class="t-teal" font-size="12" font-weight="600">+4%: flat</text>
+<rect class="solid-amber" x="520" y="94.7" width="44" height="115.3" rx="3"/><text x="542" y="88.7" text-anchor="middle" class="t-mono" font-size="11">13,840</text><rect class="solid-amber" x="572" y="63.3" width="44" height="146.8" rx="3"/><text x="594" y="57.3" text-anchor="middle" class="t-mono" font-size="11">17,610</text>
+<text x="568" y="228" text-anchor="middle" font-size="12">S12</text><text x="568" y="244" text-anchor="middle" class="t-mono t-muted" font-size="10.5">1–15 · 16–30</text>
+<text x="568" y="262" text-anchor="middle" class="t-amber" font-size="12" font-weight="600">+27%: growing</text>
+</svg>
+<figcaption><b>Figure 7.4 · Same total, different story.</b> S05 and S12 earned almost the same in November, so a total or an average says “equal”. Splitting the month in half shows S12, the newest café, is growing fast while S05 is flat. So, in one line: always look at the shape, not only the summary.</figcaption>
+</figure>
+  <div class="block trap"><div class="bh">Common trap</div><p>Reporting only totals and averages. Before you trust a summary number, chart it over time or by category at least once. It takes two minutes. If the shape surprises you, the summary was hiding something, and you just caught it before your manager did.</p></div>
+</section>
+
+<!-- 07.3 -->
+<section id="choose">
+  <h2><span class="sec-num">07.3</span>Choosing the right chart</h2>
+  <p>Why should you care? Because the wrong chart can make a right answer look wrong. The mistake I see most often in class: people start from the chart they <em>like</em>. “Sir, can I use a donut? It looks nice.” Please don't start there. Start from the <strong>question</strong>, then pick the chart built for that kind of question. Good news: seven questions cover nearly everything you will ever be asked.</p>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 300" role="img" aria-label="Chart chooser: start from the question. Compare: bar. Change over time: line. Share of a whole: 100 percent bar, pie only for two or three parts. Spread: histogram. Two measures together: scatter. Location: map. One number: card.">
+<defs><marker id="f75a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+<text x="20" y="20" class="t-mono t-muted" font-size="11">START WITH THE QUESTION …</text><text x="440" y="20" class="t-mono t-accent" font-size="11">… THEN PICK THE CHART</text>
+<rect class="b-surface" x="14" y="32" width="330" height="30" rx="6"/><text x="26" y="52" font-size="13">How do these compare?</text><path class="ln" d="M348 47 H372" marker-end="url(#f75a)"/><g transform="translate(380,32)"><rect class="b-soft" x="0" y="0" width="60" height="30" rx="5"/><rect class="solid-accent" x="6" y="5" width="44" height="5"/><rect class="solid-accent" x="6" y="13" width="32" height="5"/><rect class="solid-accent" x="6" y="21" width="20" height="5"/></g><text x="452" y="52" font-size="13" font-weight="600">Bar chart</text><rect class="b-surface" x="14" y="70" width="330" height="30" rx="6"/><text x="26" y="90" font-size="13">How did it change over time?</text><path class="ln" d="M348 85 H372" marker-end="url(#f75a)"/><g transform="translate(380,70)"><rect class="b-soft" x="0" y="0" width="60" height="30" rx="5"/><path class="ln-accent" d="M6 22 L18 16 L28 20 L40 9 L54 12" stroke-width="2.4"/></g><text x="452" y="90" font-size="13" font-weight="600">Line chart</text><rect class="b-surface" x="14" y="108" width="330" height="30" rx="6"/><text x="26" y="128" font-size="13">What share is each part?</text><path class="ln" d="M348 123 H372" marker-end="url(#f75a)"/><g transform="translate(380,108)"><rect class="b-soft" x="0" y="0" width="60" height="30" rx="5"/><rect class="solid-accent" x="6" y="10" width="28" height="11"/><rect class="solid-teal" x="34" y="10" width="13" height="11"/><rect class="solid-amber" x="47" y="10" width="7" height="11"/></g><text x="452" y="128" font-size="13" font-weight="600">100% bar (pie only for 2–3 parts)</text><rect class="b-surface" x="14" y="146" width="330" height="30" rx="6"/><text x="26" y="166" font-size="13">How are values spread out?</text><path class="ln" d="M348 161 H372" marker-end="url(#f75a)"/><g transform="translate(380,146)"><rect class="b-soft" x="0" y="0" width="60" height="30" rx="5"/><rect class="solid-teal" x="8" y="20" width="8" height="6"/><rect class="solid-teal" x="16" y="8" width="8" height="18"/><rect class="solid-teal" x="24" y="10" width="8" height="16"/><rect class="solid-teal" x="32" y="16" width="8" height="10"/><rect class="solid-teal" x="40" y="19" width="8" height="7"/></g><text x="452" y="166" font-size="13" font-weight="600">Histogram</text><rect class="b-surface" x="14" y="184" width="330" height="30" rx="6"/><text x="26" y="204" font-size="13">Do two measures move together?</text><path class="ln" d="M348 199 H372" marker-end="url(#f75a)"/><g transform="translate(380,184)"><rect class="b-soft" x="0" y="0" width="60" height="30" rx="5"/><circle class="solid-violet" cx="12" cy="22" r="2.5"/><circle class="solid-violet" cx="20" cy="19" r="2.5"/><circle class="solid-violet" cx="28" cy="17" r="2.5"/><circle class="solid-violet" cx="36" cy="12" r="2.5"/><circle class="solid-violet" cx="46" cy="9" r="2.5"/><circle class="solid-violet" cx="40" cy="18" r="2.5"/></g><text x="452" y="204" font-size="13" font-weight="600">Scatter plot</text><rect class="b-surface" x="14" y="222" width="330" height="30" rx="6"/><text x="26" y="242" font-size="13">Where is it happening?</text><path class="ln" d="M348 237 H372" marker-end="url(#f75a)"/><g transform="translate(380,222)"><rect class="b-soft" x="0" y="0" width="60" height="30" rx="5"/><circle class="solid-rose" cx="24" cy="9" r="4" opacity=".8"/><circle class="solid-rose" cx="14" cy="17" r="6" opacity=".8"/><circle class="solid-rose" cx="22" cy="21" r="3" opacity=".8"/><circle class="solid-rose" cx="34" cy="24" r="4.5" opacity=".8"/></g><text x="452" y="242" font-size="13" font-weight="600">Map</text><rect class="b-surface" x="14" y="260" width="330" height="30" rx="6"/><text x="26" y="280" font-size="13">What is the one number?</text><path class="ln" d="M348 275 H372" marker-end="url(#f75a)"/><g transform="translate(380,260)"><rect class="b-soft" x="0" y="0" width="60" height="30" rx="5"/><text x="30" y="21" text-anchor="middle" class="t-head t-accent" font-size="14">₹5.9L</text></g><text x="452" y="280" font-size="13" font-weight="600">Card / KPI</text>
+</svg>
+<figcaption><b>Figure 7.5 · The chart chooser.</b> Read the left column as the question someone is asking. The right column is your first choice of visual. Power BI has dozens of visuals; master these seven first and you'll handle most of your working life.</figcaption>
+</figure>
+
+  <h3>Comparison: the bar chart</h3>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 250" role="img" aria-label="Bar chart of November revenue by menu category: Snacks 2,08,170, Tea 1,67,610, Cold drinks 1,57,320, Coffee 57,920 rupees.">
+<text x="20" y="22" class="t-mono t-muted" font-size="11">REVENUE BY CATEGORY · NOVEMBER 2026 (₹)</text>
+<path class="ln-dash" d="M70 210.0 H700" opacity=".6"/><text x="64" y="214.0" text-anchor="end" class="t-mono t-muted" font-size="10">0k</text><path class="ln-dash" d="M70 173.6 H700" opacity=".6"/><text x="64" y="177.6" text-anchor="end" class="t-mono t-muted" font-size="10">50k</text><path class="ln-dash" d="M70 137.3 H700" opacity=".6"/><text x="64" y="141.3" text-anchor="end" class="t-mono t-muted" font-size="10">100k</text><path class="ln-dash" d="M70 100.9 H700" opacity=".6"/><text x="64" y="104.9" text-anchor="end" class="t-mono t-muted" font-size="10">150k</text><path class="ln-dash" d="M70 64.5 H700" opacity=".6"/><text x="64" y="68.5" text-anchor="end" class="t-mono t-muted" font-size="10">200k</text>
+<rect class="solid-accent" x="110" y="58.6" width="90" height="151.4" rx="3"/><text x="155" y="52.6" text-anchor="middle" class="t-mono" font-size="11.5">2,08,170</text><text x="155" y="230" text-anchor="middle" font-size="12.5">Snacks</text><rect class="solid-accent" x="260" y="88.1" width="90" height="121.9" rx="3"/><text x="305" y="82.1" text-anchor="middle" class="t-mono" font-size="11.5">1,67,610</text><text x="305" y="230" text-anchor="middle" font-size="12.5">Tea</text><rect class="solid-accent" x="410" y="95.6" width="90" height="114.4" rx="3"/><text x="455" y="89.6" text-anchor="middle" class="t-mono" font-size="11.5">1,57,320</text><text x="455" y="230" text-anchor="middle" font-size="12.5">Cold drinks</text><rect class="solid-accent" x="560" y="167.9" width="90" height="42.1" rx="3"/><text x="605" y="161.9" text-anchor="middle" class="t-mono" font-size="11.5">57,920</text><text x="605" y="230" text-anchor="middle" font-size="12.5">Coffee</text>
+<path class="ln" d="M70 210 H700"/>
+</svg>
+<figcaption><b>Figure 7.6 · Comparing categories.</b> Bars start at zero, so their lengths are honest. Sort them unless the categories have a natural order (like days of the week). Horizontal bars suit long labels; vertical bars (columns) suit a few short ones.</figcaption>
+</figure>
+  <h3>Change over time: the line chart</h3>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 260" role="img" aria-label="Line chart of daily revenue for 1 to 30 November 2026. Weekends, shaded, are the peaks. Highest day 29 November, Sunday, 26,635 rupees; lowest 10 November, Tuesday, 15,480 rupees.">
+<text x="20" y="22" class="t-mono t-muted" font-size="11">DAILY REVENUE · 1–30 NOV 2026 (₹) · shaded = weekend</text>
+<rect class="b-amber" x="59.3" y="40" width="21.4" height="160" opacity=".55" stroke="none"/><rect class="b-amber" x="187.6" y="40" width="21.4" height="160" opacity=".55" stroke="none"/><rect class="b-amber" x="209.0" y="40" width="21.4" height="160" opacity=".55" stroke="none"/><rect class="b-amber" x="337.2" y="40" width="21.4" height="160" opacity=".55" stroke="none"/><rect class="b-amber" x="358.6" y="40" width="21.4" height="160" opacity=".55" stroke="none"/><rect class="b-amber" x="486.9" y="40" width="21.4" height="160" opacity=".55" stroke="none"/><rect class="b-amber" x="508.3" y="40" width="21.4" height="160" opacity=".55" stroke="none"/><rect class="b-amber" x="636.6" y="40" width="21.4" height="160" opacity=".55" stroke="none"/><rect class="b-amber" x="657.9" y="40" width="21.4" height="160" opacity=".55" stroke="none"/>
+<path class="ln-dash" d="M70 200.0 H690" opacity=".6"/><text x="64" y="204.0" text-anchor="end" class="t-mono t-muted" font-size="10">0k</text><path class="ln-dash" d="M70 146.7 H690" opacity=".6"/><text x="64" y="150.7" text-anchor="end" class="t-mono t-muted" font-size="10">10k</text><path class="ln-dash" d="M70 93.3 H690" opacity=".6"/><text x="64" y="97.3" text-anchor="end" class="t-mono t-muted" font-size="10">20k</text><path class="ln-dash" d="M70 40.0 H690" opacity=".6"/><text x="64" y="44.0" text-anchor="end" class="t-mono t-muted" font-size="10">30k</text>
+<path class="ln-accent" d="M70.0 65.6 L91.4 100.5 L112.8 106.2 L134.1 108.1 L155.5 103.5 L176.9 90.9 L198.3 85.1 L219.7 58.7 L241.0 97.3 L262.4 117.4 L283.8 103.3 L305.2 90.2 L326.6 93.3 L347.9 84.9 L369.3 82.6 L390.7 105.1 L412.1 97.8 L433.4 106.4 L454.8 109.0 L476.2 113.2 L497.6 75.0 L519.0 95.9 L540.3 104.2 L561.7 104.1 L583.1 101.6 L604.5 111.8 L625.9 91.8 L647.2 84.6 L668.6 57.9 L690.0 101.8" stroke-width="2.4"/>
+<circle class="solid-accent" cx="70.0" cy="65.6" r="2.6"/><circle class="solid-accent" cx="91.4" cy="100.5" r="2.6"/><circle class="solid-accent" cx="112.8" cy="106.2" r="2.6"/><circle class="solid-accent" cx="134.1" cy="108.1" r="2.6"/><circle class="solid-accent" cx="155.5" cy="103.5" r="2.6"/><circle class="solid-accent" cx="176.9" cy="90.9" r="2.6"/><circle class="solid-accent" cx="198.3" cy="85.1" r="2.6"/><circle class="solid-accent" cx="219.7" cy="58.7" r="2.6"/><circle class="solid-accent" cx="241.0" cy="97.3" r="2.6"/><circle class="solid-accent" cx="262.4" cy="117.4" r="2.6"/><circle class="solid-accent" cx="283.8" cy="103.3" r="2.6"/><circle class="solid-accent" cx="305.2" cy="90.2" r="2.6"/><circle class="solid-accent" cx="326.6" cy="93.3" r="2.6"/><circle class="solid-accent" cx="347.9" cy="84.9" r="2.6"/><circle class="solid-accent" cx="369.3" cy="82.6" r="2.6"/><circle class="solid-accent" cx="390.7" cy="105.1" r="2.6"/><circle class="solid-accent" cx="412.1" cy="97.8" r="2.6"/><circle class="solid-accent" cx="433.4" cy="106.4" r="2.6"/><circle class="solid-accent" cx="454.8" cy="109.0" r="2.6"/><circle class="solid-accent" cx="476.2" cy="113.2" r="2.6"/><circle class="solid-accent" cx="497.6" cy="75.0" r="2.6"/><circle class="solid-accent" cx="519.0" cy="95.9" r="2.6"/><circle class="solid-accent" cx="540.3" cy="104.2" r="2.6"/><circle class="solid-accent" cx="561.7" cy="104.1" r="2.6"/><circle class="solid-accent" cx="583.1" cy="101.6" r="2.6"/><circle class="solid-accent" cx="604.5" cy="111.8" r="2.6"/><circle class="solid-accent" cx="625.9" cy="91.8" r="2.6"/><circle class="solid-accent" cx="647.2" cy="84.6" r="2.6"/><circle class="solid-accent" cx="668.6" cy="57.9" r="2.6"/><circle class="solid-accent" cx="690.0" cy="101.8" r="2.6"/>
+<text x="668.6" y="47.9" text-anchor="end" font-size="11.5" font-weight="600">Sun 29: ₹26,635</text>
+<text x="262.4" y="135.4" text-anchor="middle" font-size="11.5" font-weight="600">Tue 10: ₹15,480</text>
+<text x="70.0" y="218" text-anchor="middle" class="t-mono t-muted" font-size="10">1</text><text x="155.5" y="218" text-anchor="middle" class="t-mono t-muted" font-size="10">5</text><text x="262.4" y="218" text-anchor="middle" class="t-mono t-muted" font-size="10">10</text><text x="369.3" y="218" text-anchor="middle" class="t-mono t-muted" font-size="10">15</text><text x="476.2" y="218" text-anchor="middle" class="t-mono t-muted" font-size="10">20</text><text x="583.1" y="218" text-anchor="middle" class="t-mono t-muted" font-size="10">25</text><text x="690.0" y="218" text-anchor="middle" class="t-mono t-muted" font-size="10">30</text>
+<text x="380" y="238" text-anchor="middle" class="t-muted" font-size="11.5">day of November</text>
+</svg>
+<figcaption><b>Figure 7.7 · November, day by day.</b> A line joins points in time order so the eye follows the trend. See it? Every weekend is a peak, exactly the pattern Anika needs for staffing. And one rule I never bend: time always runs left to right.</figcaption>
+</figure>
+  <h3>Part of a whole: 100% bar, or a pie for very few parts</h3>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 240" role="img" aria-label="Revenue by sales channel as a 100 percent bar and as a donut: till 61.1 percent, app 28.7 percent, delivery 10.2 percent.">
+<text x="30" y="40" class="t-mono t-muted" font-size="11">100% BAR · SHARE OF REVENUE BY CHANNEL</text>
+<rect class="solid-accent" x="30.0" y="70" width="220.0" height="44"/><text x="140.0" y="97" text-anchor="middle" class="t-on" font-size="12">61.1%</text><text x="140.0" y="134" text-anchor="middle" font-size="11.5">Till</text><rect class="solid-teal" x="250.0" y="70" width="103.5" height="44"/><text x="301.7" y="97" text-anchor="middle" class="t-on" font-size="12">28.7%</text><text x="301.7" y="134" text-anchor="middle" font-size="11.5">App</text><rect class="solid-amber" x="353.4" y="70" width="36.6" height="44"/><text x="371.7" y="97" text-anchor="middle" class="t-on" font-size="12">10.2%</text><text x="371.7" y="134" text-anchor="middle" font-size="11.5">Delivery</text>
+<text x="30" y="180" class="t-muted" font-size="12">Easy to read and to compare with</text><text x="30" y="197" class="t-muted" font-size="12">another month placed underneath.</text>
+<text x="470" y="26" class="t-mono t-muted" font-size="11">DONUT · FINE FOR 3 PARTS</text>
+<path class="solid-accent" d="M560.0 38.0 A82 82 0 1 1 507.3 182.8 L530.4 155.3 A46 46 0 1 0 560.0 74.0Z"/><path class="solid-teal" d="M507.3 182.8 A82 82 0 0 1 511.1 54.1 L532.6 83.1 A46 46 0 0 0 530.4 155.2Z"/><path class="solid-amber" d="M511.2 54.1 A82 82 0 0 1 560.0 38.0 L560.0 74.0 A46 46 0 0 0 532.6 83.0Z"/>
+<text x="560" y="116" text-anchor="middle" class="t-head" font-size="15">₹5.9L</text><text x="560" y="134" text-anchor="middle" class="t-muted" font-size="11">November</text>
+<g font-size="11.5"><rect class="solid-accent" x="660" y="80" width="10" height="10"/><text x="676" y="89">Till</text><rect class="solid-teal" x="660" y="100" width="10" height="10"/><text x="676" y="109">App</text><rect class="solid-amber" x="660" y="120" width="10" height="10"/><text x="676" y="129">Delivery</text></g>
+</svg>
+<figcaption><b>Figure 7.8 · Share of revenue by channel.</b> With only three parts, a donut is readable. With more than three or four parts, or when you need to compare shares between months, use a 100% bar: our eyes compare lengths in a line far better than angles. (Sorry, pie lovers.)</figcaption>
+</figure>
+  <h3>Distribution: the histogram</h3>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 250" role="img" aria-label="Histogram of the value of each order in rupees. Most orders are between 50 and 149 rupees: 1008 orders from 50 to 99 and 899 from 100 to 149. A long tail of larger orders reaches 400 rupees and above (235 orders).">
+<text x="20" y="22" class="t-mono t-muted" font-size="11">HOW MANY ORDERS OF EACH SIZE? (order value, ₹)</text>
+<rect class="solid-teal" x="60" y="183.6" width="64" height="16.4"/><text x="92" y="178.6" text-anchor="middle" class="t-mono" font-size="10.5">120</text><text x="92" y="216" text-anchor="middle" class="t-mono t-muted" font-size="10">0–49</text><rect class="solid-teal" x="126" y="62.5" width="64" height="137.5"/><text x="158" y="57.5" text-anchor="middle" class="t-mono" font-size="10.5">1008</text><text x="158" y="216" text-anchor="middle" class="t-mono t-muted" font-size="10">50–99</text><rect class="solid-teal" x="192" y="77.4" width="64" height="122.6"/><text x="224" y="72.4" text-anchor="middle" class="t-mono" font-size="10.5">899</text><text x="224" y="216" text-anchor="middle" class="t-mono t-muted" font-size="10">100–149</text><rect class="solid-teal" x="258" y="142.7" width="64" height="57.3"/><text x="290" y="137.7" text-anchor="middle" class="t-mono" font-size="10.5">420</text><text x="290" y="216" text-anchor="middle" class="t-mono t-muted" font-size="10">150–199</text><rect class="solid-teal" x="324" y="154.6" width="64" height="45.4"/><text x="356" y="149.6" text-anchor="middle" class="t-mono" font-size="10.5">333</text><text x="356" y="216" text-anchor="middle" class="t-mono t-muted" font-size="10">200–249</text><rect class="solid-teal" x="390" y="174.1" width="64" height="25.9"/><text x="422" y="169.1" text-anchor="middle" class="t-mono" font-size="10.5">190</text><text x="422" y="216" text-anchor="middle" class="t-mono t-muted" font-size="10">250–299</text><rect class="solid-teal" x="456" y="176.0" width="64" height="24.0"/><text x="488" y="171.0" text-anchor="middle" class="t-mono" font-size="10.5">176</text><text x="488" y="216" text-anchor="middle" class="t-mono t-muted" font-size="10">300–349</text><rect class="solid-teal" x="522" y="188.4" width="64" height="11.6"/><text x="554" y="183.4" text-anchor="middle" class="t-mono" font-size="10.5">85</text><text x="554" y="216" text-anchor="middle" class="t-mono t-muted" font-size="10">350–399</text><rect class="solid-teal" x="588" y="168.0" width="64" height="32.0"/><text x="620" y="163.0" text-anchor="middle" class="t-mono" font-size="10.5">235</text><text x="620" y="216" text-anchor="middle" class="t-mono t-muted" font-size="10">400+</text>
+<path class="ln" d="M56 200 H654"/>
+<text x="60" y="240" class="t-muted" font-size="12">Bars touch because the buckets are a continuous range. 1907 of 3466 orders (55%) are worth ₹50–149.</text>
+</svg>
+<figcaption><b>Figure 7.9 · How big is a typical order?.</b> A histogram counts how many values fall into each range (bucket). It shows the shape of the data: here most orders are small, with a long tail of larger ones. That is why the average (₹170.52) sits above the most common order size.</figcaption>
+</figure>
+  <h3>Relationship: the scatter plot</h3>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 260" role="img" aria-label="Scatter plot of seats against monthly revenue for the twelve cafés. Cafés with more seats tend to earn more. S10 Andheri with 50 seats and a drive-thru earns most; S08 Dwarka with 38 seats earns least.">
+<text x="20" y="20" class="t-mono t-muted" font-size="11">SEATS vs NOVEMBER REVENUE · one dot per café</text>
+<path class="ln-dash" d="M80 200.0 H640" opacity=".6"/><text x="74" y="204.0" text-anchor="end" class="t-mono t-muted" font-size="10">20k</text><path class="ln-dash" d="M80 147.7 H640" opacity=".6"/><text x="74" y="151.7" text-anchor="end" class="t-mono t-muted" font-size="10">40k</text><path class="ln-dash" d="M80 95.4 H640" opacity=".6"/><text x="74" y="99.4" text-anchor="end" class="t-mono t-muted" font-size="10">60k</text><path class="ln-dash" d="M80 43.1 H640" opacity=".6"/><text x="74" y="47.1" text-anchor="end" class="t-mono t-muted" font-size="10">80k</text>
+<text x="150" y="216" text-anchor="middle" class="t-mono t-muted" font-size="10">30</text><text x="290" y="216" text-anchor="middle" class="t-mono t-muted" font-size="10">40</text><text x="430" y="216" text-anchor="middle" class="t-mono t-muted" font-size="10">50</text><text x="570" y="216" text-anchor="middle" class="t-mono t-muted" font-size="10">60</text>
+<text x="360" y="234" text-anchor="middle" class="t-muted" font-size="11.5">seats</text>
+<circle class="solid-violet" cx="402.0" cy="122.8" r="5.5"/><text x="410.0" y="126.8" class="t-mono" font-size="10">S01</text><rect class="solid-amber" x="229.0" y="147.7" width="10" height="10"/><text x="242.0" y="156.7" class="t-mono" font-size="10">S02</text><circle class="solid-violet" cx="458.0" cy="87.7" r="5.5"/><text x="466.0" y="91.7" class="t-mono" font-size="10">S03</text><rect class="solid-amber" x="285.0" y="127.8" width="10" height="10"/><text x="298.0" y="136.8" class="t-mono" font-size="10">S04</text><circle class="solid-violet" cx="150.0" cy="167.5" r="5.5"/><text x="158.0" y="171.5" class="t-mono" font-size="10">S05</text><circle class="solid-violet" cx="570.0" cy="75.5" r="5.5"/><text x="578.0" y="79.5" class="t-mono" font-size="10">S06</text><circle class="solid-violet" cx="346.0" cy="135.5" r="5.5"/><text x="354.0" y="139.5" class="t-mono" font-size="10">S07</text><rect class="solid-amber" x="257.0" y="171.8" width="10" height="10"/><text x="270.0" y="180.8" class="t-mono" font-size="10">S08</text><circle class="solid-violet" cx="318.0" cy="72.7" r="5.5"/><text x="326.0" y="76.7" class="t-mono" font-size="10">S09</text><rect class="solid-amber" x="425.0" y="41.0" width="10" height="10"/><text x="438.0" y="50.0" class="t-mono" font-size="10">S10</text><circle class="solid-violet" cx="206.0" cy="141.9" r="5.5"/><text x="214.0" y="145.9" class="t-mono" font-size="10">S11</text><circle class="solid-violet" cx="374.0" cy="170.1" r="5.5"/><text x="382.0" y="174.1" class="t-mono" font-size="10">S12</text>
+<g font-size="11"><circle class="solid-violet" cx="652" cy="60" r="5"/><text x="662" y="64">no drive-thru</text><rect class="solid-amber" x="647" y="78" width="10" height="10"/><text x="662" y="87">drive-thru</text></g>
+</svg>
+<figcaption><b>Figure 7.10 · Do bigger cafés earn more?.</b> Each dot is one café, placed by two measures at once. The dots drift upwards to the right: more seats, more revenue, roughly. A scatter shows a relationship; it does not prove that one causes the other. Remember that one, interviewers love asking it.</figcaption>
+</figure>
+  <h3>Geography: the map</h3>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 320" role="img" aria-label="Schematic map with a bubble for each city sized by revenue: Mumbai largest, Delhi and Bengaluru similar, Pune smallest. Positions are approximate and no borders are drawn.">
+<text x="20" y="22" class="t-mono t-muted" font-size="11">REVENUE BY CITY ON A MAP (schematic: relative positions only)</text>
+<rect class="b-soft" x="80" y="30" width="340" height="280" rx="14"/>
+<text x="400" y="50" text-anchor="end" class="t-mono t-muted" font-size="10">N ↑</text>
+<circle class="solid-rose" cx="300" cy="72" r="33.2" opacity=".75"/><text x="339.2" y="76" text-anchor="start" font-size="12" font-weight="600">Delhi</text><circle class="solid-rose" cx="190" cy="160" r="40.0" opacity=".75"/><text x="144.0" y="164" text-anchor="end" font-size="12" font-weight="600">Mumbai</text><circle class="solid-rose" cx="258" cy="212" r="27.4" opacity=".75"/><text x="291.4" y="216" text-anchor="start" font-size="12" font-weight="600">Pune</text><circle class="solid-rose" cx="322" cy="262" r="33.1" opacity=".75"/><text x="361.1" y="266" text-anchor="start" font-size="12" font-weight="600">Bengaluru</text>
+<g font-size="12.5"><text x="450" y="90" font-weight="600">Use a map when “where” matters:</text>
+<text x="450" y="114" class="t-muted">delivery zones, new café sites,</text><text x="450" y="132" class="t-muted">customers per neighbourhood.</text>
+<text x="450" y="166" font-weight="600">Avoid it when it doesn’t:</text>
+<text x="450" y="190" class="t-muted">four cities compare better</text><text x="450" y="208" class="t-muted">as four bars (Figure 7.1).</text>
+<text x="450" y="242" class="t-muted" font-size="11.5">Real map visuals in Power BI draw</text><text x="450" y="258" class="t-muted" font-size="11.5">on a proper base map.</text></g>
+</svg>
+<figcaption><b>Figure 7.11 · Where the money is.</b> Bubble size shows revenue. Maps are powerful when location itself is the question, and a distraction when it is not. This drawing is schematic on purpose: real map visuals sit on a proper base map.</figcaption>
+</figure>
+  <h3>One number: the card or KPI</h3>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 150" role="img" aria-label="Four KPI cards: revenue 5,91,020 rupees, 3466 orders, average order 170.52 rupees, weekend share 35.2 percent.">
+<g transform="translate(10,20)"><rect class="b-surface" x="0" y="0" width="164" height="110" rx="12"/><text x="14" y="26" class="t-mono t-muted" font-size="10.5">REVENUE</text><text x="14" y="66" class="t-head t-accent" font-size="26">₹5,91,020</text><text x="14" y="92" class="t-muted" font-size="11.5">November 2026</text></g><g transform="translate(188,20)"><rect class="b-surface" x="0" y="0" width="164" height="110" rx="12"/><text x="14" y="26" class="t-mono t-muted" font-size="10.5">ORDERS</text><text x="14" y="66" class="t-head t-accent" font-size="26">3,466</text><text x="14" y="92" class="t-muted" font-size="11.5">one line each</text></g><g transform="translate(366,20)"><rect class="b-surface" x="0" y="0" width="164" height="110" rx="12"/><text x="14" y="26" class="t-mono t-muted" font-size="10.5">AVERAGE ORDER</text><text x="14" y="66" class="t-head t-accent" font-size="26">₹170.52</text><text x="14" y="92" class="t-muted" font-size="11.5">revenue ÷ orders</text></g><g transform="translate(544,20)"><rect class="b-surface" x="0" y="0" width="164" height="110" rx="12"/><text x="14" y="26" class="t-mono t-muted" font-size="10.5">WEEKEND SHARE</text><text x="14" y="66" class="t-head t-accent" font-size="26">35.2%</text><text x="14" y="92" class="t-muted" font-size="11.5">9 weekend days of 30</text></g>
+</svg>
+<figcaption><b>Figure 7.12 · The headline numbers.</b> Cards answer “how much?” at a glance and sit at the top of most report pages. A KPI visual adds a target or the previous period so the number has context: “₹5.9 lakh” means little until you know what was expected.</figcaption>
+</figure>
+  <div class="try"><div class="bh">Try it now</div><p>Your turn. Cover the answers and name the chart for each question: (a) Which menu item sold most units? (b) Did app orders grow week by week? (c) Are most deliveries above or below ₹300? <em>Answers: (a) sorted bar, (b) line, (c) histogram.</em></p></div>
+</section>
+
+<!-- 07.4 -->
+<section id="mislead">
+  <h2><span class="sec-num">07.4</span>Charts that mislead</h2>
+  <p>Why should you care? Because once you see these tricks, you can never unsee them. Most misleading charts are accidents: a default setting nobody questioned. A few are deliberate. Either way, the reader makes a worse decision. Learn these five and you'll start spotting them everywhere, in news reports, in slide decks, maybe even in your own old projects (we've all been there).</p>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 250" role="img" aria-label="Average order value by city drawn twice. With the axis starting at 169 rupees, Pune looks several times bigger than Bengaluru. With the axis starting at zero, all four cities are almost the same, between 169.54 and 174.50 rupees.">
+<g transform="translate(40,0)"><text x="0" y="22" class="t-mono t-rose" font-size="11">✗ AXIS STARTS AT ₹169</text><path class="ln" d="M0 200 H320"/>
+<rect class="solid-rose" x="20" y="53.3" width="50" height="146.7" rx="3"/><text x="45" y="47.3" text-anchor="middle" class="t-mono" font-size="10.5">174.50</text><text x="45" y="216" text-anchor="middle" font-size="11">Pune</text><rect class="solid-rose" x="95" y="167.2" width="50" height="32.8" rx="3"/><text x="120" y="161.2" text-anchor="middle" class="t-mono" font-size="10.5">170.23</text><text x="120" y="216" text-anchor="middle" font-size="11">Delhi</text><rect class="solid-rose" x="170" y="178.9" width="50" height="21.1" rx="3"/><text x="195" y="172.9" text-anchor="middle" class="t-mono" font-size="10.5">169.79</text><text x="195" y="216" text-anchor="middle" font-size="11">Mumbai</text><rect class="solid-rose" x="245" y="185.5" width="50" height="14.5" rx="3"/><text x="270" y="179.5" text-anchor="middle" class="t-mono" font-size="10.5">169.54</text><text x="270" y="216" text-anchor="middle" font-size="11">Bengaluru</text>
+<text x="-4" y="204" text-anchor="end" class="t-mono t-muted" font-size="10">169</text></g>
+<g transform="translate(390,0)"><text x="0" y="22" class="t-mono t-green" font-size="11">✓ AXIS STARTS AT ₹0</text><path class="ln" d="M0 200 H320"/>
+<rect class="solid-green" x="20" y="44.9" width="50" height="155.1" rx="3"/><text x="45" y="38.9" text-anchor="middle" class="t-mono" font-size="10.5">174.50</text><text x="45" y="216" text-anchor="middle" font-size="11">Pune</text><rect class="solid-green" x="95" y="48.7" width="50" height="151.3" rx="3"/><text x="120" y="42.7" text-anchor="middle" class="t-mono" font-size="10.5">170.23</text><text x="120" y="216" text-anchor="middle" font-size="11">Delhi</text><rect class="solid-green" x="170" y="49.1" width="50" height="150.9" rx="3"/><text x="195" y="43.1" text-anchor="middle" class="t-mono" font-size="10.5">169.79</text><text x="195" y="216" text-anchor="middle" font-size="11">Mumbai</text><rect class="solid-green" x="245" y="49.3" width="50" height="150.7" rx="3"/><text x="270" y="43.3" text-anchor="middle" class="t-mono" font-size="10.5">169.54</text><text x="270" y="216" text-anchor="middle" font-size="11">Bengaluru</text>
+<text x="-4" y="204" text-anchor="end" class="t-mono t-muted" font-size="10">0</text></g>
+<text x="360" y="244" text-anchor="middle" class="t-muted" font-size="12">Average order value by city (₹). Same numbers; only the axis changed.</text>
+</svg>
+<figcaption><b>Figure 7.13 · The truncated axis.</b> Starting a bar chart's axis above zero exaggerates tiny differences. On the left Pune looks like the clear winner; on the right you can see all four cities have almost the same average order. Bars must start at zero. (Line charts may zoom in, if the axis is clearly labelled.)</figcaption>
+</figure>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 300" role="img" aria-label="Left: a tilted three-dimensional pie with ten slices for menu items, where slices at the front look bigger than they are and similar slices cannot be ranked. Right: the same ten items as a sorted bar chart, where the order is obvious.">
+<text x="20" y="22" class="t-mono t-rose" font-size="11">✗ 3D PIE, 10 SLICES, 10 COLOURS</text>
+<path class="b-soft" d="M40 120 v24 A130 60 0 0 0 300 144 v-24" />
+<path class="solid-accent" d="M170 120 L300.0 120.0 A130 60 0 0 1 244.1 169.3Z" opacity="0.9" stroke="var(--surface)" stroke-width="1"/><path class="solid-teal" d="M170 120 L244.1 169.3 A130 60 0 0 1 127.7 176.7Z" opacity="0.9" stroke="var(--surface)" stroke-width="1"/><path class="solid-amber" d="M170 120 L127.7 176.7 A130 60 0 0 1 48.1 140.8Z" opacity="0.9" stroke="var(--surface)" stroke-width="1"/><path class="solid-rose" d="M170 120 L48.1 140.8 A130 60 0 0 1 48.0 99.2Z" opacity="0.9" stroke="var(--surface)" stroke-width="1"/><path class="solid-violet" d="M170 120 L48.0 99.2 A130 60 0 0 1 96.4 70.5Z" opacity="0.9" stroke="var(--surface)" stroke-width="1"/><path class="solid-blue" d="M170 120 L96.4 70.5 A130 60 0 0 1 163.6 60.1Z" opacity="0.9" stroke="var(--surface)" stroke-width="1"/><path class="solid-green" d="M170 120 L163.6 60.1 A130 60 0 0 1 223.9 65.4Z" opacity="0.9" stroke="var(--surface)" stroke-width="1"/><path class="solid-accent" d="M170 120 L223.9 65.4 A130 60 0 0 1 271.5 82.5Z" opacity="0.55" stroke="var(--surface)" stroke-width="1"/><path class="solid-teal" d="M170 120 L271.5 82.5 A130 60 0 0 1 293.0 100.6Z" opacity="0.55" stroke="var(--surface)" stroke-width="1"/><path class="solid-amber" d="M170 120 L293.0 100.6 A130 60 0 0 1 300.0 120.0Z" opacity="0.55" stroke="var(--surface)" stroke-width="1"/>
+<text x="170" y="222" text-anchor="middle" class="t-muted" font-size="11.5">Which is bigger: Cold Coffee or Chicken Sandwich?</text>
+<text x="170" y="240" text-anchor="middle" class="t-muted" font-size="11.5">The tilt enlarges whatever sits at the front.</text>
+<text x="370" y="22" class="t-mono t-green" font-size="11">✓ SORTED BARS, ONE COLOUR</text>
+<text x="470" y="45.5" text-anchor="end" font-size="11">Cold Coffee</text><rect class="solid-teal" x="478" y="34.5" width="182.0" height="16.0" rx="3"/><text x="666.0" y="45.5" class="t-mono" font-size="10">90,720</text><text x="470" y="70.5" text-anchor="end" font-size="11">Chicken Sandwich</text><rect class="solid-teal" x="478" y="59.5" width="176.9" height="16.0" rx="3"/><text x="660.9" y="70.5" class="t-mono" font-size="10">88,200</text><text x="470" y="95.5" text-anchor="end" font-size="11">Masala Chai</text><rect class="solid-teal" x="478" y="84.5" width="167.0" height="16.0" rx="3"/><text x="651.0" y="95.5" class="t-mono" font-size="10">83,220</text><text x="470" y="120.5" text-anchor="end" font-size="11">Iced Peach Tea</text><rect class="solid-teal" x="478" y="109.5" width="133.6" height="16.0" rx="3"/><text x="617.6" y="120.5" class="t-mono" font-size="10">66,600</text><text x="470" y="145.5" text-anchor="end" font-size="11">Filter Coffee</text><rect class="solid-teal" x="478" y="134.5" width="116.2" height="16.0" rx="3"/><text x="600.2" y="145.5" class="t-mono" font-size="10">57,920</text><text x="470" y="170.5" text-anchor="end" font-size="11">Ginger Lemon Tea</text><rect class="solid-teal" x="478" y="159.5" width="104.2" height="16.0" rx="3"/><text x="588.2" y="170.5" class="t-mono" font-size="10">51,940</text><text x="470" y="195.5" text-anchor="end" font-size="11">Paneer Puff</text><rect class="solid-teal" x="478" y="184.5" width="90.1" height="16.0" rx="3"/><text x="574.1" y="195.5" class="t-mono" font-size="10">44,915</text><text x="470" y="220.5" text-anchor="end" font-size="11">Vada Pav</text><rect class="solid-teal" x="478" y="209.5" width="88.4" height="16.0" rx="3"/><text x="572.4" y="220.5" class="t-mono" font-size="10">44,050</text><text x="470" y="245.5" text-anchor="end" font-size="11">Kashmiri Kahwa</text><rect class="solid-teal" x="478" y="234.5" width="65.1" height="16.0" rx="3"/><text x="549.1" y="245.5" class="t-mono" font-size="10">32,450</text><text x="470" y="270.5" text-anchor="end" font-size="11">Bun Maska</text><rect class="solid-teal" x="478" y="259.5" width="62.2" height="16.0" rx="3"/><text x="546.2" y="270.5" class="t-mono" font-size="10">31,005</text>
+</svg>
+<figcaption><b>Figure 7.14 · 3D, too many slices, too many colours.</b> Three-dimensional effects distort size, and ten coloured slices force the reader to match colours to a legend. The sorted bar chart on the right answers “what sells most?” instantly with one colour.</figcaption>
+</figure>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 250" role="img" aria-label="Left: a headline chart showing Pune revenue jumping from 1,370 rupees on 13 November to 4,725 on 27 November. Right: the full month for Pune, where those two days are just the lowest and highest points of a bumpy but steady month.">
+<text x="20" y="22" class="t-mono t-rose" font-size="11">✗ “PUNE REVENUE UP 245%!”</text>
+<path class="ln" d="M40 190 H320"/>
+<rect class="solid-rose" x="80" y="148.9" width="70" height="41.1" rx="3"/><text x="115" y="142.9" text-anchor="middle" class="t-mono" font-size="11">1,370</text><text x="115" y="208" text-anchor="middle" font-size="11.5">Fri 13 Nov</text>
+<rect class="solid-rose" x="210" y="48.3" width="70" height="141.8" rx="3"/><text x="245" y="42.3" text-anchor="middle" class="t-mono" font-size="11">4,725</text><text x="245" y="208" text-anchor="middle" font-size="11.5">Fri 27 Nov</text>
+<text x="370" y="22" class="t-mono t-green" font-size="11">✓ THE WHOLE MONTH, DAILY (₹)</text>
+<path class="ln" d="M390 190 H700"/>
+<path class="ln-accent" d="M390.0 94.2 L400.7 106.2 L411.4 89.2 L422.1 87.0 L432.8 103.8 L443.4 104.3 L454.1 108.8 L464.8 58.6 L475.5 118.5 L486.2 135.7 L496.9 107.5 L507.6 105.7 L518.3 148.9 L529.0 101.2 L539.7 103.9 L550.3 120.5 L561.0 99.5 L571.7 126.3 L582.4 116.8 L593.1 114.4 L603.8 72.1 L614.5 80.2 L625.2 126.4 L635.9 136.2 L646.6 130.0 L657.2 134.2 L667.9 48.3 L678.6 69.5 L689.3 53.2 L700.0 71.0" stroke-width="2"/>
+<circle class="solid-rose" cx="518.3" cy="148.9" r="4.5"/><circle class="solid-rose" cx="667.9" cy="48.3" r="4.5"/>
+<text x="390" y="208" class="t-mono t-muted" font-size="10">1</text><text x="700" y="208" text-anchor="end" class="t-mono t-muted" font-size="10">30</text>
+<text x="360" y="240" text-anchor="middle" class="t-muted" font-size="12">Choosing the lowest day and the highest day can “prove” almost anything.</text>
+</svg>
+<figcaption><b>Figure 7.15 · The cherry-picked period.</b> Picking the start and end dates that suit your story can manufacture a trend. Showing the whole period, and saying why you chose it, keeps everyone honest.</figcaption>
+</figure>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 260" role="img" aria-label="Left: total weekly revenue and the app's share drawn on two different vertical axes, so the lines cross and suggest the app is cannibalising sales. Right: the same two series in separate panels with honest axes: revenue is steady at about 1.3 to 1.4 lakh rupees a week while the app share rises from 25 to 34 percent.">
+<text x="20" y="22" class="t-mono t-rose" font-size="11">✗ TWO AXES, LINES “CROSS”</text>
+<path class="ln" d="M50 190 H300"/><path class="ln" d="M50 50 V190"/><path class="ln" d="M300 50 V190"/>
+<path class="ln-accent" d="M50.0 95.2 L133.3 56.2 L216.7 172.0 L300.0 184.9" stroke-width="2.4"/><path d="M50.0 174.0 L133.3 181.8 L216.7 115.2 L300.0 57.2" fill="none" stroke="var(--rose)" stroke-width="2.4"/>
+<text x="44" y="54" text-anchor="end" class="t-mono t-accent" font-size="9.5">142k</text><text x="44" y="192" text-anchor="end" class="t-mono t-accent" font-size="9.5">132k</text>
+<text x="306" y="54" class="t-mono t-rose" font-size="9.5">35%</text><text x="306" y="192" class="t-mono t-rose" font-size="9.5">24%</text>
+<text x="175" y="214" text-anchor="middle" class="t-muted" font-size="11">weeks 1–4 · blue revenue, red app share</text>
+<text x="175" y="232" text-anchor="middle" class="t-rose" font-size="11.5" font-weight="600">“The app is eating our sales!”</text>
+<text x="400" y="22" class="t-mono t-green" font-size="11">✓ SEPARATE PANELS, AXES FROM ZERO</text>
+<text x="410" y="36" class="t-muted" font-size="10.5">weekly revenue (₹)</text><path class="ln" d="M410 100 H690"/><path class="ln-accent" d="M410.0 44.5 L503.3 43.4 L596.7 46.7 L690.0 47.1" stroke-width="2.4"/>
+<text x="410.0" y="38.5" text-anchor="middle" class="t-mono" font-size="9.5">1,38,770</text><text x="503.3" y="37.4" text-anchor="middle" class="t-mono" font-size="9.5">1,41,555</text><text x="596.7" y="40.7" text-anchor="middle" class="t-mono" font-size="9.5">1,33,285</text><text x="690.0" y="41.1" text-anchor="middle" class="t-mono" font-size="9.5">1,32,365</text>
+<text x="410" y="146" class="t-muted" font-size="10.5">app share of revenue (%)</text><path class="ln" d="M410 210 H690"/><path d="M410.0 179.7 L503.3 180.4 L596.7 174.1 L690.0 168.7" fill="none" stroke="var(--rose)" stroke-width="2.4"/>
+<text x="410.0" y="173.7" text-anchor="middle" class="t-mono" font-size="9.5">25.3%</text><text x="503.3" y="174.4" text-anchor="middle" class="t-mono" font-size="9.5">24.6%</text><text x="596.7" y="168.1" text-anchor="middle" class="t-mono" font-size="9.5">29.9%</text><text x="690.0" y="162.7" text-anchor="middle" class="t-mono" font-size="9.5">34.4%</text>
+<text x="550" y="236" text-anchor="middle" class="t-green" font-size="11.5" font-weight="600">Revenue steady; customers moving to the app.</text>
+</svg>
+<figcaption><b>Figure 7.16 · Dual axes.</b> Two series on two different vertical scales can be made to cross, diverge or move together just by changing the scales. Use separate panels (small multiples) with honest axes instead.</figcaption>
+</figure>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Trick</th><th>What it does to the reader</th><th>The honest alternative</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Truncated axis</strong></td><td>Makes small differences look huge</td><td>Start bar axes at zero</td></tr>
+      <tr><td><strong>3D and decoration</strong></td><td>Distorts sizes, hides values</td><td>Flat visuals, data labels</td></tr>
+      <tr><td><strong>Too many colours or slices</strong></td><td>Reader decodes a legend instead of reading the data</td><td>Sort; one colour; highlight only what matters</td></tr>
+      <tr><td><strong>Cherry-picked period</strong></td><td>Invents a trend</td><td>Show the whole period; state why it was chosen</td></tr>
+      <tr><td><strong>Dual axes</strong></td><td>Implies a relationship that the scales created</td><td>Separate panels with honest axes</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>So, in one line:</strong> start bars at zero, keep it flat and simple, show the whole period, and never let two scales tell a story the data didn't.</p>
+</section>
+
+<!-- 07.5 -->
+<section id="powerbi">
+  <h2><span class="sec-num">07.5</span>Power BI in one picture</h2>
+  <p><strong>Power BI</strong> is Microsoft's business-intelligence tool: it connects to data, models it, calculates measures and presents interactive reports. Good news for your exam: DP-900 expects you to know its parts and the flow between them, not to be an expert user. So relax, and let's look at the big picture first.</p>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 230" role="img" aria-label="The Power BI flow: get data from files and databases, transform it in Power Query, build a model with relationships, add DAX measures, design a report, publish it to the Power BI service, and share it as a dashboard or app.">
+<defs><marker id="f7pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+<g font-size="12.5">
+<rect class="b-soft" x="6" y="30" width="92" height="84" rx="10"/><text x="52" y="54" text-anchor="middle" font-weight="600" font-size="12">1 · Get data</text><text x="52" y="78" text-anchor="middle" class="t-muted" font-size="11">CSV, Excel, SQL,</text><text x="52" y="94" text-anchor="middle" class="t-muted" font-size="11">lakehouse…</text><rect class="b-teal" x="108" y="30" width="92" height="84" rx="10"/><text x="154" y="54" text-anchor="middle" font-weight="600" font-size="12">2 · Transform</text><text x="154" y="78" text-anchor="middle" class="t-muted" font-size="11">Power Query:</text><text x="154" y="94" text-anchor="middle" class="t-muted" font-size="11">types, clean-up</text><rect class="b-blue" x="210" y="30" width="92" height="84" rx="10"/><text x="256" y="54" text-anchor="middle" font-weight="600" font-size="12">3 · Model</text><text x="256" y="78" text-anchor="middle" class="t-muted" font-size="11">tables +</text><text x="256" y="94" text-anchor="middle" class="t-muted" font-size="11">relationships</text><rect class="b-violet" x="312" y="30" width="92" height="84" rx="10"/><text x="358" y="54" text-anchor="middle" font-weight="600" font-size="12">4 · Measures</text><text x="358" y="78" text-anchor="middle" class="t-muted" font-size="11">DAX:</text><text x="358" y="94" text-anchor="middle" class="t-muted" font-size="11">Total Revenue…</text><rect class="b-accent" x="414" y="30" width="92" height="84" rx="10"/><text x="460" y="54" text-anchor="middle" font-weight="600" font-size="12">5 · Report</text><text x="460" y="78" text-anchor="middle" class="t-muted" font-size="11">pages of</text><text x="460" y="94" text-anchor="middle" class="t-muted" font-size="11">visuals</text><rect class="b-amber" x="516" y="30" width="92" height="84" rx="10"/><text x="562" y="54" text-anchor="middle" font-weight="600" font-size="12">6 · Publish</text><text x="562" y="78" text-anchor="middle" class="t-muted" font-size="11">to the Power BI</text><text x="562" y="94" text-anchor="middle" class="t-muted" font-size="11">service</text><rect class="b-green" x="618" y="30" width="92" height="84" rx="10"/><text x="664" y="54" text-anchor="middle" font-weight="600" font-size="12">7 · Share</text><text x="664" y="78" text-anchor="middle" class="t-muted" font-size="11">dashboard,</text><text x="664" y="94" text-anchor="middle" class="t-muted" font-size="11">app, Teams</text>
+</g>
+<path class="ln" d="M98 72 H106" marker-end="url(#f7pa)"/><path class="ln" d="M200 72 H208" marker-end="url(#f7pa)"/><path class="ln" d="M302 72 H310" marker-end="url(#f7pa)"/><path class="ln" d="M404 72 H412" marker-end="url(#f7pa)"/><path class="ln" d="M506 72 H514" marker-end="url(#f7pa)"/><path class="ln" d="M608 72 H616" marker-end="url(#f7pa)"/>
+<rect class="b-soft" x="6" y="140" width="500" height="34" rx="8"/><text x="256" y="162" text-anchor="middle" font-size="12" font-weight="600">Power BI Desktop (free, Windows): steps 1–5 on your computer</text>
+<rect class="b-amber" x="516" y="140" width="194" height="34" rx="8"/><text x="613" y="162" text-anchor="middle" font-size="12" font-weight="600">Power BI service (web): 6–7</text>
+<text x="360" y="206" text-anchor="middle" class="t-muted" font-size="12">Steps 1–4 are the data work; most of a good report is decided before the first visual.</text>
+</svg>
+<figcaption><b>Figure 7.17 · The Power BI flow.</b> Desktop is where a report is built; the service is where it is shared and kept up to date. Now notice something I always point out in class: four of the seven steps happen before any chart is drawn. The pretty part comes last.</figcaption>
+</figure>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 220" role="img" aria-label="Three Power BI apps: Power BI Desktop, a free Windows application for building; the Power BI service in the browser, for publishing, sharing and refreshing; and Power BI Mobile for viewing on phones.">
+<g transform="translate(14,20)"><rect class="b-accent" x="0" y="0" width="220" height="180" rx="12"/>
+<rect class="ill-paper" x="20" y="20" width="180" height="96" rx="6"/><rect class="b-soft" x="20" y="20" width="180" height="16" rx="6"/>
+<rect class="solid-accent" x="34" y="70" width="14" height="36"/><rect class="solid-accent" x="54" y="56" width="14" height="50"/><rect class="solid-accent" x="74" y="80" width="14" height="26"/><rect class="b-soft" x="120" y="48" width="66" height="58" rx="4"/>
+<rect class="ill-paper" x="94" y="118" width="32" height="10"/>
+<text x="16" y="150" class="t-head" font-size="15">Power BI Desktop</text><text x="16" y="170" class="t-muted" font-size="11.5">build · free · Windows only</text></g>
+<g transform="translate(250,20)"><rect class="b-amber" x="0" y="0" width="220" height="180" rx="12"/>
+<rect class="ill-paper" x="20" y="20" width="180" height="96" rx="6"/><rect class="b-soft" x="20" y="20" width="180" height="16" rx="6"/><text x="30" y="32" class="t-mono t-muted" font-size="8">app.powerbi.com</text>
+<rect class="b-teal" x="30" y="46" width="70" height="28" rx="4"/><rect class="b-teal" x="110" y="46" width="78" height="28" rx="4"/><rect class="b-teal" x="30" y="80" width="158" height="28" rx="4"/>
+<text x="16" y="150" class="t-head" font-size="15">Power BI service</text><text x="16" y="170" class="t-muted" font-size="11.5">publish · share · refresh · browser</text></g>
+<g transform="translate(486,20)"><rect class="b-green" x="0" y="0" width="220" height="180" rx="12"/>
+<rect class="ill-paper" x="84" y="14" width="52" height="104" rx="8"/><rect class="solid-green" x="94" y="34" width="32" height="20" rx="2" opacity=".7"/><rect class="solid-green" x="94" y="60" width="32" height="20" rx="2" opacity=".5"/><rect class="solid-green" x="94" y="86" width="32" height="20" rx="2" opacity=".3"/>
+<text x="16" y="150" class="t-head" font-size="15">Power BI Mobile</text><text x="16" y="170" class="t-muted" font-size="11.5">view on phone or tablet</text></g>
+</svg>
+<figcaption><b>Figure 7.18 · Three ways to use Power BI.</b> Authors usually build in Desktop and publish to the service. Readers mostly use the service in a browser, in Microsoft Teams, or on the mobile app.</figcaption>
+</figure>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Part</th><th>What it is</th><th>At Kettle &amp; Co.</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Power Query</strong></td><td>The data-preparation step: connect, change types, filter, merge, reshape. Records every step so it repeats on refresh.</td><td>Meera sets <code>order_ts</code> to Date/Time and removes blank rows.</td></tr>
+      <tr><td><strong>Semantic model</strong></td><td>The tables, relationships and measures behind a report (older name: dataset).</td><td>orders, stores, menu, Date.</td></tr>
+      <tr><td><strong>Report</strong></td><td>One or more pages of interactive visuals built on one semantic model.</td><td>“November sales”, three pages.</td></tr>
+      <tr><td><strong>Dashboard</strong></td><td>A single page in the service with tiles pinned from one or more reports.</td><td>Anika's morning view.</td></tr>
+      <tr><td><strong>Workspace and app</strong></td><td>A workspace is where a team keeps its content; an app packages it for readers.</td><td>“Kettle Analytics” workspace, “Café Sales” app.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="block def"><div class="bh">Licences, in one paragraph</div>
+    <p>Power BI Desktop is free to download and use. Publishing to the service and sharing with others normally needs paid licences (such as Power BI Pro or Premium Per User) or content in a Microsoft Fabric capacity, depending on how your organisation is set up. Licensing changes, so check the current <a href="https://learn.microsoft.com/power-bi/fundamentals/service-features-license-type" rel="noopener">Power BI licensing page</a> before you plan anything that involves sharing.</p>
+  </div>
+  <div class="block plain"><div class="bh">In plain words</div>
+    <p>Power BI is also one of the workloads inside Microsoft Fabric (<a href="06-analytics.html#fabric">Chapter 06</a>). A report can read straight from a Fabric lakehouse or warehouse, so the data Dev prepares and the charts Meera builds live in one platform. One kitchen, one menu.</p>
+  </div>
+</section>
+
+<!-- 07.6 -->
+<section id="model">
+  <h2><span class="sec-num">07.6</span>Data models in Power BI</h2>
+  <p>A Power BI model is the analytical model from <a href="06-analytics.html#warehouse">Chapter 06</a>, living inside the report file: a <strong>fact table</strong> of events in the middle, <strong>dimension tables</strong> of descriptions around it, joined by <strong>relationships</strong>. Yes, the same star you drew in Chapter 06. Why should you care? Because get the model right and every visual is easy; get it wrong and no amount of colours and fonts will fix the numbers. Lipstick doesn't fix a wrong total.</p>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 300" role="img" aria-label="The Kettle and Co. Power BI model as a star: the orders fact table in the middle, joined many-to-one to the stores, menu and Date dimension tables. Arrows show filters flowing from each dimension into orders.">
+<defs><marker id="f7ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+<g font-size="12">
+<g transform="translate(270,90)"><rect class="b-accent" x="0" y="0" width="180" height="140" rx="10"/><rect class="solid-accent" x="0" y="0" width="180" height="28" rx="10"/><text x="12" y="19" class="t-on" font-size="13">orders (fact)</text>
+<g class="t-mono" font-size="11"><text x="12" y="48">order_id</text><text x="12" y="64">order_ts · Order Date</text><text x="12" y="80">store_id · item_id</text><text x="12" y="96">channel · payment_method</text><text x="12" y="112">quantity · unit_price_inr</text><text x="12" y="128" class="t-muted">3,466 rows</text></g></g>
+<g transform="translate(20,20)"><rect class="b-teal" x="0" y="0" width="170" height="104" rx="10"/><text x="12" y="22" class="t-head" font-size="14">stores</text><g class="t-mono" font-size="11"><text x="12" y="44">store_id (key)</text><text x="12" y="60">store_name · city</text><text x="12" y="76">seats · has_drive_thru</text><text x="12" y="94" class="t-muted">12 rows</text></g></g>
+<g transform="translate(20,180)"><rect class="b-amber" x="0" y="0" width="170" height="100" rx="10"/><text x="12" y="22" class="t-head" font-size="14">menu</text><g class="t-mono" font-size="11"><text x="12" y="44">item_id (key)</text><text x="12" y="60">item_name · category</text><text x="12" y="76">price_inr · is_veg</text><text x="12" y="92" class="t-muted">10 rows</text></g></g>
+<g transform="translate(530,90)"><rect class="b-violet" x="0" y="0" width="170" height="110" rx="10"/><text x="12" y="22" class="t-head" font-size="14">Date</text><g class="t-mono" font-size="11"><text x="12" y="44">Date (key)</text><text x="12" y="60">Day Name</text><text x="12" y="76">Is Weekend</text><text x="12" y="96" class="t-muted">30 rows</text></g></g>
+</g>
+<path class="ln-accent" d="M190 72 C 230 72, 230 130, 266 130" marker-end="url(#f7ma)"/><text x="196" y="66" class="t-mono" font-size="11">1</text><text x="250" y="124" class="t-mono" font-size="11">*</text>
+<path class="ln-accent" d="M190 230 C 230 230, 230 190, 266 190" marker-end="url(#f7ma)"/><text x="196" y="246" class="t-mono" font-size="11">1</text><text x="250" y="204" class="t-mono" font-size="11">*</text>
+<path class="ln-accent" d="M530 150 H454" marker-end="url(#f7ma)"/><text x="520" y="142" class="t-mono" font-size="11">1</text><text x="460" y="142" class="t-mono" font-size="11">*</text>
+<text x="360" y="268" text-anchor="middle" class="t-muted" font-size="12">One-to-many (1 → *): one store has many orders.</text>
+<text x="360" y="286" text-anchor="middle" class="t-muted" font-size="12">Arrows show the filter direction: pick “Mumbai” in stores and orders are filtered.</text>
+</svg>
+<figcaption><b>Figure 7.19 · The Kettle &amp; Co. model.</b> This star shape is what Power BI works best with. Each dimension has one row per thing (store, item, day) and a unique key; the fact table has many rows that point at those keys.</figcaption>
+</figure>
+  <div class="grid g2">
+    <div class="card t-accent"><h4>Relationships</h4><p>Most relationships are <strong>one-to-many</strong>: one row in <code>stores</code> matches many rows in <code>orders</code>. The <strong>filter direction</strong> normally runs from the “one” side to the “many” side, so choosing a city in <code>stores</code> filters <code>orders</code>. Keep it single-direction unless you have a clear reason.</p></div>
+    <div class="card t-violet"><h4>Why a date table?</h4><p><code>orders</code> has a timestamp, but a report needs days, weekdays, weekends, weeks and months, with <em>every</em> date present even if nothing sold. A separate <code>Date</code> table, one row per day, marked as the model's date table, gives that, and makes time calculations reliable.</p></div>
+  </div>
+  <div class="block trap"><div class="bh">Common trap</div><p>Loading one huge flat table with everything repeated on every row. I did this myself in my early days. It works beautifully for the first chart, then breaks: totals double-count, filters behave strangely and the file balloons. Split it into a star, as <a href="03-relational-sql.html#normalisation">Chapter 03</a> taught for different reasons.</p></div>
+</section>
+
+<!-- 07.7 -->
+<section id="dax">
+  <h2><span class="sec-num">07.7</span>Measures and DAX basics</h2>
+  <p><strong>DAX</strong> (Data Analysis Expressions) is the formula language of Power BI. If you've ever written an Excel formula, you're already halfway there; the difference is that DAX works on whole tables and columns, not single cells. Don't be scared of it. You will use it in just two ways: calculated columns and measures.</p>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 250" role="img" aria-label="A calculated column adds a stored value to every row, such as Order Date for each of 3,466 orders. A measure stores only a formula and calculates one answer for whatever is currently filtered, such as Total Revenue for Mumbai.">
+<g transform="translate(14,16)"><text x="0" y="12" class="t-mono t-teal" font-size="11">CALCULATED COLUMN · one value per row, stored</text>
+<rect class="b-soft" x="0" y="22" width="330" height="170" rx="8"/>
+<g class="t-mono" font-size="11"><text x="12" y="44" font-weight="600">order_ts</text><text x="190" y="44" font-weight="600" class="t-teal">Order Date</text>
+<text x="12" y="68">2026-11-01 07:04</text><text x="190" y="68" class="t-teal">2026-11-01</text><text x="12" y="90">2026-11-01 07:09</text><text x="190" y="90" class="t-teal">2026-11-01</text><text x="12" y="112">2026-11-01 07:12</text><text x="190" y="112" class="t-teal">2026-11-01</text><text x="12" y="134">…</text><text x="190" y="134" class="t-teal">…</text><text x="12" y="156">2026-11-30 21:40</text><text x="190" y="156" class="t-teal">2026-11-30</text></g>
+<rect class="b-teal" x="178" y="28" width="146" height="160" rx="6" fill-opacity=".25"/>
+<text x="0" y="214" class="t-muted" font-size="12">Use for: slicing, grouping, relationships.</text></g>
+<g transform="translate(376,16)"><text x="0" y="12" class="t-mono t-violet" font-size="11">MEASURE · one formula, answer depends on filters</text>
+<rect class="b-violet" x="0" y="22" width="330" height="70" rx="8"/><text x="14" y="50" class="t-mono" font-size="11">Total Revenue =</text><text x="14" y="70" class="t-mono" font-size="11">SUMX(orders, orders[quantity] * orders[unit_price_inr])</text>
+<g font-size="12"><rect class="b-surface" x="0" y="104" width="104" height="66" rx="8"/><text x="10" y="124" class="t-muted" font-size="10.5">no filter</text><text x="10" y="152" class="t-head" font-size="15">₹5,91,020</text>
+<rect class="b-surface" x="113" y="104" width="104" height="66" rx="8"/><text x="123" y="124" class="t-muted" font-size="10.5">city = Mumbai</text><text x="123" y="152" class="t-head" font-size="15">₹2,21,240</text>
+<rect class="b-surface" x="226" y="104" width="104" height="66" rx="8"/><text x="236" y="124" class="t-muted" font-size="10.5">weekends only</text><text x="236" y="152" class="t-head" font-size="15">₹2,08,060</text></g>
+<text x="0" y="214" class="t-muted" font-size="12">Use for: totals, averages, ratios in visuals.</text></g>
+</svg>
+<figcaption><b>Figure 7.20 · Calculated column versus measure.</b> A calculated column is worked out once per row when data loads, and stored. A measure is worked out at the moment a visual needs it, for exactly the rows that visual is showing. Think of a column as chai made in advance in a flask, and a measure as chai brewed fresh to order.</figcaption>
+</figure>
+  <h3>Filter context: why one measure gives many answers</h3>
+  <p>This is the idea that makes DAX click, so stay with me for a minute. Every number in a visual is calculated under a set of filters: from the row and column it sits in, from slicers, and from anything the reader clicked. That set is the cell's <strong>filter context</strong>. You write <code>Total Revenue</code> once; Power BI evaluates it once per cell, each time with a different filter context. One recipe, many cups, each cup made for a different customer.</p>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 260" role="img" aria-label="A matrix of Total Revenue with cities as rows and channels as columns. Every cell runs the same measure, but each cell's filter context is different: the highlighted Mumbai and app cell only sees Mumbai app orders, 59,090 rupees.">
+<defs><marker id="f7fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+<text x="20" y="22" class="t-mono t-muted" font-size="11">MATRIX VISUAL · Total Revenue (₹) by city and channel</text>
+<g font-size="12">
+<rect class="b-soft" x="20" y="34" width="440" height="28"/><text x="32" y="53" font-weight="600">city</text><text x="210" y="53" text-anchor="end" font-weight="600">till</text><text x="300" y="53" text-anchor="end" font-weight="600">app</text><text x="390" y="53" text-anchor="end" font-weight="600">delivery</text><text x="452" y="53" text-anchor="end" font-weight="600">Total</text>
+<text x="32" y="84">Mumbai</text><text x="210" y="84" text-anchor="end" class="t-mono" font-size="11.5">1,39,705</text><text x="300" y="84" text-anchor="end" class="t-mono" font-size="11.5">59,090</text><text x="390" y="84" text-anchor="end" class="t-mono" font-size="11.5">22,445</text><text x="452" y="84" text-anchor="end" class="t-mono" font-size="11.5" font-weight="600">2,21,240</text><text x="32" y="112">Delhi</text><text x="210" y="112" text-anchor="end" class="t-mono" font-size="11.5">88,375</text><text x="300" y="112" text-anchor="end" class="t-mono" font-size="11.5">40,135</text><text x="390" y="112" text-anchor="end" class="t-mono" font-size="11.5">12,610</text><text x="452" y="112" text-anchor="end" class="t-mono" font-size="11.5" font-weight="600">1,41,120</text><text x="32" y="140">Bengaluru</text><text x="210" y="140" text-anchor="end" class="t-mono" font-size="11.5">79,235</text><text x="300" y="140" text-anchor="end" class="t-mono" font-size="11.5">44,150</text><text x="390" y="140" text-anchor="end" class="t-mono" font-size="11.5">17,675</text><text x="452" y="140" text-anchor="end" class="t-mono" font-size="11.5" font-weight="600">1,41,060</text><text x="32" y="168">Pune</text><text x="210" y="168" text-anchor="end" class="t-mono" font-size="11.5">53,835</text><text x="300" y="168" text-anchor="end" class="t-mono" font-size="11.5">26,480</text><text x="390" y="168" text-anchor="end" class="t-mono" font-size="11.5">7,285</text><text x="452" y="168" text-anchor="end" class="t-mono" font-size="11.5" font-weight="600">87,600</text>
+<rect class="b-soft" x="20" y="176" width="440" height="28"/><text x="32" y="195" font-weight="600">Total</text><text x="210" y="195" text-anchor="end" class="t-mono" font-size="11.5" font-weight="600">3,61,150</text><text x="300" y="195" text-anchor="end" class="t-mono" font-size="11.5" font-weight="600">1,69,855</text><text x="390" y="195" text-anchor="end" class="t-mono" font-size="11.5" font-weight="600">60,015</text><text x="452" y="195" text-anchor="end" class="t-mono" font-size="11.5" font-weight="600">5,91,020</text>
+<rect x="232" y="66" width="72" height="26" rx="4" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+</g>
+<path class="ln-accent" d="M308 79 C 380 79, 420 100, 480 100" marker-end="url(#f7fa)"/>
+<rect class="b-accent" x="484" y="40" width="226" height="150" rx="10"/>
+<text x="498" y="62" class="t-mono t-accent" font-size="10.5">THIS CELL'S FILTER CONTEXT</text>
+<text x="498" y="86" font-size="12">stores[city] = "Mumbai"</text><text x="498" y="106" font-size="12">orders[channel] = "app"</text>
+<text x="498" y="134" font-size="12">Same formula, sees only</text><text x="498" y="152" font-size="12">341 matching orders →</text><text x="498" y="176" class="t-head" font-size="16">₹59,090</text>
+<text x="360" y="238" text-anchor="middle" class="t-muted" font-size="12">Rows, columns, slicers and clicks all add filters. The measure is written once and answers every cell.</text>
+</svg>
+<figcaption><b>Figure 7.21 · One measure, many filter contexts.</b> Every cell runs the same formula. The highlighted cell is filtered to Mumbai (row) and app (column), so it only sums those orders. The Total row and column have fewer filters, so they see more rows.</figcaption>
+</figure>
+  <h3>The five functions you need first</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Function</th><th>What it does</th><th>Kettle example</th></tr></thead>
+    <tbody>
+      <tr><td><code>SUM</code></td><td>Adds up one column</td><td><code>Items Sold = SUM(orders[quantity])</code></td></tr>
+      <tr><td><code>SUMX</code></td><td>Calculates an expression for each row of a table, then adds the results</td><td><code>SUMX(orders, orders[quantity] * orders[unit_price_inr])</code></td></tr>
+      <tr><td><code>COUNTROWS</code></td><td>Counts the rows of a table (after filters)</td><td><code>Orders = COUNTROWS(orders)</code></td></tr>
+      <tr><td><code>DIVIDE</code></td><td>Divides safely: returns blank instead of an error when dividing by zero</td><td><code>DIVIDE([Total Revenue], [Orders])</code></td></tr>
+      <tr><td><code>CALCULATE</code></td><td>Evaluates a measure with a filter added or changed</td><td><code>CALCULATE([Total Revenue], 'Date'[Is Weekend] = TRUE())</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>Now let's write some real ones together. Here are Kettle &amp; Co.'s four core measures, and what they return for the whole of November:</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DAX · four measures</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>Total Revenue = SUMX(orders, orders[quantity] * orders[unit_price_inr])
+Orders = COUNTROWS(orders)
+Avg Order Value = DIVIDE([Total Revenue], [Orders])
+Weekend Revenue = CALCULATE([Total Revenue], 'Date'[Is Weekend] = TRUE())</pre></div>
+  <div class="output"><div class="out-bar">What they return with no filters</div>
+<pre>Total Revenue     591020
+Orders              3466
+Avg Order Value   170.52     (591020 ÷ 3466 = 170.519…)
+Weekend Revenue   208060     (9 weekend days: Sat 7, 14, 21, 28 · Sun 1, 8, 15, 22, 29)</pre></div>
+  <div class="block tip"><div class="bh">Tip</div><p>Here's the habit I want you to build: create every other measure from these few. <code>Weekend Share = DIVIDE([Weekend Revenue], [Total Revenue])</code> gives 35.2% for the month. Measures that reuse measures stay consistent: fix <code>Total Revenue</code> once and every report updates.</p></div>
+  <div class="block trap"><div class="bh">Common trap</div><p>Using a calculated column where a measure belongs. Everyone does this at least once. A column called “Revenue” per row is fine; a column that tries to hold “average order value” will be wrong the moment someone filters, because it was calculated once, before the filter existed.</p></div>
+</section>
+
+<!-- 07.8 -->
+<section id="reports">
+  <h2><span class="sec-num">07.8</span>Reports, dashboards and sharing</h2>
+  <p>Why should you care? Because a report nobody can open, or everybody can open, is a problem either way. Let's start with the basics. A <strong>report</strong> is a set of pages. Each page holds <strong>visuals</strong> (charts, cards, tables, maps), <strong>slicers</strong> (on-page filters a reader can click) and filters set by the author. Visuals on a page <strong>interact</strong>: clicking Mumbai in one chart cross-filters or highlights the others. The first time students see this, there's always a little “ooh” in the room.</p>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 300" role="img" aria-label="Anatomy of a Power BI report page: a title, a city slicer on the left, four KPI cards across the top, a line chart of daily revenue, a bar chart by category and a channel donut, with page tabs along the bottom.">
+<rect class="ill-paper" x="10" y="10" width="700" height="280" rx="10"/>
+<text x="26" y="36" class="t-head" font-size="15">Kettle &amp; Co. · November sales</text>
+<rect class="b-soft" x="26" y="50" width="110" height="200" rx="6"/><text x="36" y="70" class="t-mono t-muted" font-size="10">SLICER · city</text>
+<rect class="b-surface" x="36" y="80" width="12" height="12" rx="2"/><text x="54" y="91" font-size="11">Bengaluru</text><rect class="b-surface" x="36" y="102" width="12" height="12" rx="2"/><text x="54" y="113" font-size="11">Delhi</text><rect class="solid-accent" x="36" y="124" width="12" height="12" rx="2"/><text x="54" y="135" font-size="11">Mumbai</text><rect class="b-surface" x="36" y="146" width="12" height="12" rx="2"/><text x="54" y="157" font-size="11">Pune</text>
+<rect class="b-surface" x="150" y="50" width="128" height="50" rx="6"/><text x="160" y="66" class="t-mono t-muted" font-size="9.5">REVENUE</text><rect class="solid-accent" x="160" y="76" width="60" height="14" rx="2" opacity=".7"/><rect class="b-surface" x="288" y="50" width="128" height="50" rx="6"/><text x="298" y="66" class="t-mono t-muted" font-size="9.5">ORDERS</text><rect class="solid-accent" x="298" y="76" width="54" height="14" rx="2" opacity=".7"/><rect class="b-surface" x="426" y="50" width="128" height="50" rx="6"/><text x="436" y="66" class="t-mono t-muted" font-size="9.5">AVG ORDER</text><rect class="solid-accent" x="436" y="76" width="48" height="14" rx="2" opacity=".7"/><rect class="b-surface" x="564" y="50" width="128" height="50" rx="6"/><text x="574" y="66" class="t-mono t-muted" font-size="9.5">WEEKEND %</text><rect class="solid-accent" x="574" y="76" width="42" height="14" rx="2" opacity=".7"/>
+<rect class="b-surface" x="150" y="110" width="330" height="140" rx="6"/><text x="160" y="126" class="t-mono t-muted" font-size="9.5">LINE · revenue by day</text><path class="ln-accent" d="M164 220 L190 200 L216 212 L242 190 L268 205 L294 186 L320 208 L346 196 L372 214 L398 188 L424 202 L466 180" stroke-width="2"/>
+<rect class="b-surface" x="490" y="110" width="206" height="66" rx="6"/><text x="500" y="126" class="t-mono t-muted" font-size="9.5">BAR · category</text><rect class="solid-teal" x="500" y="134" width="150" height="8"/><rect class="solid-teal" x="500" y="146" width="120" height="8"/><rect class="solid-teal" x="500" y="158" width="112" height="8"/>
+<rect class="b-surface" x="490" y="184" width="206" height="66" rx="6"/><text x="500" y="200" class="t-mono t-muted" font-size="9.5">DONUT · channel</text><circle cx="640" cy="220" r="20" fill="none" stroke="var(--accent)" stroke-width="10"/>
+<rect class="b-accent" x="26" y="262" width="80" height="20" rx="4"/><text x="66" y="276" text-anchor="middle" font-size="10.5">Overview</text><rect class="b-soft" x="112" y="262" width="80" height="20" rx="4"/><text x="152" y="276" text-anchor="middle" font-size="10.5">By café</text><rect class="b-soft" x="198" y="262" width="80" height="20" rx="4"/><text x="238" y="276" text-anchor="middle" font-size="10.5">Products</text>
+</svg>
+<figcaption><b>Figure 7.22 · Anatomy of a report page.</b> Headline cards at the top, the main trend large, supporting breakdowns beside it, slicers at the edge. A reader should get the main message in five seconds and the detail in a minute.</figcaption>
+</figure>
+  <div class="grid g3">
+    <div class="card t-accent"><h4>Report</h4><p>Interactive, many pages, built on one semantic model. Where analysis happens.</p></div>
+    <div class="card t-amber"><h4>Dashboard</h4><p>One page in the service, tiles pinned from several reports. Where monitoring happens.</p></div>
+    <div class="card t-green"><h4>App</h4><p>A packaged, read-only bundle of reports and dashboards from a workspace, shared with an audience.</p></div>
+  </div>
+  <h3>Row-level security</h3>
+  <p>Here's a real-life problem. Kettle &amp; Co. wants one sales report for everyone, but each store manager should see only their own café. A separate copy of the report for every café? Painful to maintain. <strong>Row-level security (RLS)</strong> does that: the author defines a role with a filter rule (for example on <code>stores[store_id]</code>), and when a person in that role opens the report, the model hides every other row. The visuals are the same; the data behind them is not. Same menu card for everyone; each manager just sees their own café's orders on it.</p>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 230" role="img" aria-label="Row-level security: one published report and one model, but a rule on the stores table means Sam, manager of S02 Baner, sees only S02's rows, while Anika in operations sees all twelve cafés.">
+<defs><marker id="f7ra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+<rect class="b-accent" x="250" y="40" width="220" height="130" rx="12"/><text x="360" y="66" text-anchor="middle" class="t-head" font-size="15">One report, one model</text>
+<rect class="b-surface" x="270" y="82" width="180" height="40" rx="6"/><text x="282" y="100" class="t-mono" font-size="10.5">role “Store manager”:</text><text x="282" y="115" class="t-mono" font-size="10.5">stores[store_id] = their café</text>
+<text x="360" y="150" text-anchor="middle" class="t-muted" font-size="11.5">rule applied when they sign in</text>
+<g transform="translate(40,60)"><circle class="ill-skin" cx="30" cy="16" r="14"/><path class="ill-skin" d="M8 78q0-34 22-34t22 34z"/><text x="30" y="100" text-anchor="middle" font-size="12" font-weight="600">Sam</text><text x="30" y="116" text-anchor="middle" class="t-muted" font-size="11">manager, S02</text></g>
+<g transform="translate(620,60)"><circle class="ill-skin" cx="30" cy="16" r="14"/><path class="ill-skin" d="M8 78q0-34 22-34t22 34z"/><text x="30" y="100" text-anchor="middle" font-size="12" font-weight="600">Anika</text><text x="30" y="116" text-anchor="middle" class="t-muted" font-size="11">operations</text></g>
+<path class="ln" d="M246 110 H120" marker-end="url(#f7ra)"/><path class="ln" d="M474 110 H604" marker-end="url(#f7ra)"/>
+<rect class="b-teal" x="112" y="180" width="130" height="34" rx="8"/><text x="177" y="202" text-anchor="middle" font-size="12">sees S02 only</text>
+<rect class="b-green" x="478" y="180" width="130" height="34" rx="8"/><text x="543" y="202" text-anchor="middle" font-size="12">sees all 12 cafés</text>
+</svg>
+<figcaption><b>Figure 7.23 · Row-level security.</b> RLS filters the data, not the report design. It is enforced in the service when people open the shared report, so the rule must be tested with “View as role” before publishing.</figcaption>
+</figure>
+  <h3>Accessible reports</h3>
+  <p>About one in twelve men and one in two hundred women have some colour vision deficiency, and some readers use screen readers. In a room of thirty learners, that's usually someone. So please don't skip this part. Three small habits make a report usable by everyone:</p>
+  <ul>
+    <li><strong>Never rely on colour alone.</strong> Add data labels, direct labels or patterns.</li>
+    <li><strong>Check contrast</strong> between text and background, and avoid red/green as the only pair.</li>
+    <li><strong>Write alt text</strong> for every visual (Format pane → General → Alt text): one sentence with the message, not “bar chart”.</li>
+  </ul>
+  <figure class="fig scroll">
+<svg viewBox="0 0 720 220" role="img" aria-label="Accessibility: on the left, a chart that tells till from app only by a red and green colour difference with no labels. On the right, the same chart with direct labels, values and a clear title, readable by people with colour vision deficiency and by screen readers through alt text.">
+<text x="20" y="22" class="t-mono t-rose" font-size="11">✗ COLOUR IS THE ONLY CLUE</text>
+<rect x="40" y="50" width="200" height="36" fill="#c94f4f"/><rect x="40" y="100" width="94" height="36" fill="#5d9b4f"/>
+<text x="40" y="168" class="t-muted" font-size="11.5">Which is which? No labels, red/green only,</text><text x="40" y="184" class="t-muted" font-size="11.5">no title. A screen reader says “chart”.</text>
+<text x="380" y="22" class="t-mono t-green" font-size="11">✓ LABELS, VALUES, TITLE, ALT TEXT</text>
+<text x="400" y="44" font-size="12.5" font-weight="600">Revenue by channel, November</text>
+<text x="400" y="74" font-size="12">Till</text><rect class="solid-accent" x="470" y="60" width="200" height="22"/><text x="676" y="76" class="t-mono" font-size="11">61%</text>
+<text x="400" y="106" font-size="12">App</text><rect class="solid-accent" x="470" y="92" width="94" height="22" opacity=".65"/><text x="570" y="108" class="t-mono" font-size="11">29%</text>
+<rect class="b-soft" x="400" y="130" width="300" height="56" rx="6"/><text x="410" y="150" class="t-mono t-muted" font-size="10">ALT TEXT</text><text x="410" y="170" font-size="11">“Till brings 61% of revenue, the app 29%.”</text>
+</svg>
+<figcaption><b>Figure 7.24 · Colour-only versus accessible.</b> The right-hand version works in greyscale, on a projector, for a colour-blind reader and through a screen reader. And here's the bonus: it works better for everyone else too.</figcaption>
+</figure>
+</section>
+
+<!-- trainer -->
+<section id="from-the-trainer">
+  <h2>From the trainer</h2>
+  <div class="block voice"><div class="voice-head"><span class="avatar" aria-hidden="true">RR</span><div><b>From the trainer · Raushan Ranjan (MCT)</b><span>The “five-second test” I run on every report</span></div></div>
+    <p>When someone shows me a dashboard, I look at it for five seconds, look away, and say out loud what I think it told me. Then I ask the author what it was supposed to tell me. If the two sentences don't match, the report needs work, however beautiful it is.</p>
+    <ol class="steps">
+      <li>Write the one-sentence message <em>before</em> you build: “Mumbai earns most and weekends are our peak.”</li>
+      <li>Put the visual that proves that sentence top-left, large.</li>
+      <li>Remove anything that does not help the sentence or the questions that follow it.</li>
+    </ol>
+    <p>Learners always want to add more visuals. The best reports I have seen at work had fewer than six per page, every one of them sorted, labelled and titled with a message rather than a description: not “Revenue by city” but “Mumbai earns 37% of revenue”.</p>
+  </div>
+</section>
+
+<!-- 07.9 -->
+<section id="selfcheck">
+  <h2><span class="sec-num">07.9</span>Self-check</h2>
+  <div class="quiz">
+    <p class="q">Anika wants to see whether app orders are rising across November. Which visual would you pick for her?</p>
+    <button class="quiz-option" data-correct="false" data-why="A pie shows shares of one whole at one moment; it cannot show change over time.">A pie chart of channels</button>
+    <button class="quiz-option" data-correct="true" data-why="Change over time is the line chart's job: time on the horizontal axis, left to right.">A line chart of app revenue by day or week</button>
+    <button class="quiz-option" data-correct="false" data-why="A scatter shows the relationship between two measures, not a trend through time.">A scatter of orders against revenue</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">A visual shows Total Revenue for each city. Why does the same measure give a different number in each bar?</p>
+    <button class="quiz-option" data-correct="false" data-why="A measure is not stored per city; it is calculated when the visual asks for it.">Power BI stored a separate value for each city when the data loaded</button>
+    <button class="quiz-option" data-correct="true" data-why="Each bar has its own filter context (city = …), and the measure is evaluated under it.">Each bar is calculated under a different filter context</button>
+    <button class="quiz-option" data-correct="false" data-why="Relationships pass filters from stores to orders; they do not create separate measures.">There is one measure per city in the model</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">Store managers must see only their own café's rows in a shared report. What do you use?</p>
+    <button class="quiz-option" data-correct="false" data-why="A slicer can be changed by the reader, so it is not security.">A slicer set to their café</button>
+    <button class="quiz-option" data-correct="false" data-why="Possible, but it multiplies reports to maintain; RLS solves it in one model.">A separate copy of the report per café</button>
+    <button class="quiz-option" data-correct="true" data-why="Row-level security filters the model's rows by role when each person opens the report.">Row-level security roles</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="selfcheck">
+    <details><summary>Why should a bar chart's axis start at zero?</summary><p>Because readers compare bar lengths. If the axis starts higher, lengths stop being proportional to values and small differences look large (Figure 7.13).</p></details>
+    <details><summary>What is the difference between a report and a dashboard in Power BI?</summary><p>A report is interactive, can have many pages and is built on one semantic model. A dashboard is a single page in the Power BI service made of tiles pinned from one or more reports, used for monitoring.</p></details>
+    <details><summary>Why does a Power BI model need a separate date table?</summary><p>To have one row for every date (even days with no sales), with columns such as weekday and weekend for slicing, and to make time calculations reliable. Mark it as the date table.</p></details>
+    <details><summary>When would you use a calculated column rather than a measure?</summary><p>When you need a value on every row to slice, group or relate by, such as Order Date. Use a measure for totals, averages and ratios that must respond to filters.</p></details>
+    <details><summary>Name two habits that make a report accessible.</summary><p>Any two of: do not rely on colour alone (use labels), check contrast, write alt text for each visual, give visuals message titles, keep a logical reading order.</p></details>
+  </div>
+  <div class="card t-accent"><h4>Maps to DP-900</h4>
+    <p>This chapter covers the data visualisation part of <em>Describe an analytics workload</em>: the capabilities of Power BI (Desktop, service, reports, dashboards), data models (tables, relationships, hierarchies, measures), and choosing appropriate visualisations. Check the live <a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-900" rel="noopener">DP-900 study guide</a> for the exact wording.</p>
+  </div>
+  <div class="block takeaway"><div class="bh">Mindset takeaway</div>
+    <p>A chart is an argument, so make it a fair one. Start from the question, choose the visual built for it, keep it honest, and let the model and measures do the arithmetic so every page tells the same truth.</p>
+  </div>
+  <div class="block next">
+    <div><strong>Now practise it with me.</strong> This is the lab my students enjoy most, because they end up with something they can actually show people. Lab 07 builds Kettle &amp; Co.'s November sales report in Power BI: data, model, measures, visuals, interactions and accessibility.</div>
+    <a class="btn primary" href="../labs/lab-07.html">Open Lab 07 →</a>
+  </div>
+</section>
+
+<nav class="page-nav">
+  <a href="../labs/lab-06.html"><small>Previous</small>← Lab 06 · Build a Mini Lakehouse</a>
+  <a class="next" href="../labs/lab-07.html"><small>Next</small>Lab 07 · Kettle &amp; Co. Sales Report in Power BI →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

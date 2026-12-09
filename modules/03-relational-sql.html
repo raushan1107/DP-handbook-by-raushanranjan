@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Relational data and SQL explained visually: tables, primary and foreign keys, relationships and ER diagrams, normalisation from 1NF to 3NF, SQL statement families, SELECT, aggregates, joins, safe data changes, constraints, views and indexes, using one fictional café chain.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<title>Chapter 03 · Relational Data and SQL | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-base=".." data-page="read">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Chapter 03">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#read">Part I · Read</a> / Chapter 03</div>
+  <span class="eyebrow">Chapter 03 · Phase 2</span>
+  <h1>Relational Data and SQL</h1>
+  <p class="lead">Here's a little secret I tell every batch on day one: most of the world's business still runs on plain old tables. Rows and columns, linked to each other by keys. Your bank, your train ticket, the chai you paid for this morning: all tables. In this chapter we take Kettle &amp; Co.'s messy order file and, together, turn it into a proper relational database. You'll see why a good design quietly stops whole families of mistakes. And you'll learn the one language every relational database understands: SQL. We'll read data, summarise it, combine tables and change data safely. Every result I show you is computed from the practice files you already have, so you can check my work.</p>
+  <div class="hero-meta">
+    <span class="chip accent">Concepts + SQL</span><span class="chip">Keys and relationships</span><span class="chip">ER diagrams</span><span class="chip">Normalisation</span><span class="chip">SELECT · GROUP BY · JOIN</span><span class="chip">Constraints, views, indexes</span>
+  </div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<!-- 03.1 -->
+<section id="outcomes">
+  <h2><span class="sec-num">03.1</span>What this chapter gives you</h2>
+  <p>Remember <a href="02-core-concepts.html#stores">Chapter 02</a>? You saw the first picture of a relational database there: an <code>orders</code> table whose <code>store_id</code> points to a row in a <code>stores</code> table. Now let me open that picture up for you. Right now the four boxes below may look like a bunch of words. By the end of this chapter, every box and every arrow will mean something precise to you. And then you'll build them with your own hands in <a href="../labs/lab-03.html">Lab 03</a>.</p>
+
+  <figure class="fig scene scroll">
+    <svg viewBox="0 0 720 270" role="img" aria-label="Kettle and Co.'s relational database: four tables. Stores and menu items are reference tables. Orders points to stores. Order lines points to orders and to menu items. Arrows show which table refers to which.">
+      <defs><marker id="m31a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <text x="14" y="22" class="t-mono t-accent" font-size="11.5">KETTLE &amp; CO. · ORDERS DATABASE</text>
+      <!-- stores -->
+      <g transform="translate(14,40)">
+        <rect class="b-teal" x="0" y="0" width="160" height="150" rx="10"/>
+        <text x="12" y="24" class="t-head" font-size="15">stores</text>
+        <g class="t-mono" font-size="11"><text x="12" y="50" font-weight="700">🔑 store_id</text><text x="12" y="70">store_name</text><text x="12" y="90">city</text><text x="12" y="110">opened_on · seats</text><text x="12" y="130">has_drive_thru</text></g>
+      </g>
+      <text x="94" y="212" text-anchor="middle" class="t-muted" font-size="12">12 cafés</text>
+      <!-- orders -->
+      <g transform="translate(212,40)">
+        <rect class="b-accent" x="0" y="0" width="160" height="150" rx="10"/>
+        <text x="12" y="24" class="t-head" font-size="15">orders</text>
+        <g class="t-mono" font-size="11"><text x="12" y="50" font-weight="700">🔑 order_id</text><text x="12" y="70">order_ts</text><text x="12" y="90" class="t-accent" font-weight="700">↗ store_id</text><text x="12" y="110">channel · payment</text><text x="12" y="130">customer_id</text></g>
+      </g>
+      <text x="292" y="212" text-anchor="middle" class="t-muted" font-size="12">one row per order</text>
+      <!-- order_lines -->
+      <g transform="translate(410,40)">
+        <rect class="b-amber" x="0" y="0" width="160" height="150" rx="10"/>
+        <text x="12" y="24" class="t-head" font-size="15">order_lines</text>
+        <g class="t-mono" font-size="11"><text x="12" y="50" font-weight="700">🔑 order_id ↗</text><text x="12" y="70" font-weight="700">🔑 line_no</text><text x="12" y="90" class="t-accent" font-weight="700">↗ item_id</text><text x="12" y="110">quantity</text><text x="12" y="130">unit_price_inr</text></g>
+      </g>
+      <text x="490" y="212" text-anchor="middle" class="t-muted" font-size="12">one row per item bought</text>
+      <!-- menu -->
+      <g transform="translate(600,40)">
+        <rect class="b-violet" x="0" y="0" width="110" height="150" rx="10"/>
+        <text x="10" y="24" class="t-head" font-size="15">menu_items</text>
+        <g class="t-mono" font-size="11"><text x="10" y="50" font-weight="700">🔑 item_id</text><text x="10" y="70">item_name</text><text x="10" y="90">category</text><text x="10" y="110">price_inr</text><text x="10" y="130">is_veg</text></g>
+      </g>
+      <text x="655" y="212" text-anchor="middle" class="t-muted" font-size="12">10 items</text>
+      <path class="ln-accent" d="M212 126 H178" marker-end="url(#m31a)"/>
+      <path class="ln-accent" d="M410 86 H376" marker-end="url(#m31a)"/>
+      <path class="ln-accent" d="M570 126 H596" marker-end="url(#m31a)"/>
+      <text x="360" y="246" text-anchor="middle" class="t-muted" font-size="12.5">🔑 = primary key (identifies each row) · ↗ = foreign key (points to a row in another table)</text>
+    </svg>
+    <figcaption><b>Figure 3.1 · Where this chapter ends up.</b> Four small tables replace one big messy file. Each fact is stored once, every link is checked by the database, and SQL can recombine them into any shape you need. Sections 03.2 to 03.4 explain why it is designed this way; 03.5 to 03.10 teach you to talk to it.</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card"><h4>By the end you can</h4>
+      <ul>
+        <li>Explain primary keys, foreign keys, composite keys and NULL with an example of each.</li>
+        <li>Read and draw an entity-relationship (ER) diagram with crow's-foot notation.</li>
+        <li>Normalise a wide sheet to third normal form, and say when not to.</li>
+        <li>Write SELECT queries that filter, sort, summarise and join tables.</li>
+        <li>Change data with INSERT, UPDATE and DELETE without losing sleep.</li>
+        <li>Say what views, indexes and stored procedures are for.</li>
+      </ul>
+    </div>
+    <div class="card"><h4>Practise it in</h4>
+      <p><a href="../labs/lab-03.html">Lab 03 · Build Kettle &amp; Co.'s Database</a>: design the tables on paper, create them in DuckDB, watch the database reject bad rows, then answer ten business questions in SQL.</p>
+      <p class="muted">Every query result in this chapter comes from <code>orders-clean.csv</code>, <code>stores.csv</code> and <code>menu.csv</code> in your practice files, so you can check each one yourself.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03.2 -->
+<section id="tables-keys">
+  <h2><span class="sec-num">03.2</span>Tables, rows, columns and keys</h2>
+  <p>Why should you care? Because tables and keys are the alphabet of everything else in this chapter. Get these right and SQL suddenly feels easy.</p>
+  <p>A <strong>relational database</strong> keeps its data in <strong>tables</strong>. You already met rows, columns and data types with CSV files in <a href="01-what-is-data.html#inside">Chapter 01</a>. A database table looks exactly the same. But there's one big difference, and it's the whole point: the database <em>enforces</em> the structure. A CSV is like a friendly notebook: write “sixty” in the price column and it just smiles and accepts it. A table with a number column is more like a strict cashier. It says “sorry, that's not a number” and refuses it.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 260" role="img" aria-label="The stores table drawn as a grid. The table name is at the top, column names form the header, each row is one café, a single cell is one value, and the store_id column is marked as the primary key.">
+      <defs><marker id="m32a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <text x="20" y="24" class="t-head" font-size="15">stores</text>
+      <g font-size="12" class="t-mono">
+        <rect class="b-accent" x="20" y="36" width="70" height="30"/><text x="28" y="56" font-weight="700">store_id</text>
+        <rect class="b-surface" x="90" y="36" width="210" height="30"/><text x="98" y="56" font-weight="700">store_name</text>
+        <rect class="b-surface" x="300" y="36" width="100" height="30"/><text x="308" y="56" font-weight="700">city</text>
+        <rect class="b-surface" x="400" y="36" width="60" height="30"/><text x="408" y="56" font-weight="700">seats</text>
+        <rect class="b-accent" x="20" y="66" width="70" height="28" opacity=".7"/><text x="28" y="85">S01</text>
+        <rect class="b-surface" x="90" y="66" width="210" height="28"/><text x="98" y="85">Kettle &amp; Co. Koregaon Park</text>
+        <rect class="b-surface" x="300" y="66" width="100" height="28"/><text x="308" y="85">Pune</text>
+        <rect class="b-surface" x="400" y="66" width="60" height="28"/><text x="408" y="85">48</text>
+        <rect class="b-accent" x="20" y="94" width="70" height="28" opacity=".7"/><text x="28" y="113">S02</text>
+        <rect class="b-amber" x="90" y="94" width="370" height="28"/><text x="98" y="113">Kettle &amp; Co. Baner</text><text x="308" y="113">Pune</text>
+        <rect class="b-green" x="400" y="94" width="60" height="28"/><text x="408" y="113">36</text>
+        <rect class="b-accent" x="20" y="122" width="70" height="28" opacity=".7"/><text x="28" y="141">S03</text>
+        <rect class="b-surface" x="90" y="122" width="210" height="28"/><text x="98" y="141">Kettle &amp; Co. Indiranagar</text>
+        <rect class="b-surface" x="300" y="122" width="100" height="28"/><text x="308" y="141">Bengaluru</text>
+        <rect class="b-surface" x="400" y="122" width="60" height="28"/><text x="408" y="141">52</text>
+        <text x="28" y="170" class="t-muted">… 9 more rows</text>
+      </g>
+      <g font-size="12.5">
+        <path class="ln" d="M500 52 H476" marker-end="url(#m32a)"/><text x="506" y="56"><tspan font-weight="700">Column</tspan> (field): one property</text>
+        <path class="ln" d="M500 108 H476" marker-end="url(#m32a)"/><text x="506" y="112"><tspan font-weight="700">Row</tspan> (record): one café</text>
+        <path class="ln" d="M500 150 C 486 150, 470 140, 444 124" marker-end="url(#m32a)"/><text x="506" y="154"><tspan font-weight="700">Value</tspan>: one cell, 36</text>
+        <path class="ln" d="M120 210 C 80 210, 56 196, 56 176" marker-end="url(#m32a)"/><text x="126" y="214"><tspan font-weight="700">Primary key</tspan>: never empty, never repeated, so every café can be found by it</text>
+      </g>
+      <text x="20" y="246" class="t-muted" font-size="12">The database stores each column's data type and rules once (its schema) and checks every new row against them.</text>
+    </svg>
+    <figcaption><b>Figure 3.2 · Anatomy of a table.</b> A table is a set of rows that all have the same columns. One column, here <code>store_id</code>, is chosen as the <strong>primary key</strong>: the value that identifies each row. If you know the key, you can find exactly one café.</figcaption>
+  </figure>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>Primary key (PK):</strong> a column, or set of columns, whose value uniquely identifies each row in a table. It must be unique and must never be empty (NULL). A table has at most one primary key.</p>
+    <p><strong>Foreign key (FK):</strong> a column in one table whose values must match a primary-key value in another table. It is how one row <em>refers to</em> another, and the database refuses values that point nowhere.</p>
+    <p><strong>Composite key:</strong> a key made of two or more columns together, such as <code>(order_id, line_no)</code>: neither column is unique on its own, but the pair is.</p>
+  </div>
+
+  <h3>Natural keys and surrogate keys</h3>
+  <p>So where does a key value come from? A student once asked me, “Sir, can't we just use the customer's phone number?” Good question! There are really only two options: either the value already exists in the real world, or the system invents one for you.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 210" role="img" aria-label="Three kinds of key compared. A natural key is a real-world value such as a phone number or a GST number, which can change. A surrogate key is a meaningless value invented by the system, such as order 10001 or S01, which never needs to change. A composite key uses two columns together, such as order 10011 line 1.">
+      <rect class="b-amber" x="10" y="14" width="224" height="182" rx="12"/>
+      <text x="26" y="40" class="t-mono t-amber" font-size="11.5">NATURAL KEY</text>
+      <text x="26" y="64" class="t-head" font-size="15">Comes from the real world</text>
+      <g font-size="12"><text x="26" y="90">customer's phone number</text><text x="26" y="108">supplier's GST number</text><text x="26" y="126">a book's ISBN</text></g>
+      <text x="26" y="156" class="t-rose" font-size="12" font-weight="600">Risk: real values change,</text>
+      <text x="26" y="174" class="t-rose" font-size="12" font-weight="600">get reused or are private.</text>
+      <rect class="b-green" x="248" y="14" width="224" height="182" rx="12"/>
+      <text x="264" y="40" class="t-mono t-green" font-size="11.5">SURROGATE KEY</text>
+      <text x="264" y="64" class="t-head" font-size="15">Invented by the system</text>
+      <g font-size="12" class="t-mono"><text x="264" y="90">order_id 10001, 10002 …</text><text x="264" y="108">store_id S01 … S12</text><text x="264" y="126">event_id e-90001</text></g>
+      <text x="264" y="156" class="t-green" font-size="12" font-weight="600">Means nothing, so it never</text>
+      <text x="264" y="174" class="t-green" font-size="12" font-weight="600">has to change. Most common.</text>
+      <rect class="b-blue" x="486" y="14" width="224" height="182" rx="12"/>
+      <text x="502" y="40" class="t-mono t-blue" font-size="11.5">COMPOSITE KEY</text>
+      <text x="502" y="64" class="t-head" font-size="15">Two columns together</text>
+      <g font-size="12" class="t-mono"><text x="502" y="92">(10011, 1)</text><text x="502" y="110">(10011, 2)  ← same order,</text><text x="502" y="128">(10012, 1)     next item</text></g>
+      <text x="502" y="156" font-size="12" font-weight="600">Unique only as a pair:</text>
+      <text x="502" y="174" font-size="12" font-weight="600">order_id + line_no.</text>
+    </svg>
+    <figcaption><b>Figure 3.3 · Three kinds of key.</b> Kettle &amp; Co. uses surrogate keys everywhere (<code>S01</code>, <code>M01</code>, <code>10001</code>) and one composite key in <code>order_lines</code>. A phone number would be a poor customer key: people change numbers, and a key should be stable for ever.</figcaption>
+  </figure>
+
+  <h3>Foreign keys: the links that the database checks</h3>
+  <p>Remember our old friend, order 10023 in <code>orders.csv</code>? It was placed at store <code>S13</code>, a café that does not exist. In a file, nothing stopped it. The file just let it in. Now imagine a database where <code>orders.store_id</code> is declared a foreign key to <code>stores.store_id</code>. That row can never be saved. The database checks the address before it accepts the parcel.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Orders table rows point by store id to rows in the stores table. Orders at S01 and S03 find their store. An order at S13 finds nothing and is rejected by the foreign key.">
+      <defs><marker id="m34a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker><marker id="m34b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--rose)"/></marker></defs>
+      <text x="20" y="22" class="t-head" font-size="14">orders</text>
+      <g font-size="12" class="t-mono">
+        <rect class="b-surface" x="20" y="32" width="90" height="26"/><text x="28" y="50" font-weight="700">order_id</text>
+        <rect class="b-accent" x="110" y="32" width="90" height="26"/><text x="118" y="50" font-weight="700">store_id</text>
+        <rect class="b-surface" x="20" y="58" width="90" height="26"/><text x="28" y="76">10001</text><rect class="b-accent" x="110" y="58" width="90" height="26" opacity=".6"/><text x="118" y="76">S01</text>
+        <rect class="b-surface" x="20" y="84" width="90" height="26"/><text x="28" y="102">10003</text><rect class="b-accent" x="110" y="84" width="90" height="26" opacity=".6"/><text x="118" y="102">S03</text>
+        <rect class="b-surface" x="20" y="110" width="90" height="26"/><text x="28" y="128">10011</text><rect class="b-accent" x="110" y="110" width="90" height="26" opacity=".6"/><text x="118" y="128">S03</text>
+        <rect class="b-rose" x="20" y="146" width="180" height="26"/><text x="28" y="164">10023</text><text x="118" y="164" class="t-rose" font-weight="700">S13</text>
+      </g>
+      <text x="460" y="22" class="t-head" font-size="14">stores</text>
+      <g font-size="12" class="t-mono">
+        <rect class="b-teal" x="460" y="32" width="90" height="26"/><text x="468" y="50" font-weight="700">store_id</text>
+        <rect class="b-surface" x="550" y="32" width="140" height="26"/><text x="558" y="50" font-weight="700">city</text>
+        <rect class="b-teal" x="460" y="58" width="90" height="26" opacity=".6"/><text x="468" y="76">S01</text><rect class="b-surface" x="550" y="58" width="140" height="26"/><text x="558" y="76">Pune</text>
+        <rect class="b-teal" x="460" y="84" width="90" height="26" opacity=".6"/><text x="468" y="102">S02</text><rect class="b-surface" x="550" y="84" width="140" height="26"/><text x="558" y="102">Pune</text>
+        <rect class="b-teal" x="460" y="110" width="90" height="26" opacity=".6"/><text x="468" y="128">S03</text><rect class="b-surface" x="550" y="110" width="140" height="26"/><text x="558" y="128">Bengaluru</text>
+        <text x="468" y="154" class="t-muted">… S04 to S12</text>
+      </g>
+      <path class="ln-accent" d="M204 71 C 320 71, 340 71, 456 71" marker-end="url(#m34a)"/>
+      <path class="ln-accent" d="M204 97 C 320 97, 340 120, 456 122" marker-end="url(#m34a)"/>
+      <path class="ln-accent" d="M204 123 C 320 123, 340 124, 456 124" marker-end="url(#m34a)"/>
+      <path d="M204 159 C 300 159, 330 190, 400 190" fill="none" stroke-width="2" stroke-dasharray="5 4" style="stroke:var(--rose)" marker-end="url(#m34b)"/>
+      <text x="410" y="186" class="t-rose" font-size="12.5" font-weight="700">✗ no S13 here: rejected</text>
+      <text x="20" y="214" class="t-muted" font-size="12.5">Many orders may point to the same store (S03 twice). Every pointer must land on a row that exists.</text>
+    </svg>
+    <figcaption><b>Figure 3.4 · A foreign key is a checked pointer.</b> <code>orders.store_id</code> is a foreign key that references <code>stores.store_id</code>. Values that match are fine, even many times over. A value with nothing to point at, like <code>S13</code>, is refused when you try to save it. This guarantee is called <strong>referential integrity</strong>.</figcaption>
+  </figure>
+
+  <h3>NULL: “we don't know” or “does not apply”</h3>
+  <p>Now a small word that causes big confusion. A cell with no value holds <strong>NULL</strong>. NULL is not zero. It's not an empty string either. It's the <em>absence</em> of a value, like an empty cup on the counter: not “no chai”, just “we don't know what goes here”. And here's the bit people miss: NULL can mean two different things. You should always know which one your column means.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 190" role="img" aria-label="NULL compared with zero and an empty text. A cash order's customer id is NULL because it does not apply. A missing price is NULL because it is unknown. Zero and an empty string are real values, not NULL.">
+      <g font-size="12.5">
+        <rect class="b-green" x="10" y="14" width="220" height="160" rx="12"/>
+        <text x="26" y="38" class="t-mono t-green" font-size="11.5">NULL · DOES NOT APPLY</text>
+        <text x="26" y="66" class="t-mono" font-size="12">10002 · cash · customer_id =</text>
+        <rect class="b-surface" x="26" y="76" width="70" height="24" rx="4"/><text x="34" y="93" class="t-mono t-muted" font-size="12">NULL</text>
+        <text x="26" y="126">Walk-in cash customers have</text><text x="26" y="144">no loyalty id. Correct and</text><text x="26" y="162">expected. Column allows NULL.</text>
+        <rect class="b-rose" x="250" y="14" width="220" height="160" rx="12"/>
+        <text x="266" y="38" class="t-mono t-rose" font-size="11.5">NULL · UNKNOWN</text>
+        <text x="266" y="66" class="t-mono" font-size="12">10022 · unit_price_inr =</text>
+        <rect class="b-surface" x="266" y="76" width="70" height="24" rx="4"/><text x="274" y="93" class="t-mono t-muted" font-size="12">NULL</text>
+        <text x="266" y="126">Every sale has a price; this</text><text x="266" y="144">one was lost. A problem.</text><text x="266" y="162">Column should be NOT NULL.</text>
+        <rect class="b-surface" x="490" y="14" width="220" height="160" rx="12"/>
+        <text x="506" y="38" class="t-mono t-muted" font-size="11.5">NOT NULL AT ALL</text>
+        <text x="506" y="70" class="t-mono" font-size="12">0</text><text x="540" y="70">a real number</text>
+        <text x="506" y="96" class="t-mono" font-size="12">''</text><text x="540" y="96">empty text, still a value</text>
+        <text x="506" y="122" class="t-mono" font-size="12">'NULL'</text><text x="560" y="122">the word, as text!</text>
+        <text x="506" y="156" class="t-muted" font-size="12">Totals and averages treat</text><text x="506" y="170" class="t-muted" font-size="12">these differently from NULL.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 3.5 · Two meanings of NULL.</b> The design decides which columns may be NULL. <code>customer_id</code> may (cash customers), <code>unit_price_inr</code> may not. You will see in <a href="#aggregates">03.7</a> that functions such as <code>COUNT(column)</code> and <code>AVG</code> skip NULLs, which is why the difference matters.</figcaption>
+  </figure>
+  <div class="block trap"><div class="bh">Common trap</div>
+    <p>Writing <code>WHERE customer_id = NULL</code>. I've seen this in almost every class I've taught. Nothing is ever “equal” to an unknown, so this returns no rows, and it does it silently. No error, no warning, just an empty result. The correct test is <code>WHERE customer_id IS NULL</code> (or <code>IS NOT NULL</code>).</p>
+  </div>
+  <p><strong>So, in one line:</strong> a primary key names each row, a foreign key is a pointer the database checks, and NULL means “no value here”, not zero.</p>
+</section>
+
+<!-- 03.3 -->
+<section id="relationships">
+  <h2><span class="sec-num">03.3</span>Relationships and the Kettle diagram</h2>
+  <p>Why should you care? Because once you can see the relationships, you can read any database diagram in any company in about two minutes. That's a superpower in your first job.</p>
+  <p>Foreign keys create <strong>relationships</strong> between tables. And every relationship answers just one question: <em>for one row here, how many rows can there be over there?</em> Good news: there are only three possible answers. Let's look at them.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 260" role="img" aria-label="Three relationship types. One-to-one: each store has one manager record. One-to-many: one store has many orders, each order belongs to one store. Many-to-many: an order can contain many menu items and a menu item can appear in many orders, which needs a junction table, order lines, in the middle.">
+      <g font-size="12">
+        <text x="14" y="24" class="t-mono t-accent" font-size="11.5">ONE-TO-ONE (1:1)</text>
+        <rect class="b-teal" x="14" y="36" width="90" height="34" rx="6"/><text x="59" y="58" text-anchor="middle">store S02</text>
+        <path class="ln" d="M104 53 H150"/>
+        <rect class="b-surface" x="150" y="36" width="104" height="34" rx="6"/><text x="202" y="58" text-anchor="middle">licence record</text>
+        <text x="14" y="92" class="t-muted" font-size="11.5">Each café has exactly one food licence. Rare; often just extra columns.</text>
+
+        <text x="14" y="128" class="t-mono t-accent" font-size="11.5">ONE-TO-MANY (1:N) · the most common</text>
+        <rect class="b-teal" x="14" y="142" width="90" height="34" rx="6"/><text x="59" y="164" text-anchor="middle">store S03</text>
+        <path class="ln" d="M104 159 C 130 159, 130 142, 150 142 M104 159 H150 M104 159 C 130 159, 130 176, 150 176"/>
+        <rect class="b-accent" x="150" y="126" width="104" height="26" rx="6"/><text x="202" y="144" text-anchor="middle" class="t-mono">10003</text>
+        <rect class="b-accent" x="150" y="156" width="104" height="26" rx="6"/><text x="202" y="174" text-anchor="middle" class="t-mono">10011</text>
+        <rect class="b-accent" x="150" y="186" width="104" height="26" rx="6"/><text x="202" y="204" text-anchor="middle" class="t-mono">10024</text>
+        <path class="ln" d="M130 159 C 130 190, 140 199, 150 199"/>
+        <text x="14" y="234" class="t-muted" font-size="11.5">One store, many orders. Each order belongs to exactly one store.</text>
+      </g>
+      <g font-size="12">
+        <text x="330" y="24" class="t-mono t-accent" font-size="11.5">MANY-TO-MANY (M:N) · needs a junction table</text>
+        <rect class="b-accent" x="330" y="50" width="90" height="34" rx="6"/><text x="375" y="72" text-anchor="middle" class="t-mono">10001</text>
+        <rect class="b-accent" x="330" y="104" width="90" height="34" rx="6"/><text x="375" y="126" text-anchor="middle" class="t-mono">10006</text>
+        <rect class="b-violet" x="600" y="50" width="110" height="34" rx="6"/><text x="655" y="72" text-anchor="middle">Masala Chai</text>
+        <rect class="b-violet" x="600" y="104" width="110" height="34" rx="6"/><text x="655" y="126" text-anchor="middle">Vada Pav</text>
+        <rect class="b-amber" x="455" y="40" width="110" height="112" rx="8"/>
+        <text x="510" y="58" text-anchor="middle" font-weight="600">order_lines</text>
+        <g class="t-mono" font-size="10.5"><text x="464" y="80">10001 · 1 · M01</text><text x="464" y="98">10001 · 2 · M07</text><text x="464" y="116">10006 · 1 · M01</text></g>
+        <text x="510" y="140" text-anchor="middle" class="t-muted" font-size="10.5">(a full basket)</text>
+        <path class="ln" d="M420 67 H455 M420 121 H455 M565 76 H600 M565 112 H600"/>
+        <text x="330" y="180" class="t-muted" font-size="11.5">One order can hold many items; one item appears in many orders.</text>
+        <text x="330" y="198" class="t-muted" font-size="11.5">Two tables cannot hold that directly. A third table in the middle,</text>
+        <text x="330" y="216" class="t-muted" font-size="11.5">with a foreign key to each side, turns one M:N into two 1:N.</text>
+        <text x="330" y="240" class="t-accent" font-size="11.5" font-weight="600">This basket is illustrative: in our practice data every order has one line.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 3.6 · The three relationship types.</b> One-to-many is the workhorse of every database. Many-to-many is always built from two one-to-many relationships and a <strong>junction table</strong> (also called a bridge or link table). <code>order_lines</code> is Kettle &amp; Co.'s junction table between orders and menu items.</figcaption>
+  </figure>
+
+  <h3>Reading crow's-foot notation</h3>
+  <p>When designers sketch tables and their relationships, the drawing has a name: an <strong>entity-relationship (ER) diagram</strong>. The ends of each connecting line carry tiny symbols that tell you “how many”. Because the “many” symbol looks like a bird's foot, this is called crow's-foot notation. Honestly, it's only four shapes. Learn the four ends below and you can read almost any database diagram you'll ever be handed.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 180" role="img" aria-label="Crow's-foot line endings: a single bar means exactly one, a circle and bar means zero or one, a bar and crow's foot means one or many, a circle and crow's foot means zero or many.">
+      <g font-size="12.5">
+        <g transform="translate(20,30)">
+          <path class="ln" d="M0 20 H120"/><path class="ln" d="M104 8 V32 M112 8 V32"/>
+          <text x="0" y="60" font-weight="600">Exactly one</text><text x="0" y="78" class="t-muted" font-size="11.5">two bars</text>
+        </g>
+        <g transform="translate(200,30)">
+          <path class="ln" d="M0 20 H120"/><circle cx="100" cy="20" r="6" style="fill:var(--surface);stroke:var(--ink-2);stroke-width:1.6"/><path class="ln" d="M114 8 V32"/>
+          <text x="0" y="60" font-weight="600">Zero or one</text><text x="0" y="78" class="t-muted" font-size="11.5">circle, bar</text>
+        </g>
+        <g transform="translate(380,30)">
+          <path class="ln" d="M0 20 H120"/><path class="ln" d="M96 8 V32"/><path class="ln" d="M106 20 L120 6 M106 20 L120 34"/>
+          <text x="0" y="60" font-weight="600">One or many</text><text x="0" y="78" class="t-muted" font-size="11.5">bar, crow's foot</text>
+        </g>
+        <g transform="translate(560,30)">
+          <path class="ln" d="M0 20 H120"/><circle cx="92" cy="20" r="6" style="fill:var(--surface);stroke:var(--ink-2);stroke-width:1.6"/><path class="ln" d="M106 20 L120 6 M106 20 L120 34"/>
+          <text x="0" y="60" font-weight="600">Zero or many</text><text x="0" y="78" class="t-muted" font-size="11.5">circle, crow's foot</text>
+        </g>
+      </g>
+      <text x="20" y="150" class="t-muted" font-size="12.5">Read each end as “the table at this end has … rows for one row at the other end”. The crow's foot (three prongs) always means “many”.</text>
+    </svg>
+    <figcaption><b>Figure 3.7 · Crow's-foot endings.</b> The symbol nearest a table describes how many rows of <em>that</em> table relate to one row of the other. Circle = optional (zero allowed), bar = mandatory, foot = many.</figcaption>
+  </figure>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 330" role="img" aria-label="Entity-relationship diagram of Kettle and Co. Stores to orders is one to zero-or-many. Orders to order lines is one to one-or-many. Menu items to order lines is one to zero-or-many. Each table lists its columns with primary keys and foreign keys marked.">
+      <!-- stores -->
+      <g transform="translate(14,20)">
+        <rect class="b-teal" x="0" y="0" width="190" height="168" rx="8"/>
+        <rect class="b-teal" x="0" y="0" width="190" height="28" rx="8"/><text x="12" y="19" font-weight="700" font-size="13.5">stores</text>
+        <g class="t-mono" font-size="11"><text x="12" y="48"><tspan font-weight="700">PK</tspan>  store_id</text><text x="12" y="68">    store_name</text><text x="12" y="88">    city</text><text x="12" y="108">    opened_on</text><text x="12" y="128">    seats</text><text x="12" y="148">    has_drive_thru</text></g>
+      </g>
+      <!-- orders -->
+      <g transform="translate(264,20)">
+        <rect class="b-accent" x="0" y="0" width="190" height="168" rx="8"/>
+        <rect class="b-accent" x="0" y="0" width="190" height="28" rx="8"/><text x="12" y="19" font-weight="700" font-size="13.5">orders</text>
+        <g class="t-mono" font-size="11"><text x="12" y="48"><tspan font-weight="700">PK</tspan>  order_id</text><text x="12" y="68">    order_ts</text><text x="12" y="88"><tspan font-weight="700">FK</tspan>  store_id</text><text x="12" y="108">    channel</text><text x="12" y="128">    payment_method</text><text x="12" y="148">    customer_id  (NULL ok)</text></g>
+      </g>
+      <!-- order_lines -->
+      <g transform="translate(264,214)">
+        <rect class="b-amber" x="0" y="0" width="190" height="108" rx="8"/>
+        <rect class="b-amber" x="0" y="0" width="190" height="28" rx="8"/><text x="12" y="19" font-weight="700" font-size="13.5">order_lines</text>
+        <g class="t-mono" font-size="11"><text x="12" y="46"><tspan font-weight="700">PK FK</tspan> order_id</text><text x="12" y="62"><tspan font-weight="700">PK</tspan>    line_no</text><text x="12" y="78"><tspan font-weight="700">FK</tspan>    item_id</text><text x="12" y="94">      quantity, unit_price_inr</text></g>
+      </g>
+      <!-- menu -->
+      <g transform="translate(516,190)">
+        <rect class="b-violet" x="0" y="0" width="190" height="132" rx="8"/>
+        <rect class="b-violet" x="0" y="0" width="190" height="28" rx="8"/><text x="12" y="19" font-weight="700" font-size="13.5">menu_items</text>
+        <g class="t-mono" font-size="11"><text x="12" y="48"><tspan font-weight="700">PK</tspan>  item_id</text><text x="12" y="68">    item_name</text><text x="12" y="88">    category</text><text x="12" y="108">    price_inr, is_veg</text></g>
+      </g>
+      <!-- stores — orders: one to zero-or-many -->
+      <path class="ln" d="M204 104 H264"/>
+      <path class="ln" d="M214 92 V116 M221 92 V116"/>
+      <circle cx="244" cy="104" r="5" style="fill:var(--surface);stroke:var(--ink-2);stroke-width:1.6"/><path class="ln" d="M252 104 L264 94 M252 104 L264 114"/>
+      <text x="206" y="84" class="t-muted" font-size="10.5">1</text><text x="236" y="132" class="t-muted" font-size="10.5">0..N</text>
+      <!-- orders — order_lines: one to one-or-many -->
+      <path class="ln" d="M359 188 V214"/>
+      <path class="ln" d="M347 194 H371 M347 199 H371"/>
+      <path class="ln" d="M351 208 H367 M359 204 L349 214 M359 204 L369 214"/>
+      <text x="378" y="198" class="t-muted" font-size="10.5">1 → 1..N</text>
+      <!-- menu — order_lines: one to zero-or-many -->
+      <path class="ln" d="M454 268 H516"/>
+      <path class="ln" d="M500 256 V280 M507 256 V280"/>
+      <circle cx="476" cy="268" r="5" style="fill:var(--surface);stroke:var(--ink-2);stroke-width:1.6"/><path class="ln" d="M466 268 L454 258 M466 268 L454 278"/>
+      <text x="470" y="296" class="t-muted" font-size="10.5">0..N ← 1</text>
+      <text x="14" y="232" font-size="12" font-weight="600">How to read it</text>
+      <g font-size="11.5" class="t-muted"><text x="14" y="252">One store has zero or many orders</text><text x="14" y="270">(a new café may have none yet).</text><text x="14" y="292">One order has one or many lines.</text><text x="14" y="314">One menu item is on zero or many lines.</text></g>
+    </svg>
+    <figcaption><b>Figure 3.8 · Kettle &amp; Co.'s entity-relationship diagram.</b> Four entities, three relationships. The diagram is the contract the database will enforce: an order line cannot exist without its order and its menu item, and an order cannot exist without its store. Notice that <code>order_lines</code> has a composite primary key, and <code>order_id</code> is both part of that key and a foreign key.</figcaption>
+  </figure>
+
+  <div class="block plain"><div class="bh">In plain words</div>
+    <p>Forget computers for a second and think of the café's paper systems. There's one card per café pinned on the wall (<code>stores</code>). One printed menu (<code>menu_items</code>). One receipt per sale (<code>orders</code>). And on each receipt, one line per item bought (<code>order_lines</code>). That's it. The database is just those four things, plus two strict rules: every receipt must name a real café, and every line must name a real menu item.</p>
+  </div>
+  <div class="try"><div class="bh">Try it now · 30 seconds</div>
+    <p>Kettle &amp; Co. wants to record which staff member worked which shift at which café. Staff can work at several cafés, and each café has many staff. What kind of relationship is staff ↔ café, and what would you add? <em>Answer: many-to-many, so add a junction table such as <code>shifts(staff_id, store_id, shift_date)</code> with a foreign key to each side.</em></p>
+  </div>
+  <p><strong>So, in one line:</strong> one-to-many does most of the work, and many-to-many is always two one-to-manys holding hands through a junction table.</p>
+</section>
+
+<!-- 03.4 -->
+<section id="normalisation">
+  <h2><span class="sec-num">03.4</span>Normalisation: why four tables, not one</h2>
+  <p>Why should you care? Because this is the exact question your manager, or your interviewer, will ask: “Why so many tables? Wouldn't one sheet be simpler?”</p>
+  <p>Fair question. Most of us start in Excel with one big sheet, and I did too. So let's not argue. Let's try it and watch what goes wrong. Here's part of a “wide” sheet where every order line carries everything: the order, the store and the item, all on one row.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 270" role="img" aria-label="A wide sheet with columns order, time, store id, store name, city, items, payment. Store name and city repeat on every Baner row. One cell holds two items. The repeated values and the multi-value cell are highlighted as the sources of trouble.">
+      <text x="14" y="22" class="t-mono t-muted" font-size="11.5">ONE WIDE SHEET · everything on every row</text>
+      <g font-size="11" class="t-mono">
+        <rect class="b-surface" x="14" y="34" width="56" height="26"/><text x="20" y="51" font-weight="700">order</text>
+        <rect class="b-surface" x="70" y="34" width="56" height="26"/><text x="76" y="51" font-weight="700">time</text>
+        <rect class="b-surface" x="126" y="34" width="50" height="26"/><text x="132" y="51" font-weight="700">store</text>
+        <rect class="b-surface" x="176" y="34" width="188" height="26"/><text x="182" y="51" font-weight="700">store_name</text>
+        <rect class="b-surface" x="364" y="34" width="66" height="26"/><text x="370" y="51" font-weight="700">city</text>
+        <rect class="b-surface" x="430" y="34" width="208" height="26"/><text x="436" y="51" font-weight="700">items</text>
+        <rect class="b-surface" x="638" y="34" width="68" height="26"/><text x="644" y="51" font-weight="700">payment</text>
+        <!-- r1 -->
+        <rect class="b-surface" x="14" y="60" width="56" height="26"/><text x="20" y="77">10006</text>
+        <rect class="b-surface" x="70" y="60" width="56" height="26"/><text x="76" y="77">08:30</text>
+        <rect class="b-surface" x="126" y="60" width="50" height="26"/><text x="132" y="77">S02</text>
+        <rect class="b-amber" x="176" y="60" width="254" height="26"/><text x="182" y="77">Kettle &amp; Co. Baner</text><text x="370" y="77">Pune</text>
+        <rect class="b-rose" x="430" y="60" width="208" height="26"/><text x="436" y="77">Masala Chai ₹60 ×1; Bun Maska ₹45 ×1</text>
+        <rect class="b-surface" x="638" y="60" width="68" height="26"/><text x="644" y="77">UPI</text>
+        <!-- r2 -->
+        <rect class="b-surface" x="14" y="86" width="56" height="26"/><text x="20" y="103">10030</text>
+        <rect class="b-surface" x="70" y="86" width="56" height="26"/><text x="76" y="103">10:50</text>
+        <rect class="b-surface" x="126" y="86" width="50" height="26"/><text x="132" y="103">S02</text>
+        <rect class="b-amber" x="176" y="86" width="254" height="26"/><text x="182" y="103">Kettle &amp; Co. Baner</text><text x="370" y="103">Pune</text>
+        <rect class="b-surface" x="430" y="86" width="208" height="26"/><text x="436" y="103">Masala Chai ₹60 ×2</text>
+        <rect class="b-surface" x="638" y="86" width="68" height="26"/><text x="644" y="103">UPI</text>
+        <!-- r3 -->
+        <rect class="b-surface" x="14" y="112" width="56" height="26"/><text x="20" y="129">10041</text>
+        <rect class="b-surface" x="70" y="112" width="56" height="26"/><text x="76" y="129">11:05</text>
+        <rect class="b-surface" x="126" y="112" width="50" height="26"/><text x="132" y="129">S02</text>
+        <rect class="b-amber" x="176" y="112" width="254" height="26"/><text x="182" y="129">Kettle &amp; Co Baner</text><text x="370" y="129">Pune</text>
+        <rect class="b-surface" x="430" y="112" width="208" height="26"/><text x="436" y="129">Masala Chai ₹65 ×1</text>
+        <rect class="b-surface" x="638" y="112" width="68" height="26"/><text x="644" y="129">cash</text>
+      </g>
+      <g font-size="12">
+        <rect class="b-amber" x="14" y="158" width="18" height="14" rx="3"/><text x="40" y="170">The same store name and city are typed on every row. Row 3 already spells it differently (“Co” without a dot).</text>
+        <rect class="b-rose" x="14" y="182" width="18" height="14" rx="3"/><text x="40" y="194">Several items squeezed into one cell. Try totalling chai sold, or finding every order with Bun Maska.</text>
+        <text x="14" y="226" class="t-muted">Rows 10041 and the two-item basket are invented for this example; they are not in the practice files.</text>
+        <text x="14" y="248" class="t-muted">Price ₹60 on one row and ₹65 on another: a price change, or a typo? The sheet cannot tell you.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 3.9 · The everything-sheet.</b> It looks convenient because you can see it all at once. But every repeated value is a copy that can drift, and every cell holding a list is a calculation you cannot do. These problems have names: anomalies.</figcaption>
+  </figure>
+
+  <h3>The three anomalies</h3>
+  <div class="grid g3">
+    <div class="card t-amber"><h4>Update anomaly</h4><p>Baner café is renamed “Kettle &amp; Co. Baner Road”. Now you must change it on every one of its rows. Miss just one, and your data starts arguing with itself.</p></div>
+    <div class="card t-blue"><h4>Insert anomaly</h4><p>A new café, Lower Parel, opens next week. You can't add it yet, because there's no order to put it on. Strange, right? In this sheet a store only exists once it has sold something.</p></div>
+    <div class="card t-rose"><h4>Delete anomaly</h4><p>Saket (S07) has one clean order in our data. Delete that order as a test, and oops: you've also deleted the only record that Saket exists, along with its seats and opening date. One delete, two losses.</p></div>
+  </div>
+
+  <div class="block def"><div class="bh">Definition</div>
+    <p><strong>Normalisation</strong> is the process of organising data into tables so that each fact is stored in exactly one place, and every non-key column depends on the key, the whole key and nothing but the key. Its steps are called <strong>normal forms</strong>: first (1NF), second (2NF) and third (3NF) are the ones used in everyday design.</p>
+  </div>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 420" role="img" aria-label="Normalisation in three steps. First normal form splits the multi-item cell so there is one item per row with a key of order and line number. Second normal form moves columns that depend only on the order out of the line table into an orders table. Third normal form moves store details that depend on store id into a stores table and item details that depend on item id into a menu items table, ending with four tables.">
+      <defs><marker id="m310a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <!-- 1NF -->
+      <rect class="b-soft" x="10" y="10" width="700" height="112" rx="12"/>
+      <text x="24" y="34" class="t-mono t-accent" font-size="12">1NF · ONE VALUE PER CELL, ONE ROW PER THING, A KEY</text>
+      <g font-size="10.5" class="t-mono">
+        <rect class="b-surface" x="24" y="46" width="680" height="22"/><text x="30" y="61" font-weight="700">order · line · time · store · store_name · city · item · item_name · price · qty · payment</text>
+        <rect class="b-surface" x="24" y="68" width="680" height="22"/><text x="30" y="83">10006 · 1 · 08:30 · S02 · Kettle &amp; Co. Baner · Pune · M01 · Masala Chai · 60 · 1 · UPI</text>
+        <rect class="b-surface" x="24" y="90" width="680" height="22"/><text x="30" y="105">10006 · 2 · 08:30 · S02 · Kettle &amp; Co. Baner · Pune · M10 · Bun Maska · 45 · 1 · UPI</text>
+      </g>
+      <text x="580" y="34" class="t-muted" font-size="11">key = (order, line)</text>
+      <path class="ln" d="M360 124 V146" marker-end="url(#m310a)"/>
+      <!-- 2NF -->
+      <rect class="b-soft" x="10" y="150" width="700" height="112" rx="12"/>
+      <text x="24" y="174" class="t-mono t-accent" font-size="12">2NF · NOTHING DEPENDS ON ONLY PART OF THE KEY</text>
+      <g font-size="10.5" class="t-mono">
+        <rect class="b-accent" x="24" y="186" width="330" height="22"/><text x="30" y="201" font-weight="700">orders: order · time · store · store_name · city · payment</text>
+        <rect class="b-surface" x="24" y="208" width="330" height="22"/><text x="30" y="223">10006 · 08:30 · S02 · Kettle &amp; Co. Baner · Pune · UPI</text>
+        <rect class="b-amber" x="374" y="186" width="330" height="22"/><text x="380" y="201" font-weight="700">order_lines: order · line · item · item_name · price · qty</text>
+        <rect class="b-surface" x="374" y="208" width="330" height="22"/><text x="380" y="223">10006 · 1 · M01 · Masala Chai · 60 · 1</text>
+        <rect class="b-surface" x="374" y="230" width="330" height="22"/><text x="380" y="245">10006 · 2 · M10 · Bun Maska · 45 · 1</text>
+      </g>
+      <text x="24" y="250" class="t-muted" font-size="11">time, store, payment depend on the order alone, not the line → moved out</text>
+      <path class="ln" d="M360 264 V286" marker-end="url(#m310a)"/>
+      <!-- 3NF -->
+      <rect class="b-soft" x="10" y="290" width="700" height="120" rx="12"/>
+      <text x="24" y="314" class="t-mono t-accent" font-size="12">3NF · NON-KEY COLUMNS DEPEND ONLY ON THE KEY, NOT ON EACH OTHER</text>
+      <g font-size="10.5" class="t-mono">
+        <rect class="b-teal" x="24" y="326" width="160" height="22"/><text x="30" y="341" font-weight="700">stores</text>
+        <rect class="b-surface" x="24" y="348" width="160" height="22"/><text x="30" y="363">S02 · Baner · Pune</text>
+        <rect class="b-accent" x="196" y="326" width="160" height="22"/><text x="202" y="341" font-weight="700">orders</text>
+        <rect class="b-surface" x="196" y="348" width="160" height="22"/><text x="202" y="363">10006 · 08:30 · S02 · UPI</text>
+        <rect class="b-amber" x="368" y="326" width="170" height="22"/><text x="374" y="341" font-weight="700">order_lines</text>
+        <rect class="b-surface" x="368" y="348" width="170" height="22"/><text x="374" y="363">10006 · 1 · M01 · 60 · 1</text>
+        <rect class="b-violet" x="550" y="326" width="154" height="22"/><text x="556" y="341" font-weight="700">menu_items</text>
+        <rect class="b-surface" x="550" y="348" width="154" height="22"/><text x="556" y="363">M01 · Masala Chai</text>
+      </g>
+      <text x="24" y="392" class="t-muted" font-size="11">city depends on store, not on the order; item_name depends on item, not on the line → each gets its own table</text>
+    </svg>
+    <figcaption><b>Figure 3.10 · From one sheet to four tables, one rule at a time.</b> 1NF removes lists from cells and gives every row a key. 2NF removes columns that depend on only part of a composite key. 3NF removes columns that depend on another non-key column (city depends on store, not on the order). The result is exactly the model in Figure 3.8.</figcaption>
+  </figure>
+
+  <div class="block tip"><div class="bh">Why does order_lines still have a price?</div>
+    <p>Sharp learners always spot this one. Is <code>unit_price_inr</code> in <code>order_lines</code> just a duplicate of <code>price_inr</code> in <code>menu_items</code>? No, and here's why. The menu holds <em>today's</em> price. The order line holds the price <em>the customer actually paid</em> on that day. If chai goes up to ₹65 next month, last month's receipts must still say ₹60. Otherwise your old sales figures change by themselves! Same-looking columns can be different facts.</p>
+  </div>
+
+  <h3>When to break the rules: denormalisation</h3>
+  <p>Now, I don't want you leaving here thinking “normalise everything, always”. Normalised tables are perfect for <strong>recording</strong> the business (OLTP), because each change touches one small place. But for <strong>analysing</strong> the business (OLAP), joining many tables for every single question gets slow and complicated. So analytical stores break the rules on purpose. They <strong>denormalise</strong>: they copy descriptive columns back next to each other in a <strong>star schema</strong>, just like you saw in <a href="02-core-concepts.html#olap">Chapter 02</a>.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 220" role="img" aria-label="Left: the normalised transactional model with stores, orders, order lines and menu items in a chain. Right: a star schema for analytics with a fact sales table in the centre and dimension tables for store, item and date around it, where city sits directly in the store dimension.">
+      <text x="14" y="22" class="t-mono t-teal" font-size="11.5">FOR RECORDING · normalised (3NF)</text>
+      <g font-size="11.5">
+        <rect class="b-teal" x="14" y="40" width="74" height="34" rx="6"/><text x="51" y="62" text-anchor="middle">stores</text>
+        <rect class="b-accent" x="100" y="40" width="74" height="34" rx="6"/><text x="137" y="62" text-anchor="middle">orders</text>
+        <rect class="b-amber" x="186" y="40" width="84" height="34" rx="6"/><text x="228" y="62" text-anchor="middle">order_lines</text>
+        <rect class="b-violet" x="282" y="40" width="74" height="34" rx="6"/><text x="319" y="62" text-anchor="middle">menu</text>
+        <path class="ln" d="M88 57 H100 M174 57 H186 M270 57 H282"/>
+      </g>
+      <g font-size="11.5" class="t-muted"><text x="14" y="104">✓ each fact once, small fast writes</text><text x="14" y="124">✓ no update anomalies</text><text x="14" y="144">✗ “revenue by city by category” needs</text><text x="14" y="160">   three joins every time</text></g>
+      <text x="380" y="22" class="t-mono t-amber" font-size="11.5">FOR ANALYSING · denormalised (star)</text>
+      <g font-size="11.5">
+        <rect class="b-amber" x="500" y="84" width="110" height="50" rx="8"/><text x="555" y="106" text-anchor="middle" font-weight="700">fact_sales</text><text x="555" y="124" text-anchor="middle" class="t-muted" font-size="10.5">qty · revenue</text>
+        <rect class="b-teal" x="390" y="34" width="110" height="40" rx="8"/><text x="445" y="52" text-anchor="middle">dim_store</text><text x="445" y="67" text-anchor="middle" class="t-muted" font-size="10">name · city · region</text>
+        <rect class="b-violet" x="610" y="34" width="100" height="40" rx="8"/><text x="660" y="52" text-anchor="middle">dim_item</text><text x="660" y="67" text-anchor="middle" class="t-muted" font-size="10">name · category</text>
+        <rect class="b-blue" x="500" y="160" width="110" height="40" rx="8"/><text x="555" y="178" text-anchor="middle">dim_date</text><text x="555" y="193" text-anchor="middle" class="t-muted" font-size="10">day · month · weekday</text>
+        <path class="ln" d="M500 74 L520 84 M610 74 L590 84 M555 134 V160"/>
+      </g>
+      <text x="380" y="214" class="t-muted" font-size="11.5">One join per question; some repetition accepted on purpose. Chapter 06 builds one.</text>
+    </svg>
+    <figcaption><b>Figure 3.11 · Normalise to record, denormalise to analyse.</b> Neither design is “right”. A well-run organisation has both: a normalised database that the tills write to, and a star-shaped copy that reports read from. That is the OLTP/OLAP split from Chapter 02, seen through table design.</figcaption>
+  </figure>
+  <div class="block trap"><div class="bh">Common trap</div>
+    <p>Treating normalisation like a video-game score you must maximise. Yes, there are higher normal forms (BCNF, 4NF, 5NF). But most real designs stop at 3NF, and analytics designs deliberately step back from it. Normalise to remove the anomalies that would actually hurt you, not to win an argument in the team meeting.</p>
+  </div>
+  <p><strong>So, in one line:</strong> store each fact once when you record the business, and copy facts side by side on purpose when you analyse it.</p>
+</section>
+
+<!-- 03.5 -->
+<section id="sql-intro">
+  <h2><span class="sec-num">03.5</span>SQL: one language, several dialects</h2>
+  <p>Why should you care? Because SQL is the most useful skill in this whole handbook. It shows up in almost every data job posting, and it has for decades.</p>
+  <p><strong>SQL</strong> (Structured Query Language, said “S-Q-L” or “sequel”, both are fine, I won't judge) is how people and programs talk to a relational database. It was standardised by ANSI and ISO in the 1980s, and every relational database since has spoken it. Here's what makes it friendly: you describe <em>what</em> you want (“total revenue by city”), and the database works out <em>how</em> to get it. It's like ordering at the counter: you say “one masala chai”, you don't explain how to boil the milk. That style has a name: SQL is a <strong>declarative</strong> language, unlike step-by-step programming languages.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 250" role="img" aria-label="SQL statements fall into four families. Data definition language creates and changes structure: CREATE, ALTER, DROP. Data manipulation language reads and changes rows: SELECT, INSERT, UPDATE, DELETE. Data control language manages permissions: GRANT, REVOKE, DENY. Transaction control groups changes: BEGIN, COMMIT, ROLLBACK.">
+      <g font-size="12">
+        <rect class="b-teal" x="10" y="14" width="168" height="222" rx="12"/>
+        <text x="24" y="40" class="t-mono t-teal" font-size="12" font-weight="700">DDL</text>
+        <text x="24" y="58" class="t-muted" font-size="11">data definition</text>
+        <text x="24" y="84" font-weight="600">Shapes the tables</text>
+        <g class="t-mono" font-size="11"><text x="24" y="110">CREATE TABLE</text><text x="24" y="128">ALTER TABLE</text><text x="24" y="146">DROP TABLE</text></g>
+        <text x="24" y="180" class="t-muted" font-size="11">Tomás adds a column</text><text x="24" y="196" class="t-muted" font-size="11">loyalty_tier to orders</text>
+        <rect class="b-accent" x="186" y="14" width="168" height="222" rx="12"/>
+        <text x="200" y="40" class="t-mono t-accent" font-size="12" font-weight="700">DML</text>
+        <text x="200" y="58" class="t-muted" font-size="11">data manipulation</text>
+        <text x="200" y="84" font-weight="600">Reads and changes rows</text>
+        <g class="t-mono" font-size="11"><text x="200" y="110">SELECT</text><text x="200" y="128">INSERT</text><text x="200" y="146">UPDATE</text><text x="200" y="164">DELETE</text></g>
+        <text x="200" y="196" class="t-muted" font-size="11">Meera asks for revenue;</text><text x="200" y="212" class="t-muted" font-size="11">tills insert orders</text>
+        <rect class="b-rose" x="362" y="14" width="168" height="222" rx="12"/>
+        <text x="376" y="40" class="t-mono t-rose" font-size="12" font-weight="700">DCL</text>
+        <text x="376" y="58" class="t-muted" font-size="11">data control</text>
+        <text x="376" y="84" font-weight="600">Who may do what</text>
+        <g class="t-mono" font-size="11"><text x="376" y="110">GRANT</text><text x="376" y="128">REVOKE</text><text x="376" y="146">DENY (T-SQL)</text></g>
+        <text x="376" y="180" class="t-muted" font-size="11">Meera may read orders</text><text x="376" y="196" class="t-muted" font-size="11">but not change them</text>
+        <rect class="b-amber" x="538" y="14" width="172" height="222" rx="12"/>
+        <text x="552" y="40" class="t-mono t-amber" font-size="12" font-weight="700">TCL</text>
+        <text x="552" y="58" class="t-muted" font-size="11">transaction control</text>
+        <text x="552" y="84" font-weight="600">All or nothing</text>
+        <g class="t-mono" font-size="11"><text x="552" y="110">BEGIN</text><text x="552" y="128">COMMIT</text><text x="552" y="146">ROLLBACK</text></g>
+        <text x="552" y="180" class="t-muted" font-size="11">an app order: save order</text><text x="552" y="196" class="t-muted" font-size="11">+ lines, or neither</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 3.12 · The four families of SQL statement.</b> DP-900 asks you to recognise the first three (DDL, DML, DCL). Transaction control is sometimes counted as part of DML; you used it in <a href="../labs/lab-02.html#ex-2-2">Lab 02</a>.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Family</th><th>Kettle &amp; Co. example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>DDL</strong></td><td><code>CREATE TABLE menu_items (item_id VARCHAR PRIMARY KEY, item_name VARCHAR NOT NULL, …);</code></td></tr>
+      <tr><td><strong>DML</strong></td><td><code>UPDATE menu_items SET price_inr = 65 WHERE item_id = 'M01';</code></td></tr>
+      <tr><td><strong>DCL</strong></td><td><code>GRANT SELECT ON orders TO meera;</code></td></tr>
+      <tr><td><strong>TCL</strong></td><td><code>BEGIN TRANSACTION; … COMMIT;</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Dialects: the same language with local accents</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 230" role="img" aria-label="A shared core of standard SQL used by every database, surrounded by dialects: Transact-SQL for SQL Server and Azure SQL, PostgreSQL's dialect, MySQL's dialect, and DuckDB's dialect. Small differences such as TOP versus LIMIT are listed.">
+      <circle class="b-accent" cx="360" cy="115" r="78"/>
+      <text x="360" y="100" text-anchor="middle" class="t-head" font-size="15">Standard SQL</text>
+      <text x="360" y="122" text-anchor="middle" class="t-mono" font-size="11">SELECT · WHERE · JOIN</text>
+      <text x="360" y="138" text-anchor="middle" class="t-mono" font-size="11">GROUP BY · INSERT …</text>
+      <g font-size="12">
+        <rect class="b-blue" x="14" y="20" width="230" height="78" rx="10"/><text x="26" y="42" font-weight="700">T-SQL (Transact-SQL)</text><text x="26" y="60" class="t-muted" font-size="11">SQL Server · Azure SQL family</text><text x="26" y="80" class="t-mono" font-size="10.5">SELECT TOP 5 … · GETDATE()</text>
+        <rect class="b-teal" x="476" y="20" width="230" height="78" rx="10"/><text x="488" y="42" font-weight="700">PostgreSQL</text><text x="488" y="60" class="t-muted" font-size="11">Azure Database for PostgreSQL</text><text x="488" y="80" class="t-mono" font-size="10.5">… LIMIT 5 · NOW() · ILIKE</text>
+        <rect class="b-amber" x="14" y="134" width="230" height="78" rx="10"/><text x="26" y="156" font-weight="700">MySQL</text><text x="26" y="174" class="t-muted" font-size="11">Azure Database for MySQL</text><text x="26" y="194" class="t-mono" font-size="10.5">… LIMIT 5 · AUTO_INCREMENT</text>
+        <rect class="b-violet" x="476" y="134" width="230" height="78" rx="10"/><text x="488" y="156" font-weight="700">DuckDB</text><text x="488" y="174" class="t-muted" font-size="11">the labs in this handbook</text><text x="488" y="194" class="t-mono" font-size="10.5">… LIMIT 5 · FROM 'file.csv'</text>
+      </g>
+      <path class="ln-dash" d="M244 59 L292 82 M476 59 L428 82 M244 173 L292 150 M476 173 L428 150"/>
+    </svg>
+    <figcaption><b>Figure 3.13 · One core, many dialects.</b> Most of what you write is identical everywhere. The differences are small and easy to look up: how to take the first five rows, how to get today's date, how to make an auto-numbering column. Learn the core once in DuckDB and it carries straight over to Azure SQL in <a href="04-relational-azure.html">Chapter 04</a>.</figcaption>
+  </figure>
+  <div class="block tip"><div class="bh">Reading SQL aloud</div>
+    <p>SQL keywords are not case-sensitive: <code>select</code> and <code>SELECT</code> are the same to the database. But here's a habit I teach everyone: keywords in capitals, table and column names in lower case. That way your eye can tell the grammar from the data at a glance. And end every statement with a semicolon <code>;</code>, like a full stop at the end of a sentence.</p>
+  </div>
+</section>
+
+<!-- 03.6 -->
+<section id="select">
+  <h2><span class="sec-num">03.6</span>Reading data: SELECT</h2>
+  <p>Why should you care? Because most SQL you'll ever write, in labs, interviews or your job, starts with <code>SELECT</code>.</p>
+  <p>And here's the comforting part: SELECT never changes data. It only reads and hands you back a result table. So you can't break anything with it. Play freely! A full SELECT has up to seven parts, always written in this order:</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 270" role="img" aria-label="A SELECT statement written in seven clauses, each labelled: SELECT chooses columns, FROM names the table, WHERE filters rows, GROUP BY makes groups, HAVING filters groups, ORDER BY sorts, LIMIT keeps the first rows.">
+      <g class="t-mono" font-size="13.5">
+        <rect class="b-accent" x="14" y="16" width="380" height="30" rx="6"/><text x="24" y="36"><tspan font-weight="700">SELECT</tspan>   store_id, count(*) AS orders</text>
+        <rect class="b-teal" x="14" y="50" width="380" height="30" rx="6"/><text x="24" y="70"><tspan font-weight="700">FROM</tspan>     orders</text>
+        <rect class="b-blue" x="14" y="84" width="380" height="30" rx="6"/><text x="24" y="104"><tspan font-weight="700">WHERE</tspan>    channel = 'till'</text>
+        <rect class="b-amber" x="14" y="118" width="380" height="30" rx="6"/><text x="24" y="138"><tspan font-weight="700">GROUP BY</tspan> store_id</text>
+        <rect class="b-violet" x="14" y="152" width="380" height="30" rx="6"/><text x="24" y="172"><tspan font-weight="700">HAVING</tspan>   count(*) &gt;= 2</text>
+        <rect class="b-rose" x="14" y="186" width="380" height="30" rx="6"/><text x="24" y="206"><tspan font-weight="700">ORDER BY</tspan> orders DESC</text>
+        <rect class="b-green" x="14" y="220" width="380" height="30" rx="6"/><text x="24" y="240"><tspan font-weight="700">LIMIT</tspan>    5;</text>
+      </g>
+      <g font-size="12.5">
+        <text x="414" y="36">which <tspan font-weight="700">columns</tspan> to return</text>
+        <text x="414" y="70">which <tspan font-weight="700">table</tspan> to read</text>
+        <text x="414" y="104">keep only matching <tspan font-weight="700">rows</tspan></text>
+        <text x="414" y="138">put rows into <tspan font-weight="700">groups</tspan></text>
+        <text x="414" y="172">keep only matching <tspan font-weight="700">groups</tspan></text>
+        <text x="414" y="206"><tspan font-weight="700">sort</tspan> the result</text>
+        <text x="414" y="240">keep the first <tspan font-weight="700">n</tspan> rows (T-SQL: TOP)</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 3.14 · The anatomy of SELECT.</b> Only <code>SELECT</code> and <code>FROM</code> are required. The others are optional, but when present they must appear in this order. In T-SQL, <code>LIMIT 5</code> becomes <code>SELECT TOP 5 …</code> at the start.</figcaption>
+  </figure>
+
+  <h3>The order the database thinks in</h3>
+  <p>Now a twist that confuses almost everyone at first. You <em>write</em> SELECT first, but the database <em>processes</em> it almost last. Once you know the real order, a lot of puzzling errors suddenly make sense. When I teach this, I always draw it as a kitchen: first fetch the ingredients, then throw out what you don't need, and only at the end plate the dish.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 170" role="img" aria-label="Logical processing order: first FROM and JOIN, then WHERE, then GROUP BY, then HAVING, then SELECT, then ORDER BY, then LIMIT.">
+      <defs><marker id="m315a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12" class="t-mono">
+        <rect class="b-teal" x="8" y="30" width="86" height="50" rx="8"/><text x="51" y="52" text-anchor="middle" font-weight="700">1 FROM</text><text x="51" y="68" text-anchor="middle" font-size="10">+ JOIN</text>
+        <rect class="b-blue" x="110" y="30" width="86" height="50" rx="8"/><text x="153" y="60" text-anchor="middle" font-weight="700">2 WHERE</text>
+        <rect class="b-amber" x="212" y="30" width="86" height="50" rx="8"/><text x="255" y="52" text-anchor="middle" font-weight="700">3 GROUP</text><text x="255" y="68" text-anchor="middle" font-weight="700">BY</text>
+        <rect class="b-violet" x="314" y="30" width="86" height="50" rx="8"/><text x="357" y="60" text-anchor="middle" font-weight="700">4 HAVING</text>
+        <rect class="b-accent" x="416" y="30" width="86" height="50" rx="8"/><text x="459" y="60" text-anchor="middle" font-weight="700">5 SELECT</text>
+        <rect class="b-rose" x="518" y="30" width="86" height="50" rx="8"/><text x="561" y="52" text-anchor="middle" font-weight="700">6 ORDER</text><text x="561" y="68" text-anchor="middle" font-weight="700">BY</text>
+        <rect class="b-green" x="620" y="30" width="92" height="50" rx="8"/><text x="666" y="60" text-anchor="middle" font-weight="700">7 LIMIT</text>
+      </g>
+      <path class="ln" d="M94 55 H106" marker-end="url(#m315a)"/><path class="ln" d="M196 55 H208" marker-end="url(#m315a)"/><path class="ln" d="M298 55 H310" marker-end="url(#m315a)"/><path class="ln" d="M400 55 H412" marker-end="url(#m315a)"/><path class="ln" d="M502 55 H514" marker-end="url(#m315a)"/><path class="ln" d="M604 55 H616" marker-end="url(#m315a)"/>
+      <g font-size="12" class="t-muted"><text x="8" y="112">Get the rows</text><text x="110" y="112">Drop rows</text><text x="212" y="112">Make piles</text><text x="314" y="112">Drop piles</text><text x="416" y="112">Pick columns,</text><text x="416" y="128">name aliases</text><text x="518" y="112">Sort</text><text x="620" y="112">Cut</text></g>
+      <text x="8" y="158" font-size="12.5">That is why an alias made in SELECT (<tspan class="t-mono">AS orders</tspan>) works in ORDER BY (step 6) but not in standard WHERE (step 2).</text>
+    </svg>
+    <figcaption><b>Figure 3.15 · Logical processing order.</b> The database starts from the table, throws away rows, groups what is left, throws away groups, and only then decides which columns to show and in what order. Real engines optimise behind the scenes, but the result always behaves as if this order was followed. (Some engines, DuckDB among them, are lenient about aliases; SQL Server is not, so write portable SQL.)</figcaption>
+  </figure>
+
+  <h3>Filtering rows with WHERE</h3>
+  <p>Think of <code>WHERE</code> as a tea strainer. Each row is tested against your condition, and only the rows where it's true pass through. The leaves stay behind.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 210" role="img" aria-label="Twenty-seven orders pour into a sieve labelled WHERE store_id equals S03; three orders, 10003, 10011 and 10024, come out the bottom.">
+      <defs><marker id="m316a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="10" class="t-mono">
+        <rect class="b-surface" x="30" y="14" width="44" height="18" rx="3"/><text x="34" y="27">S01</text>
+        <rect class="b-accent" x="80" y="14" width="44" height="18" rx="3"/><text x="84" y="27">S03</text>
+        <rect class="b-surface" x="130" y="14" width="44" height="18" rx="3"/><text x="134" y="27">S06</text>
+        <rect class="b-surface" x="180" y="14" width="44" height="18" rx="3"/><text x="184" y="27">S09</text>
+        <rect class="b-accent" x="230" y="14" width="44" height="18" rx="3"/><text x="234" y="27">S03</text>
+        <rect class="b-surface" x="280" y="14" width="44" height="18" rx="3"/><text x="284" y="27">S11</text>
+        <rect class="b-surface" x="330" y="14" width="44" height="18" rx="3"/><text x="334" y="27">S05</text>
+        <rect class="b-accent" x="380" y="14" width="44" height="18" rx="3"/><text x="384" y="27">S03</text>
+        <rect class="b-surface" x="430" y="14" width="44" height="18" rx="3"/><text x="434" y="27">S12</text>
+        <text x="484" y="27" class="t-muted">… 27 orders</text>
+      </g>
+      <path class="b-blue" d="M40 50 H460 L300 120 H200 Z"/>
+      <text x="250" y="82" text-anchor="middle" class="t-mono" font-size="13" font-weight="700">WHERE store_id = 'S03'</text>
+      <path class="ln-accent" d="M250 122 V140" marker-end="url(#m316a)"/>
+      <g font-size="11.5" class="t-mono">
+        <rect class="b-accent" x="140" y="146" width="220" height="20"/><text x="148" y="160">10003 · S03 · app · card</text>
+        <rect class="b-accent" x="140" y="166" width="220" height="20"/><text x="148" y="180">10011 · S03 · till · UPI</text>
+        <rect class="b-accent" x="140" y="186" width="220" height="20"/><text x="148" y="200">10024 · S03 · app · UPI</text>
+      </g>
+      <text x="400" y="160" font-size="12.5">3 rows pass.</text>
+      <text x="400" y="180" class="t-muted" font-size="12">The other 24 are not deleted,</text>
+      <text x="400" y="196" class="t-muted" font-size="12">just not shown in this result.</text>
+    </svg>
+    <figcaption><b>Figure 3.16 · WHERE is a sieve.</b> Text values go in single quotes (<code>'S03'</code>); numbers do not (<code>quantity &gt; 3</code>). A SELECT never changes the table: the 24 other orders are still there.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Operator</th><th>Example on Kettle &amp; Co. data</th><th>Rows returned</th></tr></thead>
+    <tbody>
+      <tr><td><code>=</code> <code>&lt;&gt;</code></td><td><code>WHERE store_id = 'S03'</code></td><td>3 orders (10003, 10011, 10024)</td></tr>
+      <tr><td><code>&gt;</code> <code>&gt;=</code> <code>&lt;</code> <code>&lt;=</code></td><td><code>WHERE order_ts &lt; '2026-11-02 09:00:00'</code></td><td>9 orders before 9 am</td></tr>
+      <tr><td><code>BETWEEN</code></td><td><code>WHERE quantity BETWEEN 3 AND 5</code> (on order_lines)</td><td>5 lines: 10002, 10007, 10017, 10025, 10028 (both ends included)</td></tr>
+      <tr><td><code>IN</code></td><td><code>WHERE channel IN ('app', 'delivery')</code></td><td>12 orders</td></tr>
+      <tr><td><code>LIKE</code></td><td><code>WHERE item_name LIKE '%Tea%'</code> (on menu_items)</td><td>2 items: Ginger Lemon Tea, Iced Peach Tea. <code>%</code> means “any characters”.</td></tr>
+      <tr><td><code>IS NULL</code></td><td><code>WHERE customer_id IS NULL</code></td><td>5 orders, all paid in cash</td></tr>
+      <tr><td><code>AND</code> <code>OR</code> <code>NOT</code></td><td><code>WHERE channel = 'till' AND payment_method = 'cash'</code></td><td>Combine conditions; use brackets when mixing AND and OR</td></tr>
+    </tbody>
+  </table></div>
+  <div class="block trap"><div class="bh">Common trap: LIKE is literal</div>
+    <p><code>LIKE '%Tea%'</code> does not find <em>Masala Chai</em>, even though, as any of us will tell you, chai is tea. SQL matches characters, not meaning. LIKE is also case-sensitive in some databases (DuckDB, PostgreSQL) and not in others (SQL Server, by default), so <code>'%tea%'</code> finds nothing here in DuckDB.</p>
+  </div>
+
+  <h3>Sorting and aliases</h3>
+  <p><code>ORDER BY</code> sorts the result: <code>ASC</code> (smallest first, the default) or <code>DESC</code> (biggest first). You can sort on several columns; the second one only steps in to break ties in the first. And <code>AS</code> gives a column a friendlier name in the result, like a nickname. That nickname is called an <strong>alias</strong>. Here are the five most valuable order lines, ties broken by order number:</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · DuckDB (in Azure SQL use SELECT TOP 5 instead of LIMIT 5)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT order_id, item_id, quantity, unit_price_inr,
+       quantity * unit_price_inr AS line_value
+FROM order_lines
+ORDER BY line_value DESC, order_id
+LIMIT 5;</pre></div>
+  <table class="data-table">
+    <thead><tr><th>order_id</th><th>item_id</th><th>quantity</th><th>unit_price_inr</th><th>line_value</th></tr></thead>
+    <tbody>
+      <tr><td>10011</td><td>M01</td><td>6</td><td>60.00</td><td>360.00</td></tr>
+      <tr><td>10028</td><td>M04</td><td>3</td><td>120.00</td><td>360.00</td></tr>
+      <tr><td>10021</td><td>M09</td><td>2</td><td>150.00</td><td>300.00</td></tr>
+      <tr><td>10005</td><td>M06</td><td>2</td><td>140.00</td><td>280.00</td></tr>
+      <tr><td>10025</td><td>M07</td><td>5</td><td>50.00</td><td>250.00</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">Two lines tie at ₹360. Without the second sort column, which one comes first is not guaranteed and could change between runs.</p>
+</section>
+
+<!-- 03.7 -->
+<section id="aggregates">
+  <h2><span class="sec-num">03.7</span>Summarising: aggregates and GROUP BY</h2>
+  <p>Why should you care? Because nobody in head office wants to scroll through 27 rows, let alone 27 lakh. Lin doesn't want rows. Lin wants <em>totals</em>.</p>
+  <p>So we need something that squeezes many values into one number. That something has a name: an <strong>aggregate function</strong>. Here are the five you'll use every single day.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Function</th><th>Meaning</th><th>On the 27 clean Kettle orders</th></tr></thead>
+    <tbody>
+      <tr><td><code>COUNT(*)</code></td><td>how many rows</td><td>27 orders</td></tr>
+      <tr><td><code>COUNT(customer_id)</code></td><td>how many rows where the column is <em>not</em> NULL</td><td>22 (the 5 cash customers are skipped)</td></tr>
+      <tr><td><code>COUNT(DISTINCT customer_id)</code></td><td>how many different values</td><td>21 (customer C2210 ordered twice)</td></tr>
+      <tr><td><code>SUM(quantity * unit_price_inr)</code></td><td>total</td><td>₹4,410</td></tr>
+      <tr><td><code>AVG(quantity * unit_price_inr)</code></td><td>average per line</td><td>₹163.33</td></tr>
+      <tr><td><code>MIN(order_ts)</code> / <code>MAX(order_ts)</code></td><td>smallest / largest</td><td>08:05:12 / 10:50:01 on 2 November 2026</td></tr>
+    </tbody>
+  </table></div>
+  <div class="block trap"><div class="bh">COUNT(*) is not COUNT(column)</div>
+    <p>This one shows up in interviews a lot. <code>COUNT(*)</code> counts rows. <code>COUNT(customer_id)</code> counts values, and NULL is not a value. So the gap between 27 and 22 is exactly the cash customers. Likewise <code>AVG</code> ignores NULLs: the average of 10, NULL and 20 is 15, not 10.</p>
+  </div>
+
+  <h3>GROUP BY: sort into piles, then count each pile</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 260" role="img" aria-label="Order lines are sorted into three piles by channel: till with 15 lines and 2,310 rupees, app with 8 lines and 1,050 rupees, delivery with 4 lines and 1,050 rupees. Each pile becomes one row of the result.">
+      <defs><marker id="m317a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <text x="14" y="22" class="t-mono t-muted" font-size="11">27 ORDER LINES (JOINED TO THEIR ORDER)</text>
+      <g font-size="9.5" class="t-mono">
+        <rect class="b-teal" x="14" y="32" width="54" height="16" rx="3"/><rect class="b-amber" x="72" y="32" width="54" height="16" rx="3"/><rect class="b-teal" x="130" y="32" width="54" height="16" rx="3"/><rect class="b-rose" x="188" y="32" width="54" height="16" rx="3"/><rect class="b-teal" x="246" y="32" width="54" height="16" rx="3"/>
+        <rect class="b-amber" x="14" y="52" width="54" height="16" rx="3"/><rect class="b-teal" x="72" y="52" width="54" height="16" rx="3"/><rect class="b-teal" x="130" y="52" width="54" height="16" rx="3"/><rect class="b-amber" x="188" y="52" width="54" height="16" rx="3"/><rect class="b-rose" x="246" y="52" width="54" height="16" rx="3"/>
+        <text x="20" y="44">till</text><text x="78" y="44">app</text><text x="136" y="44">till</text><text x="192" y="44">deliv.</text><text x="252" y="44">till</text>
+        <text x="20" y="64">app</text><text x="78" y="64">till</text><text x="136" y="64">till</text><text x="194" y="64">app</text><text x="250" y="64">deliv.</text>
+        <text x="14" y="86" class="t-muted" font-size="10.5">… and 17 more</text>
+      </g>
+      <path class="ln" d="M160 96 V120" marker-end="url(#m317a)"/>
+      <text x="172" y="112" class="t-mono" font-size="12" font-weight="700">GROUP BY channel</text>
+      <g font-size="12">
+        <rect class="b-teal" x="14" y="130" width="96" height="104" rx="8"/><text x="62" y="152" text-anchor="middle" font-weight="700">till</text>
+        <g><rect class="b-surface" x="30" y="160" width="64" height="8" rx="2"/><rect class="b-surface" x="30" y="172" width="64" height="8" rx="2"/><rect class="b-surface" x="30" y="184" width="64" height="8" rx="2"/><rect class="b-surface" x="30" y="196" width="64" height="8" rx="2"/></g>
+        <text x="62" y="224" text-anchor="middle" class="t-muted" font-size="11">15 lines</text>
+        <rect class="b-amber" x="124" y="150" width="96" height="84" rx="8"/><text x="172" y="172" text-anchor="middle" font-weight="700">app</text>
+        <g><rect class="b-surface" x="140" y="180" width="64" height="8" rx="2"/><rect class="b-surface" x="140" y="192" width="64" height="8" rx="2"/></g>
+        <text x="172" y="224" text-anchor="middle" class="t-muted" font-size="11">8 lines</text>
+        <rect class="b-rose" x="234" y="170" width="96" height="64" rx="8"/><text x="282" y="192" text-anchor="middle" font-weight="700">delivery</text>
+        <rect class="b-surface" x="250" y="200" width="64" height="8" rx="2"/>
+        <text x="282" y="224" text-anchor="middle" class="t-muted" font-size="11">4 lines</text>
+      </g>
+      <path class="ln" d="M344 182 H384" marker-end="url(#m317a)"/>
+      <text x="350" y="172" class="t-muted" font-size="11">one row</text><text x="350" y="200" class="t-muted" font-size="11">per pile</text>
+      <g font-size="12" class="t-mono">
+        <rect class="b-accent" x="394" y="130" width="300" height="26"/><text x="404" y="148" font-weight="700">channel   orders   revenue_inr</text>
+        <rect class="b-surface" x="394" y="156" width="300" height="26"/><text x="404" y="174">till          15       2310.00</text>
+        <rect class="b-surface" x="394" y="182" width="300" height="26"/><text x="404" y="200">app            8       1050.00</text>
+        <rect class="b-surface" x="394" y="208" width="300" height="26"/><text x="404" y="226">delivery       4       1050.00</text>
+      </g>
+      <text x="394" y="252" class="t-muted" font-size="11.5">15 + 8 + 4 = 27 lines · 2,310 + 1,050 + 1,050 = ₹4,410</text>
+    </svg>
+    <figcaption><b>Figure 3.17 · GROUP BY makes piles.</b> Every row with the same value in the GROUP BY column goes into the same pile, and each aggregate is calculated once per pile. Every column in the SELECT must either be in the GROUP BY or be inside an aggregate: the database cannot show “the” order id of a pile of fifteen.</figcaption>
+  </figure>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · revenue by channel</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT o.channel,
+       count(*)                             AS orders,
+       sum(ol.quantity * ol.unit_price_inr) AS revenue_inr
+FROM order_lines AS ol
+JOIN orders AS o ON ol.order_id = o.order_id
+GROUP BY o.channel
+ORDER BY revenue_inr DESC, o.channel;</pre></div>
+  <p class="muted">This query also uses a JOIN, explained in the next section: <code>channel</code> lives in <code>orders</code> and the money lives in <code>order_lines</code>.</p>
+
+  <h3>WHERE filters rows; HAVING filters groups</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 200" role="img" aria-label="WHERE acts before grouping and can only test individual rows. HAVING acts after grouping and can test aggregates such as total revenue. Example: stores whose revenue is at least 500 rupees are Bandra 590, Indiranagar 550 and Andheri 540.">
+      <defs><marker id="m318a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12">
+        <rect class="b-surface" x="10" y="30" width="110" height="60" rx="8"/><text x="65" y="56" text-anchor="middle" font-weight="600">27 rows</text><text x="65" y="74" text-anchor="middle" class="t-muted" font-size="11">order lines</text>
+        <rect class="b-blue" x="150" y="30" width="120" height="60" rx="8"/><text x="210" y="56" text-anchor="middle" class="t-mono" font-weight="700">WHERE</text><text x="210" y="74" text-anchor="middle" class="t-muted" font-size="11">tests each row</text>
+        <rect class="b-amber" x="300" y="30" width="120" height="60" rx="8"/><text x="360" y="56" text-anchor="middle" class="t-mono" font-weight="700">GROUP BY</text><text x="360" y="74" text-anchor="middle" class="t-muted" font-size="11">12 store piles</text>
+        <rect class="b-violet" x="450" y="30" width="120" height="60" rx="8"/><text x="510" y="56" text-anchor="middle" class="t-mono" font-weight="700">HAVING</text><text x="510" y="74" text-anchor="middle" class="t-muted" font-size="11">tests each pile</text>
+        <rect class="b-green" x="600" y="30" width="110" height="60" rx="8"/><text x="655" y="56" text-anchor="middle" font-weight="600">3 stores</text><text x="655" y="74" text-anchor="middle" class="t-muted" font-size="11">result</text>
+      </g>
+      <path class="ln" d="M120 60 H146" marker-end="url(#m318a)"/><path class="ln" d="M270 60 H296" marker-end="url(#m318a)"/><path class="ln" d="M420 60 H446" marker-end="url(#m318a)"/><path class="ln" d="M570 60 H596" marker-end="url(#m318a)"/>
+      <g font-size="12" class="t-mono">
+        <text x="150" y="118" class="t-blue">quantity &gt; 0</text>
+        <text x="450" y="118" class="t-violet">sum(…) &gt;= 500</text>
+      </g>
+      <g font-size="12" class="t-mono">
+        <text x="420" y="150">S09 Bandra       590.00</text>
+        <text x="420" y="168">S03 Indiranagar  550.00</text>
+        <text x="420" y="186">S10 Andheri      540.00</text>
+      </g>
+      <text x="10" y="150" class="t-muted" font-size="12">You cannot write WHERE sum(…) &gt;= 500:</text>
+      <text x="10" y="168" class="t-muted" font-size="12">at step 2 the sums do not exist yet.</text>
+    </svg>
+    <figcaption><b>Figure 3.18 · WHERE before the piles, HAVING after.</b> Use WHERE to throw away rows you never want counted. Use HAVING to keep only groups whose totals meet a condition. Of Kettle &amp; Co.'s twelve cafés, three took ₹500 or more in our data.</figcaption>
+  </figure>
+  <p><strong>So, in one line:</strong> GROUP BY makes the piles, aggregates count each pile, WHERE filters rows before piling and HAVING filters piles after.</p>
+</section>
+
+<!-- 03.8 -->
+<section id="joins">
+  <h2><span class="sec-num">03.8</span>Combining tables: joins</h2>
+  <p>Why should you care? Because real questions never live in one table. “Revenue by city” needs money from one table and city from another.</p>
+  <p>Normalisation took our data apart into four tables. Now we need a way to put it back together, just for one question. That's what a <strong>join</strong> does. You simply tell the database which column in one table matches which column in the other. Nine times out of ten, that's a foreign key and the primary key it points to. Remember those arrows on the ER diagram? Follow them, and you've written your join.</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · revenue by city across three tables</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT s.city,
+       sum(ol.quantity * ol.unit_price_inr) AS revenue_inr
+FROM order_lines AS ol
+JOIN orders AS o ON ol.order_id = o.order_id   -- line → its order
+JOIN stores AS s ON o.store_id  = s.store_id   -- order → its store
+GROUP BY s.city
+ORDER BY revenue_inr DESC;</pre></div>
+  <table class="data-table">
+    <thead><tr><th>city</th><th>revenue_inr</th></tr></thead>
+    <tbody><tr><td>Mumbai</td><td>1950.00</td></tr><tr><td>Bengaluru</td><td>1150.00</td></tr><tr><td>Delhi</td><td>720.00</td></tr><tr><td>Pune</td><td>590.00</td></tr></tbody>
+  </table>
+  <p>The short names <code>ol</code>, <code>o</code> and <code>s</code> are <strong>table aliases</strong>: they save typing and make it clear which table each column comes from. Lab 02 got the same four numbers by cleaning a CSV on the fly; here the database's design has already done the cleaning.</p>
+
+  <h3>Four kinds of join, drawn as rows</h3>
+  <p>Here's the only thing you really need to remember about join types: they decide what happens to rows that have <em>no</em> match on the other side. Everything else is the same. Take a tiny sample: three orders (one at the non-existent store S13, from the raw file) and three stores (one, Lower Parel, with no order in the sample).</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 400" role="img" aria-label="Sample: orders 10001 at S01, 10003 at S03 and 10023 at S13; stores S01 Pune, S03 Bengaluru, S12 Mumbai. Inner join returns two matched rows. Left join returns all three orders, with an empty city for S13. Right join returns all three stores, with an empty order for S12. Full outer join returns four rows, keeping both unmatched sides.">
+      <g font-size="11" class="t-mono">
+        <text x="14" y="20" class="t-head" font-size="13">orders (left)</text>
+        <rect class="b-accent" x="14" y="28" width="140" height="20"/><text x="20" y="42">10001 · S01</text>
+        <rect class="b-accent" x="14" y="48" width="140" height="20"/><text x="20" y="62">10003 · S03</text>
+        <rect class="b-rose" x="14" y="68" width="140" height="20"/><text x="20" y="82">10023 · S13</text>
+        <text x="200" y="20" class="t-head" font-size="13">stores (right)</text>
+        <rect class="b-teal" x="200" y="28" width="150" height="20"/><text x="206" y="42">S01 · Pune</text>
+        <rect class="b-teal" x="200" y="48" width="150" height="20"/><text x="206" y="62">S03 · Bengaluru</text>
+        <rect class="b-amber" x="200" y="68" width="150" height="20"/><text x="206" y="82">S12 · Mumbai</text>
+      </g>
+      <g font-size="11.5" class="t-muted">
+        <text x="380" y="42">10023 has no store (S13 is unknown).</text>
+        <text x="380" y="62">S12 has no order in this sample.</text>
+        <text x="380" y="82" class="t-mono">ON orders.store_id = stores.store_id</text>
+      </g>
+      <g font-size="11" class="t-mono">
+        <text x="14" y="124" class="t-accent" font-size="12" font-weight="700">INNER JOIN · matches only</text>
+        <rect class="b-surface" x="14" y="132" width="330" height="20"/><text x="20" y="146">10001 · S01 · Pune</text>
+        <rect class="b-surface" x="14" y="152" width="330" height="20"/><text x="20" y="166">10003 · S03 · Bengaluru</text>
+        <text x="376" y="124" class="t-accent" font-size="12" font-weight="700">LEFT JOIN · every order</text>
+        <rect class="b-surface" x="376" y="132" width="330" height="20"/><text x="382" y="146">10001 · S01 · Pune</text>
+        <rect class="b-surface" x="376" y="152" width="330" height="20"/><text x="382" y="166">10003 · S03 · Bengaluru</text>
+        <rect class="b-rose" x="376" y="172" width="330" height="20"/><text x="382" y="186">10023 · S13 · NULL</text>
+        <text x="14" y="250" class="t-accent" font-size="12" font-weight="700">RIGHT JOIN · every store</text>
+        <rect class="b-surface" x="14" y="258" width="330" height="20"/><text x="20" y="272">10001 · S01 · Pune</text>
+        <rect class="b-surface" x="14" y="278" width="330" height="20"/><text x="20" y="292">10003 · S03 · Bengaluru</text>
+        <rect class="b-amber" x="14" y="298" width="330" height="20"/><text x="20" y="312">NULL · S12 · Mumbai</text>
+        <text x="376" y="250" class="t-accent" font-size="12" font-weight="700">FULL OUTER JOIN · everything</text>
+        <rect class="b-surface" x="376" y="258" width="330" height="20"/><text x="382" y="272">10001 · S01 · Pune</text>
+        <rect class="b-surface" x="376" y="278" width="330" height="20"/><text x="382" y="292">10003 · S03 · Bengaluru</text>
+        <rect class="b-rose" x="376" y="298" width="330" height="20"/><text x="382" y="312">10023 · S13 · NULL</text>
+        <rect class="b-amber" x="376" y="318" width="330" height="20"/><text x="382" y="332">NULL · S12 · Mumbai</text>
+      </g>
+      <g font-size="11.5" class="t-muted">
+        <text x="14" y="190">2 rows. 10023 and S12 silently disappear.</text>
+        <text x="376" y="210">3 rows. Unmatched orders kept, city empty.</text>
+        <text x="14" y="336">3 rows. Stores with no order kept.</text>
+        <text x="376" y="356">4 rows. Both unmatched sides kept.</text>
+      </g>
+      <text x="14" y="388" font-size="12">“Left” and “right” simply mean the table written before and after the word JOIN.</text>
+    </svg>
+    <figcaption><b>Figure 3.19 · Joins as matched rows.</b> INNER keeps only pairs that match. LEFT keeps every row of the left table and fills gaps with NULL; RIGHT does the same for the right table; FULL OUTER keeps everything. In a properly designed database the S13 order could not exist, but in raw files and data lakes it can, and a careless INNER JOIN hides it.</figcaption>
+  </figure>
+  <div class="block plain"><div class="bh">In plain words</div>
+    <p>Picture a wedding with a guest list at the gate. An INNER JOIN counts only the people who are on the list <em>and</em> actually turned up. A LEFT JOIN counts everyone who turned up, and quietly writes “not on list” next to the gatecrashers. So here's my rule of thumb: when you need to <em>find</em> problems, use a LEFT JOIN and look for the NULLs. The gatecrashers will be standing right there.</p>
+  </div>
+  <div class="try"><div class="bh">Try it now · 30 seconds</div>
+    <p>Lin asks “which cafés have no orders yet?” Which join, and what would you filter on? <em>Answer: <code>stores LEFT JOIN orders</code>, then <code>WHERE orders.order_id IS NULL</code>. In our clean data every café has at least one order, so the answer would be no rows.</em></p>
+  </div>
+  <p><strong>So, in one line:</strong> a join follows the key arrows to put tables back together, and the join type only decides what happens to the rows that don't match.</p>
+</section>
+
+<!-- 03.9 -->
+<section id="dml">
+  <h2><span class="sec-num">03.9</span>Changing data safely</h2>
+  <p>Why should you care? Because this is where people lose data, and sometimes their weekend. I'd rather you learn the safe way here than the hard way at work.</p>
+  <p>Three statements change rows. And unlike SELECT, their effect is permanent once committed. There's no Ctrl+Z on a database. So here's my request: read each one aloud before you run it. Seriously. Out loud.</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · the three change statements</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- INSERT: add a new row (name the columns, then give values in the same order)</span>
+INSERT INTO menu_items (item_id, item_name, category, price_inr, is_veg)
+VALUES ('M11', 'Elaichi Chai', 'Tea', 65, true);
+
+<span class="c">-- UPDATE: change values in rows that match the WHERE</span>
+UPDATE menu_items SET price_inr = 65 WHERE item_id = 'M01';
+
+<span class="c">-- DELETE: remove rows that match the WHERE</span>
+DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Two UPDATE statements compared. With WHERE item id equals M01, only Masala Chai's price changes to 65. Without WHERE, every one of the ten menu items is set to 65 rupees, a disaster.">
+      <rect class="b-green" x="10" y="10" width="340" height="210" rx="12"/>
+      <text x="26" y="34" class="t-mono t-green" font-size="11.5">WITH WHERE</text>
+      <text x="26" y="56" class="t-mono" font-size="11.5">UPDATE menu_items SET price_inr = 65</text>
+      <text x="26" y="74" class="t-mono" font-size="11.5" font-weight="700">WHERE item_id = 'M01';</text>
+      <g font-size="11.5" class="t-mono">
+        <rect class="b-amber" x="26" y="88" width="300" height="20"/><text x="32" y="102">M01 Masala Chai        60 → 65</text>
+        <rect class="b-surface" x="26" y="108" width="300" height="20"/><text x="32" y="122">M02 Ginger Lemon Tea   70</text>
+        <rect class="b-surface" x="26" y="128" width="300" height="20"/><text x="32" y="142">M03 Kashmiri Kahwa    110</text>
+        <rect class="b-surface" x="26" y="148" width="300" height="20"/><text x="32" y="162">…</text>
+      </g>
+      <text x="26" y="198" font-size="12.5" font-weight="600">1 row changed. Exactly as intended.</text>
+      <rect class="b-rose" x="370" y="10" width="340" height="210" rx="12"/>
+      <text x="386" y="34" class="t-mono t-rose" font-size="11.5">WHERE FORGOTTEN</text>
+      <text x="386" y="56" class="t-mono" font-size="11.5">UPDATE menu_items SET price_inr = 65;</text>
+      <text x="386" y="74" class="t-mono t-rose" font-size="11.5">-- (no WHERE)</text>
+      <g font-size="11.5" class="t-mono">
+        <rect class="b-rose" x="386" y="88" width="300" height="20"/><text x="392" y="102">M01 Masala Chai        60 → 65</text>
+        <rect class="b-rose" x="386" y="108" width="300" height="20"/><text x="392" y="122">M02 Ginger Lemon Tea   70 → 65</text>
+        <rect class="b-rose" x="386" y="128" width="300" height="20"/><text x="392" y="142">M03 Kashmiri Kahwa    110 → 65</text>
+        <rect class="b-rose" x="386" y="148" width="300" height="20"/><text x="392" y="162">… all 10 items         → 65</text>
+      </g>
+      <text x="386" y="198" font-size="12.5" font-weight="600" class="t-rose">10 rows changed. Chicken Sandwich now ₹65.</text>
+    </svg>
+    <figcaption><b>Figure 3.20 · The WHERE you forgot.</b> An UPDATE or DELETE without WHERE applies to <em>every row</em> in the table, and the database will not ask “are you sure?”. Professionals protect themselves with three habits: run the same WHERE as a SELECT first, wrap risky changes in a transaction, and never practise on live data.</figcaption>
+  </figure>
+  <div class="block safe"><div class="bh">Safe-change routine</div>
+    <ol class="steps">
+      <li><strong>Look first.</strong> Run <code>SELECT * FROM menu_items WHERE item_id = 'M01';</code> and check it returns exactly the rows you expect.</li>
+      <li><strong>Open a transaction.</strong> <code>BEGIN TRANSACTION;</code></li>
+      <li><strong>Change.</strong> Replace <code>SELECT *</code> with your <code>UPDATE … SET …</code>, keeping the identical WHERE.</li>
+      <li><strong>Check.</strong> SELECT again. Right? <code>COMMIT;</code> Wrong? <code>ROLLBACK;</code> and nothing happened.</li>
+    </ol>
+    <p class="muted">Transactions and ACID were introduced in <a href="02-core-concepts.html#oltp">Chapter 02</a>. You will practise this routine in <a href="../labs/lab-03.html#ex-3-5">Lab 03, Exercise 3.5</a>.</p>
+  </div>
+
+  <h3>Constraints: rules the database enforces for you</h3>
+  <p>Think of a <strong>constraint</strong> as a bouncer standing at the table's door. It's a rule attached to the table. Every INSERT and UPDATE is checked against it, and a row that breaks the rule is turned away with an error. Remember the six problems you hunted by hand in <code>orders.csv</code> in Lab 01? That took you a while, didn't it? With the right constraints and data types, the database refuses every one of them at the door, for free, for ever.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 300" role="img" aria-label="Six bad rows from the raw orders file arrive at a gate. Each is stopped by a different guard: duplicate order 10016 by the primary key, quantity minus two by a check constraint, the odd date by the timestamp data type, the missing price by NOT NULL, store S13 by the foreign key, and payment Upi by a check constraint listing allowed values. A cash order with no customer id passes because the column allows NULL.">
+      <rect class="b-soft" x="250" y="10" width="220" height="284" rx="12"/>
+      <text x="360" y="34" text-anchor="middle" class="t-head" font-size="14">The database gate</text>
+      <g font-size="11.5">
+        <g class="t-mono">
+          <rect class="b-rose" x="10" y="48" width="226" height="30" rx="6"/><text x="18" y="67">10016 again (duplicate)</text>
+          <rect class="b-rose" x="10" y="84" width="226" height="30" rx="6"/><text x="18" y="103">quantity = -2</text>
+          <rect class="b-rose" x="10" y="120" width="226" height="30" rx="6"/><text x="18" y="139">order_ts '02/11/2026 09:55'</text>
+          <rect class="b-rose" x="10" y="156" width="226" height="30" rx="6"/><text x="18" y="175">unit_price_inr missing</text>
+          <rect class="b-rose" x="10" y="192" width="226" height="30" rx="6"/><text x="18" y="211">store_id = 'S13'</text>
+          <rect class="b-rose" x="10" y="228" width="226" height="30" rx="6"/><text x="18" y="247">payment_method = 'Upi'</text>
+          <rect class="b-green" x="10" y="264" width="226" height="26" rx="6"/><text x="18" y="281">cash, customer_id NULL</text>
+        </g>
+        <rect class="b-surface" x="262" y="48" width="196" height="30" rx="6"/><text x="272" y="67"><tspan font-weight="700">PRIMARY KEY</tspan> order_id</text>
+        <rect class="b-surface" x="262" y="84" width="196" height="30" rx="6"/><text x="272" y="103"><tspan font-weight="700">CHECK</tspan> (quantity &gt; 0)</text>
+        <rect class="b-surface" x="262" y="120" width="196" height="30" rx="6"/><text x="272" y="139"><tspan font-weight="700">Data type</tspan> TIMESTAMP</text>
+        <rect class="b-surface" x="262" y="156" width="196" height="30" rx="6"/><text x="272" y="175"><tspan font-weight="700">NOT NULL</tspan></text>
+        <rect class="b-surface" x="262" y="192" width="196" height="30" rx="6"/><text x="272" y="211"><tspan font-weight="700">FOREIGN KEY</tspan> → stores</text>
+        <rect class="b-surface" x="262" y="228" width="196" height="30" rx="6"/><text x="272" y="247"><tspan font-weight="700">CHECK</tspan> IN ('UPI','card','cash')</text>
+        <rect class="b-surface" x="262" y="264" width="196" height="26" rx="6"/><text x="272" y="281">NULL allowed here</text>
+        <g class="t-rose" font-weight="700"><text x="484" y="67">✗ rejected</text><text x="484" y="103">✗ rejected</text><text x="484" y="139">✗ cannot convert</text><text x="484" y="175">✗ rejected</text><text x="484" y="211">✗ rejected</text><text x="484" y="247">✗ rejected</text></g>
+        <text x="484" y="281" class="t-green" font-weight="700">✓ accepted</text>
+        <g class="t-muted" font-size="11"><text x="600" y="67">uniqueness</text><text x="600" y="103">validity</text><text x="600" y="139">consistency</text><text x="600" y="175">completeness</text><text x="600" y="211">integrity</text><text x="600" y="247">consistency</text><text x="600" y="281">by design</text></g>
+      </g>
+    </svg>
+    <figcaption><b>Figure 3.21 · Six problems, six guards.</b> Each data-quality problem from <a href="01-what-is-data.html#quality">Chapter 01</a> maps to a database rule. A <code>UNIQUE</code> constraint (not shown) works like a primary key for other columns that must not repeat, such as a customer's email. Constraints do not make data <em>true</em> (a wrong but valid price still gets in), but they stop a whole class of mistakes for ever.</figcaption>
+  </figure>
+</section>
+
+<!-- 03.10 -->
+<section id="objects">
+  <h2><span class="sec-num">03.10</span>Other database objects</h2>
+  <p>Why should you care? Because DP-900 asks about these, and because your future team will use them every day.</p>
+  <p>Tables hold the data, sure. But a database is more like a whole café kitchen than a single fridge. It also holds other <strong>objects</strong> that make the data easier, faster or safer to use. You don't need to master them today. Just recognise them when you see them.</p>
+
+  <h3>Views: a saved question that looks like a table</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 210" role="img" aria-label="A view named v revenue by city stores a SELECT statement, not data. When Meera queries the view, the database runs the stored query over the three underlying tables and returns fresh results.">
+      <defs><marker id="m322a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="12">
+        <rect class="b-teal" x="14" y="24" width="120" height="34" rx="6"/><text x="74" y="46" text-anchor="middle">stores</text>
+        <rect class="b-accent" x="14" y="68" width="120" height="34" rx="6"/><text x="74" y="90" text-anchor="middle">orders</text>
+        <rect class="b-amber" x="14" y="112" width="120" height="34" rx="6"/><text x="74" y="134" text-anchor="middle">order_lines</text>
+        <text x="74" y="172" text-anchor="middle" class="t-muted" font-size="11">real data lives here</text>
+      </g>
+      <path class="ln-accent" d="M138 85 H210" marker-end="url(#m322a)"/>
+      <rect class="b-violet" x="216" y="30" width="270" height="116" rx="12" stroke-dasharray="6 4"/>
+      <text x="230" y="54" class="t-head" font-size="14">VIEW v_revenue_by_city</text>
+      <text x="230" y="76" class="t-mono" font-size="10.5">SELECT s.city, sum(…) AS revenue_inr</text>
+      <text x="230" y="92" class="t-mono" font-size="10.5">FROM order_lines … JOIN orders …</text>
+      <text x="230" y="108" class="t-mono" font-size="10.5">  JOIN stores … GROUP BY s.city</text>
+      <text x="230" y="132" class="t-muted" font-size="11.5">stores the question, not the answer</text>
+      <path class="ln-accent" d="M490 85 H540" marker-end="url(#m322a)"/>
+      <g font-size="12" class="t-mono">
+        <rect class="b-surface" x="546" y="40" width="160" height="22"/><text x="552" y="56" font-weight="700">city    revenue</text>
+        <rect class="b-surface" x="546" y="62" width="160" height="22"/><text x="552" y="78">Mumbai  1950.00</text>
+        <rect class="b-surface" x="546" y="84" width="160" height="22"/><text x="552" y="100">Bengal… 1150.00</text>
+        <rect class="b-surface" x="546" y="106" width="160" height="22"/><text x="552" y="122">…</text>
+      </g>
+      <text x="546" y="152" class="t-muted" font-size="11.5">SELECT * FROM</text><text x="546" y="168" class="t-muted" font-size="11.5">v_revenue_by_city;</text>
+      <text x="14" y="200" font-size="12">Use views to hide complex joins, give each team a simple “table” to read, and show only the columns a user may see.</text>
+    </svg>
+    <figcaption><b>Figure 3.22 · A view is a window, not a copy.</b> Querying a view runs its stored SELECT against the real tables every time, so the result is always current. Meera can be given permission to read the view without being able to touch the tables behind it.</figcaption>
+  </figure>
+
+  <h3>Indexes: the back-of-the-book shortcut</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Finding all orders for store S03. Without an index, the database scans every row of the table from top to bottom. With an index on store id, it looks up S03 in a small sorted list that points straight to the three matching rows.">
+      <defs><marker id="m323a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <text x="14" y="22" class="t-mono t-rose" font-size="11.5">WITHOUT AN INDEX · TABLE SCAN</text>
+      <g font-size="10.5" class="t-mono">
+        <rect class="b-surface" x="14" y="32" width="150" height="16"/><text x="18" y="44">10001 S01</text>
+        <rect class="b-surface" x="14" y="48" width="150" height="16"/><text x="18" y="60">10002 S01</text>
+        <rect class="b-accent" x="14" y="64" width="150" height="16"/><text x="18" y="76">10003 S03 ✓</text>
+        <rect class="b-surface" x="14" y="80" width="150" height="16"/><text x="18" y="92">10004 S06</text>
+        <rect class="b-surface" x="14" y="96" width="150" height="16"/><text x="18" y="108">10005 S09</text>
+        <rect class="b-surface" x="14" y="112" width="150" height="16"/><text x="18" y="124">…</text>
+        <rect class="b-accent" x="14" y="128" width="150" height="16"/><text x="18" y="140">10011 S03 ✓</text>
+        <rect class="b-surface" x="14" y="144" width="150" height="16"/><text x="18" y="156">…</text>
+        <rect class="b-surface" x="14" y="160" width="150" height="16"/><text x="18" y="172">10030 S02</text>
+      </g>
+      <path d="M176 36 V172" stroke-width="2.5" stroke-dasharray="4 3" style="stroke:var(--rose)" fill="none"/>
+      <text x="186" y="100" class="t-rose" font-size="11.5">read every</text><text x="186" y="116" class="t-rose" font-size="11.5">row</text>
+      <text x="14" y="200" class="t-muted" font-size="12">27 rows: instant. Hundreds of millions: slow.</text>
+      <text x="380" y="22" class="t-mono t-green" font-size="11.5">WITH AN INDEX ON store_id · SEEK</text>
+      <g font-size="10.5" class="t-mono">
+        <rect class="b-green" x="380" y="32" width="130" height="16"/><text x="384" y="44">S01 → 10001, 10002, …</text>
+        <rect class="b-green" x="380" y="48" width="130" height="16"/><text x="384" y="60">S02 → 10006, 10030</text>
+        <rect class="b-accent" x="380" y="64" width="130" height="16"/><text x="384" y="76">S03 → 3 orders</text>
+        <rect class="b-green" x="380" y="80" width="130" height="16"/><text x="384" y="92">S04 → …</text>
+        <rect class="b-green" x="380" y="96" width="130" height="16"/><text x="384" y="108">… kept sorted</text>
+      </g>
+      <path class="ln-accent" d="M512 72 C 560 72, 560 56, 600 52" marker-end="url(#m323a)"/>
+      <path class="ln-accent" d="M512 72 H600" marker-end="url(#m323a)"/>
+      <path class="ln-accent" d="M512 72 C 560 72, 560 88, 600 92" marker-end="url(#m323a)"/>
+      <g font-size="10.5" class="t-mono"><rect class="b-accent" x="604" y="44" width="104" height="16"/><text x="608" y="56">10003 S03</text><rect class="b-accent" x="604" y="64" width="104" height="16"/><text x="608" y="76">10011 S03</text><rect class="b-accent" x="604" y="84" width="104" height="16"/><text x="608" y="96">10024 S03</text></g>
+      <text x="380" y="140" class="t-muted" font-size="12">Like a book's index: look up the word,</text>
+      <text x="380" y="156" class="t-muted" font-size="12">jump straight to the pages.</text>
+      <text x="380" y="190" class="t-muted" font-size="12">Cost: extra storage, and every INSERT</text>
+      <text x="380" y="206" class="t-muted" font-size="12">or UPDATE must also update the index.</text>
+    </svg>
+    <figcaption><b>Figure 3.23 · Scan versus seek.</b> An <strong>index</strong> is a separate, sorted structure that lets the database find rows by a column's value without reading the whole table. Primary keys are indexed automatically; foreign keys and frequently searched columns are common candidates. Every index slows down writes a little, so OLTP designers add them deliberately, not everywhere.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Object</th><th>What it is</th><th>Kettle &amp; Co. example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Table</strong></td><td>Stores rows of data</td><td><code>orders</code></td></tr>
+      <tr><td><strong>View</strong></td><td>A stored SELECT that behaves like a read-only table</td><td><code>v_revenue_by_city</code> for Meera's report</td></tr>
+      <tr><td><strong>Index</strong></td><td>A sorted lookup structure that speeds up searches on a column</td><td>Index on <code>orders(store_id)</code></td></tr>
+      <tr><td><strong>Stored procedure</strong></td><td>A named, saved set of SQL statements that can take parameters and be run with one call</td><td><code>place_order</code>: inserts an order and its lines in one transaction</td></tr>
+      <tr><td><strong>Function</strong></td><td>Saved logic that returns a value or a table and can be used inside a query</td><td><code>gst_amount(price)</code></td></tr>
+      <tr><td><strong>Schema</strong></td><td>A named container that groups objects, often by owner or purpose, and simplifies permissions</td><td><code>sales.orders</code>, <code>hr.staff</code>; Azure SQL's default schema is <code>dbo</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="block def"><div class="bh">Definition</div>
+    <p><strong>Stored procedure:</strong> a program saved inside the database, written in its SQL dialect (T-SQL in Azure SQL). Applications call it by name instead of sending raw SQL. That keeps business rules in one place, improves security (users can be allowed to run the procedure without being allowed to change tables directly) and reduces network traffic.</p>
+  </div>
+
+  <div class="card t-accent">
+    <h4>Maps to DP-900</h4>
+    <p>This chapter covers the concepts half of the exam's <em>“Identify considerations for relational data on Azure”</em> area: features of relational data (tables, keys, relationships), normalisation and why it is used, common SQL statements (DDL, DML, DCL) and common database objects (views, stored procedures, indexes). <a href="04-relational-azure.html">Chapter 04</a> covers the Azure services half.</p>
+  </div>
+</section>
+
+<!-- trainer -->
+<section id="from-the-trainer">
+  <h2>From the trainer</h2>
+  <div class="block voice"><div class="voice-head"><span class="avatar" aria-hidden="true">RR</span><div><b>From the trainer · Raushan Ranjan (MCT)</b><span>Draw the boxes before you write the SQL</span></div></div>
+    <p>The fastest SQL writers I know are slow to start. Before they type a single JOIN, they sketch the tables involved as boxes, draw the key arrows between them, and circle the columns the question needs. Only then do they write the query, following the arrows.</p>
+    <ol class="steps">
+      <li>Write the business question in one sentence: <em>“revenue by city”</em>.</li>
+      <li>Circle where each piece lives: money in <code>order_lines</code>, city in <code>stores</code>.</li>
+      <li>Follow the arrows between them on the ER diagram: <code>order_lines → orders → stores</code>. That path <em>is</em> your FROM and JOIN clause.</li>
+      <li>Decide the piles (GROUP BY city) and the measure (SUM). Write the SELECT line last.</li>
+    </ol>
+    <p>In my classes, the learners who skip the sketch are usually the ones who join the wrong columns, get a number that looks perfectly reasonable, and never notice. That's the dangerous kind of wrong. A thirty-second drawing is the cheapest data-quality check there is. Grab a pen. Your future self will thank you.</p>
+  </div>
+</section>
+
+<!-- 03.11 -->
+<section id="selfcheck">
+  <h2><span class="sec-num">03.11</span>Self-check</h2>
+  <div class="quiz">
+    <p class="q">In <code>order_lines</code>, why is the primary key <code>(order_id, line_no)</code> rather than just <code>order_id</code>?</p>
+    <button class="quiz-option" data-correct="false" data-why="Speed is not the reason; the key exists to identify each row uniquely.">Because two columns make lookups faster.</button>
+    <button class="quiz-option" data-correct="true" data-why="An order with three items has three lines sharing one order_id. Only the pair identifies one line.">Because one order can have several lines, so order_id alone repeats.</button>
+    <button class="quiz-option" data-correct="false" data-why="line_no alone repeats across orders: every order has a line 1.">Because line_no is unique on its own.</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">You need every café in the result, including any with no orders. Which join from <code>stores</code> to <code>orders</code>?</p>
+    <button class="quiz-option" data-correct="false" data-why="An inner join drops stores that have no matching order.">stores INNER JOIN orders</button>
+    <button class="quiz-option" data-correct="true" data-why="A left join keeps every row of the left table (stores) and fills missing order columns with NULL.">stores LEFT JOIN orders</button>
+    <button class="quiz-option" data-correct="false" data-why="With stores on the left, a right join keeps every order, not every store.">stores RIGHT JOIN orders</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">Which statement belongs to DDL?</p>
+    <button class="quiz-option" data-correct="false" data-why="UPDATE changes rows: that is DML.">UPDATE orders SET channel = 'app' WHERE order_id = 10002;</button>
+    <button class="quiz-option" data-correct="false" data-why="GRANT controls permissions: that is DCL.">GRANT SELECT ON orders TO meera;</button>
+    <button class="quiz-option" data-correct="true" data-why="ALTER TABLE changes the structure of a table: data definition language.">ALTER TABLE orders ADD loyalty_tier VARCHAR(10);</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="selfcheck">
+    <details><summary>Name the three anomalies that normalisation prevents, with a Kettle &amp; Co. example of each.</summary><p>Update: renaming Baner café on every row and missing one. Insert: being unable to record a new café until it has an order. Delete: deleting Saket's only order and losing the record that Saket exists.</p></details>
+    <details><summary>Why does <code>WHERE customer_id = NULL</code> return nothing?</summary><p>NULL means unknown, and comparing anything with an unknown gives unknown, never true. Use <code>IS NULL</code>.</p></details>
+    <details><summary>What is the difference between WHERE and HAVING?</summary><p>WHERE filters individual rows before grouping. HAVING filters groups after aggregation, so it can test results like <code>sum(…) &gt;= 500</code>.</p></details>
+    <details><summary>Why would an analytics team deliberately denormalise data?</summary><p>To answer questions with fewer joins and faster scans. A star schema repeats descriptive columns such as city on purpose, because analytical data is read far more often than it is changed.</p></details>
+    <details><summary>A table has an index on <code>store_id</code>. What gets faster and what gets slower?</summary><p>Searches and joins that filter on store_id get faster (a seek instead of a scan). Inserts, updates and deletes get slightly slower, because the index must be updated too, and the index takes extra storage.</p></details>
+  </div>
+
+  <div class="block takeaway"><div class="bh">Mindset takeaway</div>
+    <p>Design so each fact lives in one place and the database guards the rules. Then let SQL put the pieces back together for any question you can think of. That's the whole game. Good tables make right answers easy and wrong answers hard. If you remember just one thing from this chapter, remember that.</p>
+  </div>
+
+  <div class="block next">
+    <div><strong>Now practise it.</strong> Lab 03 has six exercises: design the tables on paper, create them in DuckDB, watch constraints reject bad rows, answer ten business questions, change data safely, and build a view.</div>
+    <a class="btn primary" href="../labs/lab-03.html">Open Lab 03 →</a>
+  </div>
+</section>
+
+<nav class="page-nav">
+  <a href="../labs/lab-02.html"><small>Previous</small>← Lab 02 · Workloads in Practice</a>
+  <a class="next" href="04-relational-azure.html"><small>Next</small>Chapter 04 · Relational Data on Azure →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

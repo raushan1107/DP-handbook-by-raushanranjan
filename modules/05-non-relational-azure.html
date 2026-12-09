@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Non-relational data on Azure explained visually: why not everything fits a table, the four NoSQL data models, Azure Storage accounts, Blob Storage and access tiers, Data Lake Storage Gen2, Azure Files and Tables, and Azure Cosmos DB with APIs, request units, partition keys and consistency levels.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<title>Chapter 05 · Non-Relational Data on Azure | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-base=".." data-page="read">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Chapter 05">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#read">Part I · Read</a> / Chapter 05</div>
+  <span class="eyebrow">Chapter 05</span>
+  <h1>Non-Relational Data on Azure</h1>
+  <p class="lead">Chapters 03 and 04 put Kettle &amp; Co.'s orders into tidy, related tables. Lovely. But here's the thing I always tell my batches: not everything a business produces looks like an order. App events change shape from one tap to the next. Receipt photos are just pictures. And a fridge sensor never, ever stops talking. So in this chapter I'll show you the other ways data is stored, why they exist, and the Azure services that store it: Storage accounts, Blob Storage, Data Lake Storage, Azure Files, Table storage and Azure Cosmos DB.</p>
+  <div class="hero-meta">
+    <span class="chip accent">Concepts + Azure</span><span class="chip">NoSQL data models</span><span class="chip">Blob and Data Lake</span><span class="chip">Files and Tables</span><span class="chip">Cosmos DB</span><span class="chip">DP-900 skill area 3</span>
+  </div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<!-- 05.1 -->
+<section id="outcomes">
+  <h2><span class="sec-num">05.1</span>What this chapter gives you</h2>
+  <p>A relational database is brilliant at one thing: data whose shape is known in advance and whose pieces relate to each other. But honestly, much of the world's data is not like that. So here's my goal for you in this chapter. Pick up any piece of Kettle &amp; Co. data, and you should be able to say, confidently, where it should live and why. That's a skill interviewers love.</p>
+
+  <figure class="fig scene scroll">
+    <svg viewBox="0 0 720 270" role="img" aria-label="Four kinds of Kettle and Co. data going to four different homes: orders into related tables in Azure SQL, app events into a document database in Cosmos DB, receipt photos into Blob Storage, and raw files for analysis into a data lake folder structure">
+      <defs><marker id="f51a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <text x="20" y="24" class="t-mono t-muted" font-size="11.5">THE DATA</text>
+      <text x="420" y="24" class="t-mono t-muted" font-size="11.5">ITS BEST HOME</text>
+      <g font-size="13">
+        <rect class="b-surface" x="20" y="36" width="250" height="48" rx="10"/><text x="36" y="58" font-weight="600">Orders</text><text x="36" y="75" class="t-muted" font-size="11.5">same columns every time, related</text>
+        <rect class="b-surface" x="20" y="94" width="250" height="48" rx="10"/><text x="36" y="116" font-weight="600">App events</text><text x="36" y="133" class="t-muted" font-size="11.5">shape changes event to event</text>
+        <rect class="b-surface" x="20" y="152" width="250" height="48" rx="10"/><text x="36" y="174" font-weight="600">Receipt photos, CCTV clips</text><text x="36" y="191" class="t-muted" font-size="11.5">just files, often large</text>
+        <rect class="b-surface" x="20" y="210" width="250" height="48" rx="10"/><text x="36" y="232" font-weight="600">Raw exports for analysis</text><text x="36" y="249" class="t-muted" font-size="11.5">many files, kept by date</text>
+        <rect class="b-teal" x="420" y="36" width="280" height="48" rx="10"/><text x="436" y="58" font-weight="600">Related tables</text><text x="436" y="75" class="t-muted" font-size="11.5">Azure SQL Database · Chapter 04</text>
+        <rect class="b-violet" x="420" y="94" width="280" height="48" rx="10"/><text x="436" y="116" font-weight="600">Document database</text><text x="436" y="133" class="t-muted" font-size="11.5">Azure Cosmos DB · 05.8</text>
+        <rect class="b-amber" x="420" y="152" width="280" height="48" rx="10"/><text x="436" y="174" font-weight="600">Object storage</text><text x="436" y="191" class="t-muted" font-size="11.5">Azure Blob Storage · 05.5</text>
+        <rect class="b-blue" x="420" y="210" width="280" height="48" rx="10"/><text x="436" y="232" font-weight="600">Data lake folders</text><text x="436" y="249" class="t-muted" font-size="11.5">Data Lake Storage Gen2 · 05.6</text>
+      </g>
+      <path class="ln-accent" d="M274 60 H414" marker-end="url(#f51a)"/>
+      <path class="ln-accent" d="M274 118 H414" marker-end="url(#f51a)"/>
+      <path class="ln-accent" d="M274 176 H414" marker-end="url(#f51a)"/>
+      <path class="ln-accent" d="M274 234 H414" marker-end="url(#f51a)"/>
+    </svg>
+    <figcaption><b>Figure 5.1 · Different data, different homes.</b> There is no single best database. Each kind of data has a home that suits its shape, its size and how it will be used. Only the first arrow leads to a relational database; this chapter is about the other three.</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card"><h4>By the end you can</h4>
+      <ul>
+        <li>Explain why some data does not fit a relational table, and what you gain and lose by storing it another way.</li>
+        <li>Name the four NoSQL data models and give an example of each.</li>
+        <li>Describe what an Azure Storage account holds, its redundancy options and Blob access tiers.</li>
+        <li>Say when to use Blob Storage, Data Lake Storage Gen2, Azure Files, Table storage or Azure Cosmos DB.</li>
+        <li>Explain Cosmos DB's APIs, request units, partition keys and consistency levels in plain words.</li>
+      </ul>
+    </div>
+    <div class="card"><h4>Practise it in</h4>
+      <p><a href="../labs/lab-05.html">Workbook · Lab 05</a>: build a small data lake for Kettle &amp; Co., set access tiers and a lifecycle rule, then load app events into Azure Cosmos DB and query them.</p>
+      <p class="muted">Lab 05 uses the Azure account and the <code>rg-data-decoded</code> resource group from <a href="../labs/lab-04.html#ex-4-1">Lab 04</a>. Cloud basics such as subscriptions, regions and resource groups are explained in <a href="04-relational-azure.html#cloud-basics">Chapter 04</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05.2 -->
+<section id="why-nosql">
+  <h2><span class="sec-num">05.2</span>Why not just use tables?</h2>
+  <p>Why should you care? Because “why not just put it in a table?” is the first question everyone asks, and the honest answer will save you from fighting your data.</p>
+  <p>Let's look at real data together. Open <code>app-events.json</code> from the practice files (you took one event apart in <a href="../labs/lab-01.html#ex-1-3">Lab 01, Exercise 1.3</a>). Eight events, and notice: they don't all have the same fields. An <code>app_open</code> has a user and a device. A <code>checkout</code> also has a cart, a payment, and sometimes a promo code. The cart itself holds a <em>list</em> of items, one or several.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 300" role="img" aria-label="On the left, two app events as JSON documents: a short app_open and a longer checkout with a nested cart list and a promo code. On the right, the same events forced into one table: many empty cells, and the cart list does not fit in a single cell.">
+      <defs><marker id="f52a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <text x="14" y="20" class="t-mono t-muted" font-size="11.5">AS DOCUMENTS (how the app sends them)</text>
+      <rect class="b-violet" x="14" y="32" width="250" height="84" rx="10"/>
+      <g class="t-mono" font-size="11"><text x="26" y="52">{ "event_type": "app_open",</text><text x="26" y="68">  "user": { "customer_id": "C2299",</text><text x="26" y="84">            "city": "Bengaluru" },</text><text x="26" y="100">  "device": { "os": "Android" } }</text></g>
+      <rect class="b-violet" x="14" y="126" width="250" height="160" rx="10"/>
+      <g class="t-mono" font-size="11"><text x="26" y="146">{ "event_type": "checkout",</text><text x="26" y="162">  "user": { "customer_id": "C4188", … },</text><text x="26" y="178">  "cart": { "store_id": "S10",</text><text x="26" y="194">    "items": [</text><text x="26" y="210">      { "item_id": "M04", "qty": 2 } ] },</text><text x="26" y="226">  "payment": { "method": "UPI",</text><text x="26" y="242">               "amount_inr": 240 },</text><text x="26" y="258">  "promo_code": "MONSOON10" }</text></g>
+      <path class="ln" d="M272 160 H306" marker-end="url(#f52a)"/>
+      <text x="320" y="20" class="t-mono t-muted" font-size="11.5">FORCED INTO ONE TABLE</text>
+      <g font-size="11" class="t-mono">
+        <rect class="b-surface" x="316" y="32" width="396" height="30" rx="4"/>
+        <text x="324" y="51">event_type</text><text x="404" y="51">city</text><text x="464" y="51">os</text><text x="514" y="51">cart_items</text><text x="596" y="51">amount</text><text x="652" y="51">promo</text>
+        <rect class="b-soft" x="316" y="64" width="396" height="30" rx="4"/>
+        <text x="324" y="83">app_open</text><text x="404" y="83">Bengaluru</text><text x="464" y="83">Android</text>
+        <rect class="b-rose" x="510" y="68" width="190" height="22" rx="4"/><text x="604" y="83" text-anchor="middle" class="t-rose">empty · empty · empty</text>
+        <rect class="b-soft" x="316" y="96" width="396" height="30" rx="4"/>
+        <text x="324" y="115">checkout</text><text x="404" y="115">Mumbai</text><text x="464" y="115">iOS</text>
+        <rect class="b-amber" x="510" y="100" width="78" height="22" rx="4"/><text x="549" y="115" text-anchor="middle" class="t-amber">a list?</text>
+        <text x="596" y="115">240</text><text x="652" y="115">MONSO…</text>
+      </g>
+      <g font-size="12.5">
+        <text x="320" y="160" font-weight="600">What goes wrong</text>
+        <text x="320" y="184" class="t-muted">• Most cells are empty for most events.</text>
+        <text x="320" y="206" class="t-muted">• A cart with three items needs three rows,</text>
+        <text x="332" y="224" class="t-muted">or a second table and a join.</text>
+        <text x="320" y="246" class="t-muted">• Every new field the app team adds means</text>
+        <text x="332" y="264" class="t-muted">changing the table before saving any data.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 5.2 · An app event does not want to be a row.</b> You <em>can</em> force these events into tables (Chapter 03's normalisation would split them into several), but you fight the data every time the app changes. A database that stores each event as the document it already is avoids that fight.</figcaption>
+  </figure>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>Non-relational data</strong> is data stored in a model other than related tables of rows and columns: as documents, key–value pairs, column families, graphs or plain files.</p>
+    <p><strong>NoSQL</strong> (usually read as “not only SQL”) is the family name for non-relational databases. Many of them still offer a SQL-like query language; what they drop is the fixed table structure.</p>
+  </div>
+
+  <h3>Reason 1 · Growing bigger: scale up or scale out</h3>
+  <p>Kettle &amp; Co.'s app sends a few thousand events a day today. A national chain might send millions an hour. So what do you do when the data keeps growing? Think of a busy café on a Sunday morning. You can hire one super-fast barista, or you can open more counters. Databases face the same choice, and there are exactly two ways to handle more data.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 240" role="img" aria-label="Scale up means replacing one server with a bigger one, which eventually hits a ceiling. Scale out means adding more ordinary servers side by side and spreading the data across them, which can keep growing.">
+      <defs><marker id="f53a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <rect class="b-amber" x="10" y="10" width="340" height="220" rx="14"/>
+      <text x="26" y="34" class="t-mono t-amber" font-size="12">SCALE UP (VERTICAL)</text>
+      <rect class="ill-paper" x="40" y="120" width="50" height="60" rx="6"/><path class="ill-line" d="M48 134h34M48 146h34M48 158h34"/>
+      <path class="ln" d="M100 150 H136" marker-end="url(#f53a)"/>
+      <rect class="ill-paper" x="146" y="90" width="72" height="90" rx="6"/><path class="ill-line" d="M156 106h52M156 120h52M156 134h52M156 148h52M156 162h52"/>
+      <path class="ln" d="M228 140 H254" marker-end="url(#f53a)"/>
+      <rect class="ill-paper" x="262" y="56" width="74" height="124" rx="6"/><path class="ill-line" d="M272 72h54M272 86h54M272 100h54M272 114h54M272 128h54M272 142h54M272 156h54"/>
+      <path class="ln-dash" d="M250 52 H346"/><text x="298" y="48" text-anchor="middle" class="t-rose" font-size="11.5" font-weight="600">ceiling</text>
+      <text x="26" y="210" class="t-muted" font-size="12.5">One bigger machine. Simple, but there is a biggest machine.</text>
+      <rect class="b-teal" x="370" y="10" width="340" height="220" rx="14"/>
+      <text x="386" y="34" class="t-mono t-teal" font-size="12">SCALE OUT (HORIZONTAL)</text>
+      <g>
+        <rect class="ill-paper" x="396" y="96" width="50" height="60" rx="6"/><text x="421" y="130" text-anchor="middle" class="t-mono" font-size="10">A–F</text>
+        <rect class="ill-paper" x="456" y="96" width="50" height="60" rx="6"/><text x="481" y="130" text-anchor="middle" class="t-mono" font-size="10">G–L</text>
+        <rect class="ill-paper" x="516" y="96" width="50" height="60" rx="6"/><text x="541" y="130" text-anchor="middle" class="t-mono" font-size="10">M–R</text>
+        <rect class="ill-paper" x="576" y="96" width="50" height="60" rx="6"/><text x="601" y="130" text-anchor="middle" class="t-mono" font-size="10">S–Z</text>
+        <rect class="ill-paper" x="636" y="96" width="50" height="60" rx="6" stroke-dasharray="4 3"/><text x="661" y="130" text-anchor="middle" class="t-head t-teal" font-size="18">+</text>
+      </g>
+      <text x="540" y="76" text-anchor="middle" class="t-muted" font-size="12">data split into partitions</text>
+      <text x="386" y="210" class="t-muted" font-size="12.5">Many ordinary machines. Add one whenever you need more.</text>
+    </svg>
+    <figcaption><b>Figure 5.3 · Scale up versus scale out.</b> Traditional relational databases grow mainly by scaling up. Most NoSQL databases were designed from the start to scale out: the data is split into <strong>partitions</strong> and spread across many machines. That is why choosing how to split the data (the partition key, 05.8) matters so much in Cosmos DB.</figcaption>
+  </figure>
+
+  <h3>Reason 2 · Changing shape: schema on write or schema on read</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 220" role="img" aria-label="Schema on write: the table's structure is checked when data is saved, so bad data is rejected at the door. Schema on read: data is saved as it arrives and the reader decides how to interpret it later.">
+      <defs><marker id="f54a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <rect class="b-teal" x="10" y="10" width="340" height="200" rx="14"/>
+      <text x="26" y="34" class="t-mono t-teal" font-size="12">SCHEMA ON WRITE · relational</text>
+      <rect class="ill-paper" x="30" y="70" width="60" height="44" rx="6"/><text x="60" y="96" text-anchor="middle" class="t-mono" font-size="10">new row</text>
+      <path class="ln" d="M96 92 H130" marker-end="url(#f54a)"/>
+      <rect class="b-surface" x="136" y="56" width="80" height="72" rx="8"/><text x="176" y="86" text-anchor="middle" font-size="12" font-weight="600">check</text><text x="176" y="104" text-anchor="middle" class="t-muted" font-size="11">types, rules</text>
+      <path class="ln" d="M222 92 H256" marker-end="url(#f54a)"/>
+      <rect class="ill-paper" x="262" y="62" width="70" height="60" rx="4"/><path class="ill-line" d="M262 78h70M262 94h70M262 110h70M286 62v60M310 62v60"/>
+      <text x="26" y="160" font-size="12.5">Bad data is rejected at the door.</text>
+      <text x="26" y="180" class="t-muted" font-size="12.5">Change the design first, then save.</text>
+      <rect class="b-violet" x="370" y="10" width="340" height="200" rx="14"/>
+      <text x="386" y="34" class="t-mono t-violet" font-size="12">SCHEMA ON READ · NoSQL, lakes</text>
+      <rect class="ill-paper" x="390" y="70" width="60" height="44" rx="6"/><text x="420" y="96" text-anchor="middle" class="t-mono" font-size="10">{ … }</text>
+      <path class="ln" d="M456 92 H500" marker-end="url(#f54a)"/>
+      <rect class="b-surface" x="506" y="56" width="70" height="72" rx="8"/><text x="541" y="96" text-anchor="middle" font-size="12" font-weight="600">store</text>
+      <path class="ln" d="M582 92 H616" marker-end="url(#f54a)"/>
+      <rect class="b-surface" x="622" y="56" width="78" height="72" rx="8"/><text x="661" y="86" text-anchor="middle" font-size="12" font-weight="600">reader</text><text x="661" y="104" text-anchor="middle" class="t-muted" font-size="11">interprets</text>
+      <text x="386" y="160" font-size="12.5">Anything is accepted as it arrives.</text>
+      <text x="386" y="180" class="t-muted" font-size="12.5">Each reader must cope with variety.</text>
+    </svg>
+    <figcaption><b>Figure 5.4 · When the structure is checked.</b> Neither is better. Schema on write protects data quality, which is why orders live in a relational database. Schema on read keeps up with fast-changing data, which suits app events and raw files. Many organisations use both: raw data lands schema-on-read, then a pipeline cleans it into tables (<a href="02-core-concepts.html#pipelines">Chapter 02 · ELT</a>).</figcaption>
+  </figure>
+
+  <h3>What you give up</h3>
+  <div class="compare">
+    <div class="strong"><h4>You gain</h4><ul>
+      <li>A flexible shape: store each record as it is.</li>
+      <li>Easy scale-out across many machines and regions.</li>
+      <li>Very fast reads and writes when you look things up the way the data was designed for.</li>
+    </ul></div>
+    <div class="weak"><h4>You give up (or work harder for)</h4><ul>
+      <li>Joins between collections: usually you store related data together instead.</li>
+      <li>Strict rules enforced by the database (types, foreign keys).</li>
+      <li>Sometimes instant consistency everywhere: see the consistency levels in 05.8.</li>
+    </ul></div>
+  </div>
+  <div class="block trap"><div class="bh">Common trap</div>
+    <p>“NoSQL is newer, so it is better.” I hear this a lot, especially from freshers. It is not better or worse. It's different. Kettle &amp; Co.'s orders, where money must add up and every order must belong to a real café, are exactly what relational databases are for. Choose by the shape and use of the data, never by fashion.</p>
+  </div>
+  <p><strong>So, in one line:</strong> non-relational stores trade fixed structure for flexibility and easy scale-out, so pick them when your data's shape keeps changing, not because they're trendy.</p>
+</section>
+
+<!-- 05.3 -->
+<section id="models">
+  <h2><span class="sec-num">05.3</span>Four NoSQL data models</h2>
+  <p>Why should you care? Because DP-900 will hand you an example and ask “which model?”, and so will real projects.</p>
+  <p>“Non-relational” sounds like one thing, but it actually covers four main ways of organising data. Each one is good at answering a different kind of question. My tip: for each model, remember one everyday picture. I'll give you one for each.</p>
+
+  <h3>1 · Key–value</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 200" role="img" aria-label="Key-value store: a list of keys such as cart:C1043 and settings:FR-S03-01, each pointing to a value the database does not look inside. You fetch a value only by its exact key.">
+      <defs><marker id="f55a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <text x="20" y="22" class="t-mono t-muted" font-size="11.5">KEY</text><text x="320" y="22" class="t-mono t-muted" font-size="11.5">VALUE (opaque to the database)</text>
+      <g font-size="12.5">
+        <rect class="b-accent" x="20" y="34" width="230" height="38" rx="8"/><text x="34" y="58" class="t-mono">cart:C1043</text>
+        <rect class="b-surface" x="320" y="34" width="380" height="38" rx="8"/><text x="334" y="58" class="t-mono" font-size="11.5">[{"item_id":"M01","qty":1}]</text>
+        <rect class="b-accent" x="20" y="82" width="230" height="38" rx="8"/><text x="34" y="106" class="t-mono">settings:FR-S03-01</text>
+        <rect class="b-surface" x="320" y="82" width="380" height="38" rx="8"/><text x="334" y="106" class="t-mono" font-size="11.5">max_temp=5.0; alert=sam@…</text>
+        <rect class="b-accent" x="20" y="130" width="230" height="38" rx="8"/><text x="34" y="154" class="t-mono">session:8f3a…</text>
+        <rect class="b-surface" x="320" y="130" width="380" height="38" rx="8"/><text x="334" y="154" class="t-mono" font-size="11.5">(logged-in app session data)</text>
+      </g>
+      <path class="ln" d="M254 53 H314" marker-end="url(#f55a)"/><path class="ln" d="M254 101 H314" marker-end="url(#f55a)"/><path class="ln" d="M254 149 H314" marker-end="url(#f55a)"/>
+      <text x="360" y="192" text-anchor="middle" class="t-muted" font-size="12.5">Give the exact key, get the value back, very fast. You cannot ask “which carts contain M01?”.</text>
+    </svg>
+    <figcaption><b>Figure 5.5 · Key–value.</b> Like a cloakroom: hand in a ticket number, get your coat. Ideal for shopping carts, session data, settings and caches. On Azure: Azure Table storage, Azure Cosmos DB for Table, and Azure Cache for Redis.</figcaption>
+  </figure>
+
+  <h3>2 · Document</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 220" role="img" aria-label="Document store: each item is a self-contained JSON document with its own fields, including nested objects and lists. The database understands the fields, so you can query by any of them, such as all checkouts in Mumbai.">
+      <g transform="translate(20,20)">
+        <path class="ill-paper" d="M0 0h190l20 20v150H0z"/><path class="ill-paper" d="M190 0v20h20"/>
+        <g class="t-mono" font-size="10.5"><text x="10" y="22">{ "id": "e-90001",</text><text x="10" y="38">  "event_type": "app_open",</text><text x="10" y="54">  "user": {</text><text x="10" y="70">    "city": "Pune" },</text><text x="10" y="86">  "device": {</text><text x="10" y="102">    "os": "Android" } }</text></g>
+      </g>
+      <g transform="translate(250,20)">
+        <path class="ill-paper" d="M0 0h190l20 20v150H0z"/><path class="ill-paper" d="M190 0v20h20"/>
+        <g class="t-mono" font-size="10.5"><text x="10" y="22">{ "id": "e-90006",</text><text x="10" y="38">  "event_type": "checkout",</text><text x="10" y="54">  "user": { "city": "Mumbai" },</text><text x="10" y="70">  "cart": { "items": [</text><text x="10" y="86">    {"item_id":"M04",</text><text x="10" y="102">     "qty":2} ] },</text><text x="10" y="118">  "payment": {…},</text><text x="10" y="134">  "promo_code": "MONSOON10" }</text></g>
+      </g>
+      <rect class="b-violet" x="490" y="30" width="216" height="150" rx="12"/>
+      <text x="506" y="56" class="t-mono t-violet" font-size="11">THE DATABASE CAN ASK</text>
+      <text x="506" y="82" font-size="12.5">• every checkout in Mumbai</text>
+      <text x="506" y="104" font-size="12.5">• events with a promo code</text>
+      <text x="506" y="126" font-size="12.5">• carts containing M04</text>
+      <text x="506" y="156" class="t-muted" font-size="11.5">because it reads inside</text>
+      <text x="506" y="172" class="t-muted" font-size="11.5">each document</text>
+      <text x="360" y="212" text-anchor="middle" class="t-muted" font-size="12.5">Each document carries its own structure. Two documents in the same collection can differ.</text>
+    </svg>
+    <figcaption><b>Figure 5.6 · Document.</b> Like a folder of forms where each form can have extra sections. Unlike key–value, the database understands what is inside, so you can query by any field. Ideal for app events, product catalogues, user profiles and content. On Azure: Azure Cosmos DB for NoSQL and Azure Cosmos DB for MongoDB.</figcaption>
+  </figure>
+
+  <h3>3 · Column-family (wide-column)</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 220" role="img" aria-label="Column-family store: each row key, here a fridge device, has groups of columns called column families. Rows can have different columns; a reading family can grow a new column for every minute.">
+      <text x="20" y="22" class="t-mono t-muted" font-size="11.5">ROW KEY</text>
+      <text x="190" y="22" class="t-mono t-teal" font-size="11.5">FAMILY: device</text>
+      <text x="400" y="22" class="t-mono t-amber" font-size="11.5">FAMILY: readings (one column per minute)</text>
+      <g font-size="11.5" class="t-mono">
+        <rect class="b-accent" x="20" y="34" width="150" height="70" rx="8"/><text x="32" y="74">FR-S03-01</text>
+        <rect class="b-teal" x="190" y="34" width="190" height="70" rx="8"/><text x="200" y="60">store: S03</text><text x="200" y="82">model: CoolMax 2</text>
+        <rect class="b-amber" x="400" y="34" width="300" height="70" rx="8"/><text x="410" y="60">09:00=3.8  09:01=3.9  09:02=4.1</text><text x="410" y="82">09:03=4.6  09:04=5.4  09:05=6.3 …</text>
+        <rect class="b-accent" x="20" y="116" width="150" height="70" rx="8"/><text x="32" y="156">FR-S06-01</text>
+        <rect class="b-teal" x="190" y="116" width="190" height="70" rx="8"/><text x="200" y="142">store: S06</text><text x="200" y="164">firmware: 1.2</text>
+        <rect class="b-amber" x="400" y="116" width="300" height="70" rx="8"/><text x="410" y="142">09:00=3.5  09:01=3.5  09:02=3.6</text><text x="410" y="164">09:03=3.6 …</text>
+      </g>
+      <text x="360" y="210" text-anchor="middle" class="t-muted" font-size="12.5">Rows can have different columns (model vs firmware). Related columns are grouped and stored together.</text>
+    </svg>
+    <figcaption><b>Figure 5.7 · Column-family.</b> Like a filing cabinet where each drawer (row key) has labelled sections (column families), and each section can hold as many cards as needed. Built for huge volumes of writes, such as sensor and time-series data across thousands of devices. On Azure: Azure Cosmos DB for Apache Cassandra.</figcaption>
+  </figure>
+  <div class="block trap"><div class="bh">Common trap: column-family is not column-oriented</div>
+    <p>A <em>column-family database</em> (Cassandra-style) and a <em>column-oriented file or warehouse</em> (Parquet, <a href="01-what-is-data.html#formats">Chapter 01.6</a>) sound alike but solve different problems. Column-family groups related columns per row for fast writes; column-oriented storage stores each column separately for fast analytical scans.</p>
+  </div>
+
+  <h3>4 · Graph</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 240" role="img" aria-label="Graph: circles called nodes for customers, cafés and menu items, connected by labelled lines called edges such as ORDERED, VISITED and LIKES. The question is who else ordered what this customer ordered.">
+      <defs><marker id="f58a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12" text-anchor="middle">
+        <circle class="b-accent" cx="110" cy="70" r="36"/><text x="110" y="74" font-weight="600">C4188</text>
+        <circle class="b-accent" cx="110" cy="180" r="36"/><text x="110" y="184" font-weight="600">C2299</text>
+        <circle class="b-amber" cx="360" cy="60" r="38"/><text x="360" y="56" font-weight="600">Iced Peach</text><text x="360" y="72" font-size="11">M04</text>
+        <circle class="b-amber" cx="360" cy="180" r="38"/><text x="360" y="176" font-weight="600">Filter</text><text x="360" y="192" font-size="11">Coffee M05</text>
+        <circle class="b-teal" cx="600" cy="70" r="38"/><text x="600" y="66" font-weight="600">Andheri</text><text x="600" y="82" font-size="11">S10</text>
+        <circle class="b-teal" cx="600" cy="180" r="38"/><text x="600" y="176" font-weight="600">HSR</text><text x="600" y="192" font-size="11">S05</text>
+      </g>
+      <g font-size="10.5" class="t-mono t-muted">
+        <path class="ln" d="M146 68 H318" marker-end="url(#f58a)"/><text x="232" y="62" text-anchor="middle">ORDERED</text>
+        <path class="ln" d="M146 180 H318" marker-end="url(#f58a)"/><text x="232" y="174" text-anchor="middle">ORDERED</text>
+        <path class="ln" d="M140 92 L326 166" marker-end="url(#f58a)"/><text x="250" y="112" text-anchor="middle">LIKES</text>
+        <path class="ln" d="M146 60 C 300 10, 460 10, 562 60" marker-end="url(#f58a)"/><text x="360" y="18" text-anchor="middle">VISITED</text>
+        <path class="ln" d="M398 60 H558" marker-end="url(#f58a)"/><text x="478" y="54" text-anchor="middle">SOLD_AT</text>
+        <path class="ln" d="M398 180 H558" marker-end="url(#f58a)"/><text x="478" y="174" text-anchor="middle">SOLD_AT</text>
+      </g>
+      <text x="360" y="234" text-anchor="middle" class="t-muted" font-size="12.5">Circles are nodes (things). Lines are edges (relationships), and the edges are first-class data.</text>
+    </svg>
+    <figcaption><b>Figure 5.8 · Graph.</b> When the <em>connections</em> are the point: “customers who ordered what you ordered also liked…”, fraud rings, social networks, supply chains. Following connections several steps deep is fast in a graph and slow with many joins. On Azure: Azure Cosmos DB for Apache Gremlin.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Model</th><th>Stores</th><th>Best question it answers</th><th>Kettle &amp; Co. example</th><th>Azure option</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Key–value</strong></td><td>A value per unique key</td><td>“Give me the thing with this key, now.”</td><td>Current cart per customer, fridge settings</td><td>Table storage · Cosmos DB for Table</td></tr>
+      <tr><td><strong>Document</strong></td><td>Self-describing JSON documents</td><td>“Find items whose fields match…”</td><td>App events, menu with nested options</td><td>Cosmos DB for NoSQL · for MongoDB</td></tr>
+      <tr><td><strong>Column-family</strong></td><td>Rows with groups of flexible columns</td><td>“Write millions of readings, read a device's history.”</td><td>Fridge readings from every café, every minute</td><td>Cosmos DB for Apache Cassandra</td></tr>
+      <tr><td><strong>Graph</strong></td><td>Nodes and edges</td><td>“How are these things connected?”</td><td>Recommendations, who-visited-where</td><td>Cosmos DB for Apache Gremlin</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="try"><div class="bh">Try it now</div>
+    <p>Which model fits each? (a) A ride-sharing app storing each driver's latest location by driver id. (b) A recipe site where every recipe has different ingredients and steps. (c) A bank looking for accounts linked through shared phone numbers.</p>
+    <details><summary>Answers</summary><p>(a) Key–value: look up by driver id, overwrite often. (b) Document: each recipe is self-contained and differently shaped. (c) Graph: the question is about connections.</p></details>
+  </div>
+  <p><strong>So, in one line:</strong> key–value is a cloakroom, document is a folder of forms, column-family is a giant filing cabinet, and graph is a map of who-knows-whom.</p>
+</section>
+
+<!-- 05.4 -->
+<section id="storage-account">
+  <h2><span class="sec-num">05.4</span>Azure Storage accounts</h2>
+  <p>Why should you care? Because almost every Azure data project, big or small, starts by creating a storage account. You'll do this many, many times.</p>
+  <p>Before we get to the fancy databases, let's start with the simplest non-relational home of all: plain storage for files and simple data. Think of it as Kettle &amp; Co.'s big storeroom. On Azure, it all starts with a <strong>storage account</strong>.</p>
+
+  <div class="block def"><div class="bh">Definition</div>
+    <p>An <strong>Azure Storage account</strong> is a named container for Azure's core storage services. It gives your data a unique address on the internet, and you choose its region, performance, redundancy and security settings once for everything inside it. You create it in a resource group like any other Azure resource (<a href="04-relational-azure.html#cloud-basics">Chapter 04 · cloud basics</a>).</p>
+  </div>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 300" role="img" aria-label="A storage account named kettlelake01 contains four services, each with its own web address: Blob for files and objects, Files for shared network folders, Queues for messages between programs, and Tables for key-value entities. With Data Lake Storage Gen2 enabled, the blob data also gets a dfs address.">
+      <rect class="b-accent" x="10" y="10" width="700" height="280" rx="16"/>
+      <text x="30" y="38" class="t-mono t-accent" font-size="12">STORAGE ACCOUNT · kettlelake01 · region, redundancy, security set here</text>
+      <g font-size="13">
+        <rect class="b-surface" x="30" y="56" width="158" height="150" rx="12"/>
+        <rect class="b-amber" x="44" y="70" width="40" height="30" rx="6"/><text x="98" y="90" font-weight="600">Blob</text>
+        <text x="44" y="124" class="t-muted" font-size="11.5">files of any kind:</text><text x="44" y="140" class="t-muted" font-size="11.5">photos, CSV, video,</text><text x="44" y="156" class="t-muted" font-size="11.5">backups, data lake</text>
+        <text x="44" y="190" class="t-mono t-amber" font-size="10.5">05.5 · 05.6</text>
+        <rect class="b-surface" x="198" y="56" width="158" height="150" rx="12"/>
+        <rect class="b-blue" x="212" y="70" width="40" height="30" rx="6"/><text x="266" y="90" font-weight="600">Files</text>
+        <text x="212" y="124" class="t-muted" font-size="11.5">shared folders you</text><text x="212" y="140" class="t-muted" font-size="11.5">map as a drive</text><text x="212" y="156" class="t-muted" font-size="11.5">(SMB / NFS)</text>
+        <text x="212" y="190" class="t-mono t-blue" font-size="10.5">05.7</text>
+        <rect class="b-surface" x="366" y="56" width="158" height="150" rx="12"/>
+        <rect class="b-soft" x="380" y="70" width="40" height="30" rx="6"/><text x="434" y="90" font-weight="600">Queues</text>
+        <text x="380" y="124" class="t-muted" font-size="11.5">small messages</text><text x="380" y="140" class="t-muted" font-size="11.5">passed between</text><text x="380" y="156" class="t-muted" font-size="11.5">programs</text>
+        <text x="380" y="190" class="t-mono t-muted" font-size="10.5">not on DP-900 focus</text>
+        <rect class="b-surface" x="534" y="56" width="158" height="150" rx="12"/>
+        <rect class="b-teal" x="548" y="70" width="40" height="30" rx="6"/><text x="602" y="90" font-weight="600">Tables</text>
+        <text x="548" y="124" class="t-muted" font-size="11.5">key–value entities,</text><text x="548" y="140" class="t-muted" font-size="11.5">no fixed schema</text>
+        <text x="548" y="190" class="t-mono t-teal" font-size="10.5">05.7</text>
+      </g>
+      <g class="t-mono" font-size="11">
+        <text x="30" y="232">https://kettlelake01.<tspan class="t-amber">blob</tspan>.core.windows.net</text>
+        <text x="380" y="232">https://kettlelake01.<tspan class="t-blue">file</tspan>.core.windows.net</text>
+        <text x="30" y="256">https://kettlelake01.<tspan class="t-muted">queue</tspan>.core.windows.net</text>
+        <text x="380" y="256">https://kettlelake01.<tspan class="t-teal">table</tspan>.core.windows.net</text>
+        <text x="30" y="280">https://kettlelake01.<tspan class="t-accent">dfs</tspan>.core.windows.net  ← Data Lake Storage Gen2 address for the same blob data</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 5.9 · Inside a storage account.</b> One account, four services, each with its own web address built from the account name. That is why the name must be <strong>unique across all of Azure</strong> and may use only 3–24 lowercase letters and digits: it becomes part of a public address.</figcaption>
+  </figure>
+
+  <h3>Redundancy: how many copies, and where</h3>
+  <p>Here's something comforting: Azure always keeps several copies of your data. Your only decision is how far apart those copies live. Same building? Same city? Different city? That one choice decides what kind of disaster your data can survive.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 320" role="img" aria-label="Four redundancy options. LRS: three copies in one datacentre. ZRS: three copies spread across three availability zones in one region. GRS: three copies in one datacentre plus three more in a second region far away. GZRS: three copies across zones plus three more in a second region.">
+      <g font-size="12.5">
+        <!-- LRS -->
+        <rect class="b-surface" x="10" y="10" width="170" height="250" rx="12"/>
+        <text x="24" y="34" class="t-head" font-size="15">LRS</text><text x="24" y="52" class="t-muted" font-size="11">locally redundant</text>
+        <rect class="b-soft" x="30" y="70" width="130" height="80" rx="8"/><text x="95" y="86" text-anchor="middle" class="t-mono t-muted" font-size="9.5">ONE DATACENTRE</text>
+        <circle class="solid-accent" cx="65" cy="120" r="9"/><circle class="solid-accent" cx="95" cy="120" r="9"/><circle class="solid-accent" cx="125" cy="120" r="9"/>
+        <text x="24" y="184" font-size="11.5">3 copies</text><text x="24" y="204" class="t-muted" font-size="11">survives: a disk or</text><text x="24" y="220" class="t-muted" font-size="11">server failing</text>
+        <!-- ZRS -->
+        <rect class="b-surface" x="190" y="10" width="170" height="250" rx="12"/>
+        <text x="204" y="34" class="t-head" font-size="15">ZRS</text><text x="204" y="52" class="t-muted" font-size="11">zone-redundant</text>
+        <rect class="b-soft" x="200" y="70" width="46" height="80" rx="8"/><rect class="b-soft" x="252" y="70" width="46" height="80" rx="8"/><rect class="b-soft" x="304" y="70" width="46" height="80" rx="8"/>
+        <text x="275" y="86" text-anchor="middle" class="t-mono t-muted" font-size="9.5">3 ZONES</text>
+        <circle class="solid-teal" cx="223" cy="120" r="9"/><circle class="solid-teal" cx="275" cy="120" r="9"/><circle class="solid-teal" cx="327" cy="120" r="9"/>
+        <text x="204" y="184" font-size="11.5">3 copies</text><text x="204" y="204" class="t-muted" font-size="11">survives: a whole</text><text x="204" y="220" class="t-muted" font-size="11">datacentre going down</text>
+        <!-- GRS -->
+        <rect class="b-surface" x="370" y="10" width="170" height="250" rx="12"/>
+        <text x="384" y="34" class="t-head" font-size="15">GRS</text><text x="384" y="52" class="t-muted" font-size="11">geo-redundant</text>
+        <rect class="b-soft" x="380" y="70" width="70" height="80" rx="8"/><rect class="b-soft" x="460" y="70" width="70" height="80" rx="8"/>
+        <text x="415" y="86" text-anchor="middle" class="t-mono t-muted" font-size="9">REGION 1</text><text x="495" y="86" text-anchor="middle" class="t-mono t-muted" font-size="9">REGION 2</text>
+        <circle class="solid-amber" cx="397" cy="120" r="7"/><circle class="solid-amber" cx="415" cy="120" r="7"/><circle class="solid-amber" cx="433" cy="120" r="7"/>
+        <circle class="solid-amber" cx="477" cy="120" r="7" opacity=".6"/><circle class="solid-amber" cx="495" cy="120" r="7" opacity=".6"/><circle class="solid-amber" cx="513" cy="120" r="7" opacity=".6"/>
+        <text x="384" y="184" font-size="11.5">6 copies, 2 regions</text><text x="384" y="204" class="t-muted" font-size="11">survives: a disaster</text><text x="384" y="220" class="t-muted" font-size="11">hitting a whole region</text>
+        <!-- GZRS -->
+        <rect class="b-surface" x="550" y="10" width="160" height="250" rx="12"/>
+        <text x="564" y="34" class="t-head" font-size="15">GZRS</text><text x="564" y="52" class="t-muted" font-size="11">geo-zone-redundant</text>
+        <rect class="b-soft" x="558" y="70" width="70" height="80" rx="8"/><rect class="b-soft" x="634" y="70" width="70" height="80" rx="8"/>
+        <path class="ln-dash" d="M581 74v72M605 74v72"/>
+        <circle class="solid-green" cx="570" cy="120" r="7"/><circle class="solid-green" cx="593" cy="120" r="7"/><circle class="solid-green" cx="616" cy="120" r="7"/>
+        <circle class="solid-green" cx="651" cy="120" r="7" opacity=".6"/><circle class="solid-green" cx="669" cy="120" r="7" opacity=".6"/><circle class="solid-green" cx="687" cy="120" r="7" opacity=".6"/>
+        <text x="564" y="184" font-size="11.5">zones + 2nd region</text><text x="564" y="204" class="t-muted" font-size="11">survives: both of the</text><text x="564" y="220" class="t-muted" font-size="11">above</text>
+      </g>
+      <text x="360" y="284" text-anchor="middle" class="t-muted" font-size="12.5">Further apart = safer and more expensive. Copies in the second region are updated a little later (asynchronously).</text>
+      <text x="360" y="304" text-anchor="middle" class="t-muted" font-size="12.5">“RA-” versions (RA-GRS, RA-GZRS) also let you read from the second region while the first is still working.</text>
+    </svg>
+    <figcaption><b>Figure 5.10 · The four redundancy options.</b> For a lab, <strong>LRS</strong> is the cheapest and enough. For Kettle &amp; Co.'s receipt archive, where losing data would be a legal problem, <strong>GRS</strong> or <strong>GZRS</strong> is worth the extra cost. Not every option is offered in every region: the portal shows what is available.</figcaption>
+  </figure>
+
+  <h3>Performance: standard or premium</h3>
+  <div class="grid g2">
+    <div class="card t-accent"><h4>Standard</h4><p>General-purpose, hard-disk-backed storage. The default and the right choice for almost everything in this handbook: blobs, data lakes, files, tables and queues in one account.</p></div>
+    <div class="card t-violet"><h4>Premium</h4><p>Solid-state storage for workloads needing consistently low latency, such as busy file shares or high-transaction blob workloads. A premium account is created for one kind of storage (for example only block blobs, or only file shares) and costs more per gigabyte.</p></div>
+  </div>
+</section>
+
+<!-- 05.5 -->
+<section id="blob">
+  <h2><span class="sec-num">05.5</span>Azure Blob Storage</h2>
+  <p>Why should you care? Because Blob Storage is where most of the world's files in Azure actually live: photos, logs, CSVs, backups, all of it.</p>
+  <p>Funny name, simple idea. <strong>Blob</strong> stands for <em>binary large object</em>: any file at all, treated as a sequence of bytes. Blob Storage is Azure's <strong>object storage</strong>, and it is wonderfully unfussy. It doesn't care whether a file is a photo, a CSV or a video. It stores it, gives it an address, and hands it back when you ask. (Other clouds call the same idea object storage too: Amazon S3, Google Cloud Storage.)</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 260" role="img" aria-label="Blob storage hierarchy: a storage account contains containers named receipts, cctv and exports; each container holds blobs such as S03/2026-11-02/r-0001.jpg. Slashes in blob names look like folders but in a standard account the names are flat.">
+      <defs><marker id="f511a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <rect class="b-accent" x="10" y="90" width="150" height="70" rx="12"/>
+      <text x="24" y="116" class="t-mono t-accent" font-size="10.5">STORAGE ACCOUNT</text><text x="24" y="140" font-size="13" font-weight="600">kettlestore01</text>
+      <path class="ln" d="M164 125 C190 125, 190 50, 214 50" marker-end="url(#f511a)"/>
+      <path class="ln" d="M164 125 H214" marker-end="url(#f511a)"/>
+      <path class="ln" d="M164 125 C190 125, 190 200, 214 200" marker-end="url(#f511a)"/>
+      <g font-size="13">
+        <rect class="b-amber" x="218" y="26" width="130" height="48" rx="10"/><text x="232" y="46" class="t-mono t-amber" font-size="10">CONTAINER</text><text x="232" y="64" font-weight="600">receipts</text>
+        <rect class="b-amber" x="218" y="101" width="130" height="48" rx="10"/><text x="232" y="121" class="t-mono t-amber" font-size="10">CONTAINER</text><text x="232" y="139" font-weight="600">cctv</text>
+        <rect class="b-amber" x="218" y="176" width="130" height="48" rx="10"/><text x="232" y="196" class="t-mono t-amber" font-size="10">CONTAINER</text><text x="232" y="214" font-weight="600">exports</text>
+      </g>
+      <path class="ln" d="M352 50 H382" marker-end="url(#f511a)"/><path class="ln" d="M352 125 H382" marker-end="url(#f511a)"/><path class="ln" d="M352 200 H382" marker-end="url(#f511a)"/>
+      <g class="t-mono" font-size="11">
+        <rect class="b-surface" x="386" y="22" width="324" height="56" rx="8"/><text x="398" y="44">S03/2026-11-02/r-0001.jpg</text><text x="398" y="64">S03/2026-11-02/r-0002.jpg …</text>
+        <rect class="b-surface" x="386" y="97" width="324" height="56" rx="8"/><text x="398" y="119">S06/2026-11-02/cam1-0900.mp4</text><text x="398" y="139" class="t-muted">large video files</text>
+        <rect class="b-surface" x="386" y="172" width="324" height="56" rx="8"/><text x="398" y="194">pos/orders-2026-11-02.csv</text><text x="398" y="214">app/events-2026-11-02.jsonl</text>
+      </g>
+      <text x="548" y="250" text-anchor="middle" class="t-muted" font-size="12">blobs: the slashes are part of the name</text>
+    </svg>
+    <figcaption><b>Figure 5.11 · Account → container → blob.</b> A <strong>container</strong> groups blobs, much like a top-level folder, and is where you set access. In a standard account the namespace is <em>flat</em>: <code>S03/2026-11-02/r-0001.jpg</code> is one long blob name, and the portal merely displays the slashes as folders. Data Lake Storage Gen2 (05.6) changes that.</figcaption>
+  </figure>
+
+  <h3>Three kinds of blob</h3>
+  <div class="grid g3">
+    <div class="card t-amber"><h4>Block blobs</h4><p>Built from blocks uploaded separately and committed together. Used for almost every ordinary file: documents, images, CSV and Parquet, video. The default and the one you will use in the lab.</p></div>
+    <div class="card t-teal"><h4>Append blobs</h4><p>Optimised for adding to the end only. Ideal for logs: Kettle &amp; Co.'s web server could append each new line of <code>web-access.log</code> without rewriting the file.</p></div>
+    <div class="card t-violet"><h4>Page blobs</h4><p>Optimised for reading and writing small random pieces. Azure uses them behind the scenes for virtual machine disks. You rarely create them yourself.</p></div>
+  </div>
+
+  <h3>Access tiers: pay for storing, or pay for reading</h3>
+  <p>Kettle &amp; Co. keeps receipt photos for years in case of an audit, but almost never looks at them after the first month. Paying top price to keep them instantly available would waste money. It's like keeping last year's tax papers on your desk instead of in the loft. <strong>Access tiers</strong> let you trade cheaper storage for more expensive (or slower) access.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 280" role="img" aria-label="Four access tiers from hot to archive. Moving right, the cost to store each gigabyte falls, while the cost and delay to read rise. Archive is offline: a blob must be rehydrated, which can take hours, before it can be read. Cool, cold and archive have minimum storage periods.">
+      <defs><marker id="f512a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="13">
+        <rect class="b-rose" x="10" y="20" width="166" height="120" rx="12"/><text x="24" y="46" class="t-head" font-size="17">Hot</text><text x="24" y="70" class="t-muted" font-size="11.5">used often</text><text x="24" y="88" class="t-muted" font-size="11.5">today's exports</text><text x="24" y="122" class="t-mono t-muted" font-size="10">no minimum</text>
+        <rect class="b-amber" x="186" y="20" width="166" height="120" rx="12"/><text x="200" y="46" class="t-head" font-size="17">Cool</text><text x="200" y="70" class="t-muted" font-size="11.5">used now and then</text><text x="200" y="88" class="t-muted" font-size="11.5">last month's receipts</text><text x="200" y="122" class="t-mono t-muted" font-size="10">min ≈ 30 days</text>
+        <rect class="b-blue" x="362" y="20" width="166" height="120" rx="12"/><text x="376" y="46" class="t-head" font-size="17">Cold</text><text x="376" y="70" class="t-muted" font-size="11.5">rarely used</text><text x="376" y="88" class="t-muted" font-size="11.5">last year's CCTV</text><text x="376" y="122" class="t-mono t-muted" font-size="10">min ≈ 90 days</text>
+        <rect class="b-soft" x="538" y="20" width="172" height="120" rx="12" stroke-dasharray="6 4"/><text x="552" y="46" class="t-head" font-size="17">Archive</text><text x="552" y="70" class="t-muted" font-size="11.5">kept for compliance</text><text x="552" y="88" class="t-muted" font-size="11.5">7-year-old receipts</text><text x="552" y="122" class="t-mono t-muted" font-size="10">min ≈ 180 days · offline</text>
+      </g>
+      <text x="14" y="176" class="t-mono t-green" font-size="11.5">COST TO STORE EACH GB</text>
+      <path d="M200 172 L700 172" class="ln" stroke-width="10" style="stroke:var(--green-soft)"/>
+      <path class="ln" d="M210 172 H700" marker-end="url(#f512a)"/><text x="700" y="160" text-anchor="end" class="t-green" font-size="12" font-weight="600">falls →</text>
+      <text x="14" y="216" class="t-mono t-rose" font-size="11.5">COST AND WAIT TO READ</text>
+      <path class="ln" d="M210 212 H700" marker-end="url(#f512a)"/><text x="700" y="200" text-anchor="end" class="t-rose" font-size="12" font-weight="600">rises →</text>
+      <text x="360" y="254" text-anchor="middle" class="t-muted" font-size="12.5">Archive blobs cannot be read at all until you rehydrate them to hot, cool or cold, which can take hours.</text>
+      <text x="360" y="272" text-anchor="middle" class="t-muted" font-size="12.5">Moving a blob out of cool, cold or archive before its minimum period ends incurs an early-deletion charge.</text>
+    </svg>
+    <figcaption><b>Figure 5.12 · The access tiers.</b> The rule of thumb: the less often you read it, the further right it belongs. Minimum periods and prices change, so confirm them on the <a href="https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview" rel="noopener">access tiers overview</a> and the Azure pricing calculator before relying on them.</figcaption>
+  </figure>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>Rehydration</strong> is moving a blob out of the archive tier back to an online tier so it can be read. Standard priority can take many hours; high priority is faster and costs more.</p>
+    <p><strong>Lifecycle management</strong> is a set of rules on a storage account that moves or deletes blobs automatically by age, for example “move anything in <code>receipts/</code> to cool after 30 days, to archive after 180, and delete after 7 years”. You will draft one in <a href="../labs/lab-05.html#ex-5-3">Lab 05, Exercise 5.3</a>.</p>
+  </div>
+
+  <h3>Who can read a blob?</h3>
+  <p>Every blob has a web address, such as <code>https://kettlestore01.blob.core.windows.net/receipts/S03/2026-11-02/r-0001.jpg</code>. But here's the important bit: having the address is <em>not</em> the same as being allowed to read it. Knowing where my house is doesn't give you the key.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Three ways to reach a blob. Private, the default: only signed-in people or apps with permission get in. Anonymous public read: anyone with the address can read; usually switched off. Shared access signature: a link with a signed, time-limited permission attached, like a visitor pass.">
+      <g font-size="12.5">
+        <rect class="b-green" x="10" y="20" width="224" height="190" rx="12"/>
+        <path d="M40 60v-10a16 16 0 0 1 32 0v10" fill="none" stroke="var(--green)" stroke-width="3"/><rect class="solid-green" x="34" y="60" width="44" height="34" rx="5"/>
+        <text x="90" y="72" class="t-head" font-size="15">Private</text><text x="90" y="90" class="t-green" font-size="11.5" font-weight="600">default · use this</text>
+        <text x="24" y="126">Only identities you have</text><text x="24" y="144">granted access (people in</text><text x="24" y="162">Microsoft Entra ID, apps)</text><text x="24" y="180">can read or write.</text>
+        <rect class="b-rose" x="248" y="20" width="224" height="190" rx="12"/>
+        <circle cx="290" cy="62" r="20" fill="none" stroke="var(--rose)" stroke-width="3"/><path d="M270 62h40M290 42c-10 12-10 28 0 40M290 42c10 12 10 28 0 40" fill="none" stroke="var(--rose)" stroke-width="2"/>
+        <text x="322" y="72" class="t-head" font-size="15">Anonymous</text><text x="322" y="90" class="t-rose" font-size="11.5" font-weight="600">public read · avoid</text>
+        <text x="262" y="126">Anyone who knows the</text><text x="262" y="144">address can download it.</text><text x="262" y="162">New accounts block this</text><text x="262" y="180">unless you allow it.</text>
+        <rect class="b-amber" x="486" y="20" width="224" height="190" rx="12"/>
+        <rect class="ill-paper" x="508" y="42" width="48" height="36" rx="4"/><text x="532" y="64" text-anchor="middle" class="t-mono" font-size="10">SAS</text><circle class="solid-amber" cx="556" cy="44" r="8"/>
+        <text x="566" y="62" class="t-head" font-size="15">Shared access</text><text x="566" y="80" class="t-head" font-size="15">signature</text>
+        <text x="500" y="126">A link with a signed pass</text><text x="500" y="144">attached: which file, what</text><text x="500" y="162">you may do, until when.</text><text x="500" y="180" class="t-muted">“read r-0001.jpg for 1 hour”</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 5.13 · Three ways in.</b> Kettle &amp; Co.'s receipts contain customer details, so their container stays private. If a delivery partner disputes a charge, Lin can send a <strong>shared access signature (SAS)</strong> link to one receipt that expires after a day, instead of making anything public. You will see a private blob refuse a browser in <a href="../labs/lab-05.html#ex-5-2">Lab 05, Exercise 5.2</a>.</figcaption>
+  </figure>
+  <div class="block safe"><div class="bh">Safe practice</div>
+    <p>Treat a SAS link like a key: anyone holding it has the access it grants until it expires. Keep expiry times short, grant only the permission needed (usually read), and never paste storage <em>account keys</em> into code, chats or documents. I've seen keys end up in public GitHub repos within minutes. Don't be that story.</p>
+  </div>
+  <p><strong>So, in one line:</strong> Blob Storage keeps any file in containers, tiers make old files cheap, and access stays private unless you hand out a short-lived key.</p>
+</section>
+
+<!-- 05.6 -->
+<section id="adls">
+  <h2><span class="sec-num">05.6</span>Azure Data Lake Storage Gen2</h2>
+  <p>Why should you care? Because every modern analytics platform, including the ones you'll meet in Chapter 06, sits on top of a data lake.</p>
+  <p>In <a href="02-core-concepts.html#pipelines">Chapter 02</a> you met the idea of a <strong>data lake</strong>: one large, low-cost place where raw data of every shape lands before it is cleaned and analysed. On Azure the standard foundation for a data lake is <strong>Azure Data Lake Storage Gen2</strong> (ADLS Gen2).</p>
+
+  <div class="block plain"><div class="bh">In plain words</div>
+    <p>This surprises almost everyone in my classes. ADLS Gen2 is not a separate product you buy. It is <strong>Blob Storage with one switch turned on</strong>: the <em>hierarchical namespace</em>. That switch turns the pretend folders of Figure 5.11 into real folders, and adds file-system style permissions. Analytics engines such as Microsoft Fabric, Azure Databricks and Azure Synapse Analytics read it through the <code>dfs</code> address.</p>
+  </div>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 270" role="img" aria-label="Renaming a folder. In a flat namespace, renaming the folder sales to pos means copying and deleting every blob whose name starts with sales, one by one. With a hierarchical namespace, the folder is a real object, so renaming it is one quick operation.">
+      <rect class="b-rose" x="10" y="10" width="340" height="250" rx="14"/>
+      <text x="26" y="34" class="t-mono t-rose" font-size="11.5">FLAT NAMESPACE (plain Blob)</text>
+      <text x="26" y="58" font-size="12.5" font-weight="600">Rename “sales/” to “pos/”:</text>
+      <g class="t-mono" font-size="10.5">
+        <rect class="b-surface" x="26" y="72" width="308" height="26" rx="5"/><text x="34" y="89">copy sales/2026/11/01/a.csv → pos/… , delete</text>
+        <rect class="b-surface" x="26" y="102" width="308" height="26" rx="5"/><text x="34" y="119">copy sales/2026/11/01/b.csv → pos/… , delete</text>
+        <rect class="b-surface" x="26" y="132" width="308" height="26" rx="5"/><text x="34" y="149">copy sales/2026/11/02/a.csv → pos/… , delete</text>
+        <text x="34" y="178">… once for every file</text>
+      </g>
+      <text x="26" y="212" class="t-muted" font-size="12.5">Millions of files = millions of operations.</text>
+      <text x="26" y="232" class="t-muted" font-size="12.5">If it fails halfway, you have a mess.</text>
+      <rect class="b-green" x="370" y="10" width="340" height="250" rx="14"/>
+      <text x="386" y="34" class="t-mono t-green" font-size="11.5">HIERARCHICAL NAMESPACE (ADLS Gen2)</text>
+      <text x="386" y="58" font-size="12.5" font-weight="600">Rename “sales/” to “pos/”:</text>
+      <path class="solid-amber" d="M400 80h34l8 8h54v46h-96z"/><text x="448" y="116" text-anchor="middle" class="t-mono" font-size="11">sales/</text>
+      <path class="ln" d="M506 108 H548" stroke-width="2"/><path d="M542 102l8 6-8 6" fill="none" stroke="var(--muted)" stroke-width="2"/>
+      <path class="solid-green" d="M560 80h34l8 8h54v46h-96z"/><text x="608" y="116" text-anchor="middle" class="t-mono" font-size="11">pos/</text>
+      <text x="386" y="172" font-size="12.5">One operation on one real folder.</text>
+      <text x="386" y="192" font-size="12.5">Happens all at once (atomically).</text>
+      <text x="386" y="226" class="t-muted" font-size="12.5">Plus permissions (ACLs) on folders</text>
+      <text x="386" y="244" class="t-muted" font-size="12.5">and files, like a file server.</text>
+    </svg>
+    <figcaption><b>Figure 5.14 · What the hierarchical namespace changes.</b> Real directories make renaming and deleting whole folders fast and atomic, and let you set <strong>access control lists (ACLs)</strong> per folder: Meera can read <code>curated/</code> while only Dev can write to <code>raw/</code>. Analytics jobs that rename and move thousands of files run faster and more safely.</figcaption>
+  </figure>
+
+  <div class="block trap"><div class="bh">Common trap</div>
+    <p>Decide on the hierarchical namespace <strong>when you create the account</strong>. It is a tick box on the <em>Advanced</em> tab (Lab 05, Exercise 5.1). Once turned on it cannot be turned off, and turning it on later for an existing account is a separate upgrade process with limitations. If the account is for analytics, tick it.</p>
+  </div>
+
+  <h3>How Kettle &amp; Co. lays out its lake</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 300" role="img" aria-label="Kettle and Co. lake folder tree: a raw container with sales, events and reviews folders, each partitioned by year, month and day; a curated container for cleaned tables. Raw files are never edited; cleaned versions are written to curated.">
+      <defs><marker id="f515a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g class="t-mono" font-size="12">
+        <text x="20" y="30" class="t-accent" font-weight="600">kettlelake01 (account, HNS on)</text>
+        <path class="ill-line" d="M30 40v220"/>
+        <path class="ill-line" d="M30 62h20"/><text x="56" y="66" class="t-amber" font-weight="600">raw/</text><text x="200" y="66" class="t-muted" font-size="11">container · exactly as received</text>
+        <path class="ill-line" d="M70 74v140"/>
+        <path class="ill-line" d="M70 92h20"/><text x="96" y="96">sales/2026/11/02/orders.csv</text>
+        <path class="ill-line" d="M70 120h20"/><text x="96" y="124">events/2026/11/02/app-events.json</text>
+        <path class="ill-line" d="M70 148h20"/><text x="96" y="152">events/2026/11/02/fridge-readings.jsonl</text>
+        <path class="ill-line" d="M70 176h20"/><text x="96" y="180">reviews/customer-reviews.txt</text>
+        <path class="ill-line" d="M70 204h20"/><text x="96" y="208" class="t-muted">sales/2026/11/03/… (tomorrow)</text>
+        <path class="ill-line" d="M30 240h20"/><text x="56" y="244" class="t-green" font-weight="600">curated/</text><text x="200" y="244" class="t-muted" font-size="11">container · cleaned, analysis-ready (phase 3)</text>
+      </g>
+      <rect class="b-surface" x="470" y="70" width="240" height="140" rx="12"/>
+      <text x="486" y="94" font-size="12.5" font-weight="600">Why year/month/day?</text>
+      <text x="486" y="118" class="t-muted" font-size="11.5">A question about 2 November</text>
+      <text x="486" y="134" class="t-muted" font-size="11.5">reads one folder, not all of</text>
+      <text x="486" y="150" class="t-muted" font-size="11.5">them. Old days can be tiered</text>
+      <text x="486" y="166" class="t-muted" font-size="11.5">or deleted by folder. New days</text>
+      <text x="486" y="182" class="t-muted" font-size="11.5">never overwrite old ones.</text>
+      <path class="ln-accent" d="M466 140 H360" marker-end="url(#f515a)"/>
+    </svg>
+    <figcaption><b>Figure 5.15 · A simple lake layout.</b> Raw data lands untouched, organised by source and date; cleaned data goes somewhere else. This is the bronze-to-gold idea from <a href="02-core-concepts.html#pipelines">Chapter 02</a> made concrete, and you will build exactly this folder tree in <a href="../labs/lab-05.html#ex-5-2">Lab 05</a>. <a href="06-analytics.html">Chapter 06</a> turns <code>curated/</code> into a lakehouse.</figcaption>
+  </figure>
+</section>
+
+<!-- 05.7 -->
+<section id="files-tables">
+  <h2><span class="sec-num">05.7</span>Azure Files and Azure Table storage</h2>
+
+  <h3>Azure Files: a shared drive in the cloud</h3>
+  <p>Why should you care? Because not every problem is “big data”. Sometimes people just want a shared drive, and sometimes an app just wants to look up a setting.</p>
+  <p>Head office keeps menus, price lists and staff rotas in a shared folder that every café manager opens as drive <code>K:</code>. Today it sits on an ageing server in a cupboard, next to the mop, probably. <strong>Azure Files</strong> offers the same thing as a managed cloud service.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 230" role="img" aria-label="An Azure file share named headoffice inside a storage account. Laptops in Pune, Delhi and Mumbai map it as drive K using the SMB protocol, and a Linux server mounts it using NFS. Everyone sees the same folders and files.">
+      <defs><marker id="f516a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <rect class="b-blue" x="250" y="40" width="220" height="150" rx="14"/>
+      <text x="266" y="64" class="t-mono t-blue" font-size="11">AZURE FILE SHARE</text>
+      <text x="266" y="86" font-size="14" font-weight="600">headoffice</text>
+      <g font-size="12" class="t-mono"><path class="solid-amber" d="M266 104h18l4 4h22v18h-44z"/><text x="318" y="120">menus/</text><path class="solid-amber" d="M266 134h18l4 4h22v18h-44z"/><text x="318" y="150">rotas/</text><path class="solid-amber" d="M266 164h18l4 4h22v18h-44z" opacity=".7"/><text x="318" y="180">prices.xlsx</text></g>
+      <g font-size="12">
+        <rect class="ill-paper" x="20" y="24" width="120" height="50" rx="6"/><text x="80" y="54" text-anchor="middle">Pune laptop</text><text x="80" y="92" text-anchor="middle" class="t-mono t-muted" font-size="10.5">K: drive · SMB</text>
+        <rect class="ill-paper" x="20" y="130" width="120" height="50" rx="6"/><text x="80" y="160" text-anchor="middle">Delhi laptop</text><text x="80" y="198" text-anchor="middle" class="t-mono t-muted" font-size="10.5">K: drive · SMB</text>
+        <rect class="ill-paper" x="580" y="24" width="120" height="50" rx="6"/><text x="640" y="54" text-anchor="middle">Mumbai Mac</text><text x="640" y="92" text-anchor="middle" class="t-mono t-muted" font-size="10.5">mounted · SMB</text>
+        <rect class="ill-paper" x="580" y="130" width="120" height="50" rx="6"/><text x="640" y="160" text-anchor="middle">Linux server</text><text x="640" y="198" text-anchor="middle" class="t-mono t-muted" font-size="10.5">mounted · NFS</text>
+      </g>
+      <path class="ln" d="M144 50 H246" marker-end="url(#f516a)"/><path class="ln" d="M144 155 H246" marker-end="url(#f516a)"/>
+      <path class="ln" d="M576 50 H474" marker-end="url(#f516a)"/><path class="ln" d="M576 155 H474" marker-end="url(#f516a)"/>
+      <text x="360" y="220" text-anchor="middle" class="t-muted" font-size="12.5">No server to patch. Optional Azure File Sync keeps a fast local copy in a café.</text>
+    </svg>
+    <figcaption><b>Figure 5.16 · Azure Files.</b> A fully managed file share that computers mount like a normal network drive, using the standard <strong>SMB</strong> protocol (Windows, macOS, Linux) or <strong>NFS</strong> (Linux). Use it when existing applications or people expect folders and drive letters, which Blob Storage does not provide.</figcaption>
+  </figure>
+
+  <h3>Azure Table storage: simple key–value at low cost</h3>
+  <p>Each fridge sensor needs a few settings: which café it is in, its alert threshold, who to text. The data is small, looked up by device, and different fridges have different settings. A full database would be like hiring a chef to make toast. <strong>Azure Table storage</strong> fits nicely.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 240" role="img" aria-label="Azure Table storage table named fridgesettings. Each entity has a PartitionKey (the store), a RowKey (the device) and a Timestamp, plus its own properties. One fridge has max_temp and alert_phone; another has max_temp and a firmware property. Together PartitionKey and RowKey identify an entity uniquely.">
+      <text x="14" y="22" class="t-mono t-muted" font-size="11.5">TABLE · fridgesettings</text>
+      <g class="t-mono" font-size="11.5">
+        <rect class="b-teal" x="14" y="34" width="110" height="30" rx="4"/><text x="22" y="54">PartitionKey</text>
+        <rect class="b-teal" x="128" y="34" width="110" height="30" rx="4"/><text x="136" y="54">RowKey</text>
+        <rect class="b-soft" x="242" y="34" width="150" height="30" rx="4"/><text x="250" y="54" class="t-muted">Timestamp</text>
+        <rect class="b-surface" x="396" y="34" width="310" height="30" rx="4"/><text x="404" y="54" class="t-muted">properties (any, per entity)</text>
+        <rect class="b-surface" x="14" y="70" width="110" height="30" rx="4"/><text x="22" y="90">S03</text>
+        <rect class="b-surface" x="128" y="70" width="110" height="30" rx="4"/><text x="136" y="90">FR-S03-01</text>
+        <rect class="b-surface" x="242" y="70" width="150" height="30" rx="4"/><text x="250" y="90" class="t-muted">2026-11-01T…</text>
+        <rect class="b-surface" x="396" y="70" width="310" height="30" rx="4"/><text x="404" y="90">max_temp=5.0  alert_phone=+91…</text>
+        <rect class="b-surface" x="14" y="106" width="110" height="30" rx="4"/><text x="22" y="126">S03</text>
+        <rect class="b-surface" x="128" y="106" width="110" height="30" rx="4"/><text x="136" y="126">FR-S03-02</text>
+        <rect class="b-surface" x="242" y="106" width="150" height="30" rx="4"/><text x="250" y="126" class="t-muted">2026-11-01T…</text>
+        <rect class="b-surface" x="396" y="106" width="310" height="30" rx="4"/><text x="404" y="126">max_temp=4.0</text>
+        <rect class="b-surface" x="14" y="142" width="110" height="30" rx="4"/><text x="22" y="162">S06</text>
+        <rect class="b-surface" x="128" y="142" width="110" height="30" rx="4"/><text x="136" y="162">FR-S06-01</text>
+        <rect class="b-surface" x="242" y="142" width="150" height="30" rx="4"/><text x="250" y="162" class="t-muted">2026-11-02T…</text>
+        <rect class="b-surface" x="396" y="142" width="310" height="30" rx="4"/><text x="404" y="162">max_temp=5.0  firmware=1.2</text>
+      </g>
+      <text x="14" y="200" font-size="12.5"><tspan font-weight="600">PartitionKey + RowKey</tspan> together are the unique key. Entities with the same PartitionKey are stored together,</text>
+      <text x="14" y="220" font-size="12.5">so “all fridges in S03” is fast. Each entity can have different properties: there is no fixed schema.</text>
+    </svg>
+    <figcaption><b>Figure 5.17 · Azure Table storage.</b> Despite the name, these are not relational tables: there are no relationships, joins or foreign keys, and no fixed columns. Think of it as a very large, cheap key–value store with a little structure. Good for device settings, user preferences and simple logs.</figcaption>
+  </figure>
+  <div class="block tip"><div class="bh">When to move up to Cosmos DB</div>
+    <p>Outgrowing Table storage usually looks like: you need to query by properties other than the keys, you need guaranteed low latency, or you need copies in several regions. <strong>Azure Cosmos DB for Table</strong> accepts the same kind of data and code, and adds those capabilities (at a higher price).</p>
+  </div>
+</section>
+
+<!-- 05.8 -->
+<section id="cosmos">
+  <h2><span class="sec-num">05.8</span>Azure Cosmos DB</h2>
+  <p>Why should you care? Because Cosmos DB is the star of the non-relational part of DP-900, and it powers apps used by millions.</p>
+  <p>Kettle &amp; Co.'s app now serves customers in four cities, and the team wants to store every app event and every user profile in a database that answers in milliseconds, never goes down for maintenance and could be extended to other regions if the chain expands. That is the job of <strong>Azure Cosmos DB</strong>.</p>
+
+  <div class="block def"><div class="bh">Definition</div>
+    <p><strong>Azure Cosmos DB</strong> is Azure's fully managed, globally distributable NoSQL database service. It stores data as items (documents, key–value entities, column-family rows or graph nodes and edges, depending on the API you choose), scales out automatically by partitioning, and can keep copies in any number of Azure regions.</p>
+  </div>
+
+  <h3>Account, database, container, item</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 260" role="img" aria-label="Cosmos DB hierarchy: an account named kettle-cosmos contains a database named kettle, which contains containers appEvents and profiles. The appEvents container holds items, JSON documents such as e-90001, and is split into logical partitions by the partition key /user/customer_id.">
+      <rect class="b-accent" x="10" y="10" width="700" height="240" rx="16"/>
+      <text x="26" y="34" class="t-mono t-accent" font-size="11.5">ACCOUNT · kettle-cosmos · API, regions, consistency chosen here</text>
+      <rect class="b-teal" x="30" y="48" width="660" height="188" rx="14"/>
+      <text x="46" y="70" class="t-mono t-teal" font-size="11.5">DATABASE · kettle</text>
+      <rect class="b-surface" x="46" y="82" width="460" height="142" rx="12"/>
+      <text x="60" y="102" class="t-mono t-violet" font-size="11">CONTAINER · appEvents · partition key /user/customer_id</text>
+      <g font-size="11">
+        <rect class="b-soft" x="60" y="112" width="140" height="100" rx="8"/><text x="70" y="128" class="t-mono t-muted" font-size="9.5">partition C1043</text>
+        <rect class="ill-paper" x="70" y="136" width="56" height="30" rx="4"/><text x="98" y="155" text-anchor="middle" class="t-mono" font-size="9">e-90001</text>
+        <rect class="ill-paper" x="134" y="136" width="56" height="30" rx="4"/><text x="162" y="155" text-anchor="middle" class="t-mono" font-size="9">e-90002</text>
+        <rect class="ill-paper" x="70" y="172" width="56" height="30" rx="4"/><text x="98" y="191" text-anchor="middle" class="t-mono" font-size="9">e-90003</text>
+        <rect class="b-soft" x="208" y="112" width="140" height="100" rx="8"/><text x="218" y="128" class="t-mono t-muted" font-size="9.5">partition C4188</text>
+        <rect class="ill-paper" x="218" y="136" width="56" height="30" rx="4"/><text x="246" y="155" text-anchor="middle" class="t-mono" font-size="9">e-90004</text>
+        <rect class="ill-paper" x="282" y="136" width="56" height="30" rx="4"/><text x="310" y="155" text-anchor="middle" class="t-mono" font-size="9">e-90005</text>
+        <rect class="ill-paper" x="218" y="172" width="56" height="30" rx="4"/><text x="246" y="191" text-anchor="middle" class="t-mono" font-size="9">e-90006</text>
+        <rect class="b-soft" x="356" y="112" width="140" height="100" rx="8"/><text x="366" y="128" class="t-mono t-muted" font-size="9.5">partition C2299</text>
+        <rect class="ill-paper" x="366" y="136" width="56" height="30" rx="4"/><text x="394" y="155" text-anchor="middle" class="t-mono" font-size="9">e-90007</text>
+        <rect class="ill-paper" x="430" y="136" width="56" height="30" rx="4"/><text x="458" y="155" text-anchor="middle" class="t-mono" font-size="9">e-90008</text>
+      </g>
+      <rect class="b-surface" x="520" y="82" width="156" height="142" rx="12"/>
+      <text x="534" y="102" class="t-mono t-violet" font-size="11">CONTAINER</text>
+      <text x="534" y="120" font-size="13" font-weight="600">profiles</text>
+      <text x="534" y="146" class="t-muted" font-size="11.5">one item per</text><text x="534" y="162" class="t-muted" font-size="11.5">customer, with</text><text x="534" y="178" class="t-muted" font-size="11.5">preferences and</text><text x="534" y="194" class="t-muted" font-size="11.5">favourite café</text>
+    </svg>
+    <figcaption><b>Figure 5.18 · How Cosmos DB is organised.</b> An <strong>account</strong> holds <strong>databases</strong>; a database holds <strong>containers</strong>; a container holds <strong>items</strong>. Every item needs a unique <code>id</code> within its partition and a value for the container's <strong>partition key</strong>. The eight events above are exactly the ones you will load in <a href="../labs/lab-05.html#ex-5-6">Lab 05</a>, grouped by customer.</figcaption>
+  </figure>
+
+  <h3>One service, several APIs</h3>
+  <p>When you create a Cosmos DB account you choose an <strong>API</strong>: the data model and the way programs talk to it. Think of it as choosing which language the waiter speaks: the kitchen is the same. Teams that already know MongoDB or Cassandra can keep their skills and code.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>API</th><th>Data model</th><th>Query with</th><th>Choose it when</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Azure Cosmos DB for NoSQL</strong></td><td>JSON documents</td><td>A SQL-like language over JSON</td><td>Starting fresh. The native API, and the one Microsoft adds new features to first. Used in Lab 05.</td></tr>
+      <tr><td><strong>for MongoDB</strong></td><td>Documents (BSON)</td><td>MongoDB drivers and queries</td><td>You have MongoDB apps or skills.</td></tr>
+      <tr><td><strong>for Apache Cassandra</strong></td><td>Column-family</td><td>CQL (Cassandra Query Language)</td><td>You have Cassandra apps, or heavy write workloads like sensors.</td></tr>
+      <tr><td><strong>for Apache Gremlin</strong></td><td>Graph</td><td>Gremlin graph traversals</td><td>Relationships are the point (recommendations, networks).</td></tr>
+      <tr><td><strong>for Table</strong></td><td>Key–value</td><td>Table storage SDKs</td><td>Moving up from Azure Table storage (05.7).</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Microsoft has also offered <strong>Azure Cosmos DB for PostgreSQL</strong>, a distributed <em>relational</em> option built on PostgreSQL. Its availability for new projects has changed over time, so check its current status on <a href="https://learn.microsoft.com/azure/cosmos-db/" rel="noopener">Microsoft Learn</a> before choosing it. For DP-900, know that it exists and that it is relational, unlike the other APIs.</p>
+
+  <h3>Request units: the currency of Cosmos DB</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 240" role="img" aria-label="Request units shown as coins. Reading one small item by its id and partition key costs about one RU. Writing an item costs several RUs. A query that scans many partitions costs many more. You buy a budget of RUs per second, or with serverless pay for the RUs you use.">
+      <g font-size="12.5">
+        <rect class="b-green" x="10" y="20" width="220" height="150" rx="12"/>
+        <text x="24" y="44" font-weight="600">Point read</text><text x="24" y="62" class="t-muted" font-size="11">by id + partition key, 1 KB item</text>
+        <circle class="solid-amber" cx="50" cy="110" r="16"/><text x="50" y="115" text-anchor="middle" class="t-mono" font-size="12" font-weight="700" style="fill:var(--surface)">RU</text>
+        <text x="80" y="116" class="t-head" font-size="18">≈ 1 RU</text>
+        <text x="24" y="156" class="t-muted" font-size="11">the cheapest operation there is</text>
+        <rect class="b-amber" x="250" y="20" width="220" height="150" rx="12"/>
+        <text x="264" y="44" font-weight="600">Write an item</text><text x="264" y="62" class="t-muted" font-size="11">and keep its indexes up to date</text>
+        <circle class="solid-amber" cx="282" cy="110" r="14"/><circle class="solid-amber" cx="300" cy="104" r="14"/><circle class="solid-amber" cx="318" cy="110" r="14"/><circle class="solid-amber" cx="336" cy="104" r="14"/>
+        <text x="360" y="116" class="t-head" font-size="18">several RUs</text>
+        <text x="264" y="156" class="t-muted" font-size="11">more for bigger items</text>
+        <rect class="b-rose" x="490" y="20" width="220" height="150" rx="12"/>
+        <text x="504" y="44" font-weight="600">Query across partitions</text><text x="504" y="62" class="t-muted" font-size="11">“all checkouts in Mumbai”</text>
+        <g><circle class="solid-amber" cx="520" cy="112" r="12"/><circle class="solid-amber" cx="536" cy="102" r="12"/><circle class="solid-amber" cx="552" cy="112" r="12"/><circle class="solid-amber" cx="568" cy="102" r="12"/><circle class="solid-amber" cx="584" cy="112" r="12"/><circle class="solid-amber" cx="600" cy="102" r="12"/></g>
+        <text x="620" y="116" class="t-head" font-size="18">many</text>
+        <text x="504" y="156" class="t-muted" font-size="11">grows with data scanned</text>
+      </g>
+      <text x="360" y="200" text-anchor="middle" font-size="13">Provisioned throughput: reserve a budget, e.g. 400 RU/s. Serverless: pay per RU actually used.</text>
+      <text x="360" y="222" text-anchor="middle" class="t-muted" font-size="12.5">Go over a provisioned budget and requests are briefly refused (HTTP 429, “too many requests”) and retried.</text>
+    </svg>
+    <figcaption><b>Figure 5.19 · Request units (RUs).</b> Instead of choosing CPUs and memory, you think in <strong>request units</strong>: a single number that combines the CPU, memory and disk work behind each operation. Every response tells you its RU charge, which you will see in the Data Explorer's <em>Query Stats</em> in Lab 05.</figcaption>
+  </figure>
+
+  <h3>Partition keys: how the data is split</h3>
+  <p>Cosmos DB scales out by splitting a container into <strong>logical partitions</strong>, one per value of the partition key, and spreading them across machines (Figure 5.3). You choose the partition key when you create a container, and it cannot be changed afterwards without moving the data to a new container. If you remember only one thing about Cosmos DB, make it this: the partition key is the most important design decision you make.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 280" role="img" aria-label="Two partition key choices for app events. Partition by event_type gives only four partitions, and checkout events pile into one hot partition. Partition by customer_id gives thousands of small, evenly used partitions, and the common question, show this customer's events, reads only one partition.">
+      <rect class="b-rose" x="10" y="10" width="340" height="260" rx="14"/>
+      <text x="26" y="34" class="t-mono t-rose" font-size="11.5">BAD · /event_type</text>
+      <g>
+        <rect class="b-surface" x="30" y="190" width="60" height="30" rx="4"/><rect class="solid-rose" x="30" y="70" width="60" height="118" rx="4" opacity=".8"/>
+        <rect class="b-surface" x="104" y="150" width="60" height="70" rx="4"/>
+        <rect class="b-surface" x="178" y="160" width="60" height="60" rx="4"/>
+        <rect class="b-surface" x="252" y="196" width="60" height="24" rx="4"/>
+      </g>
+      <g class="t-mono" font-size="10" text-anchor="middle"><text x="60" y="236">checkout</text><text x="134" y="236">add_to_</text><text x="134" y="248">cart</text><text x="208" y="236">app_open</text><text x="282" y="236">remove</text></g>
+      <text x="60" y="62" text-anchor="middle" class="t-rose" font-size="11" font-weight="600">HOT</text>
+      <text x="26" y="264" class="t-muted" font-size="11.5">Only 4 values: little spread, one overloaded.</text>
+      <rect class="b-green" x="370" y="10" width="340" height="260" rx="14"/>
+      <text x="386" y="34" class="t-mono t-green" font-size="11.5">GOOD · /user/customer_id</text>
+      <g>
+        <rect class="solid-green" x="392" y="180" width="22" height="40" rx="3" opacity=".7"/><rect class="solid-green" x="418" y="186" width="22" height="34" rx="3" opacity=".7"/><rect class="solid-green" x="444" y="176" width="22" height="44" rx="3" opacity=".7"/><rect class="solid-green" x="470" y="184" width="22" height="36" rx="3" opacity=".7"/><rect class="solid-green" x="496" y="178" width="22" height="42" rx="3" opacity=".7"/><rect class="solid-green" x="522" y="186" width="22" height="34" rx="3" opacity=".7"/><rect class="solid-green" x="548" y="180" width="22" height="40" rx="3" opacity=".7"/><rect class="solid-green" x="574" y="184" width="22" height="36" rx="3" opacity=".7"/><rect class="solid-green" x="600" y="178" width="22" height="42" rx="3" opacity=".7"/><rect class="solid-green" x="626" y="186" width="22" height="34" rx="3" opacity=".7"/><rect class="solid-green" x="652" y="180" width="22" height="40" rx="3" opacity=".7"/>
+      </g>
+      <text x="540" y="236" text-anchor="middle" class="t-mono t-muted" font-size="10">C1042 · C1043 · C2210 · … thousands</text>
+      <text x="386" y="80" font-size="12">✓ many distinct values</text>
+      <text x="386" y="102" font-size="12">✓ load spread evenly</text>
+      <text x="386" y="124" font-size="12">✓ “this customer's events”</text>
+      <text x="398" y="142" font-size="12">reads one partition</text>
+      <text x="386" y="264" class="t-muted" font-size="11.5">The key you filter by most, with many values.</text>
+    </svg>
+    <figcaption><b>Figure 5.20 · Choosing a partition key.</b> A good key has <strong>many distinct values</strong>, spreads reads and writes <strong>evenly</strong>, and appears in your <strong>most common queries</strong> so they touch only one partition. <code>/event_type</code> fails all three; <code>/user/customer_id</code> passes all three for app events. Queries that do not filter on the key still work, but must ask every partition and cost more RUs.</figcaption>
+  </figure>
+
+  <h3>Global distribution</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 220" role="img" aria-label="A Cosmos DB account replicated to three regions: Central India, Southeast Asia and UK South. Each region holds a full copy. Apps read from the nearest region. With multi-region writes, every region also accepts writes.">
+      <defs><marker id="f521a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <rect class="b-soft" x="10" y="10" width="700" height="200" rx="16"/>
+      <g font-size="12.5" text-anchor="middle">
+        <circle class="b-accent" cx="150" cy="90" r="46"/><text x="150" y="86" font-weight="600">UK South</text><text x="150" y="104" class="t-muted" font-size="11">full copy</text>
+        <circle class="b-accent" cx="380" cy="120" r="50"/><text x="380" y="116" font-weight="600">Central India</text><text x="380" y="134" class="t-muted" font-size="11">first region</text>
+        <circle class="b-accent" cx="580" cy="90" r="50"/><text x="580" y="84" font-weight="600">Southeast</text><text x="580" y="100" font-weight="600">Asia</text><text x="580" y="118" class="t-muted" font-size="11">full copy</text>
+      </g>
+      <path class="ln-accent" d="M330 112 L198 96" marker-end="url(#f521a)" marker-start="url(#f521a)"/>
+      <path class="ln-accent" d="M430 112 L528 96" marker-end="url(#f521a)" marker-start="url(#f521a)"/>
+      <text x="360" y="196" text-anchor="middle" class="t-muted" font-size="12.5">Add or remove a region with a click. Users read from the closest copy; if a region fails, another takes over.</text>
+    </svg>
+    <figcaption><b>Figure 5.21 · Global distribution.</b> Any Cosmos DB account can be replicated to more Azure regions. With <strong>multi-region writes</strong> each region also accepts writes, which gives the lowest latency everywhere but raises a new question: when copies are far apart, how up to date must every read be?</figcaption>
+  </figure>
+
+  <h3>Five consistency levels</h3>
+  <p>When data is copied to several places, a read might reach a copy that has not yet received the latest write. Imagine the price board in twelve cafés: the head office changes the chai price, and for a few seconds some boards still show the old one. Relational databases usually hide this by insisting every read sees the latest data. Cosmos DB lets you <em>choose</em>, on a spectrum.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 300" role="img" aria-label="Consistency spectrum from strong to eventual. Strong: every read sees the latest write. Bounded staleness: reads may lag by at most a set time or number of versions. Session: you always see your own writes, in order; the default. Consistent prefix: you never see writes out of order, but may see an older state. Eventual: copies agree eventually; you may briefly see older or out-of-order data. Left is safer, right is faster and cheaper.">
+      <defs><marker id="f522a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <path class="ln" d="M20 40 H700" marker-end="url(#f522a)" marker-start="url(#f522a)"/>
+      <text x="20" y="26" class="t-teal" font-size="12" font-weight="600">← always the latest · slower, more RUs</text>
+      <text x="700" y="26" text-anchor="end" class="t-amber" font-size="12" font-weight="600">faster, cheaper · may be briefly behind →</text>
+      <g font-size="12">
+        <rect class="b-teal" x="10" y="60" width="132" height="226" rx="10"/>
+        <text x="20" y="84" class="t-head" font-size="15">Strong</text>
+        <text x="20" y="110">Every read sees</text><text x="20" y="126">the latest write.</text>
+        <text x="20" y="160" class="t-muted" font-size="11">Kettle: a gift-card</text><text x="20" y="176" class="t-muted" font-size="11">balance that must</text><text x="20" y="192" class="t-muted" font-size="11">never be spent twice.</text>
+        <rect class="b-blue" x="152" y="60" width="132" height="226" rx="10"/>
+        <text x="162" y="84" class="t-head" font-size="15">Bounded</text><text x="162" y="100" class="t-head" font-size="15">staleness</text>
+        <text x="162" y="126">May lag, but by no</text><text x="162" y="142">more than a set time</text><text x="162" y="158">or number of writes.</text>
+        <text x="162" y="192" class="t-muted" font-size="11">Stock levels: at most</text><text x="162" y="208" class="t-muted" font-size="11">a few seconds old.</text>
+        <rect class="b-accent" x="294" y="60" width="132" height="226" rx="10"/>
+        <text x="304" y="84" class="t-head" font-size="15">Session</text>
+        <text x="304" y="100" class="t-accent" font-size="11" font-weight="600">THE DEFAULT</text>
+        <text x="304" y="126">You always see your</text><text x="304" y="142">own writes, in order.</text><text x="304" y="158">Others may lag a bit.</text>
+        <text x="304" y="192" class="t-muted" font-size="11">A customer adds to</text><text x="304" y="208" class="t-muted" font-size="11">cart and sees it in</text><text x="304" y="224" class="t-muted" font-size="11">their cart at once.</text>
+        <rect class="b-violet" x="436" y="60" width="132" height="226" rx="10"/>
+        <text x="446" y="84" class="t-head" font-size="15">Consistent</text><text x="446" y="100" class="t-head" font-size="15">prefix</text>
+        <text x="446" y="126">Never out of order,</text><text x="446" y="142">but possibly an</text><text x="446" y="158">older state.</text>
+        <text x="446" y="192" class="t-muted" font-size="11">Order status: never</text><text x="446" y="208" class="t-muted" font-size="11">“delivered” before</text><text x="446" y="224" class="t-muted" font-size="11">“preparing”.</text>
+        <rect class="b-amber" x="578" y="60" width="132" height="226" rx="10"/>
+        <text x="588" y="84" class="t-head" font-size="15">Eventual</text>
+        <text x="588" y="126">Copies agree</text><text x="588" y="142">eventually; reads</text><text x="588" y="158">may briefly differ.</text>
+        <text x="588" y="192" class="t-muted" font-size="11">Review like-counts:</text><text x="588" y="208" class="t-muted" font-size="11">a few seconds off</text><text x="588" y="224" class="t-muted" font-size="11">does no harm.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 5.22 · The consistency spectrum.</b> Stronger consistency means more coordination between copies, so higher latency and more RUs; weaker means faster and cheaper but readers may briefly see older data. You set a default for the account, and <strong>session</strong> suits most applications. DP-900 expects you to recognise the five names and their order.</figcaption>
+  </figure>
+
+  <h3>Trying it for free</h3>
+  <div class="grid g2">
+    <div class="card t-green"><h4>Try Azure Cosmos DB free</h4><p>A time-limited account with no Azure subscription and no card, ideal for learning. See <a href="https://learn.microsoft.com/azure/cosmos-db/try-free" rel="noopener">Try Azure Cosmos DB free</a>.</p></div>
+    <div class="card t-teal"><h4>Free tier in your subscription</h4><p>A discount that covers a fixed amount of throughput and storage on one account per subscription. You choose <em>Apply</em> when you create the account. See <a href="https://learn.microsoft.com/azure/cosmos-db/free-tier" rel="noopener">Azure Cosmos DB free tier</a>.</p></div>
+  </div>
+  <p class="muted">Allowances, durations and eligibility change: read the current terms on the linked pages. Lab 05 shows both routes and how to stay within them.</p>
+  <p><strong>So, in one line:</strong> Cosmos DB is a globally spread NoSQL database where you pick an API, pay in request units, and live or die by your partition key.</p>
+</section>
+
+<!-- 05.9 -->
+<section id="choose">
+  <h2><span class="sec-num">05.9</span>Choosing where data goes</h2>
+  <p>Why should you care? Because this is the moment everything clicks. This is the judgement employers are actually paying for.</p>
+  <p>Put the last two chapters together and you can now place every piece of Kettle &amp; Co. data. Proud moment! Ask the questions in this order, and let the first clear answer guide you.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 380" role="img" aria-label="Decision flow. Is it a file such as an image, video or export? If yes: do people or apps need a shared drive? Azure Files. Is it for analytics in folders? Data Lake Storage Gen2. Otherwise Blob Storage. If it is not a file: does it have a fixed structure with relationships and transactions? Azure SQL. If not: is it a simple lookup by key at low cost? Table storage. Otherwise: Azure Cosmos DB, choosing the API by data model.">
+      <defs><marker id="f523a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12.5">
+        <rect class="b-surface" x="250" y="10" width="220" height="50" rx="25"/><text x="360" y="32" text-anchor="middle" font-weight="600">Is it a file?</text><text x="360" y="50" text-anchor="middle" class="t-muted" font-size="11">photo, video, CSV export, PDF</text>
+        <!-- yes branch -->
+        <path class="ln" d="M300 60 L150 100" marker-end="url(#f523a)"/><text x="206" y="74" class="t-green" font-size="11.5" font-weight="600">yes</text>
+        <rect class="b-surface" x="40" y="104" width="220" height="50" rx="25"/><text x="150" y="126" text-anchor="middle" font-weight="600">Mapped as a shared drive?</text><text x="150" y="144" text-anchor="middle" class="t-muted" font-size="11">people, old apps, drive letters</text>
+        <path class="ln" d="M80 154 L60 196" marker-end="url(#f523a)"/><text x="52" y="178" class="t-green" font-size="11.5" font-weight="600">yes</text>
+        <rect class="b-blue" x="10" y="200" width="120" height="44" rx="10"/><text x="70" y="227" text-anchor="middle" font-weight="600">Azure Files</text>
+        <path class="ln" d="M220 154 L230 196" marker-end="url(#f523a)"/><text x="232" y="178" class="t-rose" font-size="11.5" font-weight="600">no</text>
+        <rect class="b-surface" x="140" y="200" width="220" height="50" rx="25"/><text x="250" y="222" text-anchor="middle" font-weight="600">For analytics, in folders?</text><text x="250" y="240" text-anchor="middle" class="t-muted" font-size="11">many files, read by engines</text>
+        <path class="ln" d="M190 250 L130 300" marker-end="url(#f523a)"/><text x="146" y="274" class="t-green" font-size="11.5" font-weight="600">yes</text>
+        <rect class="b-amber" x="20" y="304" width="190" height="44" rx="10"/><text x="115" y="324" text-anchor="middle" font-weight="600">Data Lake Storage</text><text x="115" y="340" text-anchor="middle" font-size="11">Gen2 (HNS on)</text>
+        <path class="ln" d="M310 250 L320 300" marker-end="url(#f523a)"/><text x="322" y="274" class="t-rose" font-size="11.5" font-weight="600">no</text>
+        <rect class="b-amber" x="230" y="304" width="160" height="44" rx="10"/><text x="310" y="331" text-anchor="middle" font-weight="600">Blob Storage</text>
+        <!-- no branch -->
+        <path class="ln" d="M420 60 L560 100" marker-end="url(#f523a)"/><text x="500" y="74" class="t-rose" font-size="11.5" font-weight="600">no</text>
+        <rect class="b-surface" x="450" y="104" width="260" height="50" rx="25"/><text x="580" y="126" text-anchor="middle" font-weight="600">Fixed shape, relationships,</text><text x="580" y="144" text-anchor="middle" font-weight="600">transactions?</text>
+        <path class="ln" d="M660 154 L670 196" marker-end="url(#f523a)"/><text x="674" y="178" class="t-green" font-size="11.5" font-weight="600">yes</text>
+        <rect class="b-teal" x="600" y="200" width="110" height="44" rx="10"/><text x="655" y="220" text-anchor="middle" font-weight="600">Azure SQL</text><text x="655" y="236" text-anchor="middle" font-size="10.5">or PostgreSQL/MySQL</text>
+        <path class="ln" d="M520 154 L500 196" marker-end="url(#f523a)"/><text x="494" y="178" class="t-rose" font-size="11.5" font-weight="600">no</text>
+        <rect class="b-surface" x="390" y="200" width="200" height="50" rx="25"/><text x="490" y="222" text-anchor="middle" font-weight="600">Simple lookup by key,</text><text x="490" y="240" text-anchor="middle" font-weight="600">lowest cost?</text>
+        <path class="ln" d="M440 250 L430 300" marker-end="url(#f523a)"/><text x="422" y="274" class="t-green" font-size="11.5" font-weight="600">yes</text>
+        <rect class="b-teal" x="400" y="304" width="130" height="44" rx="10"/><text x="465" y="331" text-anchor="middle" font-weight="600">Table storage</text>
+        <path class="ln" d="M540 250 L600 300" marker-end="url(#f523a)"/><text x="584" y="274" class="t-rose" font-size="11.5" font-weight="600">no</text>
+        <rect class="b-violet" x="545" y="304" width="165" height="56" rx="10"/><text x="627" y="324" text-anchor="middle" font-weight="600">Azure Cosmos DB</text><text x="627" y="342" text-anchor="middle" font-size="10.5">API by data model</text><text x="627" y="355" text-anchor="middle" font-size="10.5">(05.3, 05.8)</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 5.23 · A first decision flow.</b> Real choices also weigh cost, skills, existing systems and how much scale you need, so treat this as a starting point. Most real organisations use several of these side by side, exactly as Kettle &amp; Co. does below.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Kettle &amp; Co. data</th><th>Home</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Orders and order lines</td><td><strong>Azure SQL Database</strong> (<a href="04-relational-azure.html">Chapter 04</a>)</td><td>Fixed structure, relationships to stores and menu, money must add up: transactions and constraints.</td></tr>
+      <tr><td>App events and customer profiles</td><td><strong>Azure Cosmos DB for NoSQL</strong></td><td>Shape varies by event, fast lookups per customer, may need other regions later.</td></tr>
+      <tr><td>Receipt photos, CCTV clips</td><td><strong>Blob Storage</strong>, cool or archive tier as they age</td><td>Just files, large, rarely read after a month: cheap object storage with a lifecycle rule.</td></tr>
+      <tr><td>Daily raw exports for analysis</td><td><strong>Data Lake Storage Gen2</strong></td><td>Many files organised by source and date, read by analytics engines (<a href="06-analytics.html#lakehouse">Chapter 06</a>).</td></tr>
+      <tr><td>Head-office menus, rotas, price lists</td><td><strong>Azure Files</strong></td><td>People expect a shared drive with folders.</td></tr>
+      <tr><td>Fridge sensor settings</td><td><strong>Table storage</strong> (or Cosmos DB for Table)</td><td>Tiny, looked up by store and device, varying properties, lowest cost.</td></tr>
+      <tr><td>Fridge readings every minute</td><td><strong>Event Hubs</strong> to a stream processor, then the lake</td><td>A stream, not a store: see <a href="02-core-concepts.html#batch-stream">Chapter 02.5</a>; phase 3 builds it.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- trainer -->
+<section id="from-the-trainer">
+  <h2>From the trainer</h2>
+  <div class="block voice"><div class="voice-head"><span class="avatar" aria-hidden="true">RR</span><div><b>From the trainer · Raushan Ranjan (MCT)</b><span>The partition-key whiteboard exercise</span></div></div>
+    <p>The most expensive Cosmos DB mistake I have seen was not a bug. It was a partition key chosen in five minutes on the first day, by date, so that every write of every day went to the same partition. The team bought more and more RU/s and the app still slowed down every morning.</p>
+    <p>So before anyone in my classes creates a container, they do this on paper:</p>
+    <ol class="steps">
+      <li>Write down the <strong>three questions the app asks most often</strong> (for Kettle's app: “this customer's recent events”, “this customer's cart”, “this event by id”).</li>
+      <li>Circle the field that appears in <strong>all three</strong>. That is your candidate key (<code>customer_id</code>).</li>
+      <li>Ask: <strong>how many distinct values</strong> will it have, and will any single value get far more traffic than the rest? Thousands of customers, none dominant: good.</li>
+    </ol>
+    <p>Ten minutes with a pen saves weeks of migration later, because the partition key cannot be changed once the container exists. When you create <code>appEvents</code> in Lab 05, you will know exactly why it is <code>/user/customer_id</code>.</p>
+  </div>
+</section>
+
+<!-- 05.10 -->
+<section id="selfcheck">
+  <h2><span class="sec-num">05.10</span>Self-check</h2>
+  <div class="quiz">
+    <p class="q">Kettle &amp; Co. wants to store seven years of receipt photos that are almost never opened after the first month, as cheaply as possible. What fits best?</p>
+    <button class="quiz-option" data-correct="false" data-why="Cosmos DB is a database for items you query; storing large photos in it would be costly and is not its purpose.">Azure Cosmos DB for NoSQL</button>
+    <button class="quiz-option" data-correct="true" data-why="Photos are files: Blob Storage, with a lifecycle rule moving them to cool and then archive as they age, is the cheapest fit.">Blob Storage with a lifecycle rule to cool, then archive</button>
+    <button class="quiz-option" data-correct="false" data-why="Azure Files is for shared drives people mount; it is not the cheapest place for rarely read archives.">Azure Files</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">Which setting turns a storage account into Azure Data Lake Storage Gen2?</p>
+    <button class="quiz-option" data-correct="false" data-why="Redundancy decides where copies are kept; it has nothing to do with folders.">Geo-redundant storage (GRS)</button>
+    <button class="quiz-option" data-correct="false" data-why="Premium performance changes the hardware, not the namespace.">Premium performance</button>
+    <button class="quiz-option" data-correct="true" data-why="The hierarchical namespace adds real directories and ACLs: that is what ADLS Gen2 is.">Enable hierarchical namespace</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">A customer adds an item to their cart and must see it there immediately; other users seeing it a moment later is fine. Which Cosmos DB consistency level is designed for exactly this?</p>
+    <button class="quiz-option" data-correct="false" data-why="Strong would work but costs more latency and RUs than needed; the requirement is only about the user's own writes.">Strong</button>
+    <button class="quiz-option" data-correct="true" data-why="Session guarantees you read your own writes in order, and it is the default.">Session</button>
+    <button class="quiz-option" data-correct="false" data-why="Eventual could briefly show the cart without the new item.">Eventual</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="selfcheck">
+    <details><summary>Name the four NoSQL data models and one Kettle &amp; Co. example of each.</summary><p>Key–value (fridge settings by device), document (app events), column-family (fridge readings from every device), graph (customers, items and cafés connected by orders and visits).</p></details>
+    <details><summary>What is the difference between LRS and GRS?</summary><p>LRS keeps three copies in one datacentre. GRS keeps those three plus three more in a second, distant region, so data survives a regional disaster.</p></details>
+    <details><summary>Why can a blob in the archive tier not be opened straight away?</summary><p>Archive is offline storage. The blob must first be rehydrated to the hot, cool or cold tier, which can take hours.</p></details>
+    <details><summary>What is a request unit, and roughly what does reading one small item by id and partition key cost?</summary><p>A request unit is Cosmos DB's single measure of the work behind an operation. A point read of a 1 KB item costs about 1 RU; writes and queries cost more.</p></details>
+    <details><summary>Give three properties of a good partition key.</summary><p>Many distinct values, an even spread of reads and writes, and present in the most common queries so they hit a single partition.</p></details>
+  </div>
+
+  <div class="card t-accent"><h4>Maps to DP-900 · Describe considerations for working with non-relational data on Azure</h4>
+    <ul>
+      <li>Describe capabilities of Azure Storage: Blob Storage, Azure Files and Azure Table storage (05.4–05.7).</li>
+      <li>Describe Azure Data Lake Storage Gen2 and the hierarchical namespace (05.6).</li>
+      <li>Describe capabilities and use cases of Azure Cosmos DB, and identify its APIs (05.8).</li>
+      <li>Non-relational data models (05.2–05.3) underpin the whole skill area.</li>
+    </ul>
+    <p class="muted">Wording from the study guide at the time of writing; check the <a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-900" rel="noopener">live DP-900 study guide</a>.</p>
+  </div>
+
+  <div class="block takeaway"><div class="bh">Mindset takeaway</div>
+    <p>Store data in the shape it already has. Don't force it. Files go to object storage, flexible records go to a document database, and related records with money attached go to a relational database. And in every NoSQL store, the design question is always the same two: how will you split it, and how will you read it? Ask those two, and you'll rarely go wrong.</p>
+  </div>
+
+  <div class="block next">
+    <div><strong>Now practise it.</strong> Lab 05 builds Kettle &amp; Co.'s first data lake and loads the app events into Cosmos DB.</div>
+    <a class="btn primary" href="../labs/lab-05.html">Open Lab 05 →</a>
+  </div>
+</section>
+
+<nav class="page-nav">
+  <a href="../labs/lab-04.html"><small>Previous</small>← Lab 04 · Kettle &amp; Co. in Azure SQL Database</a>
+  <a class="next" href="../labs/lab-05.html"><small>Next</small>Lab 05 · Files, Lakes and Documents in Azure →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

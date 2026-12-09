@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Hands-on lab for core data concepts: classify workloads, run and roll back a real database transaction, clean and aggregate orders with SQL, and process fridge sensor readings as a batch and as a stream with DuckDB.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<title>Lab 02 · Workloads in Practice | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-base=".." data-page="practise">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Lab 02">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Lab 02</div>
+  <span class="eyebrow">Workbook · Lab 02</span>
+  <h1>Workloads in Practice</h1>
+  <p class="lead">Welcome back! This is the hands-on side of <a href="../modules/02-core-concepts.html">Chapter 02</a>, where the big words (OLTP, OLAP, batch, stream) become things you actually <em>do</em>. Together we'll name the workload behind ten real Kettle &amp; Co. tasks, run a database transaction and watch it roll back, answer a head-office question from messy data, and process fridge readings first as a batch and then the way a stream processor would.</p>
+  <div class="hero-meta"><span class="chip accent">5 exercises</span><span class="chip">DuckDB</span><span class="chip">Fictional files</span><span class="chip">Expected result for each</span><span class="chip">About 75 minutes</span></div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<section id="how">
+  <h2>How every exercise works</h2>
+  <p>Same rhythm as Lab 01, so you already know the drill: six steps, every time.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 132" role="img" aria-label="Six steps in every exercise: goal, files, steps, commands, expected result, and what to do if something goes wrong">
+      <defs><marker id="l2h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12.5">
+        <rect class="b-surface" x="4" y="22" width="104" height="64" rx="10"/><text x="56" y="49" text-anchor="middle" font-weight="600">1 · Goal</text><text x="56" y="69" text-anchor="middle" class="t-muted" font-size="11">what and why</text>
+        <rect class="b-teal" x="126" y="22" width="104" height="64" rx="10"/><text x="178" y="49" text-anchor="middle" font-weight="600">2 · Files</text><text x="178" y="69" text-anchor="middle" class="t-muted" font-size="11">what you need</text>
+        <rect class="b-amber" x="248" y="22" width="104" height="64" rx="10"/><text x="300" y="49" text-anchor="middle" font-weight="600">3 · Steps</text><text x="300" y="69" text-anchor="middle" class="t-muted" font-size="11">Windows / Mac</text>
+        <rect class="b-accent" x="370" y="22" width="104" height="64" rx="10"/><text x="422" y="49" text-anchor="middle" font-weight="600">4 · Commands</text><text x="422" y="69" text-anchor="middle" class="t-muted" font-size="11">copy and run</text>
+        <rect class="b-green" x="492" y="22" width="104" height="64" rx="10"/><text x="544" y="49" text-anchor="middle" font-weight="600">5 · Expected</text><text x="544" y="69" text-anchor="middle" class="t-muted" font-size="11">compare</text>
+        <rect class="b-rose" x="614" y="22" width="102" height="64" rx="10"/><text x="665" y="49" text-anchor="middle" font-weight="600">6 · If stuck</text><text x="665" y="69" text-anchor="middle" class="t-muted" font-size="11">common fixes</text>
+      </g>
+      <path class="ln" d="M108 54 H122" marker-end="url(#l2h)"/><path class="ln" d="M230 54 H244" marker-end="url(#l2h)"/><path class="ln" d="M352 54 H366" marker-end="url(#l2h)"/><path class="ln" d="M474 54 H488" marker-end="url(#l2h)"/><path class="ln" d="M596 54 H610" marker-end="url(#l2h)"/>
+      <text x="360" y="112" text-anchor="middle" class="t-muted" font-size="12.5">Try each step before opening the expected result. Type the SQL yourself at least once: it sticks better than pasting.</text>
+    </svg>
+  </figure>
+  <div class="block safe"><div class="bh">All files are fictional</div><p>Kettle &amp; Co., its cafés, customers and numbers are all invented for training. Nothing you do in this lab touches a real system, so experiment freely. Break things! That's how you learn.</p></div>
+</section>
+
+<section id="before">
+  <h2>Before you start</h2>
+  <div class="grid g2">
+    <div class="card t-accent"><h4>You need</h4>
+      <ul>
+        <li><strong>DuckDB</strong>, installed in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>. Check by opening a terminal and typing <code>duckdb --version</code>: you should see a version number such as <code>v1.x.x</code>.</li>
+        <li>The <strong>practice-files</strong> folder with <code>orders.csv</code>, <code>stores.csv</code>, <code>menu.csv</code> and <code>fridge-readings.jsonl</code>. Download them from the <a href="../practice-files.html">Practice files</a> page if you have not already.</li>
+        <li>Exercises 2.1 and 2.5 need only a pen and paper.</li>
+      </ul>
+    </div>
+    <div class="card t-teal"><h4>Open a terminal in the practice-files folder</h4>
+      <p>Every DuckDB exercise starts from this folder. That way, the file names in my SQL work without a long path. Small habit, big time-saver.</p>
+      <div class="routes">
+        <div role="tablist" aria-label="Open a terminal in the folder">
+          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button>
+        </div>
+        <div role="tabpanel"><ol><li>Open <strong>File Explorer</strong> and go into the <code>practice-files</code> folder.</li><li>Click once in the <strong>address bar</strong> at the top, type <code>powershell</code> and press <kbd>Enter</kbd>.</li><li>A PowerShell window opens already inside that folder. Type <code>ls</code> and press <kbd>Enter</kbd>: you should see <code>orders.csv</code> in the list.</li></ol></div>
+        <div role="tabpanel" hidden><ol><li>Open <strong>Terminal</strong> (press <kbd>⌘</kbd>+<kbd>Space</kbd>, type <em>Terminal</em>, press <kbd>Return</kbd>).</li><li>Type <code>cd </code> (with a space after it), then drag the <code>practice-files</code> folder from Finder into the window and press <kbd>Return</kbd>.</li><li>Type <code>ls</code> and press <kbd>Return</kbd>: you should see <code>orders.csv</code>.</li></ol></div>
+        <div role="tabpanel" hidden><ol><li>Open your file manager, go into <code>practice-files</code>, right-click an empty area and choose <strong>Open in Terminal</strong>.</li><li>Or open a terminal and type <code>cd ~/Downloads/practice-files</code> (change the path to where you saved it).</li><li>Type <code>ls</code>: you should see <code>orders.csv</code>.</li></ol></div>
+      </div>
+    </div>
+  </div>
+  <div class="block tip"><div class="bh">Reading the command boxes</div>
+    <p>A quick guide to reading my command boxes. Grey italic lines starting with <code>--</code> or <code>#</code> are comments: they explain, and are safe to paste. <code>PS&gt;</code>, <code>$</code> and <code>D</code> at the start of a line are the prompt the terminal shows you; the <strong>Copy</strong> button leaves them out. DuckDB's own prompt is <code>D</code>. Every SQL statement ends with a semicolon <code>;</code>. If you press <kbd>Enter</kbd> and see <code>‣</code>, DuckDB is waiting for the semicolon: type <code>;</code> and press <kbd>Enter</kbd>.</p>
+  </div>
+</section>
+
+<!-- ===================== 2.1 ===================== -->
+<section class="ex" id="ex-2-1">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 2.1 · No install needed</span>
+    <h2>Name the workload</h2>
+    <p class="muted">Ten things Kettle &amp; Co. needs. For each, decide the workload, the timing, the role and the Azure service family. Let me be honest with you: this is exactly the thinking DP-900 questions test.</p>
+    <div class="hero-meta"><span class="chip">Pen and paper</span><span class="chip">15 minutes</span><span class="chip">Chapter 02.3–02.9</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="Each scenario card is sorted by four questions: recording or analysing, batch or stream, which role, which service">
+        <defs><marker id="l21a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <g transform="translate(14,24)"><rect class="ill-paper" x="0" y="0" width="120" height="84" rx="8"/><text x="10" y="22" class="t-mono t-muted" font-size="10">SCENARIO 3</text><path class="ill-line" d="M10 36h96M10 48h80M10 60h96"/></g>
+        <path class="ln" d="M140 66 H170" marker-end="url(#l21a)"/>
+        <g font-size="12">
+          <rect class="b-teal" x="176" y="14" width="124" height="48" rx="8"/><text x="238" y="35" text-anchor="middle" font-weight="600">Record or</text><text x="238" y="52" text-anchor="middle" font-weight="600">analyse?</text>
+          <rect class="b-amber" x="310" y="14" width="124" height="48" rx="8"/><text x="372" y="35" text-anchor="middle" font-weight="600">Batch or</text><text x="372" y="52" text-anchor="middle" font-weight="600">stream?</text>
+          <rect class="b-accent" x="444" y="14" width="124" height="48" rx="8"/><text x="506" y="44" text-anchor="middle" font-weight="600">Which role?</text>
+          <rect class="b-violet" x="578" y="14" width="128" height="48" rx="8"/><text x="642" y="44" text-anchor="middle" font-weight="600">Which service?</text>
+        </g>
+        <text x="440" y="96" text-anchor="middle" class="t-muted" font-size="12.5">OLTP or OLAP · how fresh must it be · who builds it · Azure family</text>
+        <text x="440" y="118" text-anchor="middle" class="t-muted" font-size="12.5">Some answers are “neither” or “both”: say why.</text>
+      </svg></div>
+      <p>Remember my two favourite questions from <a href="../modules/02-core-concepts.html#from-the-trainer">the trainer's note</a>? Let's put them to work: <em>is this recording the business or answering questions about it?</em> and <em>how fresh must it be?</em> Then add who would build it and which kind of Azure service would run it, using <a href="../modules/02-core-concepts.html#azure-map">Figure 2.16</a>.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None. Draw a table with five columns on paper or in a spreadsheet: <strong>#</strong>, <strong>OLTP / OLAP / other</strong>, <strong>batch / stream / on demand</strong>, <strong>role</strong>, <strong>Azure service family</strong>.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps: the ten scenarios</h3>
+      <ol>
+        <li>A customer pays for an order in the app; the order, stock and loyalty points must all update together.</li>
+        <li>Anika wants a dashboard every Monday showing revenue by city and by week.</li>
+        <li>Staff must be alerted within a minute if any fridge goes above 5 °C.</li>
+        <li>Every night at 1 am, yesterday's orders are copied from the order database into the lakehouse.</li>
+        <li>Someone deleted Saturday's orders by mistake; the database must be restored to 11:59 on Saturday.</li>
+        <li>Kettle &amp; Co. wants to keep 50,000 photos of paper receipts from delivery partners.</li>
+        <li>The app must remember each customer's shopping cart while they browse, with instant lookups.</li>
+        <li>Lin wants a forecast of how much milk each café will need next month.</li>
+        <li>The app shows a live “orders ahead of you” count for the café you are ordering from.</li>
+        <li>Legal asks for customer phone numbers to be labelled sensitive and hidden from store managers.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None for this one. Spend no more than a minute on each row. Your first instinct is usually right, and if it isn't, the expected answers explain the tricky edge cases.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Expected answers with reasons</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Workload</th><th>Timing</th><th>Role</th><th>Azure service family</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>OLTP</td><td>Real time, per transaction</td><td>App developer + DBA</td><td>Azure SQL Database</td><td>Several changes that must all succeed or fail together: ACID.</td></tr>
+            <tr><td>2</td><td>OLAP</td><td>Batch (weekly, fed nightly)</td><td>Data analyst</td><td>Power BI on Fabric</td><td>Reads many past orders and aggregates them; changes nothing.</td></tr>
+            <tr><td>3</td><td>Streaming analytics</td><td>Stream</td><td>Data engineer</td><td>Event Hubs + Stream Analytics or Fabric Real-Time Intelligence</td><td>A minute's delay costs spoiled food: freshness matters.</td></tr>
+            <tr><td>4</td><td>Ingestion pipeline (feeds OLAP)</td><td>Batch</td><td>Data engineer</td><td>Azure Data Factory or Fabric Data Factory</td><td>Moves data on a schedule from OLTP to the analytical store.</td></tr>
+            <tr><td>5</td><td>OLTP administration</td><td>On demand</td><td>DBA</td><td>Azure SQL Database point-in-time restore</td><td>Backups and restore belong to the operational database, not the warehouse.</td></tr>
+            <tr><td>6</td><td>Storage, unstructured</td><td>On demand / batch upload</td><td>Data engineer</td><td>Azure Blob Storage</td><td>Images are files; object storage holds any number cheaply.</td></tr>
+            <tr><td>7</td><td>OLTP, non-relational</td><td>Real time</td><td>App developer</td><td>Azure Cosmos DB (key-value / document)</td><td>Tiny, very fast reads and writes keyed by customer or session.</td></tr>
+            <tr><td>8</td><td>OLAP + machine learning</td><td>Batch</td><td>Data scientist</td><td>Azure Machine Learning or Fabric Data Science</td><td>Learns from history to predict; runs on a schedule.</td></tr>
+            <tr><td>9</td><td>Streaming</td><td>Stream</td><td>Data engineer + app developer</td><td>Event Hubs + Fabric Real-Time Intelligence</td><td>A count that is a minute old is useless to a waiting customer.</td></tr>
+            <tr><td>10</td><td>Governance</td><td>Ongoing</td><td>Data steward + DBA</td><td>Microsoft Purview (with database security)</td><td>Classifying and controlling access to sensitive data, across every stage.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="look-for">
+          <div class="good"><h4>Signs you have it</h4><ul><li>You put 1, 5 and 7 on the recording side and 2 and 8 on the analysing side.</li><li>You chose streaming only where delay has a real cost (3 and 9).</li></ul></div>
+          <div class="bad"><h4>Common slips</h4><ul><li>Calling 4 OLAP: the pipeline itself is ingestion; it <em>feeds</em> OLAP.</li><li>Restoring from the warehouse in 5: the warehouse is not a backup.</li></ul></div>
+        </div>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <p>More than three answers different from the table? Don't worry, that's normal on the first try. Re-read <a href="../modules/02-core-concepts.html#olap">02.4</a> (the OLTP vs OLAP table) and <a href="../modules/02-core-concepts.html#batch-stream">02.5</a> (the “cost of finding out an hour later” tip), then try the scenarios you missed again. Service names can legitimately differ: if you named another service from the same column of Figure 2.16 and can explain why, count it as right.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 2.2 ===================== -->
+<section class="ex" id="ex-2-2">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 2.2 · DuckDB</span>
+    <h2>Feel a transaction: commit and rollback</h2>
+    <p class="muted">Create a small database file, add an order inside a transaction, undo it with ROLLBACK, then add it for real with COMMIT and prove it survives closing the program. Reading about ACID is one thing; feeling it is another.</p>
+    <div class="hero-meta"><span class="chip">orders.csv</span><span class="chip">kettle.duckdb</span><span class="chip">20 minutes</span><span class="chip">Chapter 02.3</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 160" role="img" aria-label="Two runs of the same transaction. In the first, the new order is inserted and updated, then rolled back, so the table returns to 31 rows. In the second, it is committed, the program is closed and reopened, and the table has 32 rows.">
+        <defs><marker id="l22a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <text x="10" y="20" class="t-mono t-rose" font-size="11">RUN 1 · ATOMICITY</text>
+        <g font-size="11.5">
+          <rect class="b-surface" x="10" y="30" width="78" height="36" rx="6"/><text x="49" y="53" text-anchor="middle">31 rows</text>
+          <rect class="b-amber" x="110" y="30" width="78" height="36" rx="6"/><text x="149" y="53" text-anchor="middle">BEGIN</text>
+          <rect class="b-surface" x="210" y="30" width="96" height="36" rx="6"/><text x="258" y="53" text-anchor="middle">+10031, edit</text>
+          <rect class="b-rose" x="328" y="30" width="92" height="36" rx="6"/><text x="374" y="53" text-anchor="middle">ROLLBACK</text>
+          <rect class="b-surface" x="442" y="30" width="78" height="36" rx="6"/><text x="481" y="53" text-anchor="middle">31 rows</text>
+        </g>
+        <path class="ln" d="M88 48 H106" marker-end="url(#l22a)"/><path class="ln" d="M188 48 H206" marker-end="url(#l22a)"/><path class="ln" d="M306 48 H324" marker-end="url(#l22a)"/><path class="ln" d="M420 48 H438" marker-end="url(#l22a)"/>
+        <text x="540" y="53" class="t-muted" font-size="11.5">as if nothing happened</text>
+        <text x="10" y="96" class="t-mono t-green" font-size="11">RUN 2 · DURABILITY</text>
+        <g font-size="11.5">
+          <rect class="b-amber" x="10" y="106" width="78" height="36" rx="6"/><text x="49" y="129" text-anchor="middle">BEGIN</text>
+          <rect class="b-surface" x="110" y="106" width="78" height="36" rx="6"/><text x="149" y="129" text-anchor="middle">+10031</text>
+          <rect class="b-green" x="210" y="106" width="96" height="36" rx="6"/><text x="258" y="129" text-anchor="middle">COMMIT</text>
+          <rect class="b-surface" x="328" y="106" width="92" height="36" rx="6"/><text x="374" y="129" text-anchor="middle">.quit, reopen</text>
+          <rect class="b-surface" x="442" y="106" width="78" height="36" rx="6"/><text x="481" y="129" text-anchor="middle">32 rows</text>
+        </g>
+        <path class="ln" d="M88 124 H106" marker-end="url(#l22a)"/><path class="ln" d="M188 124 H206" marker-end="url(#l22a)"/><path class="ln" d="M306 124 H324" marker-end="url(#l22a)"/><path class="ln" d="M420 124 H438" marker-end="url(#l22a)"/>
+        <text x="540" y="129" class="t-muted" font-size="11.5">saved means saved</text>
+      </svg></div>
+      <p>I want you to see two of the ACID promises with your own eyes. Atomicity: changes inside a transaction that is rolled back leave no trace. Durability: once committed, the change is still there after the program closes.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>orders.csv</code> in your practice-files folder (31 data rows). DuckDB will create a new file, <code>kettle.duckdb</code>, next to it.</p>
+      <div class="block def"><div class="bh">File database or in-memory?</div>
+        <p>When you type just <code>duckdb</code>, it opens an <strong>in-memory</strong> database: everything you create disappears when you quit. When you type <code>duckdb kettle.duckdb</code>, it opens (or creates) a <strong>database file</strong> on disk, so tables survive between sessions. Durability needs a file (you can't prove something survives if it vanishes on purpose!), so this exercise uses one.</p>
+      </div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>Open a terminal in the practice-files folder (see <a href="#before">Before you start</a>).</li>
+        <li>Start DuckDB with a database file (first command box below). The prompt changes to <code>D</code>.</li>
+        <li>Copy the table from the CSV into the database and check its shape (box A).</li>
+        <li>Run the transaction that ends in ROLLBACK (box B), one statement at a time. Please don't rush this bit: read each result before the next one.</li>
+        <li>Run the transaction that ends in COMMIT (box C), quit, reopen and check (box D).</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · Windows, macOS, Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># Opens kettle.duckdb, creating it if it does not exist</span>
+<span class="p">&gt; </span>duckdb kettle.duckdb</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · A · create the table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Make a real table inside kettle.duckdb from the CSV file</span>
+<span class="p">D </span>CREATE OR REPLACE TABLE orders AS SELECT * FROM 'orders.csv';
+<span class="c">-- How many rows?</span>
+<span class="p">D </span>SELECT count(*) AS order_rows FROM orders;
+<span class="c">-- Which type did DuckDB choose for each column?</span>
+<span class="p">D </span>SELECT column_name, column_type FROM (DESCRIBE orders);</pre></div>
+      <div class="output"><div class="out-bar">What you should see</div>
+<pre>┌────────────┐
+│ order_rows │
+│   int64    │
+├────────────┤
+│         31 │
+└────────────┘
+┌────────────────┬─────────────┐
+│  column_name   │ column_type │
+│    varchar     │   varchar   │
+├────────────────┼─────────────┤
+│ order_id       │ BIGINT      │
+│ order_ts       │ VARCHAR     │
+│ store_id       │ VARCHAR     │
+│ channel        │ VARCHAR     │
+│ item_id        │ VARCHAR     │
+│ quantity       │ BIGINT      │
+│ unit_price_inr │ BIGINT      │
+│ payment_method │ VARCHAR     │
+│ customer_id    │ VARCHAR     │
+└────────────────┴─────────────┘</pre></div>
+      <div class="block plain"><div class="bh">Why is order_ts text?</div>
+        <p>Thirty rows have dates like <code>2026-11-02 08:05:12</code>, but order 10020 has <code>02/11/2026 09:55</code>. DuckDB cannot read both as one kind of timestamp, so it plays safe and stores the whole column as text (<code>VARCHAR</code>). Remember that troublemaker from <a href="lab-01.html">Lab 01</a>? It's back, and now it's affecting a design decision. It also means the INSERT below gives the time as text in quotes.</p>
+      </div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · B · a transaction that is rolled back</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Start a transaction: nothing below is permanent yet</span>
+<span class="p">D </span>BEGIN TRANSACTION;
+<span class="c">-- A new app order from customer C1043 at Baner (S02): all 9 columns, in order</span>
+<span class="p">D </span>INSERT INTO orders VALUES (10031, '2026-11-02 11:00:00', 'S02', 'app', 'M01', 1, 60, 'UPI', 'C1043');
+<span class="c">-- The customer changes the quantity to 2</span>
+<span class="p">D </span>UPDATE orders SET quantity = 2 WHERE order_id = 10031;
+<span class="c">-- Inside the transaction, we can see our own change</span>
+<span class="p">D </span>SELECT order_id, store_id, quantity, unit_price_inr FROM orders WHERE order_id = 10031;
+<span class="c">-- Something went wrong at the till: undo everything since BEGIN</span>
+<span class="p">D </span>ROLLBACK;
+<span class="c">-- Is 10031 still there? How many rows now?</span>
+<span class="p">D </span>SELECT count(*) AS found FROM orders WHERE order_id = 10031;
+<span class="p">D </span>SELECT count(*) AS order_rows FROM orders;</pre></div>
+      <div class="output"><div class="out-bar">What you should see (the three result tables, in order)</div>
+<pre>┌──────────┬──────────┬──────────┬────────────────┐
+│ order_id │ store_id │ quantity │ unit_price_inr │
+│  int64   │ varchar  │  int64   │     int64      │
+├──────────┼──────────┼──────────┼────────────────┤
+│    10031 │ S02      │        2 │             60 │
+└──────────┴──────────┴──────────┴────────────────┘
+┌───────┐
+│ found │
+│ int64 │
+├───────┤
+│     0 │
+└───────┘
+┌────────────┐
+│ order_rows │
+│   int64    │
+├────────────┤
+│         31 │
+└────────────┘</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · C · a transaction that is committed</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>BEGIN TRANSACTION;
+<span class="p">D </span>INSERT INTO orders VALUES (10031, '2026-11-02 11:00:00', 'S02', 'app', 'M01', 2, 60, 'UPI', 'C1043');
+<span class="c">-- Make it permanent</span>
+<span class="p">D </span>COMMIT;
+<span class="c">-- Leave DuckDB completely (this is a DuckDB command, so no semicolon)</span>
+<span class="p">D </span>.quit</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal, then DuckDB · D · reopen and check</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">&gt; </span>duckdb kettle.duckdb
+<span class="p">D </span>SELECT order_id, order_ts, store_id, quantity FROM orders WHERE order_id = 10031;
+<span class="p">D </span>SELECT count(*) AS order_rows FROM orders;
+<span class="p">D </span>.quit</pre></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Expected output after reopening, and what it proves</summary><div class="rv">
+        <div class="output"><div class="out-bar">After reopening kettle.duckdb</div>
+<pre>┌──────────┬─────────────────────┬──────────┬──────────┐
+│ order_id │      order_ts       │ store_id │ quantity │
+│  int64   │       varchar       │ varchar  │  int64   │
+├──────────┼─────────────────────┼──────────┼──────────┤
+│    10031 │ 2026-11-02 11:00:00 │ S02      │        2 │
+└──────────┴─────────────────────┴──────────┴──────────┘
+┌────────────┐
+│ order_rows │
+│   int64    │
+├────────────┤
+│         32 │
+└────────────┘</pre></div>
+        <div class="look-for">
+          <div class="good"><h4>What it proves</h4><ul><li><strong>Atomicity</strong>: after ROLLBACK both the insert and the update vanished together. The count went back to 31.</li><li><strong>Durability</strong>: after COMMIT and a full restart, order 10031 is still there and the count is 32.</li></ul></div>
+          <div class="bad"><h4>What it does not show</h4><ul><li><strong>Isolation</strong> needs two users working at the same moment, which a single-user tool like DuckDB cannot show; <a href="../modules/04-relational-azure.html">Chapter 04</a> covers the database servers built for many users.</li><li><strong>Consistency</strong> needs rules (constraints) on the table; you will add them in <a href="lab-03.html">Lab 03</a>.</li></ul></div>
+        </div>
+        <p>Your borders and the type labels (<code>int64</code>, <code>varchar</code>) may look slightly different in other DuckDB versions. The numbers must match.</p>
+        <div class="block tip"><div class="bh">Going further · a failing statement</div>
+          <p>Run <code>BEGIN TRANSACTION;</code>, then a good insert of order 10032, then <code>INSERT INTO orders VALUES (10033, 'x', 'S01', 'app', 'M01', 'two', 60, 'UPI', NULL);</code>. The second insert fails because <code>'two'</code> is not a number, and DuckDB marks the whole transaction as failed. Type <code>ROLLBACK;</code>, then check: 10032 is not in the table either. One bad step undid the good one. That's atomicity looking after you. All or nothing.</p>
+        </div>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>You see</th><th>Do this</th></tr></thead>
+        <tbody>
+          <tr><td><code>duckdb</code> is not recognised / command not found</td><td>Close the terminal and open a new one (installers update the PATH only for new windows). Still failing? Repeat <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>.</td></tr>
+          <tr><td><code>IO Error: No files found that match the pattern "orders.csv"</code></td><td>You are not in the practice-files folder. Type <code>.quit</code>, move to the folder (Before you start) and try again.</td></tr>
+          <tr><td>The count after reopening is 33 or more</td><td>You ran box C more than once. Run <code>DELETE FROM orders WHERE order_id &gt;= 10031;</code> and repeat box C once, or start clean with box A (it replaces the table).</td></tr>
+          <tr><td><code>Could not set lock on file</code></td><td>Another DuckDB window has <code>kettle.duckdb</code> open. Type <code>.quit</code> in the other window first.</td></tr>
+          <tr><td><code>TransactionContext Error: cannot start a transaction within a transaction</code></td><td>An earlier BEGIN is still open. Type <code>ROLLBACK;</code> and start that box again.</td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 2.3 ===================== -->
+<section class="ex" id="ex-2-3">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 2.3 · DuckDB</span>
+    <h2>Ask an analytical question: revenue by city</h2>
+    <p class="muted">Anika asks: “Which city earned most on 2 November?” Sounds easy, right? We'll answer it twice: once from the raw file, once after cleaning. Then compare, and get a small surprise.</p>
+    <div class="hero-meta"><span class="chip">orders.csv</span><span class="chip">stores.csv</span><span class="chip">menu.csv</span><span class="chip">20 minutes</span><span class="chip">Chapter 02.4, 02.6</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="Raw orders with problems give ₹4,580. Removing a duplicate, a negative quantity, a missing price and an unknown store gives the correct ₹4,410, which is then grouped by city.">
+        <defs><marker id="l23a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <rect x="10" y="20" width="150" height="100" rx="10" style="fill:#c98b4a;fill-opacity:.18;stroke:#c98b4a"/>
+        <text x="24" y="42" class="t-mono" font-size="10.5" style="fill:#a8682a">BRONZE · RAW</text>
+        <text x="24" y="66" font-size="12.5" font-weight="600">31 rows</text><text x="24" y="86" font-size="12.5">₹4,580</text><text x="24" y="106" class="t-rose" font-size="11">wrong answer</text>
+        <path class="ln" d="M160 70 H200" marker-end="url(#l23a)"/>
+        <g font-size="11"><rect class="b-rose" x="206" y="14" width="190" height="22" rx="6"/><text x="214" y="29">− duplicate 10016 (₹140)</text>
+        <rect class="b-rose" x="206" y="40" width="190" height="22" rx="6"/><text x="214" y="55">− quantity −2 in 10018 (−₹130)</text>
+        <rect class="b-rose" x="206" y="66" width="190" height="22" rx="6"/><text x="214" y="81">− no price in 10022</text>
+        <rect class="b-rose" x="206" y="92" width="190" height="22" rx="6"/><text x="214" y="107">− unknown store S13 (₹160)</text></g>
+        <path class="ln" d="M400 70 H440" marker-end="url(#l23a)"/>
+        <rect x="446" y="20" width="120" height="100" rx="10" style="fill:#9aa3ad;fill-opacity:.2;stroke:#8a939d"/>
+        <text x="458" y="42" class="t-mono" font-size="10.5" style="fill:#5f6873">SILVER · CLEAN</text>
+        <text x="458" y="66" font-size="12.5" font-weight="600">27 rows</text><text x="458" y="86" font-size="12.5">₹4,410</text>
+        <path class="ln" d="M566 70 H596" marker-end="url(#l23a)"/>
+        <rect x="600" y="20" width="112" height="100" rx="10" style="fill:#d4a72c;fill-opacity:.2;stroke:#c99a1c"/>
+        <text x="612" y="42" class="t-mono" font-size="10.5" style="fill:#9a7410">GOLD · ANSWER</text>
+        <text x="612" y="66" font-size="11.5">by city</text><text x="612" y="84" font-size="11.5">by category</text>
+        <text x="360" y="142" text-anchor="middle" class="t-muted" font-size="12">₹4,580 − 140 + 130 − 160 = ₹4,410. (The missing price adds nothing either way.)</text>
+      </svg></div>
+      <p>Run an analytical query (scan, group, sum), see how dirty data quietly distorts the answer, and do a tiny bronze → silver → gold step with SQL. Yes, real lakehouse thinking, in a few lines.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>orders.csv</code>, <code>stores.csv</code> and <code>menu.csv</code>. This exercise reads the files directly, so it does not matter that you added order 10031 to the <em>table</em> in Exercise 2.2: the CSV file itself is unchanged.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>Open a terminal in the practice-files folder and type <code>duckdb</code> (no file name: an in-memory session is fine here).</li>
+        <li>Run box A to get the raw answer. Write the total down.</li>
+        <li>Run box B to find the rows that should not be counted.</li>
+        <li>Run box C (revenue by city, cleaned) and box D (the cleaned total and revenue by menu category).</li>
+        <li>Compare the raw total with the cleaned total and explain the difference in one sentence, as if you were telling Anika.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · A · the raw answer</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Revenue straight from the file, problems and all</span>
+<span class="p">D </span>SELECT count(*) AS order_lines,
+       sum(quantity * unit_price_inr) AS revenue_inr
+FROM 'orders.csv';</pre></div>
+      <div class="output"><div class="out-bar">What you should see</div>
+<pre>┌─────────────┬─────────────┐
+│ order_lines │ revenue_inr │
+│    int64    │   int128    │
+├─────────────┼─────────────┤
+│          31 │        4580 │
+└─────────────┴─────────────┘</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · B · find the problem rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Order ids that appear more than once</span>
+<span class="p">D </span>SELECT order_id, count(*) AS copies
+FROM 'orders.csv'
+GROUP BY order_id
+HAVING count(*) &gt; 1;
+<span class="c">-- Rows with impossible or unusable values</span>
+<span class="p">D </span>SELECT order_id, store_id, quantity, unit_price_inr
+FROM 'orders.csv'
+WHERE quantity &lt;= 0
+   OR unit_price_inr IS NULL
+   OR store_id NOT IN (SELECT store_id FROM 'stores.csv')
+ORDER BY order_id;</pre></div>
+      <div class="output"><div class="out-bar">What you should see</div>
+<pre>┌──────────┬────────┐
+│ order_id │ copies │
+│  int64   │ int64  │
+├──────────┼────────┤
+│    10016 │      2 │
+└──────────┴────────┘
+┌──────────┬──────────┬──────────┬────────────────┐
+│ order_id │ store_id │ quantity │ unit_price_inr │
+│  int64   │ varchar  │  int64   │     int64      │
+├──────────┼──────────┼──────────┼────────────────┤
+│    10018 │ S02      │       -2 │             65 │
+│    10022 │ S07      │        1 │           NULL │
+│    10023 │ S13      │        2 │             80 │
+└──────────┴──────────┴──────────┴────────────────┘</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · C · cleaned revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Step 1 (bronze → silver): drop exact duplicate rows</span>
+<span class="p">D </span>WITH distinct_orders AS (
+    SELECT DISTINCT * FROM 'orders.csv'
+),
+<span class="c">-- Step 2: keep only rows with a positive quantity and a known price</span>
+clean AS (
+    SELECT * FROM distinct_orders
+    WHERE quantity &gt; 0
+      AND unit_price_inr IS NOT NULL
+)
+<span class="c">-- Step 3 (silver → gold): join to stores (drops S13, which has no match) and summarise</span>
+SELECT s.city,
+       count(*) AS order_lines,
+       sum(c.quantity * c.unit_price_inr) AS revenue_inr
+FROM clean AS c
+JOIN 'stores.csv' AS s ON c.store_id = s.store_id
+GROUP BY s.city
+ORDER BY revenue_inr DESC;</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · D · cleaned total and revenue by category</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- The same cleaning, then the grand total</span>
+<span class="p">D </span>WITH clean AS (
+    SELECT * FROM (SELECT DISTINCT * FROM 'orders.csv')
+    WHERE quantity &gt; 0 AND unit_price_inr IS NOT NULL
+)
+SELECT count(*) AS order_lines,
+       sum(c.quantity * c.unit_price_inr) AS revenue_inr
+FROM clean AS c
+JOIN 'stores.csv' AS s ON c.store_id = s.store_id;
+<span class="c">-- And by menu category, joining menu.csv as well</span>
+<span class="p">D </span>WITH clean AS (
+    SELECT * FROM (SELECT DISTINCT * FROM 'orders.csv')
+    WHERE quantity &gt; 0 AND unit_price_inr IS NOT NULL
+)
+SELECT m.category,
+       count(*) AS order_lines,
+       sum(c.quantity * c.unit_price_inr) AS revenue_inr
+FROM clean AS c
+JOIN 'stores.csv' AS s ON c.store_id = s.store_id
+JOIN 'menu.csv'   AS m ON c.item_id  = m.item_id
+GROUP BY m.category
+ORDER BY revenue_inr DESC;</pre></div>
+      <div class="block plain"><div class="bh">Why JOIN removes S13</div>
+        <p>A plain <code>JOIN</code> (an <em>inner</em> join) keeps only rows that find a partner on both sides. Order 10023 says store <code>S13</code>, and <code>stores.csv</code> has no S13, so that row has no partner and drops out. That's handy here, but be careful, because this one bites people in real jobs: an inner join silently hides rows. In real work you would also list the unmatched rows (box B does) and ask the business what S13 is.</p>
+      </div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Expected output for boxes C and D</summary><div class="rv">
+        <div class="output"><div class="out-bar">Box C · revenue by city</div>
+<pre>┌───────────┬─────────────┬─────────────┐
+│   city    │ order_lines │ revenue_inr │
+│  varchar  │    int64    │   int128    │
+├───────────┼─────────────┼─────────────┤
+│ Mumbai    │           9 │        1950 │
+│ Bengaluru │           7 │        1150 │
+│ Delhi     │           6 │         720 │
+│ Pune      │           5 │         590 │
+└───────────┴─────────────┴─────────────┘</pre></div>
+        <div class="output"><div class="out-bar">Box D · cleaned total, then by category</div>
+<pre>┌─────────────┬─────────────┐
+│ order_lines │ revenue_inr │
+│    int64    │   int128    │
+├─────────────┼─────────────┤
+│          27 │        4410 │
+└─────────────┴─────────────┘
+┌─────────────┬─────────────┬─────────────┐
+│  category   │ order_lines │ revenue_inr │
+│   varchar   │    int64    │   int128    │
+├─────────────┼─────────────┼─────────────┤
+│ Snacks      │           9 │        1480 │
+│ Tea         │          10 │        1410 │
+│ Cold drinks │           6 │        1280 │
+│ Coffee      │           2 │         240 │
+└─────────────┴─────────────┴─────────────┘</pre></div>
+        <div class="sample"><span class="sample-label">The one-sentence explanation</span>
+          <p>The raw total of ₹4,580 was ₹170 too high: it counted order 10016 twice (+₹140), subtracted a negative quantity in 10018 (−₹130) and included ₹160 from a store that does not exist; the correct figure for 2 November is ₹4,410, and Mumbai earned most (₹1,950).</p>
+        </div>
+        <div class="look-for">
+          <div class="good"><h4>Check your numbers</h4><ul><li>City rows add up: 1,950 + 1,150 + 720 + 590 = 4,410.</li><li>Category rows add up to the same 4,410 and 27 lines.</li></ul></div>
+          <div class="bad"><h4>Notice</h4><ul><li>Pune moved from ₹600 (raw) to ₹590: one duplicate and one negative row were both in Pune.</li><li>A dashboard built on the raw file would have been wrong without any error message. No red text, no warning. That's what makes dirty data scary.</li></ul></div>
+        </div>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>You see</th><th>Do this</th></tr></thead>
+        <tbody>
+          <tr><td>Pune shows 600 and the total is 4,580 or 4,420</td><td>A cleaning step is missing. Check you have both <code>SELECT DISTINCT</code> and the <code>WHERE quantity &gt; 0</code> line.</td></tr>
+          <tr><td>A fifth row with an empty city</td><td>You used <code>LEFT JOIN</code>. Use a plain <code>JOIN</code> to drop S13, or keep LEFT JOIN on purpose to <em>see</em> unmatched rows.</td></tr>
+          <tr><td><code>Parser Error: syntax error at or near …</code></td><td>Usually a missing comma between the two CTEs (after the first closing bracket) or a missing semicolon at the end. Paste the whole box at once.</td></tr>
+          <tr><td>Totals show as <code>4580.0</code></td><td>Fine: some versions display numbers differently. The values are what matter.</td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 2.4 ===================== -->
+<section class="ex" id="ex-2-4">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 2.4 · DuckDB</span>
+    <h2>Batch versus stream with the fridge readings</h2>
+    <p class="muted">Ask three questions of the same ten minutes of sensor data: a batch summary, an alert list, and a five-minute tumbling window like a stream processor would produce. This is my favourite exercise in this lab.</p>
+    <div class="hero-meta"><span class="chip">fridge-readings.jsonl</span><span class="chip">20 minutes</span><span class="chip">Chapter 02.5</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="The same readings answer three questions: a batch summary per store over the whole file, a list of minutes above 5 degrees, and averages per five-minute window">
+        <g transform="translate(14,30)">
+          <rect class="ill-paper" x="0" y="0" width="120" height="90" rx="8"/>
+          <g class="t-mono" font-size="8.5"><text x="8" y="18">{"store_id":"S03",</text><text x="8" y="32"> "temp_c":3.8 …}</text><text x="8" y="46">{"store_id":"S03",</text><text x="8" y="60"> "temp_c":3.9 …}</text><text x="8" y="78" class="t-muted">20 lines</text></g>
+        </g>
+        <g font-size="12">
+          <rect class="b-amber" x="180" y="14" width="168" height="120" rx="10"/><text x="194" y="36" class="t-mono t-amber" font-size="10.5">Q1 · BATCH</text><text x="194" y="60" font-weight="600">Average and max</text><text x="194" y="78" font-weight="600">per store</text><text x="194" y="104" class="t-muted" font-size="11">over the whole file,</text><text x="194" y="120" class="t-muted" font-size="11">after it has finished</text>
+          <rect class="b-rose" x="362" y="14" width="168" height="120" rx="10"/><text x="376" y="36" class="t-mono t-rose" font-size="10.5">Q2 · ALERTS</text><text x="376" y="60" font-weight="600">Which readings</text><text x="376" y="78" font-weight="600">broke 5 °C?</text><text x="376" y="104" class="t-muted" font-size="11">a stream would raise</text><text x="376" y="120" class="t-muted" font-size="11">each one as it arrived</text>
+          <rect class="b-teal" x="544" y="14" width="168" height="120" rx="10"/><text x="558" y="36" class="t-mono t-teal" font-size="10.5">Q3 · WINDOWS</text><text x="558" y="60" font-weight="600">Average per store</text><text x="558" y="78" font-weight="600">per 5 minutes</text><text x="558" y="104" class="t-muted" font-size="11">tumbling windows,</text><text x="558" y="120" class="t-muted" font-size="11">like a stream query</text>
+        </g>
+        <path class="ln" d="M136 75 H174"/>
+      </svg></div>
+      <p>Here's the big idea: the same data gives different, equally true answers depending on <em>when</em> and <em>over what time span</em> you process it, and why a single average for the day hides the problem in S03.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>fridge-readings.jsonl</code>: 20 readings, one per line, from two fridges (S03 Indiranagar and S06 Connaught Place), one per minute from 09:00 to 09:09.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>Open a terminal in the practice-files folder and type <code>duckdb</code>.</li>
+        <li>Run box A. It creates a <strong>view</strong> (a saved query that behaves like a table) over the JSON file, telling DuckDB the type of each field. Keeping <code>ts</code> as text means everyone gets the same minutes, whatever their computer's time zone.</li>
+        <li>Run box B (Q1, batch) and box C (Q2, alerts).</li>
+        <li>Run box D (Q3, windows). Read the comment lines first: they explain how the window number is calculated.</li>
+        <li>Answer in one sentence: why does Q1 look reassuring for S03 when Q3 does not? Think like Sam, the store manager.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · A · read the readings</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- One JSON object per line; we state each field's type ourselves</span>
+<span class="p">D </span>CREATE OR REPLACE VIEW readings AS
+SELECT * FROM read_json('fridge-readings.jsonl',
+    format = 'newline_delimited',
+    columns = {device_id: 'VARCHAR', store_id: 'VARCHAR', ts: 'VARCHAR',
+               temp_c: 'DOUBLE', door_open: 'BOOLEAN'});
+<span class="p">D </span>SELECT count(*) AS readings FROM readings;</pre></div>
+      <div class="output"><div class="out-bar">What you should see</div>
+<pre>┌──────────┐
+│ readings │
+│  int64   │
+├──────────┤
+│       20 │
+└──────────┘</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · B · Q1 batch summary</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>SELECT store_id,
+       count(*)              AS readings,
+       round(avg(temp_c), 2) AS avg_temp_c,
+       max(temp_c)           AS max_temp_c
+FROM readings
+GROUP BY store_id
+ORDER BY store_id;</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · C · Q2 readings above 5 °C</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- substr(ts, 12, 5) cuts "09:04" out of "2026-11-02T09:04:00Z"</span>
+<span class="p">D </span>SELECT store_id,
+       substr(ts, 12, 5) AS minute,
+       temp_c,
+       door_open
+FROM readings
+WHERE temp_c &gt; 5
+ORDER BY ts;</pre></div>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · D · Q3 five-minute tumbling windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- substr(ts, 15, 2) is the minute as text: "00" … "09"</span>
+<span class="c">-- // is whole-number division: minutes 0–4 give window 0, minutes 5–9 give window 1</span>
+<span class="p">D </span>SELECT store_id,
+       CAST(substr(ts, 15, 2) AS INTEGER) // 5 AS window_no,
+       min(substr(ts, 12, 5))                  AS window_start,
+       count(*)                                AS readings,
+       round(avg(temp_c), 2)                   AS avg_temp_c,
+       max(temp_c)                             AS max_temp_c,
+       max(temp_c) &gt; 5                         AS alert
+FROM readings
+GROUP BY store_id, window_no
+ORDER BY store_id, window_no;</pre></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Expected output for Q1, Q2 and Q3</summary><div class="rv">
+        <div class="output"><div class="out-bar">Q1 · batch summary</div>
+<pre>┌──────────┬──────────┬────────────┬────────────┐
+│ store_id │ readings │ avg_temp_c │ max_temp_c │
+│ varchar  │  int64   │   double   │   double   │
+├──────────┼──────────┼────────────┼────────────┤
+│ S03      │       10 │       5.09 │        7.1 │
+│ S06      │       10 │       3.57 │        3.7 │
+└──────────┴──────────┴────────────┴────────────┘</pre></div>
+        <div class="output"><div class="out-bar">Q2 · readings above 5 °C</div>
+<pre>┌──────────┬─────────┬────────┬───────────┐
+│ store_id │ minute  │ temp_c │ door_open │
+│ varchar  │ varchar │ double │  boolean  │
+├──────────┼─────────┼────────┼───────────┤
+│ S03      │ 09:04   │    5.4 │ true      │
+│ S03      │ 09:05   │    6.3 │ true      │
+│ S03      │ 09:06   │    7.1 │ true      │
+│ S03      │ 09:07   │    6.2 │ false     │
+│ S03      │ 09:08   │    5.1 │ false     │
+└──────────┴─────────┴────────┴───────────┘</pre></div>
+        <div class="output"><div class="out-bar">Q3 · five-minute tumbling windows</div>
+<pre>┌──────────┬───────────┬──────────────┬──────────┬────────────┬────────────┬─────────┐
+│ store_id │ window_no │ window_start │ readings │ avg_temp_c │ max_temp_c │  alert  │
+│ varchar  │   int32   │   varchar    │  int64   │   double   │   double   │ boolean │
+├──────────┼───────────┼──────────────┼──────────┼────────────┼────────────┼─────────┤
+│ S03      │         0 │ 09:00        │        5 │       4.36 │        5.4 │ true    │
+│ S03      │         1 │ 09:05        │        5 │       5.82 │        7.1 │ true    │
+│ S06      │         0 │ 09:00        │        5 │       3.58 │        3.7 │ false   │
+│ S06      │         1 │ 09:05        │        5 │       3.56 │        3.6 │ false   │
+└──────────┴───────────┴──────────────┴──────────┴────────────┴────────────┴─────────┘</pre></div>
+        <div class="ex-illus"><svg viewBox="0 0 720 120" role="img" aria-label="S03 window averages: 4.36 then 5.82, the second above the 5 degree line. S06: 3.58 then 3.56, well below.">
+          <path class="ln-dash" d="M100 50 H700"/><text x="96" y="54" text-anchor="end" class="t-rose" font-size="11">5 °C</text>
+          <g font-size="11.5">
+            <text x="10" y="94" font-weight="600">S03</text>
+            <rect class="b-teal" x="110" y="64" width="120" height="36" rx="6"/><text x="170" y="87" text-anchor="middle">09:00 · 4.36</text>
+            <rect class="b-rose" x="240" y="20" width="120" height="80" rx="6"/><text x="300" y="87" text-anchor="middle">09:05 · 5.82</text>
+            <text x="400" y="94" font-weight="600">S06</text>
+            <rect class="b-teal" x="450" y="72" width="120" height="28" rx="6"/><text x="510" y="91" text-anchor="middle">09:00 · 3.58</text>
+            <rect class="b-teal" x="580" y="72" width="120" height="28" rx="6"/><text x="640" y="91" text-anchor="middle">09:05 · 3.56</text>
+          </g>
+        </svg></div>
+        <div class="sample"><span class="sample-label">The one-sentence answer</span>
+          <p>The batch average of 5.09 °C for S03 blends a normal five minutes with a warm five minutes; the windows show it was fine until 09:04 and then averaged 5.82 °C from 09:05, so a stream processor would have alerted staff at 09:04 while the door was still open.</p>
+        </div>
+        <div class="block imagine"><div class="bh">What a real stream processor does differently</div>
+          <p>Now, a confession: you ran these queries over a finished file. A stream processor such as Azure Stream Analytics or Fabric Real-Time Intelligence runs the <em>same kind of query</em> continuously: as each reading arrives from Event Hubs it is added to the current window, and the moment the 09:04 reading of 5.4 °C lands, the alert fires, without waiting for the window, the hour or the night to end. Its query language even has a built-in <code>TumblingWindow</code> function, so you would not calculate the window number by hand.</p>
+        </div>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>You see</th><th>Do this</th></tr></thead>
+        <tbody>
+          <tr><td>An error about <code>//</code></td><td>Your DuckDB version may be old. Replace <code>CAST(substr(ts, 15, 2) AS INTEGER) // 5</code> with <code>floor(CAST(substr(ts, 15, 2) AS INTEGER) / 5)</code>, or update DuckDB.</td></tr>
+          <tr><td><code>Binder Error: … substr …</code> mentioning a timestamp</td><td>Box A was not run, or was changed: <code>ts</code> must be read as <code>'VARCHAR'</code>. Run box A again exactly as written.</td></tr>
+          <tr><td>Average shows <code>5.089999…</code></td><td>You left out <code>round(…, 2)</code>. Nothing is wrong: computers store decimals approximately, and rounding shows the value people expect.</td></tr>
+          <tr><td>Only one window per store</td><td>Check you grouped by <code>window_no</code> as well as <code>store_id</code>.</td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 2.5 ===================== -->
+<section class="ex" id="ex-2-5">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 2.5 · Design</span>
+    <h2>Draw Kettle &amp; Co.'s data platform</h2>
+    <p class="muted">Put the whole chapter on one page: from the tills, app and fridges to Anika's dashboard and the fridge alert. Time to think like an architect.</p>
+    <div class="hero-meta"><span class="chip">Paper or any drawing tool</span><span class="chip">15 minutes</span><span class="chip">Chapter 02.6–02.9</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <p>Draw the boxes and arrows of a small but complete data platform, labelling each part with its workload, timing, role and one Azure service. When I start any new data project, this is the very first diagram I draw, usually on a whiteboard with a cup of chai. You'll draw it too.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None. Use whatever you like: paper, a whiteboard, PowerPoint, draw.io (diagrams.net, free in the browser) or Excalidraw (free in the browser).</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>On the left, draw the three <strong>sources</strong>: café tills and app, fridge sensors, supplier price list.</li>
+        <li>Draw the <strong>operational database</strong> the tills and app write to. Label it <em>OLTP</em>.</li>
+        <li>Draw two paths into a <strong>lakehouse</strong>: a <em>batch</em> path for orders and the price list, and a <em>stream</em> path for fridge readings.</li>
+        <li>Inside the lakehouse, draw <strong>bronze → silver → gold</strong>. Label it <em>OLAP</em>.</li>
+        <li>On the right, draw the <strong>dashboard</strong> (fed from gold) and the <strong>fridge alert</strong> (fed directly from the stream).</li>
+        <li>Write the <strong>role</strong> responsible under each part (Tomás, Dev, Meera) and one <strong>Azure service</strong> next to each box, using <a href="../modules/02-core-concepts.html#azure-map">Figure 2.16</a>.</li>
+        <li>Draw a band across the bottom for <strong>govern and secure</strong>.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None. If you use draw.io: open <a href="https://app.diagrams.net" rel="noopener">app.diagrams.net</a>, choose <strong>Device</strong> to save locally, then <strong>Create New Diagram → Blank Diagram</strong>. Drag rectangles from the left panel; hover over a shape and drag the blue arrow to connect it to another.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>A reference diagram to compare with yours</summary><div class="rv">
+        <div class="ex-illus"><svg viewBox="0 0 1000 400" role="img" aria-label="Reference data platform for Kettle and Co.: tills and app write to Azure SQL Database (OLTP, Tomás). A nightly Data Factory pipeline copies orders and the supplier price list into a Fabric lakehouse with bronze, silver and gold layers (OLAP, Dev). Fridge sensors stream through Event Hubs to Real-Time Intelligence, which raises alerts and also lands readings in bronze. Gold feeds a Power BI dashboard (Meera, Anika). Purview governs everything." style="min-width:820px">
+          <defs><marker id="l25a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+          <g font-size="12">
+            <rect class="b-surface" x="10" y="30" width="140" height="56" rx="10"/><text x="80" y="54" text-anchor="middle" font-weight="600">Tills and app</text><text x="80" y="72" text-anchor="middle" class="t-muted" font-size="11">generate orders</text>
+            <rect class="b-surface" x="10" y="150" width="140" height="56" rx="10"/><text x="80" y="174" text-anchor="middle" font-weight="600">Supplier price list</text><text x="80" y="192" text-anchor="middle" class="t-muted" font-size="11">XML file, weekly</text>
+            <rect class="b-surface" x="10" y="260" width="140" height="56" rx="10"/><text x="80" y="284" text-anchor="middle" font-weight="600">Fridge sensors</text><text x="80" y="302" text-anchor="middle" class="t-muted" font-size="11">every minute</text>
+            <rect class="b-teal" x="190" y="20" width="170" height="76" rx="10"/><text x="202" y="40" class="t-mono t-teal" font-size="10.5">OLTP · TOMÁS</text><text x="202" y="62" font-weight="600">Order database</text><text x="202" y="82" class="t-muted" font-size="11">Azure SQL Database</text>
+            <rect class="b-blue" x="400" y="110" width="150" height="66" rx="10"/><text x="412" y="130" class="t-mono t-blue" font-size="10.5">BATCH · DEV</text><text x="412" y="150" font-weight="600">Nightly pipeline</text><text x="412" y="168" class="t-muted" font-size="11">Data Factory</text>
+            <rect class="b-blue" x="190" y="250" width="170" height="76" rx="10"/><text x="202" y="270" class="t-mono t-blue" font-size="10.5">STREAM · DEV</text><text x="202" y="292" font-weight="600">Event ingestion</text><text x="202" y="312" class="t-muted" font-size="11">Azure Event Hubs</text>
+            <rect class="b-accent" x="590" y="20" width="200" height="216" rx="12"/><text x="604" y="42" class="t-mono t-accent" font-size="10.5">OLAP · LAKEHOUSE · DEV</text><text x="604" y="60" class="t-muted" font-size="11">Microsoft Fabric</text>
+            <rect x="606" y="72" width="168" height="40" rx="8" style="fill:#c98b4a;fill-opacity:.18;stroke:#c98b4a"/><text x="618" y="97">Bronze · raw</text>
+            <rect x="606" y="122" width="168" height="40" rx="8" style="fill:#9aa3ad;fill-opacity:.2;stroke:#8a939d"/><text x="618" y="147">Silver · cleaned</text>
+            <rect x="606" y="172" width="168" height="40" rx="8" style="fill:#d4a72c;fill-opacity:.2;stroke:#c99a1c"/><text x="618" y="197">Gold · star schema</text>
+            <rect class="b-violet" x="400" y="250" width="150" height="76" rx="10"/><text x="412" y="270" class="t-mono t-violet" font-size="10.5">STREAM · DEV</text><text x="412" y="290" font-weight="600">5-min windows</text><text x="412" y="310" class="t-muted" font-size="11">Real-Time Intelligence</text>
+            <rect class="b-green" x="830" y="110" width="160" height="70" rx="10"/><text x="842" y="130" class="t-mono t-green" font-size="10.5">SERVE · MEERA</text><text x="842" y="150" font-weight="600">Revenue dashboard</text><text x="842" y="168" class="t-muted" font-size="11">Power BI → Anika</text>
+            <rect class="b-rose" x="830" y="250" width="160" height="76" rx="10"/><text x="842" y="270" class="t-mono t-rose" font-size="10.5">ALERT · SECONDS</text><text x="842" y="290" font-weight="600">Fridge too warm</text><text x="842" y="310" class="t-muted" font-size="11">message to café staff</text>
+          </g>
+          <path class="ln" d="M150 58 H186" marker-end="url(#l25a)"/>
+          <path class="ln" d="M360 58 C 390 58, 400 100, 420 108" marker-end="url(#l25a)"/>
+          <path class="ln" d="M150 178 H396" marker-end="url(#l25a)"/>
+          <path class="ln" d="M550 140 C 570 140, 580 100, 602 94" marker-end="url(#l25a)"/>
+          <path class="ln" d="M150 288 H186" marker-end="url(#l25a)"/>
+          <path class="ln" d="M360 288 H396" marker-end="url(#l25a)"/>
+          <path class="ln-dash" d="M360 270 C 480 230, 560 120, 602 100" marker-end="url(#l25a)"/>
+          <path class="ln" d="M774 192 C 800 192, 806 150, 826 146" marker-end="url(#l25a)"/>
+          <path class="ln" d="M550 288 H826" marker-end="url(#l25a)"/>
+          <text x="470" y="210" class="t-muted" font-size="10.5">readings also kept</text>
+          <rect class="b-soft" x="10" y="346" width="980" height="44" rx="10"/>
+          <text x="26" y="373" font-size="12.5"><tspan class="t-mono" font-size="11">GOVERN AND SECURE</tspan> · Microsoft Purview catalogue and lineage · Entra ID access · customer ids masked for store managers</text>
+        </svg></div>
+        <div class="look-for">
+          <div class="good"><h4>Your diagram should have</h4><ul><li>Separate OLTP and OLAP stores, with the dashboard reading only from OLAP.</li><li>A batch path and a stream path, and the alert coming from the stream, not the dashboard.</li><li>A named owner for every box, and governance across all of them.</li></ul></div>
+          <div class="bad"><h4>Watch for</h4><ul><li>The dashboard connected straight to the order database (it would slow the tills).</li><li>The fridge alert coming from the nightly load (it would arrive the next morning).</li></ul></div>
+        </div>
+        <p class="muted">Different service choices are fine if you can say which column of Figure 2.16 they belong to. For example, Azure Databricks instead of Fabric for the lakehouse, or Azure Stream Analytics instead of Real-Time Intelligence.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <p>Stuck on where something goes? Here's the trick I use. Follow one order through the <a href="../modules/02-core-concepts.html#lifecycle">data lifecycle</a> (Figure 2.14) and draw a box for each stage it passes through, then do the same for one fridge reading. The two journeys together are the whole diagram.</p>
+    </div></div>
+  </div>
+</section>
+
+<section id="portfolio">
+  <h2><span class="sec-num">★</span>Turn this lab into a portfolio project</h2>
+  <p>Remember Exercise 2.4, where ten minutes of fridge readings told us S03's door was open? Now imagine a whole month, 30 fridges, a reading every five minutes. That's a real IoT problem, and it makes a brilliant portfolio project, because every food, pharma and logistics company has exactly this worry. Let me show you how to grow it.</p>
+  <div class="grid g2">
+    <div class="card t-accent"><h4>Project name</h4><p><strong>Kettle &amp; Co. Cold-Chain Alert Rules</strong>. Other good names: “Fridge Watch” or “Cold-Chain Monitor”.</p></div>
+    <div class="card t-amber"><h4>The real problem it solves</h4><p>Sam, a store manager, keeps throwing away spoiled paneer puffs, and nobody knows <em>which</em> fridge is to blame or <em>when</em> it started. Your job: write alert rules that would have caught every fridge problem early, and prove they work on a month of data.</p></div>
+  </div>
+
+  <h3>Your steps (about a week of evenings)</h3>
+  <ol>
+    <li><strong>Get the big file.</strong> Download <a href="../practice-files/datasets/fridge-telemetry-2026-11.jsonl.gz" download><code>fridge-telemetry-2026-11.jsonl.gz</code></a>: 30 fridges, a reading every 5 minutes, all of November. DuckDB's <code>read_json_auto</code> reads the <code>.gz</code> file directly, no unzipping.</li>
+    <li><strong>Get to know the fleet.</strong> Count readings per fridge, and find the minimum, average and maximum temperature for each. Hint: a full month at one reading every 5 minutes is 8,640 readings. Does every fridge have that many?</li>
+    <li><strong>Write three alert rules, not one.</strong> A simple “above 5 °C” rule is where we started. Real fridges fail in sneakier ways, so also look for (a) a fridge that slowly <em>drifts</em> warmer over days, (b) a fridge that goes <em>silent</em> (missing readings), and (c) a sensor that is <em>stuck</em> on the same value. I won't tell you which fridges misbehave. Finding them is the fun!</li>
+    <li><strong>Use windows, like Exercise 2.4.</strong> Group readings into hourly or daily windows per fridge. Ignore short spikes when <code>door_open</code> is true, otherwise staff will get alerts every time someone grabs a cold drink, and they'll start ignoring them.</li>
+    <li><strong>Produce an alert log.</strong> One row per alert: fridge, store, rule, first seen, last seen. Export it as CSV, and make one simple chart of the worst fridge's temperature over the month.</li>
+    <li><strong>Write it up.</strong> In your <code>README.md</code>, explain each rule in plain words, how early it would have warned Sam, and what you would change to run it as a real stream (for example, Azure Event Hubs with Fabric Real-Time Intelligence or Stream Analytics).</li>
+  </ol>
+
+  <h3>A repo layout I like</h3>
+  <div class="doc">
+    <div class="doc-bar"><span class="file">cold-chain-alert-rules/</span></div>
+<pre>cold-chain-alert-rules/
+├── README.md            problem, rules in plain words, results, how to run
+├── data/
+│   └── README.md        where to download the telemetry file
+├── sql/
+│   ├── 01_fleet_profile.sql
+│   ├── 02_rule_too_warm.sql
+│   ├── 03_rule_drift.sql
+│   ├── 04_rule_silent_or_stuck.sql
+│   └── 05_alert_log.sql
+├── output/
+│   └── alert-log.csv
+└── images/
+    └── worst-fridge-november.png</pre>
+  </div>
+  <div class="block tip"><div class="bh">What interviewers love here</div><p>Don't just show that your rules fire. Show the <em>false alarms</em> you removed (the door-open spikes) and why. In my experience, explaining a trade-off like that impresses people more than any fancy tool.</p></div>
+
+  <h3>Two resume bullets (fill in your own numbers)</h3>
+  <ul>
+    <li>Analysed [259,000+] IoT temperature readings from [30] fridges with SQL (DuckDB), designing [3] alert rules that detected drift, outages and stuck sensors [N hours/days] before failure.</li>
+    <li>Cut simulated false alarms by [X%] by excluding door-open events, and documented a path to real-time alerting on Azure.</li>
+  </ul>
+  <div class="block next">
+    <div><strong>Want the full brief?</strong> Milestones, “done when” checks and stretch goals are in Project Brewery.</div>
+    <a class="btn primary" href="../projects.html#p-fridge-alerts">Open “Cold-Chain Alert Rules” →</a>
+  </div>
+</section>
+
+<section id="recap">
+  <h2>What you did in this lab</h2>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 200" role="img" aria-label="Recap of Lab 02: you classified ten workloads, ran a transaction that rolled back and one that committed, cleaned and aggregated orders to get ₹4,410, processed fridge readings as batch and windows, and drew a full data platform">
+      <g font-size="12">
+        <rect class="b-surface" x="6" y="20" width="134" height="150" rx="12"/><text x="18" y="44" class="t-mono t-accent" font-size="10.5">2.1</text><text x="18" y="66" font-weight="600">Named 10</text><text x="18" y="84" font-weight="600">workloads</text><text x="18" y="112" class="t-muted" font-size="11">OLTP or OLAP,</text><text x="18" y="128" class="t-muted" font-size="11">batch or stream,</text><text x="18" y="144" class="t-muted" font-size="11">role, service</text>
+        <rect class="b-teal" x="150" y="20" width="134" height="150" rx="12"/><text x="162" y="44" class="t-mono t-teal" font-size="10.5">2.2</text><text x="162" y="66" font-weight="600">Rolled back,</text><text x="162" y="84" font-weight="600">then committed</text><text x="162" y="112" class="t-muted" font-size="11">31 → 31 → 32 rows</text><text x="162" y="128" class="t-muted" font-size="11">atomicity and</text><text x="162" y="144" class="t-muted" font-size="11">durability</text>
+        <rect class="b-amber" x="294" y="20" width="134" height="150" rx="12"/><text x="306" y="44" class="t-mono t-amber" font-size="10.5">2.3</text><text x="306" y="66" font-weight="600">Cleaned, then</text><text x="306" y="84" font-weight="600">aggregated</text><text x="306" y="112" class="t-muted" font-size="11">₹4,580 → ₹4,410</text><text x="306" y="128" class="t-muted" font-size="11">Mumbai first</text><text x="306" y="144" class="t-muted" font-size="11">bronze → gold</text>
+        <rect class="b-violet" x="438" y="20" width="134" height="150" rx="12"/><text x="450" y="44" class="t-mono t-violet" font-size="10.5">2.4</text><text x="450" y="66" font-weight="600">Batch vs</text><text x="450" y="84" font-weight="600">windows</text><text x="450" y="112" class="t-muted" font-size="11">5.09 hides the</text><text x="450" y="128" class="t-muted" font-size="11">5.82 window;</text><text x="450" y="144" class="t-muted" font-size="11">alert at 09:04</text>
+        <rect class="b-green" x="582" y="20" width="134" height="150" rx="12"/><text x="594" y="44" class="t-mono t-green" font-size="10.5">2.5</text><text x="594" y="66" font-weight="600">Drew the</text><text x="594" y="84" font-weight="600">platform</text><text x="594" y="112" class="t-muted" font-size="11">sources to</text><text x="594" y="128" class="t-muted" font-size="11">dashboard and</text><text x="594" y="144" class="t-muted" font-size="11">alert</text>
+      </g>
+      <text x="360" y="194" text-anchor="middle" class="t-muted" font-size="12.5">Every idea in Chapter 02, done once with real data.</text>
+    </svg>
+  </figure>
+  <div class="block takeaway"><div class="bh">Takeaway</div>
+    <p>Look at what you did: the same orders and readings served three different jobs. Recording a sale safely, answering a question correctly, and raising an alert in time. So, in one line: choosing the right workload for each job is most of what data architecture is. Well done!</p>
+  </div>
+  <div class="block tip"><div class="bh">Next: Chapter 03</div>
+    <p>You've already used quite a bit of SQL without me formally teaching it. Sneaky, I know. Chapter 03 takes the SQL you used here (SELECT, WHERE, GROUP BY, JOIN, transactions) and teaches it properly from the ground up, with tables, keys, constraints and normalisation. Lab 03 then builds a proper Kettle &amp; Co. database in a new file, so you can keep or delete <code>kettle.duckdb</code> as you like.</p>
+  </div>
+  <div class="block next">
+    <div><strong>Revisit the ideas.</strong> Anything here felt like guesswork? Chapter 02 has the picture for every step.</div>
+    <a class="btn" href="../modules/02-core-concepts.html">Back to Chapter 02</a>
+  </div>
+</section>
+
+<nav class="page-nav">
+  <a href="../modules/02-core-concepts.html"><small>Previous</small>← Chapter 02 · Core Data Concepts and Workloads</a>
+  <a class="next" href="../modules/03-relational-sql.html"><small>Next</small>Chapter 03 · Relational Data and SQL →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+203.0.113.24 - - [02/Nov/2026:08:01:12 +0530] "GET / HTTP/1.1" 200 5123 "-" "Mozilla/5.0 (Windows NT 10.0)"
+203.0.113.24 - - [02/Nov/2026:08:01:14 +0530] "GET /menu HTTP/1.1" 200 8840 "https://kettleandco.example/" "Mozilla/5.0 (Windows NT 10.0)"
+198.51.100.7 - - [02/Nov/2026:08:03:40 +0530] "GET /stores/pune HTTP/1.1" 200 4410 "-" "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)"
+198.51.100.7 - - [02/Nov/2026:08:03:52 +0530] "GET /stores/S02 HTTP/1.1" 200 3012 "https://kettleandco.example/stores/pune" "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)"
+192.0.2.55 - - [02/Nov/2026:08:10:05 +0530] "GET /careers HTTP/1.1" 404 512 "-" "Mozilla/5.0 (X11; Linux x86_64)"
+203.0.113.90 - - [02/Nov/2026:08:12:31 +0530] "POST /api/feedback HTTP/1.1" 201 64 "https://kettleandco.example/contact" "Mozilla/5.0 (Macintosh)"
+192.0.2.55 - - [02/Nov/2026:08:15:47 +0530] "GET /menu HTTP/1.1" 500 230 "-" "Mozilla/5.0 (X11; Linux x86_64)"

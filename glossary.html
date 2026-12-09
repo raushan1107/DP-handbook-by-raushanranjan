@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Glossary of data fundamentals terms in plain words: structured and semi-structured data, CSV, JSON, Parquet, OLTP, OLAP, ETL, ACID, data roles and more, each linked to where it is taught.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<title>Glossary | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+.gloss { margin: 0 0 1em; }
+.gloss dt { font: 650 1.05rem var(--font-body); color: var(--ink); margin-top: 1.1em; scroll-margin-top: 90px; }
+.gloss dd { margin: .2em 0 0; color: var(--ink-2); }
+.gloss dd a { font-size: 14px; white-space: nowrap; }
+.letters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.letters a { font: 600 14px var(--font-mono); padding: 4px 10px; border: 1px solid var(--line); border-radius: 7px; text-decoration: none; background: var(--surface); }
+.letters a:hover { border-color: var(--accent); }
+</style>
+</head>
+<body data-base="." data-page="glossary">
+<div id="site-header"></div>
+<main id="main">
+<div class="page">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="index.html">Handbook</a> / <a href="index.html#keep">Part III · Keep</a> / Glossary</div>
+  <span class="eyebrow">Part III · Keep</span>
+  <h1>Glossary</h1>
+  <p class="lead">Every term in the handbook so far, in plain words, with a link to the section that teaches it. The glossary grows with each phase.</p>
+  <div class="hero-meta"><span class="chip accent">140 terms</span><span class="chip">Phases 1–3</span></div>
+  <nav class="letters" aria-label="Jump to letter"><a href="#letter-a">A</a><a href="#letter-b">B</a><a href="#letter-c">C</a><a href="#letter-d">D</a><a href="#letter-e">E</a><a href="#letter-f">F</a><a href="#letter-g">G</a><a href="#letter-h">H</a><a href="#letter-i">I</a><a href="#letter-j">J</a><a href="#letter-k">K</a><a href="#letter-l">L</a><a href="#letter-m">M</a><a href="#letter-n">N</a><a href="#letter-o">O</a><a href="#letter-p">P</a><a href="#letter-q">Q</a><a href="#letter-r">R</a><a href="#letter-s">S</a><a href="#letter-t">T</a><a href="#letter-u">U</a><a href="#letter-v">V</a><a href="#letter-w">W</a><a href="#letter-x">X</a></nav>
+  <hr class="rule">
+</header>
+
+
+<section id="letter-a">
+  <h2>A</h2>
+  <dl class="gloss">
+    <dt id="access-tier">Access tier</dt>
+    <dd>Hot, cool, cold or archive: storage pricing levels that trade a lower cost to store data against a higher cost or delay to read it. <a href="modules/05-non-relational-azure.html#blob">Where it is taught →</a></dd>
+    <dt id="acid">ACID</dt>
+    <dd>The four guarantees of a reliable transaction: Atomicity (all or nothing), Consistency (rules always hold), Isolation (transactions do not trip over each other), Durability (once saved, it stays saved). <a href="modules/02-core-concepts.html#oltp">Where it is taught →</a></dd>
+    <dt id="aggregate">Aggregate</dt>
+    <dd>A calculation that turns many rows into one value, such as SUM, COUNT, AVG, MIN or MAX. “Total revenue by city” is an aggregate. <a href="modules/02-core-concepts.html#olap">Where it is taught →</a></dd>
+    <dt id="analytical-workload-olap">Analytical workload (OLAP)</dt>
+    <dd>Work that reads lots of historical data to answer questions, such as “revenue by city last month”. Few users, big scans, read-mostly. OLAP stands for online analytical processing. <a href="modules/02-core-concepts.html#olap">Where it is taught →</a></dd>
+    <dt id="apache-spark">Apache Spark</dt>
+    <dd>An open-source engine that processes large data in parallel by splitting work across many machines. Used in Fabric, Databricks and Synapse. <a href="modules/06-analytics.html#ingest">Where it is taught →</a></dd>
+    <dt id="availability-zone">Availability zone</dt>
+    <dd>A physically separate datacentre location within an Azure region, with its own power and network, used for resilience. <a href="modules/04-relational-azure.html#cloud-basics">Where it is taught →</a></dd>
+    <dt id="azure-cosmos-db">Azure Cosmos DB</dt>
+    <dd>Azure’s globally distributed, multi-model NoSQL database service, with several APIs. <a href="modules/05-non-relational-azure.html#cosmos">Where it is taught →</a></dd>
+    <dt id="azure-data-factory">Azure Data Factory</dt>
+    <dd>Azure’s cloud service for building, scheduling and monitoring data pipelines between many sources and destinations. <a href="modules/06-analytics.html#ingest">Where it is taught →</a></dd>
+    <dt id="azure-data-lake-storage-gen2">Azure Data Lake Storage Gen2</dt>
+    <dd>Azure Blob Storage with a hierarchical namespace, designed as the storage layer for data lakes and analytics. <a href="modules/05-non-relational-azure.html#adls">Where it is taught →</a></dd>
+    <dt id="azure-databricks">Azure Databricks</dt>
+    <dd>A Spark-based analytics and lakehouse platform offered as an Azure service. <a href="modules/06-analytics.html#databricks-synapse">Where it is taught →</a></dd>
+    <dt id="azure-event-hubs">Azure Event Hubs</dt>
+    <dd>An Azure service that receives very large volumes of events per second from apps and devices for streaming pipelines. <a href="modules/06-analytics.html#real-time">Where it is taught →</a></dd>
+    <dt id="azure-files">Azure Files</dt>
+    <dd>Fully managed file shares in Azure that computers can connect to as a network drive. <a href="modules/05-non-relational-azure.html#files-tables">Where it is taught →</a></dd>
+    <dt id="azure-sql-database">Azure SQL Database</dt>
+    <dd>A fully managed (PaaS) relational database service in Azure based on the SQL Server engine. <a href="modules/04-relational-azure.html#azure-sql">Where it is taught →</a></dd>
+    <dt id="azure-sql-managed-instance">Azure SQL Managed Instance</dt>
+    <dd>A managed SQL Server instance in Azure with near-complete SQL Server compatibility, suited to moving existing applications. <a href="modules/04-relational-azure.html#azure-sql">Where it is taught →</a></dd>
+    <dt id="azure-stream-analytics">Azure Stream Analytics</dt>
+    <dd>An Azure service that runs continuous SQL-like queries over streaming data, with time windows and outputs. <a href="modules/06-analytics.html#real-time">Where it is taught →</a></dd>
+    <dt id="azure-synapse-analytics">Azure Synapse Analytics</dt>
+    <dd>An Azure analytics service combining data warehousing and Spark. Microsoft points new analytics projects towards Fabric. <a href="modules/06-analytics.html#databricks-synapse">Where it is taught →</a></dd>
+    <dt id="azure-table-storage">Azure Table storage</dt>
+    <dd>A simple, low-cost key-value store for structured, schemaless entities, addressed by PartitionKey and RowKey. <a href="modules/05-non-relational-azure.html#files-tables">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-b">
+  <h2>B</h2>
+  <dl class="gloss">
+    <dt id="batch-processing">Batch processing</dt>
+    <dd>Collecting data over a period and processing it together at a set time, for example loading yesterday’s sales every night. <a href="modules/02-core-concepts.html#batch-stream">Where it is taught →</a></dd>
+    <dt id="blob">Blob</dt>
+    <dd>A file of any kind stored as an object in Azure Blob Storage, inside a container. <a href="modules/05-non-relational-azure.html#blob">Where it is taught →</a></dd>
+    <dt id="boolean">Boolean</dt>
+    <dd>A data type with only two values: true or false. <code>has_drive_thru</code> in <code>stores.csv</code> is a Boolean. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a></dd>
+    <dt id="budget-azure">Budget (Azure)</dt>
+    <dd>A spending limit you set in Cost Management that sends alerts as costs approach it. It warns; it does not stop resources. <a href="modules/04-relational-azure.html#cost">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-c">
+  <h2>C</h2>
+  <dl class="gloss">
+    <dt id="calculated-column">Calculated column</dt>
+    <dd>A column added to a table with a formula worked out row by row when data is refreshed, then stored. <a href="modules/07-visualising-data.html#dax">Where it is taught →</a></dd>
+    <dt id="certification-renewal">Certification renewal</dt>
+    <dd>Microsoft role-based and specialty certifications are renewed each year with a free online assessment; Fundamentals certifications do not expire. <a href="modules/08-beyond-dp900.html#certifications">Where it is taught →</a></dd>
+    <dt id="column-field-attribute">Column (field, attribute)</dt>
+    <dd>One named property recorded for every row, such as <code>store_id</code> or <code>quantity</code>. All values in a column should have the same data type. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a></dd>
+    <dt id="column-family-database">Column-family database</dt>
+    <dd>A NoSQL model (also called wide-column) that stores rows with flexible sets of columns grouped into families, built for very large scale. <a href="modules/05-non-relational-azure.html#models">Where it is taught →</a></dd>
+    <dt id="column-oriented-storage">Column-oriented storage</dt>
+    <dd>Storing a table column by column instead of row by row, so a query that needs only two columns reads only those two. Parquet works this way, which is why it suits analytics. <a href="modules/01-what-is-data.html#formats">Where it is taught →</a></dd>
+    <dt id="composite-key">Composite key</dt>
+    <dd>A primary key made of two or more columns together, such as <code>(order_id, line_no)</code> in <code>order_lines</code>. <a href="modules/03-relational-sql.html#tables-keys">Where it is taught →</a></dd>
+    <dt id="connection-string">Connection string</dt>
+    <dd>The text an application uses to reach a database: server address, port, database name and how to authenticate. <a href="modules/04-relational-azure.html#tools">Where it is taught →</a></dd>
+    <dt id="consistency-level">Consistency level</dt>
+    <dd>How up to date a read from Azure Cosmos DB is guaranteed to be across replicas, from strong to eventual (five levels). <a href="modules/05-non-relational-azure.html#cosmos">Where it is taught →</a></dd>
+    <dt id="constraint">Constraint</dt>
+    <dd>A rule the database enforces on every row, such as <code>NOT NULL</code>, <code>CHECK</code>, <code>UNIQUE</code>, a primary key or a foreign key. <a href="modules/03-relational-sql.html#dml">Where it is taught →</a></dd>
+    <dt id="container-cosmos-db">Container (Cosmos DB)</dt>
+    <dd>The unit in Azure Cosmos DB that holds items and has a partition key and throughput setting. <a href="modules/05-non-relational-azure.html#cosmos">Where it is taught →</a></dd>
+    <dt id="csv">CSV</dt>
+    <dd>Comma-separated values. A plain-text file where each line is a row and commas separate the columns. The first line usually holds the column names. <a href="modules/01-what-is-data.html#formats">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-d">
+  <h2>D</h2>
+  <dl class="gloss">
+    <dt id="data">Data</dt>
+    <dd>Recorded facts: numbers, text, dates, images, sounds or signals captured about something. On its own, data has no meaning until it is given context. <a href="modules/01-what-is-data.html#dikw">Where it is taught →</a></dd>
+    <dt id="data-analyst">Data analyst</dt>
+    <dd>The role that explores, cleans, models and visualises data to answer business questions. At Kettle &amp; Co. this is Meera. <a href="modules/02-core-concepts.html#roles">Where it is taught →</a></dd>
+    <dt id="data-engineer">Data engineer</dt>
+    <dd>The role that builds and runs the pipelines that collect, move, transform and store data so others can use it. At Kettle &amp; Co. this is Dev. <a href="modules/02-core-concepts.html#roles">Where it is taught →</a></dd>
+    <dt id="data-lake">Data lake</dt>
+    <dd>A large, low-cost store that keeps data of every shape in its original files, to be processed later. <a href="modules/06-analytics.html#lakehouse">Where it is taught →</a></dd>
+    <dt id="data-lifecycle">Data lifecycle</dt>
+    <dd>The stages data goes through: generated, ingested, stored, prepared, modelled, served and visualised, governed, and finally archived or deleted. <a href="modules/02-core-concepts.html#lifecycle">Where it is taught →</a></dd>
+    <dt id="data-lineage">Data lineage</dt>
+    <dd>A record of where data came from and every step that changed it on the way to a report. <a href="modules/06-analytics.html#governance">Where it is taught →</a></dd>
+    <dt id="data-quality">Data quality</dt>
+    <dd>How fit data is for its purpose, judged on dimensions such as accuracy, completeness, consistency, validity, uniqueness and timeliness. <a href="modules/01-what-is-data.html#quality">Where it is taught →</a></dd>
+    <dt id="data-source">Data source</dt>
+    <dd>Where data comes from: people, transactions, machines and sensors, applications and logs, third parties and files. <a href="modules/01-what-is-data.html#sources">Where it is taught →</a></dd>
+    <dt id="data-type">Data type</dt>
+    <dd>The kind of value a column holds, such as integer, decimal, text, date/time or Boolean. It decides which operations make sense: you can add numbers but not names. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a></dd>
+    <dt id="data-warehouse">Data warehouse</dt>
+    <dd>A database designed for analysis that holds cleaned, integrated, historical data from many sources, organised for fast questions. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a></dd>
+    <dt id="database">Database</dt>
+    <dd>An organised collection of data stored so it can be searched, added to and changed efficiently, usually managed by a database management system. <a href="modules/02-core-concepts.html#stores">Where it is taught →</a></dd>
+    <dt id="database-administrator-dba">Database administrator (DBA)</dt>
+    <dd>The role that keeps databases available, secure, backed up and fast. At Kettle &amp; Co. this is Tomás. <a href="modules/02-core-concepts.html#roles">Where it is taught →</a></dd>
+    <dt id="database-management-system-dbms">Database management system (DBMS)</dt>
+    <dd>The software that stores a database and lets people and applications query and change it safely, for example SQL Server, PostgreSQL or Azure Cosmos DB. <a href="modules/02-core-concepts.html#stores">Where it is taught →</a></dd>
+    <dt id="dax">DAX</dt>
+    <dd>Data Analysis Expressions: the formula language for measures and calculated columns in Power BI. <a href="modules/07-visualising-data.html#dax">Where it is taught →</a></dd>
+    <dt id="dcl">DCL</dt>
+    <dd>Data control language: SQL statements that grant or remove permissions, such as <code>GRANT</code> and <code>REVOKE</code>. <a href="modules/03-relational-sql.html#sql-intro">Where it is taught →</a></dd>
+    <dt id="ddl">DDL</dt>
+    <dd>Data definition language: SQL statements that define structure, such as <code>CREATE</code>, <code>ALTER</code> and <code>DROP</code>. <a href="modules/03-relational-sql.html#sql-intro">Where it is taught →</a></dd>
+    <dt id="delta-lake">Delta Lake</dt>
+    <dd>An open table format that stores data as Parquet files plus a transaction log, adding ACID transactions and versioning to a data lake. <a href="modules/06-analytics.html#lakehouse">Where it is taught →</a></dd>
+    <dt id="denormalisation">Denormalisation</dt>
+    <dd>Deliberately repeating data across tables to make reading faster, typically in analytical models such as star schemas. <a href="modules/03-relational-sql.html#normalisation">Where it is taught →</a></dd>
+    <dt id="dimension">Dimension</dt>
+    <dd>In analytics, a table of descriptive context used to slice facts, such as store, product or date. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a></dd>
+    <dt id="dml">DML</dt>
+    <dd>Data manipulation language: SQL statements that read or change rows, such as <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code>. <a href="modules/03-relational-sql.html#sql-intro">Where it is taught →</a></dd>
+    <dt id="document-database">Document database</dt>
+    <dd>A NoSQL model that stores self-describing records, usually JSON, which can differ from one another and be nested. <a href="modules/05-non-relational-azure.html#models">Where it is taught →</a></dd>
+    <dt id="duckdb">DuckDB</dt>
+    <dd>A free, small SQL database engine that runs on your own computer and can query CSV, JSON and Parquet files directly. Used in the labs. <a href="labs/lab-01.html#ex-1-4">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-e">
+  <h2>E</h2>
+  <dl class="gloss">
+    <dt id="elastic-pool">Elastic pool</dt>
+    <dd>A shared set of compute resources used by several Azure SQL databases whose busy times differ. <a href="modules/04-relational-azure.html#azure-sql">Where it is taught →</a></dd>
+    <dt id="elt">ELT</dt>
+    <dd>Extract, load, transform: copy raw data into the target store first, then transform it there using the store’s own processing power. <a href="modules/02-core-concepts.html#pipelines">Where it is taught →</a></dd>
+    <dt id="entity-relationship-er-diagram">Entity-relationship (ER) diagram</dt>
+    <dd>A drawing of tables (entities) and how they relate: one-to-one, one-to-many or many-to-many. <a href="modules/03-relational-sql.html#relationships">Where it is taught →</a></dd>
+    <dt id="etl">ETL</dt>
+    <dd>Extract, transform, load: take data from sources, clean and reshape it on the way, then load it into the target store. <a href="modules/02-core-concepts.html#pipelines">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-f">
+  <h2>F</h2>
+  <dl class="gloss">
+    <dt id="fact">Fact</dt>
+    <dd>In analytics, a table of measurable events, such as one row per order line with quantity and amount. Facts are analysed by dimensions. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a></dd>
+    <dt id="filter-context">Filter context</dt>
+    <dd>The set of filters (from slicers, visuals and rows) active when a measure is calculated. It is why the same measure shows different numbers in different places. <a href="modules/07-visualising-data.html#dax">Where it is taught →</a></dd>
+    <dt id="firewall-rule">Firewall rule</dt>
+    <dd>A rule on a database server that allows connections only from listed IP addresses. <a href="modules/04-relational-azure.html#security">Where it is taught →</a></dd>
+    <dt id="five-vs">Five Vs</dt>
+    <dd>Volume, velocity, variety, veracity and value: five ways to describe what makes data “big” or hard to handle. <a href="modules/01-what-is-data.html#scale">Where it is taught →</a></dd>
+    <dt id="foreign-key">Foreign key</dt>
+    <dd>A column whose values must match a primary key in another table, which links the two. <code>orders.store_id</code> must exist in <code>stores.store_id</code>. <a href="modules/03-relational-sql.html#tables-keys">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-g">
+  <h2>G</h2>
+  <dl class="gloss">
+    <dt id="geo-replication">Geo-replication</dt>
+    <dd>Keeping a readable copy of a database in another region so you can fail over if a region is lost. <a href="modules/04-relational-azure.html#availability">Where it is taught →</a></dd>
+    <dt id="grain">Grain</dt>
+    <dd>What one row of a fact table represents, such as “one order line”. Decide it before anything else. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a></dd>
+    <dt id="graph-database">Graph database</dt>
+    <dd>A NoSQL model that stores entities as nodes and relationships as edges, for questions about connections. <a href="modules/05-non-relational-azure.html#models">Where it is taught →</a></dd>
+    <dt id="group-by">GROUP BY</dt>
+    <dd>The SQL clause that sorts rows into groups so an aggregate can be calculated for each group. <a href="modules/03-relational-sql.html#aggregates">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-h">
+  <h2>H</h2>
+  <dl class="gloss">
+    <dt id="hierarchical-namespace">Hierarchical namespace</dt>
+    <dd>The storage account setting that turns Blob Storage into Azure Data Lake Storage Gen2, with real folders and folder-level permissions. <a href="modules/05-non-relational-azure.html#adls">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-i">
+  <h2>I</h2>
+  <dl class="gloss">
+    <dt id="iaas-paas-saas">IaaS, PaaS, SaaS</dt>
+    <dd>Infrastructure, platform and software as a service: how much of the stack the provider manages for you, from just the hardware (IaaS) to the whole application (SaaS). <a href="modules/04-relational-azure.html#service-models">Where it is taught →</a></dd>
+    <dt id="index">Index</dt>
+    <dd>An extra structure that lets the database find rows by a column’s value without reading the whole table, like the index at the back of a book. <a href="modules/03-relational-sql.html#objects">Where it is taught →</a></dd>
+    <dt id="information">Information</dt>
+    <dd>Data that has been organised and given context so it answers a question, for example “S03 sold six chais between 9 and 10 am”. <a href="modules/01-what-is-data.html#dikw">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-j">
+  <h2>J</h2>
+  <dl class="gloss">
+    <dt id="join">Join</dt>
+    <dd>Combining rows from two tables where a condition matches, usually a foreign key equal to a primary key. Inner joins keep only matches; outer joins keep unmatched rows too. <a href="modules/03-relational-sql.html#joins">Where it is taught →</a></dd>
+    <dt id="json">JSON</dt>
+    <dd>JavaScript Object Notation. A text format of name–value pairs in curly braces, with lists in square brackets. Records can be nested and can differ from one another. <a href="modules/01-what-is-data.html#formats">Where it is taught →</a></dd>
+    <dt id="json-lines-jsonl">JSON Lines (JSONL)</dt>
+    <dd>A text file with one complete JSON object per line. Popular for logs and streaming data because new records are simply appended. <a href="modules/01-what-is-data.html#formats">Where it is taught →</a></dd>
+    <dt id="junction-table">Junction table</dt>
+    <dd>A table that turns a many-to-many relationship into two one-to-many relationships. <code>order_lines</code> links orders and menu items. <a href="modules/03-relational-sql.html#relationships">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-k">
+  <h2>K</h2>
+  <dl class="gloss">
+    <dt id="key-value-store">Key-value store</dt>
+    <dd>A NoSQL model that stores each value under a unique key and looks it up by that key only. <a href="modules/05-non-relational-azure.html#models">Where it is taught →</a></dd>
+    <dt id="kql-kusto-query-language">KQL (Kusto Query Language)</dt>
+    <dd>A query language designed for fast exploration of large volumes of log, event and time-series data. <a href="modules/06-analytics.html#real-time">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-l">
+  <h2>L</h2>
+  <dl class="gloss">
+    <dt id="lakehouse">Lakehouse</dt>
+    <dd>A data platform that keeps data as open files in a lake but adds warehouse features such as tables, transactions and SQL. <a href="modules/06-analytics.html#lakehouse">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-m">
+  <h2>M</h2>
+  <dl class="gloss">
+    <dt id="measure">Measure</dt>
+    <dd>A calculation evaluated when a visual is drawn, using whatever filters apply at that moment, such as Total Revenue. <a href="modules/07-visualising-data.html#dax">Where it is taught →</a></dd>
+    <dt id="medallion-architecture">Medallion architecture</dt>
+    <dd>Organising a lake in layers: bronze (raw, as received), silver (cleaned and conformed), gold (modelled for business use). <a href="modules/06-analytics.html#lakehouse">Where it is taught →</a></dd>
+    <dt id="metadata">Metadata</dt>
+    <dd>Data about data: column names, types, file size, who created a file and when, what a column means. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a></dd>
+    <dt id="microsoft-entra-id">Microsoft Entra ID</dt>
+    <dd>Microsoft’s cloud identity service (formerly Azure Active Directory), used to sign in to Azure and to databases. <a href="modules/04-relational-azure.html#security">Where it is taught →</a></dd>
+    <dt id="microsoft-fabric">Microsoft Fabric</dt>
+    <dd>Microsoft’s software-as-a-service analytics platform that brings data integration, engineering, warehousing, real-time analytics, data science and Power BI together on one lake. <a href="modules/06-analytics.html#fabric">Where it is taught →</a></dd>
+    <dt id="microsoft-purview">Microsoft Purview</dt>
+    <dd>Microsoft’s data governance service: it catalogues data, shows lineage and classifies sensitive information. <a href="modules/06-analytics.html#governance">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-n">
+  <h2>N</h2>
+  <dl class="gloss">
+    <dt id="non-relational-nosql-data">Non-relational (NoSQL) data</dt>
+    <dd>Data stored in models other than related tables: documents, key–value pairs, column families or graphs. Chosen for flexibility, scale or speed. <a href="modules/05-non-relational-azure.html#why-nosql">Where it is taught →</a></dd>
+    <dt id="normalisation">Normalisation</dt>
+    <dd>Organising relational tables so each fact is stored once, removing the duplication that causes update, insert and delete anomalies. Usually taken to third normal form (3NF). <a href="modules/03-relational-sql.html#normalisation">Where it is taught →</a></dd>
+    <dt id="notebook">Notebook</dt>
+    <dd>An interactive document that mixes code cells, results and notes, used for exploring and transforming data. <a href="modules/06-analytics.html#ingest">Where it is taught →</a></dd>
+    <dt id="null">NULL</dt>
+    <dd>A marker for a missing or not-applicable value. It is not zero or empty text, and comparisons with it are never simply true: use <code>IS NULL</code>. <a href="modules/03-relational-sql.html#tables-keys">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-o">
+  <h2>O</h2>
+  <dl class="gloss">
+    <dt id="onelake">OneLake</dt>
+    <dd>The single logical data lake behind Microsoft Fabric, shared by every workspace in an organisation. <a href="modules/06-analytics.html#fabric">Where it is taught →</a></dd>
+    <dt id="orchestration">Orchestration</dt>
+    <dd>Scheduling and coordinating the steps of data pipelines, including dependencies, retries and alerts. <a href="modules/06-analytics.html#ingest">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-p">
+  <h2>P</h2>
+  <dl class="gloss">
+    <dt id="parquet">Parquet</dt>
+    <dd>An open, compressed, column-oriented file format designed for analytics on large data. Not human-readable in a text editor. <a href="modules/01-what-is-data.html#formats">Where it is taught →</a></dd>
+    <dt id="partition-key">Partition key</dt>
+    <dd>The property Azure Cosmos DB uses to spread items across partitions. A good one has many distinct values used evenly. <a href="modules/05-non-relational-azure.html#cosmos">Where it is taught →</a></dd>
+    <dt id="personal-data-pii">Personal data (PII)</dt>
+    <dd>Information that identifies a living person directly or indirectly, such as name, phone number, email address or a customer id linked to them. Must be protected and handled lawfully. <a href="modules/01-what-is-data.html#sensitive">Where it is taught →</a></dd>
+    <dt id="pipeline">Pipeline</dt>
+    <dd>An automated series of steps that moves data from sources to a destination and transforms it on the way. <a href="modules/02-core-concepts.html#pipelines">Where it is taught →</a></dd>
+    <dt id="point-in-time-restore">Point-in-time restore</dt>
+    <dd>Restoring a database to any moment within its backup retention period, as a new database. <a href="modules/04-relational-azure.html#availability">Where it is taught →</a></dd>
+    <dt id="portfolio-project">Portfolio project</dt>
+    <dd>A small, complete piece of work you publish, such as a repository with data, code, a write-up and a report, that shows what you can do. <a href="modules/08-beyond-dp900.html#portfolio">Where it is taught →</a></dd>
+    <dt id="power-bi">Power BI</dt>
+    <dd>Microsoft’s business intelligence product for connecting to data, modelling it and building interactive reports and dashboards. <a href="modules/07-visualising-data.html#powerbi">Where it is taught →</a></dd>
+    <dt id="power-query">Power Query</dt>
+    <dd>The data-preparation tool inside Power BI and Excel that connects to sources and cleans and shapes data with recorded steps. <a href="modules/07-visualising-data.html#powerbi">Where it is taught →</a></dd>
+    <dt id="pre-attentive-attributes">Pre-attentive attributes</dt>
+    <dd>Visual properties the eye notices before conscious thought, such as position, length and colour. Good charts use them for the most important comparison. <a href="modules/07-visualising-data.html#why">Where it is taught →</a></dd>
+    <dt id="primary-key">Primary key</dt>
+    <dd>A column, or set of columns, whose value identifies each row uniquely and is never empty, such as <code>order_id</code>. <a href="modules/03-relational-sql.html#tables-keys">Where it is taught →</a></dd>
+    <dt id="private-endpoint">Private endpoint</dt>
+    <dd>A private IP address inside your virtual network that connects to an Azure service, so traffic never crosses the public internet. <a href="modules/04-relational-azure.html#security">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-q">
+  <h2>Q</h2>
+  <dl class="gloss">
+    <dt id="qualitative-data">Qualitative data</dt>
+    <dd>Descriptive data expressed in words or categories, such as a review or a payment method. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a></dd>
+    <dt id="quantitative-data">Quantitative data</dt>
+    <dd>Data measured as numbers you can calculate with, such as quantity or temperature. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-r">
+  <h2>R</h2>
+  <dl class="gloss">
+    <dt id="real-time-intelligence">Real-Time Intelligence</dt>
+    <dd>The Microsoft Fabric workload for streaming data: eventstreams to capture it, eventhouses to store it and KQL to query it. <a href="modules/06-analytics.html#real-time">Where it is taught →</a></dd>
+    <dt id="redundancy-lrs-zrs-grs-gzrs">Redundancy (LRS, ZRS, GRS, GZRS)</dt>
+    <dd>How many copies Azure Storage keeps and where: within one datacentre, across zones, in a second region, or both. <a href="modules/05-non-relational-azure.html#storage-account">Where it is taught →</a></dd>
+    <dt id="region">Region</dt>
+    <dd>A set of Azure datacentres in one geographic area, such as Central India. You choose a region for every resource. <a href="modules/04-relational-azure.html#cloud-basics">Where it is taught →</a></dd>
+    <dt id="relational-data">Relational data</dt>
+    <dd>Data organised in tables of rows and columns, with relationships between tables expressed through keys. <a href="modules/03-relational-sql.html#tables-keys">Where it is taught →</a></dd>
+    <dt id="report-and-dashboard">Report and dashboard</dt>
+    <dd>In Power BI, a report is one or more interactive pages built on one model; a dashboard is a single page of pinned tiles that can come from several reports. <a href="modules/07-visualising-data.html#reports">Where it is taught →</a></dd>
+    <dt id="request-unit-ru">Request unit (RU)</dt>
+    <dd>The currency of work in Azure Cosmos DB: every read, write and query costs a number of RUs. <a href="modules/05-non-relational-azure.html#cosmos">Where it is taught →</a></dd>
+    <dt id="resource-group">Resource group</dt>
+    <dd>A container for related Azure resources that share a lifecycle. Deleting the group deletes everything in it. <a href="modules/04-relational-azure.html#cloud-basics">Where it is taught →</a></dd>
+    <dt id="row-record">Row (record)</dt>
+    <dd>One complete entry in a table, such as one order. Every row has a value (possibly empty) for every column. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a></dd>
+    <dt id="row-level-security-rls">Row-level security (RLS)</dt>
+    <dd>Rules that filter which rows each user can see in a model, so a store manager sees only their own café. <a href="modules/07-visualising-data.html#reports">Where it is taught →</a></dd>
+    <dt id="rpo-and-rto">RPO and RTO</dt>
+    <dd>Recovery point objective (how much data you can afford to lose) and recovery time objective (how long you can afford to be down). <a href="modules/04-relational-azure.html#availability">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-s">
+  <h2>S</h2>
+  <dl class="gloss">
+    <dt id="schema">Schema</dt>
+    <dd>The structure of a dataset: its columns, their data types and the rules they follow. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a></dd>
+    <dt id="schema-on-read">Schema-on-read</dt>
+    <dd>Storing data without a fixed structure and applying a structure only when it is read. The opposite, schema-on-write, checks structure when data is saved. <a href="modules/05-non-relational-azure.html#why-nosql">Where it is taught →</a></dd>
+    <dt id="semantic-model">Semantic model</dt>
+    <dd>The tables, relationships and measures behind a Power BI report (earlier called a dataset). <a href="modules/07-visualising-data.html#model">Where it is taught →</a></dd>
+    <dt id="semi-structured-data">Semi-structured data</dt>
+    <dd>Data with labels and some organisation, but without a fixed table shape: records can have different or nested fields. JSON, XML and most logs are semi-structured. <a href="modules/01-what-is-data.html#shapes">Where it is taught →</a></dd>
+    <dt id="serverless-compute-tier">Serverless (compute tier)</dt>
+    <dd>An Azure SQL Database option that scales compute automatically and can pause when idle, so you pay mainly for what you use. <a href="modules/04-relational-azure.html#pricing">Where it is taught →</a></dd>
+    <dt id="shared-access-signature-sas">Shared access signature (SAS)</dt>
+    <dd>A signed link that grants limited, time-bound access to storage without sharing the account key. <a href="modules/05-non-relational-azure.html#blob">Where it is taught →</a></dd>
+    <dt id="slowly-changing-dimension">Slowly changing dimension</dt>
+    <dd>A dimension whose attributes change over time, such as a café moving city. Type 1 overwrites the old value; type 2 keeps history as a new row. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a></dd>
+    <dt id="snowflake-schema">Snowflake schema</dt>
+    <dd>A star schema whose dimensions are further normalised into sub-tables, such as store → city → region. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a></dd>
+    <dt id="sql">SQL</dt>
+    <dd>Structured Query Language: the standard language for asking questions of, and changing, relational data. Used in the labs from Lab 01. <a href="modules/03-relational-sql.html#sql-intro">Where it is taught →</a></dd>
+    <dt id="sql-server-on-azure-virtual-machines">SQL Server on Azure Virtual Machines</dt>
+    <dd>SQL Server installed on a virtual machine you manage (IaaS), for full control of the operating system and engine. <a href="modules/04-relational-azure.html#azure-sql">Where it is taught →</a></dd>
+    <dt id="star-schema">Star schema</dt>
+    <dd>An analytical model with one central fact table joined to several dimension tables, drawn like a star. Simple to query and fast to summarise. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a></dd>
+    <dt id="storage-account">Storage account</dt>
+    <dd>The Azure resource that holds Blob, File, Queue and Table data under one name and set of settings. <a href="modules/05-non-relational-azure.html#storage-account">Where it is taught →</a></dd>
+    <dt id="stored-procedure">Stored procedure</dt>
+    <dd>A named set of SQL statements saved in the database and run on request, often with parameters. <a href="modules/03-relational-sql.html#objects">Where it is taught →</a></dd>
+    <dt id="streaming">Streaming</dt>
+    <dd>Processing data continuously, record by record or in small windows, as it arrives, for example fridge temperatures every minute. <a href="modules/02-core-concepts.html#batch-stream">Where it is taught →</a></dd>
+    <dt id="structured-data">Structured data</dt>
+    <dd>Data that fits a fixed table of rows and columns where every row has the same fields of the same types, such as <code>orders.csv</code>. <a href="modules/01-what-is-data.html#shapes">Where it is taught →</a></dd>
+    <dt id="subscription">Subscription</dt>
+    <dd>The Azure billing and access boundary. Every resource belongs to exactly one subscription. <a href="modules/04-relational-azure.html#cloud-basics">Where it is taught →</a></dd>
+    <dt id="surrogate-key">Surrogate key</dt>
+    <dd>An artificial identifier with no business meaning, such as an auto-numbered id, used as a primary key instead of a natural value like an email address. <a href="modules/03-relational-sql.html#tables-keys">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-t">
+  <h2>T</h2>
+  <dl class="gloss">
+    <dt id="t-sql-transact-sql">T-SQL (Transact-SQL)</dt>
+    <dd>Microsoft’s dialect of SQL, used by SQL Server, Azure SQL Database and Azure SQL Managed Instance. <a href="modules/03-relational-sql.html#sql-intro">Where it is taught →</a></dd>
+    <dt id="transaction">Transaction</dt>
+    <dd>A group of changes treated as one unit: either all of them succeed or none of them do. <a href="modules/02-core-concepts.html#oltp">Where it is taught →</a></dd>
+    <dt id="transactional-workload-oltp">Transactional workload (OLTP)</dt>
+    <dd>Work that records day-to-day business events quickly and reliably: many users, many small reads and writes. OLTP stands for online transaction processing. <a href="modules/02-core-concepts.html#oltp">Where it is taught →</a></dd>
+    <dt id="transparent-data-encryption-tde">Transparent data encryption (TDE)</dt>
+    <dd>Encryption of a database’s files at rest, switched on by default in Azure SQL Database. <a href="modules/04-relational-azure.html#security">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-u">
+  <h2>U</h2>
+  <dl class="gloss">
+    <dt id="unstructured-data">Unstructured data</dt>
+    <dd>Data with no predefined fields, such as free text, images, audio, video and PDFs. Meaning has to be extracted before it can be analysed. <a href="modules/01-what-is-data.html#shapes">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-v">
+  <h2>V</h2>
+  <dl class="gloss">
+    <dt id="vcore-and-dtu">vCore and DTU</dt>
+    <dd>The two purchasing models for Azure SQL Database: vCore lets you choose processors and memory separately; DTU bundles them into a single measure. <a href="modules/04-relational-azure.html#pricing">Where it is taught →</a></dd>
+    <dt id="view">View</dt>
+    <dd>A saved query that can be used like a table. It stores the question, not a copy of the data. <a href="modules/03-relational-sql.html#objects">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-w">
+  <h2>W</h2>
+  <dl class="gloss">
+    <dt id="window-in-streaming">Window (in streaming)</dt>
+    <dd>A slice of time over which streaming data is grouped, such as “every five minutes”. A tumbling window is a fixed, non-overlapping slice. <a href="modules/02-core-concepts.html#batch-stream">Where it is taught →</a></dd>
+    <dt id="workspace-fabric-power-bi">Workspace (Fabric / Power BI)</dt>
+    <dd>A shared area where a team keeps its Fabric items and reports and controls who can access them. <a href="modules/06-analytics.html#fabric">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<section id="letter-x">
+  <h2>X</h2>
+  <dl class="gloss">
+    <dt id="xml">XML</dt>
+    <dd>Extensible Markup Language. A text format that labels data with opening and closing tags, like <code>&lt;price&gt;420.00&lt;/price&gt;</code>, and can carry attributes. <a href="modules/01-what-is-data.html#formats">Where it is taught →</a></dd>
+  </dl>
+</section>
+
+<nav class="page-nav">
+  <a href="index.html"><small>Back</small>← Handbook home</a>
+  <a class="next" href="modules/01-what-is-data.html"><small>Read</small>Chapter 01 · What Is Data? →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

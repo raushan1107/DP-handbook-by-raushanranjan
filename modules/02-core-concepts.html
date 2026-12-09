@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Core data concepts explained visually: where data lives, transactional (OLTP) and analytical (OLAP) workloads, ACID, batch and streaming, ETL and ELT, the data lifecycle, data roles and the Azure data services map, using one fictional café chain.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<title>Chapter 02 · Core Data Concepts and Workloads | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-base=".." data-page="read">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Chapter 02">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#read">Part I · Read</a> / Chapter 02</div>
+  <span class="eyebrow">Chapter 02</span>
+  <h1>Core Data Concepts and Workloads</h1>
+  <p class="lead">In Chapter 01 you and I met data itself: what it is, where it comes from and what shape it takes. Now comes the exciting part: what organisations actually <em>do</em> with it. Some systems record every sale the moment it happens; others look back over millions of sales to answer a question. Some data arrives once a night; some arrives every second. By the end you will be able to look at any data task and name the kind of workload it is, who would build it and which Azure service family would usually run it.</p>
+  <div class="hero-meta">
+    <span class="chip accent">Concepts</span><span class="chip">OLTP and OLAP</span><span class="chip">Batch and streaming</span><span class="chip">ETL and ELT</span><span class="chip">Data roles</span><span class="chip">Azure data map</span>
+  </div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<!-- 02.1 -->
+<section id="outcomes">
+  <h2><span class="sec-num">02.1</span>What this chapter gives you</h2>
+  <p>Let me give you the one idea that unlocks this whole chapter. Every data system you will ever meet is doing one of two jobs. It is either <strong>running the business</strong> (taking an order, moving money, booking a seat) or <strong>understanding the business</strong> (which café sells most, which product is falling, what will happen next month). The two jobs need very different designs, and almost every scary word in this chapter comes from that one split. Hold on to it.</p>
+
+  <figure class="fig scene scroll">
+    <svg viewBox="0 0 720 260" role="img" aria-label="Two scenes at Kettle and Co. On the left a customer pays for a masala chai at the till and the system records one order in under a second. On the right Anika at head office asks which city earned most last month and the system reads thousands of orders to answer.">
+      <defs><marker id="f21a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <rect class="b-teal" x="10" y="10" width="340" height="240" rx="16"/>
+      <text x="28" y="36" class="t-mono t-teal" font-size="12">RUNNING THE BUSINESS</text>
+      <g transform="translate(36,64)"><circle class="ill-skin" cx="24" cy="14" r="12"/><path class="ill-skin" d="M2 62q0-26 22-26t22 26z"/></g>
+      <text x="60" y="148" text-anchor="middle" class="t-muted" font-size="11.5">customer</text>
+      <rect class="ill-paper" x="104" y="70" width="88" height="62" rx="8"/>
+      <text x="148" y="92" text-anchor="middle" class="t-mono" font-size="11">TILL · S01</text>
+      <text x="148" y="112" text-anchor="middle" font-size="12" font-weight="600">Masala Chai</text>
+      <text x="148" y="126" text-anchor="middle" class="t-muted" font-size="11">₹60 · UPI</text>
+      <path class="ln" d="M196 100 H236" marker-end="url(#f21a)"/>
+      <rect class="b-surface" x="240" y="72" width="94" height="58" rx="8"/>
+      <text x="287" y="96" text-anchor="middle" font-size="12" font-weight="600">1 new row</text>
+      <text x="287" y="116" text-anchor="middle" class="t-muted" font-size="11">order 10001</text>
+      <text x="180" y="180" text-anchor="middle" font-size="13.5">One small write, done in under a second.</text>
+      <text x="180" y="200" text-anchor="middle" class="t-muted" font-size="12.5">Thousands of these happen every day,</text>
+      <text x="180" y="218" text-anchor="middle" class="t-muted" font-size="12.5">and every one must be exactly right.</text>
+      <rect class="b-accent" x="370" y="10" width="340" height="240" rx="16"/>
+      <text x="388" y="36" class="t-mono t-accent" font-size="12">UNDERSTANDING THE BUSINESS</text>
+      <g transform="translate(392,64)"><circle class="ill-skin" cx="24" cy="14" r="12"/><path class="ill-skin" d="M2 62q0-26 22-26t22 26z"/></g>
+      <text x="416" y="148" text-anchor="middle" class="t-muted" font-size="11.5">Anika</text>
+      <rect class="ill-bubble" x="452" y="56" width="240" height="40" rx="10"/>
+      <text x="464" y="81" font-size="12.5">“Which city earned most last month?”</text>
+      <g transform="translate(460,108)">
+        <rect class="solid-accent" x="0" y="34" width="34" height="20" rx="3" opacity=".45"/>
+        <rect class="solid-accent" x="44" y="16" width="34" height="38" rx="3" opacity=".6"/>
+        <rect class="solid-accent" x="88" y="26" width="34" height="28" rx="3" opacity=".5"/>
+        <rect class="solid-accent" x="132" y="0" width="34" height="54" rx="3"/>
+      </g>
+      <text x="540" y="186" text-anchor="middle" font-size="13.5">One big read across many rows.</text>
+      <text x="540" y="206" text-anchor="middle" class="t-muted" font-size="12.5">Nothing is changed. The answer is a</text>
+      <text x="540" y="224" text-anchor="middle" class="t-muted" font-size="12.5">summary of thousands of past orders.</text>
+    </svg>
+    <figcaption><b>Figure 2.1 · Two jobs for the same data.</b> The till <em>writes</em> one order at a time and must never get one wrong. Head office <em>reads</em> all of them at once to spot a pattern. Section 02.3 calls the first a transactional workload and Section 02.4 calls the second an analytical workload.</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card"><h4>By the end you can</h4>
+      <ul>
+        <li>Explain the difference between a file, a database and a data store, and what a database management system does.</li>
+        <li>Tell a transactional (OLTP) workload from an analytical (OLAP) one and explain ACID with an everyday example.</li>
+        <li>Say when data should be processed in batches and when as a stream.</li>
+        <li>Describe a data pipeline, ETL and ELT, and the stages of the data lifecycle.</li>
+        <li>Name the main data roles and the Azure services each one usually works with.</li>
+      </ul>
+    </div>
+    <div class="card"><h4>Practise it in</h4>
+      <p><a href="../labs/lab-02.html">Workbook · Lab 02</a>: classify ten real workloads, feel a transaction succeed and roll back, answer a head-office question from messy data, and watch fridge temperatures as a batch and as a stream.</p>
+      <p class="muted">You need DuckDB installed from <a href="../labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>. Exercise 2.1 and 2.5 need nothing but a pen.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02.2 -->
+<section id="stores">
+  <h2><span class="sec-num">02.2</span>Where data lives</h2>
+  <p>In Chapter 01 every piece of Kettle &amp; Co. data you opened was a <strong>file</strong>: <code>orders.csv</code>, <code>app-events.json</code>, <code>supplier-prices.xml</code>. Files are the simplest way to keep data, and they are everywhere. But here's a question I love asking a class: do the café tills write to a CSV file? No! They write to a <strong>database</strong>. Understanding <em>why</em> is our first step in this chapter.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 270" role="img" aria-label="Three places data can live: a file in a folder, a database behind a database management system, and object storage in the cloud holding many files of any kind">
+      <rect class="b-amber" x="10" y="14" width="220" height="244" rx="14"/>
+      <text x="26" y="40" class="t-mono t-amber" font-size="12">1 · FILES</text>
+      <path class="b-surface" d="M40 64h50l10 12h96v80H40z"/>
+      <g transform="translate(56,92)"><path class="ill-paper" d="M0 0h30l10 10v40H0z"/><path class="ill-line" d="M6 20h26M6 30h20M6 40h26"/></g>
+      <g transform="translate(112,92)"><path class="ill-paper" d="M0 0h30l10 10v40H0z"/><path class="ill-line" d="M6 20h26M6 30h20M6 40h26"/></g>
+      <text x="26" y="184" font-size="12.5">CSV, JSON, XML, Parquet,</text>
+      <text x="26" y="202" font-size="12.5">images, PDFs in a folder.</text>
+      <text x="26" y="226" class="t-muted" font-size="12">Simple. Anyone can open them.</text>
+      <text x="26" y="244" class="t-muted" font-size="12">No rules, no safe sharing.</text>
+      <rect class="b-teal" x="250" y="14" width="220" height="244" rx="14"/>
+      <text x="266" y="40" class="t-mono t-teal" font-size="12">2 · DATABASES</text>
+      <g transform="translate(320,62)">
+        <ellipse class="b-surface" cx="40" cy="12" rx="40" ry="12"/>
+        <path class="b-surface" d="M0 12v70c0 7 18 12 40 12s40-5 40-12V12"/>
+        <ellipse class="b-surface" cx="40" cy="12" rx="40" ry="12"/>
+        <path class="ill-line" d="M0 36c0 7 18 12 40 12s40-5 40-12M0 60c0 7 18 12 40 12s40-5 40-12"/>
+      </g>
+      <text x="266" y="184" font-size="12.5">Organised data managed by</text>
+      <text x="266" y="202" font-size="12.5">software that enforces rules.</text>
+      <text x="266" y="226" class="t-muted" font-size="12">Many users at once, safely.</text>
+      <text x="266" y="244" class="t-muted" font-size="12">Fast lookups, backups, security.</text>
+      <rect class="b-accent" x="490" y="14" width="220" height="244" rx="14"/>
+      <text x="506" y="40" class="t-mono t-accent" font-size="12">3 · OBJECT STORAGE</text>
+      <path class="b-surface" d="M540 120a26 26 0 0 1 6-50 34 34 0 0 1 64-6 24 24 0 0 1 40 18 20 20 0 0 1-6 38z"/>
+      <g font-size="9" class="t-mono">
+        <rect class="b-amber" x="552" y="88" width="24" height="18" rx="3"/><text x="555" y="100">csv</text>
+        <rect class="b-teal" x="580" y="88" width="28" height="18" rx="3"/><text x="583" y="100">json</text>
+        <rect class="b-rose" x="612" y="88" width="24" height="18" rx="3"/><text x="615" y="100">jpg</text>
+      </g>
+      <text x="506" y="184" font-size="12.5">Huge, cheap cloud storage</text>
+      <text x="506" y="202" font-size="12.5">for files of any type and size.</text>
+      <text x="506" y="226" class="t-muted" font-size="12">Where data lakes are built.</text>
+      <text x="506" y="244" class="t-muted" font-size="12">Azure Blob Storage, AWS S3.</text>
+    </svg>
+    <figcaption><b>Figure 2.2 · Three homes for data.</b> Files are easy to create and share but have no rules. Databases add rules, speed and safe sharing. Object storage keeps any number of files of any kind in the cloud at low cost. A <em>data store</em> is the umbrella word for all three: anywhere data is kept so it can be used again.</figcaption>
+  </figure>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>A data store</strong> is any place where data is kept so it can be read again later: a folder of files, a database, a cloud storage account.</p>
+    <p><strong>A database</strong> is an organised collection of data that is stored and managed by software so that many people and programs can read and change it safely.</p>
+    <p><strong>A database management system (DBMS)</strong> is that software. It decides how the data is laid out on disk, checks the rules, lets many users work at the same time without clashing, controls who may see what, and takes backups. SQL Server, PostgreSQL, MySQL and Azure Cosmos DB are all database management systems.</p>
+    <p><strong>Object storage</strong> keeps data as whole files (called <em>objects</em> or <em>blobs</em>) addressed by a name, rather than as rows inside a database. It is built to hold almost unlimited amounts of data cheaply.</p>
+  </div>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Apps such as the till, the mobile app and a report all talk to the database management system, which checks rules, manages concurrent users, security and backups before reading or writing the data on disk">
+      <defs><marker id="f23a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12.5">
+        <rect class="b-surface" x="10" y="20" width="130" height="44" rx="10"/><text x="75" y="47" text-anchor="middle" font-weight="600">Café till</text>
+        <rect class="b-surface" x="10" y="90" width="130" height="44" rx="10"/><text x="75" y="117" text-anchor="middle" font-weight="600">Mobile app</text>
+        <rect class="b-surface" x="10" y="160" width="130" height="44" rx="10"/><text x="75" y="187" text-anchor="middle" font-weight="600">Daily report</text>
+      </g>
+      <path class="ln" d="M144 42 L 226 100" marker-end="url(#f23a)"/>
+      <path class="ln" d="M144 112 H 226" marker-end="url(#f23a)"/>
+      <path class="ln" d="M144 182 L 226 124" marker-end="url(#f23a)"/>
+      <rect class="b-teal" x="232" y="14" width="300" height="200" rx="14"/>
+      <text x="250" y="40" class="t-mono t-teal" font-size="12">DATABASE MANAGEMENT SYSTEM</text>
+      <g font-size="12.5">
+        <rect class="b-surface" x="250" y="54" width="130" height="66" rx="8"/><text x="262" y="78" font-weight="600">Rules</text><text x="262" y="96" class="t-muted" font-size="11.5">price must be</text><text x="262" y="110" class="t-muted" font-size="11.5">a number ≥ 0</text>
+        <rect class="b-surface" x="388" y="54" width="130" height="66" rx="8"/><text x="400" y="78" font-weight="600">Many users</text><text x="400" y="96" class="t-muted" font-size="11.5">12 tills write at</text><text x="400" y="110" class="t-muted" font-size="11.5">once, no clashes</text>
+        <rect class="b-surface" x="250" y="130" width="130" height="66" rx="8"/><text x="262" y="154" font-weight="600">Security</text><text x="262" y="172" class="t-muted" font-size="11.5">a till cannot read</text><text x="262" y="186" class="t-muted" font-size="11.5">salary data</text>
+        <rect class="b-surface" x="388" y="130" width="130" height="66" rx="8"/><text x="400" y="154" font-weight="600">Backups</text><text x="400" y="172" class="t-muted" font-size="11.5">restore to any</text><text x="400" y="186" class="t-muted" font-size="11.5">minute yesterday</text>
+      </g>
+      <path class="ln" d="M536 112 H 584" marker-end="url(#f23a)"/>
+      <g transform="translate(600,60)">
+        <ellipse class="b-surface" cx="50" cy="12" rx="50" ry="12"/>
+        <path class="b-surface" d="M0 12v86c0 7 22 12 50 12s50-5 50-12V12"/>
+        <ellipse class="b-surface" cx="50" cy="12" rx="50" ry="12"/>
+        <text x="50" y="66" text-anchor="middle" font-size="12" font-weight="600">data on</text>
+        <text x="50" y="82" text-anchor="middle" font-size="12" font-weight="600">disk</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 2.3 · What a database management system does.</b> No app touches the data on disk directly. Every request goes through the DBMS, which checks the rules, keeps twelve tills from overwriting each other, refuses requests a user is not allowed to make, and keeps backups. A CSV file does none of this.</figcaption>
+  </figure>
+
+  <h3>Two families of database: relational and non-relational</h3>
+  <p>Databases come in two broad families. We will study each one in depth in <a href="03-relational-sql.html">Chapters 03 to 05</a>. For now, relax: you only need the first picture.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 330" role="img" aria-label="Relational databases hold tables linked by keys, such as orders linked to stores by store id. Non-relational databases come in four kinds: document, key-value, column-family and graph.">
+      <defs><marker id="f24a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <rect class="b-teal" x="10" y="10" width="300" height="310" rx="14"/>
+      <text x="26" y="36" class="t-mono t-teal" font-size="12">RELATIONAL</text>
+      <text x="26" y="56" class="t-muted" font-size="12">tables with fixed columns, linked by keys</text>
+      <g font-size="11" class="t-mono">
+        <rect class="b-surface" x="26" y="72" width="134" height="20" rx="3"/><text x="32" y="86" font-weight="600">orders</text>
+        <rect class="b-surface" x="26" y="92" width="134" height="20"/><text x="32" y="106">10001 · S01 · M01</text>
+        <rect class="b-surface" x="26" y="112" width="134" height="20"/><text x="32" y="126">10003 · S03 · M05</text>
+        <rect class="b-surface" x="26" y="132" width="134" height="20"/><text x="32" y="146">10004 · S06 · M02</text>
+        <rect class="b-surface" x="176" y="180" width="120" height="20" rx="3"/><text x="182" y="194" font-weight="600">stores</text>
+        <rect class="b-surface" x="176" y="200" width="120" height="20"/><text x="182" y="214">S01 · Pune</text>
+        <rect class="b-surface" x="176" y="220" width="120" height="20"/><text x="182" y="234">S03 · Bengaluru</text>
+        <rect class="b-surface" x="176" y="240" width="120" height="20"/><text x="182" y="254">S06 · Delhi</text>
+      </g>
+      <path class="ln-accent" d="M110 156 C 110 210, 140 210, 172 210" marker-end="url(#f24a)"/>
+      <text x="26" y="286" font-size="12">store_id in orders points to</text>
+      <text x="26" y="302" font-size="12">one row in stores: a <tspan font-weight="700">relationship</tspan>.</text>
+      <rect class="b-accent" x="326" y="10" width="384" height="310" rx="14"/>
+      <text x="342" y="36" class="t-mono t-accent" font-size="12">NON-RELATIONAL (NoSQL)</text>
+      <text x="342" y="56" class="t-muted" font-size="12">flexible shapes, each built for one kind of job</text>
+      <rect class="b-surface" x="342" y="70" width="176" height="116" rx="8"/>
+      <text x="352" y="90" font-size="12.5" font-weight="600">Document</text>
+      <text x="352" y="110" class="t-mono t-muted" font-size="10.5">{ "event_id": "e-90003",</text>
+      <text x="352" y="124" class="t-mono t-muted" font-size="10.5">  "cart": { "items": [</text>
+      <text x="352" y="138" class="t-mono t-muted" font-size="10.5">   {"item_id":"M01"} ] } }</text>
+      <text x="352" y="166" class="t-muted" font-size="11">app events, product</text><text x="352" y="179" class="t-muted" font-size="11">catalogues</text>
+      <rect class="b-surface" x="526" y="70" width="170" height="116" rx="8"/>
+      <text x="536" y="90" font-size="12.5" font-weight="600">Key-value</text>
+      <g font-size="10.5" class="t-mono"><rect class="b-amber" x="536" y="102" width="62" height="18" rx="3"/><text x="540" y="115">cart:C1043</text><text x="604" y="115">→ [M01×1]</text>
+      <rect class="b-amber" x="536" y="126" width="62" height="18" rx="3"/><text x="540" y="139">sess:8812</text><text x="604" y="139">→ logged in</text></g>
+      <text x="536" y="166" class="t-muted" font-size="11">shopping carts, sessions,</text><text x="536" y="179" class="t-muted" font-size="11">very fast lookups</text>
+      <rect class="b-surface" x="342" y="194" width="176" height="116" rx="8"/>
+      <text x="352" y="214" font-size="12.5" font-weight="600">Column-family</text>
+      <g font-size="10" class="t-mono">
+        <rect class="b-teal" x="352" y="224" width="44" height="16" rx="2"/><text x="355" y="236">FR-S03</text>
+        <rect class="b-surface" x="400" y="224" width="34" height="16"/><text x="403" y="236">3.8</text>
+        <rect class="b-surface" x="436" y="224" width="34" height="16"/><text x="439" y="236">3.9</text>
+        <rect class="b-surface" x="472" y="224" width="34" height="16"/><text x="475" y="236">4.1…</text>
+      </g>
+      <text x="352" y="270" class="t-muted" font-size="11">wide rows that grow; sensor</text><text x="352" y="283" class="t-muted" font-size="11">readings, time series</text>
+      <rect class="b-surface" x="526" y="194" width="170" height="116" rx="8"/>
+      <text x="536" y="214" font-size="12.5" font-weight="600">Graph</text>
+      <g>
+        <circle class="b-violet" cx="560" cy="246" r="12"/><circle class="b-violet" cx="620" cy="232" r="12"/><circle class="b-violet" cx="660" cy="262" r="12"/><circle class="b-violet" cx="596" cy="276" r="12"/>
+        <path class="ln" d="M572 244 L608 234 M630 238 L650 254 M570 254 L586 268 M608 272 L648 264"/>
+      </g>
+      <text x="536" y="298" class="t-muted" font-size="11">who knows whom; offers</text>
+      <text x="536" y="310" class="t-muted" font-size="11">customers like you bought</text>
+    </svg>
+    <figcaption><b>Figure 2.4 · Relational and non-relational, first look.</b> A relational database keeps data in tables with fixed columns and links tables through keys (orders → stores). Non-relational databases drop the fixed table and choose a shape that suits one job: whole JSON documents, key-value pairs, wide column families or a graph of connections.</figcaption>
+  </figure>
+
+  <div class="block plain"><div class="bh">In plain words</div>
+    <p>A file is a notebook on your desk: easy to start, but only one person can sensibly write in it and nothing stops a mistake. A database is a bank counter: everyone queues through a clerk (the DBMS) who checks every request, so twelve people can be served at once and nothing goes missing. Object storage is a huge self-storage warehouse: you can keep boxes of anything there cheaply, but nobody checks what is inside each box.</p>
+  </div>
+  <div class="block trap"><div class="bh">Common trap</div>
+    <p>“NoSQL means no structure.” I hear this in almost every batch, and it is wrong. Non-relational data still has structure. It is just carried inside each item (the JSON keys) instead of being declared once for the whole table. That is the semi-structured data you met in <a href="01-what-is-data.html">Chapter 01</a>.</p>
+  </div>
+  <div class="try"><div class="bh">Try it now · 30 seconds</div>
+    <p>Where would you keep each of these at Kettle &amp; Co.: (a) photos of receipts, (b) the live record of loyalty points per customer, (c) the friendships between customers who refer each other? <em>Answer: (a) object storage, (b) a database, relational or key-value, (c) a graph database.</em></p>
+  </div>
+</section>
+
+<!-- 02.3 -->
+<section id="oltp">
+  <h2><span class="sec-num">02.3</span>Transactional workloads (OLTP)</h2>
+  <p>Why should you care? Because this is where real money moves, and mistakes here cost customers. A <strong>workload</strong> is simply the kind of work a system does with its data all day. The first kind is the one that runs the business.</p>
+  <p>Picture this. A customer at Sam's café in Pune taps “Pay” for a masala chai in the app. Several things must happen: the payment is taken, the order is created, the stock goes down, the loyalty points go up. Now imagine the power goes out after the payment step. Money gone, no chai. Not fun! So the database wraps those steps together: either <em>all</em> of them happen, or <em>none</em> of them do. All or nothing. That bundle has a name: a <strong>transaction</strong>.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 250" role="img" aria-label="An app order as one transaction with four steps: check stock, take payment, create the order, add loyalty points. If any step fails, every step is undone.">
+      <defs><marker id="f25a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <rect class="b-accent" x="10" y="26" width="700" height="132" rx="14" stroke-dasharray="7 5"/>
+      <text x="26" y="18" class="t-mono t-accent" font-size="12">ONE TRANSACTION · ORDER FROM CUSTOMER C1043 · ALL OR NOTHING</text>
+      <g font-size="12.5">
+        <rect class="b-surface" x="28" y="46" width="150" height="94" rx="10"/><text x="40" y="70" class="t-mono t-muted" font-size="11">STEP 1</text><text x="40" y="92" font-weight="600">Check stock</text><text x="40" y="112" class="t-muted" font-size="11.5">Baner (S02) has</text><text x="40" y="127" class="t-muted" font-size="11.5">chai available?</text>
+        <rect class="b-surface" x="198" y="46" width="150" height="94" rx="10"/><text x="210" y="70" class="t-mono t-muted" font-size="11">STEP 2</text><text x="210" y="92" font-weight="600">Take payment</text><text x="210" y="112" class="t-muted" font-size="11.5">₹60 by UPI</text><text x="210" y="127" class="t-muted" font-size="11.5">is approved</text>
+        <rect class="b-surface" x="368" y="46" width="150" height="94" rx="10"/><text x="380" y="70" class="t-mono t-muted" font-size="11">STEP 3</text><text x="380" y="92" font-weight="600">Create order</text><text x="380" y="112" class="t-muted" font-size="11.5">insert row</text><text x="380" y="127" class="t-muted" font-size="11.5">order 10006</text>
+        <rect class="b-surface" x="538" y="46" width="156" height="94" rx="10"/><text x="550" y="70" class="t-mono t-muted" font-size="11">STEP 4</text><text x="550" y="92" font-weight="600">Add loyalty points</text><text x="550" y="112" class="t-muted" font-size="11.5">update customer</text><text x="550" y="127" class="t-muted" font-size="11.5">C1043: +6 points</text>
+      </g>
+      <path class="ln" d="M178 93 H194" marker-end="url(#f25a)"/><path class="ln" d="M348 93 H364" marker-end="url(#f25a)"/><path class="ln" d="M518 93 H534" marker-end="url(#f25a)"/>
+      <rect class="b-green" x="10" y="176" width="340" height="64" rx="12"/>
+      <path d="M30 208l7 7 14-15" fill="none" stroke-width="3.5" stroke-linecap="round" style="stroke:var(--green)"/>
+      <text x="64" y="202" class="t-head" font-size="15">All four succeed → COMMIT</text>
+      <text x="64" y="224" class="t-muted" font-size="12.5">The changes become permanent together.</text>
+      <rect class="b-rose" x="370" y="176" width="340" height="64" rx="12"/>
+      <path d="M392 198l16 16M408 198l-16 16" fill="none" stroke-width="3.5" stroke-linecap="round" style="stroke:var(--rose)"/>
+      <text x="424" y="202" class="t-head" font-size="15">Any one fails → ROLLBACK</text>
+      <text x="424" y="224" class="t-muted" font-size="12.5">Every step is undone, as if nothing ran.</text>
+    </svg>
+    <figcaption><b>Figure 2.5 · An order is a transaction.</b> If the payment is approved but creating the order fails, the customer must not be charged for nothing. The database treats the four steps as one unit: commit them all, or roll them all back. You will do exactly this in <a href="../labs/lab-02.html#ex-2-2">Lab 02, Exercise 2.2</a>.</figcaption>
+  </figure>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>A transaction</strong> is a group of database changes that must all succeed or all fail together.</p>
+    <p><strong>Online transaction processing (OLTP)</strong> is the workload of recording the business as it happens: many small, fast reads and writes from many users at the same time, each one a transaction. Tills, banking apps, ticket booking and stock control are OLTP systems.</p>
+    <p><strong>Commit</strong> makes a transaction's changes permanent. <strong>Rollback</strong> undoes them.</p>
+  </div>
+
+  <h3>ACID: the four promises of a transaction</h3>
+  <p>Databases that run OLTP workloads make four promises about every transaction. Together they go by their initials, <strong>ACID</strong>. Don't let the acronym scare you. Each letter simply protects you from a different kind of disaster, and I will show you each one in a café.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 300" role="img" aria-label="ACID explained with café examples: atomicity, payment and order succeed or fail together; consistency, stock can never go below zero; isolation, two customers buying the last paneer puff cannot both get it; durability, a confirmed order survives a power cut.">
+      <g>
+        <rect class="b-blue" x="8" y="10" width="170" height="280" rx="14"/>
+        <text x="93" y="58" text-anchor="middle" class="t-head t-blue" font-size="40">A</text>
+        <text x="93" y="84" text-anchor="middle" font-size="14" font-weight="700">Atomicity</text>
+        <text x="93" y="102" text-anchor="middle" class="t-muted" font-size="11.5">all or nothing</text>
+        <rect class="b-surface" x="30" y="118" width="58" height="34" rx="6"/><text x="59" y="140" text-anchor="middle" font-size="11">pay ✓</text>
+        <rect class="b-surface" x="98" y="118" width="58" height="34" rx="6"/><text x="127" y="140" text-anchor="middle" font-size="11" class="t-rose">order ✗</text>
+        <text x="93" y="176" text-anchor="middle" font-size="11.5">payment is reversed</text>
+        <text x="93" y="208" text-anchor="middle" class="t-muted" font-size="11">The customer is never</text>
+        <text x="93" y="224" text-anchor="middle" class="t-muted" font-size="11">charged for an order</text>
+        <text x="93" y="240" text-anchor="middle" class="t-muted" font-size="11">that does not exist.</text>
+      </g>
+      <g>
+        <rect class="b-teal" x="186" y="10" width="170" height="280" rx="14"/>
+        <text x="271" y="58" text-anchor="middle" class="t-head t-teal" font-size="40">C</text>
+        <text x="271" y="84" text-anchor="middle" font-size="14" font-weight="700">Consistency</text>
+        <text x="271" y="102" text-anchor="middle" class="t-muted" font-size="11.5">rules always hold</text>
+        <rect class="b-surface" x="214" y="118" width="114" height="34" rx="6"/><text x="271" y="140" text-anchor="middle" font-size="11">stock: 0 → −1 ?</text>
+        <text x="271" y="176" text-anchor="middle" font-size="11.5">refused by the rule</text>
+        <text x="271" y="208" text-anchor="middle" class="t-muted" font-size="11">Every transaction moves</text>
+        <text x="271" y="224" text-anchor="middle" class="t-muted" font-size="11">the data from one valid</text>
+        <text x="271" y="240" text-anchor="middle" class="t-muted" font-size="11">state to another.</text>
+      </g>
+      <g>
+        <rect class="b-amber" x="364" y="10" width="170" height="280" rx="14"/>
+        <text x="449" y="58" text-anchor="middle" class="t-head t-amber" font-size="40">I</text>
+        <text x="449" y="84" text-anchor="middle" font-size="14" font-weight="700">Isolation</text>
+        <text x="449" y="102" text-anchor="middle" class="t-muted" font-size="11.5">no stepping on toes</text>
+        <circle class="ill-skin" cx="394" cy="132" r="10"/><circle class="ill-skin" cx="504" cy="132" r="10"/>
+        <rect class="b-surface" x="428" y="120" width="42" height="26" rx="6"/><text x="449" y="138" text-anchor="middle" font-size="10">1 puff</text>
+        <text x="449" y="176" text-anchor="middle" font-size="11.5">only one gets it</text>
+        <text x="449" y="208" text-anchor="middle" class="t-muted" font-size="11">Two tills selling the last</text>
+        <text x="449" y="224" text-anchor="middle" class="t-muted" font-size="11">paneer puff at once act as</text>
+        <text x="449" y="240" text-anchor="middle" class="t-muted" font-size="11">if they took turns.</text>
+      </g>
+      <g>
+        <rect class="b-violet" x="542" y="10" width="170" height="280" rx="14"/>
+        <text x="627" y="58" text-anchor="middle" class="t-head t-violet" font-size="40">D</text>
+        <text x="627" y="84" text-anchor="middle" font-size="14" font-weight="700">Durability</text>
+        <text x="627" y="102" text-anchor="middle" class="t-muted" font-size="11.5">saved means saved</text>
+        <path d="M618 118l-12 18h12l-8 18 22-24h-12l8-12z" class="b-amber"/>
+        <text x="627" y="176" text-anchor="middle" font-size="11.5">power cut: order kept</text>
+        <text x="627" y="208" text-anchor="middle" class="t-muted" font-size="11">Once the app says</text>
+        <text x="627" y="224" text-anchor="middle" class="t-muted" font-size="11">“confirmed”, a crash or</text>
+        <text x="627" y="240" text-anchor="middle" class="t-muted" font-size="11">restart cannot lose it.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 2.6 · ACID in a café.</b> Atomicity stops half-finished orders. Consistency stops impossible data such as negative stock. Isolation stops two tills selling the same last item. Durability stops a power cut wiping out confirmed orders. These are the reasons the tills write to a database, not to a CSV file.</figcaption>
+  </figure>
+
+  <h3>How OLTP data is shaped: normalised tables</h3>
+  <p>Because OLTP systems change data all day, they store every fact <strong>once</strong>. The order row holds <code>store_id</code> = <code>S01</code>, not the full store name and city. If the Koregaon Park café is renamed, one row in the <code>stores</code> table changes and every order is automatically correct. Splitting data into tables so each fact lives in one place is called <strong>normalisation</strong>. You will practise it in phase 2.</p>
+
+  <div class="compare">
+    <div class="weak"><h4>Repeated in every order</h4>
+      <blockquote>10001, Kettle &amp; Co. Koregaon Park, Pune, Masala Chai, 60<br>10002, Kettle &amp; Co. Koregaon Park, Pune, Vada Pav, 50</blockquote>
+      <ul><li>Rename the café: thousands of rows to change.</li><li>One typo and Pune becomes two cities.</li></ul>
+    </div>
+    <div class="strong"><h4>Normalised: each fact once</h4>
+      <blockquote>orders: 10001, S01, M01 · 10002, S01, M07<br>stores: S01, Koregaon Park, Pune</blockquote>
+      <ul><li>Rename the café: one row changes.</li><li>Small rows, fast writes.</li></ul>
+    </div>
+  </div>
+
+  <div class="block imagine"><div class="bh">Imagine this</div>
+    <p>Saturday 10 am: twelve cafés, the app and three delivery partners all sending orders at once, around 20 every minute. Each needs a few milliseconds. Nobody is asking big questions; everyone is doing one tiny thing, and doing it exactly right. That is what an OLTP system is built for.</p>
+  </div>
+  <p><strong>So, in one line:</strong> OLTP means lots of tiny, fast, all-or-nothing changes, recording the business as it happens.</p>
+</section>
+
+<!-- 02.4 -->
+<section id="olap">
+  <h2><span class="sec-num">02.4</span>Analytical workloads (OLAP)</h2>
+  <p>Now let's walk upstairs to head office, where the mood is completely different. Anika and Lin ask a different kind of question: <em>Which city earned most last month? Is cold coffee growing faster in Mumbai than in Delhi? Which hour is busiest on weekdays?</em> None of these change any data. Each one reads a great many rows and boils them down to a few numbers. That is an <strong>analytical workload</strong>.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 240" role="img" aria-label="An analytical query scans many order rows, groups them by city and sums revenue, producing four numbers">
+      <defs><marker id="f27a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <text x="10" y="20" class="t-mono t-muted" font-size="11.5">THOUSANDS OF ORDER ROWS</text>
+      <g>
+        <rect class="b-surface" x="10" y="30" width="250" height="200" rx="8"/>
+        <g class="t-mono" font-size="10.5">
+          <text x="20" y="50">10001 · S01 Pune · ₹120</text>
+          <text x="20" y="68">10003 · S03 Bengaluru · ₹80</text>
+          <text x="20" y="86">10004 · S06 Delhi · ₹140</text>
+          <text x="20" y="104">10005 · S09 Mumbai · ₹280</text>
+          <text x="20" y="122">10006 · S02 Pune · ₹60</text>
+          <text x="20" y="140">10007 · S04 Bengaluru · ₹180</text>
+          <text x="20" y="158">10008 · S06 Delhi · ₹150</text>
+          <text x="20" y="176">10009 · S10 Mumbai · ₹240</text>
+          <text x="20" y="194" class="t-muted">… 200,000 more rows …</text>
+        </g>
+        <rect class="solid-accent" x="10" y="30" width="6" height="200" rx="3" opacity=".6"/>
+      </g>
+      <path class="ln-accent" d="M268 130 H 330" marker-end="url(#f27a)"/>
+      <text x="299" y="116" text-anchor="middle" class="t-muted" font-size="11">scan,</text>
+      <text x="299" y="150" text-anchor="middle" class="t-muted" font-size="11">group, sum</text>
+      <rect class="b-accent" x="338" y="54" width="166" height="152" rx="10"/>
+      <text x="350" y="76" class="t-mono t-accent" font-size="11">GROUP BY city</text>
+      <text x="350" y="100" class="t-mono" font-size="11">SUM(quantity ×</text>
+      <text x="350" y="116" class="t-mono" font-size="11">    unit_price)</text>
+      <text x="350" y="146" class="t-muted" font-size="11.5">reads every row,</text>
+      <text x="350" y="162" class="t-muted" font-size="11.5">changes none</text>
+      <path class="ln-accent" d="M508 130 H 546" marker-end="url(#f27a)"/>
+      <g font-size="12">
+        <text x="556" y="62" font-weight="600">Mumbai</text><rect class="solid-accent" x="556" y="68" width="150" height="14" rx="3"/>
+        <text x="556" y="102" font-weight="600">Bengaluru</text><rect class="solid-accent" x="556" y="108" width="88" height="14" rx="3" opacity=".75"/>
+        <text x="556" y="142" font-weight="600">Delhi</text><rect class="solid-accent" x="556" y="148" width="55" height="14" rx="3" opacity=".6"/>
+        <text x="556" y="182" font-weight="600">Pune</text><rect class="solid-accent" x="556" y="188" width="45" height="14" rx="3" opacity=".5"/>
+      </g>
+    </svg>
+    <figcaption><b>Figure 2.7 · One question, many rows.</b> An analytical query reads a large share of the data, groups it and summarises it. The bar lengths match the cleaned answer you will calculate yourself in <a href="../labs/lab-02.html#ex-2-3">Lab 02, Exercise 2.3</a>: Mumbai ₹1,950, Bengaluru ₹1,150, Delhi ₹720, Pune ₹590.</figcaption>
+  </figure>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>Online analytical processing (OLAP)</strong> is the workload of analysing data that has already been recorded: large reads, aggregations (sum, average, count) and comparisons over time, by relatively few users, usually without changing anything.</p>
+    <p><strong>A data warehouse</strong> is a database designed for analytics. It holds cleaned, combined history from many source systems, arranged so that big questions run fast.</p>
+    <p><strong>Aggregation</strong> means summarising many values into one, such as a total, an average, a count or a maximum.</p>
+  </div>
+
+  <h3>Why copy the data out of the till system?</h3>
+  <p>A student once asked me, “Sir, why can't Anika just run her question on the live orders database?” Great question! Sometimes she can, for a small business. But there are three good reasons organisations copy data into a separate analytical store:</p>
+  <div class="grid g3">
+    <div class="card t-rose"><h4>Protect the tills</h4><p>A query that reads two years of orders can slow the database down. On a Saturday morning, that means slower checkouts for customers.</p></div>
+    <div class="card t-amber"><h4>Combine sources</h4><p>Anika's real question mixes orders, app events, reviews and the supplier price list. They live in different systems; a warehouse brings them together.</p></div>
+    <div class="card t-teal"><h4>Keep history, shaped for questions</h4><p>OLTP systems keep current state and may delete old rows. The warehouse keeps history and arranges it for reading, not for writing.</p></div>
+  </div>
+
+  <h3>Facts and dimensions: the star schema, first look</h3>
+  <p>Analytical data is usually organised around <strong>facts</strong> (things that happened and can be measured, such as an order line with a quantity and an amount) and <strong>dimensions</strong> (the context you slice the facts by: which store, which product, which day, which customer). Drawn out, the fact table sits in the middle and the dimensions around it, which is why it is called a <strong>star schema</strong>.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 300" role="img" aria-label="Star schema: a fact table of sales in the centre linked to four dimension tables: date, store, product and customer">
+      <rect class="b-accent" x="270" y="96" width="180" height="120" rx="12"/>
+      <text x="360" y="120" text-anchor="middle" class="t-mono t-accent" font-size="11.5">FACT · fact_sales</text>
+      <g class="t-mono" font-size="11"><text x="286" y="144">date_key, store_key,</text><text x="286" y="162">item_key, customer_key</text><text x="286" y="186" font-weight="700">quantity, revenue_inr</text><text x="286" y="204" class="t-muted">one row per order line</text></g>
+      <g font-size="12">
+        <rect class="b-teal" x="20" y="20" width="190" height="90" rx="10"/><text x="34" y="42" class="t-mono t-teal" font-size="11">DIMENSION · dim_date</text><text x="34" y="66">date, day of week,</text><text x="34" y="84">month, festival flag</text>
+        <rect class="b-teal" x="510" y="20" width="190" height="90" rx="10"/><text x="524" y="42" class="t-mono t-teal" font-size="11">DIMENSION · dim_store</text><text x="524" y="66">store name, city,</text><text x="524" y="84">seats, drive-thru</text>
+        <rect class="b-teal" x="20" y="200" width="190" height="90" rx="10"/><text x="34" y="222" class="t-mono t-teal" font-size="11">DIMENSION · dim_product</text><text x="34" y="246">item name, category,</text><text x="34" y="264">is_veg, price band</text>
+        <rect class="b-teal" x="510" y="200" width="190" height="90" rx="10"/><text x="524" y="222" class="t-mono t-teal" font-size="11">DIMENSION · dim_customer</text><text x="524" y="246">customer id, city,</text><text x="524" y="264">loyalty tier</text>
+      </g>
+      <path class="ln" d="M210 80 L 280 110 M510 80 L 440 110 M210 236 L 280 206 M510 236 L 440 206"/>
+      <text x="360" y="252" text-anchor="middle" class="t-muted" font-size="12">“Revenue by city, by month” = sum the fact,</text>
+      <text x="360" y="270" text-anchor="middle" class="t-muted" font-size="12">grouped by a column from dim_store and dim_date.</text>
+    </svg>
+    <figcaption><b>Figure 2.8 · A star schema for Kettle &amp; Co.</b> Measurements live in the fact table; descriptions live in the dimension tables around it. Almost every analytical question becomes “add up the fact, grouped by something from a dimension”. Phase 3 builds this properly; Power BI models use the same idea.</figcaption>
+  </figure>
+
+  <h3>OLTP and OLAP side by side</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Transactional (OLTP)</th><th>Analytical (OLAP)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Purpose</strong></td><td>Run the business: record what happens</td><td>Understand the business: answer questions</td></tr>
+      <tr><td><strong>Typical operation</strong></td><td>Insert or update a few rows</td><td>Read and summarise millions of rows</td></tr>
+      <tr><td><strong>Users</strong></td><td>Many: every till, app user, partner</td><td>Fewer: analysts, managers, reports</td></tr>
+      <tr><td><strong>Speed that matters</strong></td><td>Each transaction in milliseconds</td><td>A big query in seconds</td></tr>
+      <tr><td><strong>Data shape</strong></td><td>Normalised: each fact once</td><td>Star schema: facts and dimensions</td></tr>
+      <tr><td><strong>History</strong></td><td>Current state, recent rows</td><td>Months or years of history</td></tr>
+      <tr><td><strong>Kettle &amp; Co. example</strong></td><td>The order database behind tills and app</td><td>The sales warehouse behind the weekly dashboard</td></tr>
+      <tr><td><strong>Azure examples</strong></td><td>Azure SQL Database, Azure Cosmos DB</td><td>Microsoft Fabric warehouse or lakehouse, Azure Databricks</td></tr>
+    </tbody>
+  </table></div>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 200" role="img" aria-label="Orders flow from tills into the OLTP database. Every night a copy is moved into the analytical store, which feeds the dashboard.">
+      <defs><marker id="f29a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12.5">
+        <rect class="b-surface" x="10" y="64" width="120" height="70" rx="10"/><text x="70" y="94" text-anchor="middle" font-weight="600">Tills and app</text><text x="70" y="114" text-anchor="middle" class="t-muted" font-size="11.5">write orders</text>
+        <rect class="b-teal" x="170" y="50" width="150" height="98" rx="12"/><text x="245" y="80" text-anchor="middle" class="t-mono t-teal" font-size="11">OLTP DATABASE</text><text x="245" y="104" text-anchor="middle" font-weight="600">orders, stock,</text><text x="245" y="122" text-anchor="middle" font-weight="600">customers</text>
+        <rect class="b-accent" x="400" y="50" width="160" height="98" rx="12"/><text x="480" y="80" text-anchor="middle" class="t-mono t-accent" font-size="11">ANALYTICAL STORE</text><text x="480" y="104" text-anchor="middle" font-weight="600">facts and</text><text x="480" y="122" text-anchor="middle" font-weight="600">dimensions</text>
+        <rect class="b-surface" x="600" y="64" width="110" height="70" rx="10"/><text x="655" y="94" text-anchor="middle" font-weight="600">Dashboard</text><text x="655" y="114" text-anchor="middle" class="t-muted" font-size="11.5">Anika, Lin</text>
+      </g>
+      <path class="ln" d="M130 99 H166" marker-end="url(#f29a)"/>
+      <path class="ln-dash" d="M320 99 H396" marker-end="url(#f29a)"/>
+      <text x="358" y="88" text-anchor="middle" class="t-muted" font-size="11">copy</text>
+      <text x="358" y="120" text-anchor="middle" class="t-muted" font-size="11">nightly</text>
+      <path class="ln" d="M560 99 H596" marker-end="url(#f29a)"/>
+      <text x="245" y="176" text-anchor="middle" class="t-muted" font-size="12">many small writes</text>
+      <text x="480" y="176" text-anchor="middle" class="t-muted" font-size="12">few big reads</text>
+    </svg>
+    <figcaption><b>Figure 2.9 · The usual arrangement.</b> The OLTP database records the day's business. A pipeline (Section 02.6) copies the data to an analytical store, often once a night, where it is reshaped for questions. The dashboard reads only from the analytical side, so it never slows the tills down.</figcaption>
+  </figure>
+
+  <div class="block trap"><div class="bh">Common trap</div>
+    <p>Thinking the warehouse is a backup. It is not, and I have seen this belief cause real panic. It is a reshaped, combined, cleaned copy designed for reading. If the order database is lost, you restore it from its own backups, not from the warehouse.</p>
+  </div>
+  <p><strong>So, in one line:</strong> OLAP reads lots of history to answer big questions, usually from a separate copy so the tills stay fast.</p>
+</section>
+
+<!-- 02.5 -->
+<section id="batch-stream">
+  <h2><span class="sec-num">02.5</span>Batch and streaming</h2>
+  <p>Why should you care? Because “how fresh must this be?” changes the cost and the design completely. Data does not only differ in what it is used for. It also differs in <strong>when</strong> it is processed. Kettle &amp; Co.'s sales are loaded into the warehouse once a night: nobody needs last night's total at 2 am. But the fridge sensors in each café send a temperature every minute, and if the Indiranagar fridge is warming up, Sam's colleague there needs to know <em>now</em>, not tomorrow.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 260" role="img" aria-label="Batch: orders collect all day and are processed together at 1 am. Streaming: each fridge reading is processed the moment it arrives and an alert is raised within seconds.">
+      <defs><marker id="f210a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <text x="10" y="24" class="t-mono t-amber" font-size="12">BATCH · ORDERS</text>
+      <path class="ln" d="M10 70 H600"/>
+      <g class="t-muted" font-size="10.5"><text x="10" y="92">08:00</text><text x="150" y="92">12:00</text><text x="290" y="92">16:00</text><text x="430" y="92">20:00</text><text x="560" y="92">01:00</text></g>
+      <g>
+        <circle class="solid-amber" cx="40" cy="60" r="4"/><circle class="solid-amber" cx="70" cy="56" r="4"/><circle class="solid-amber" cx="110" cy="62" r="4"/><circle class="solid-amber" cx="160" cy="58" r="4"/><circle class="solid-amber" cx="200" cy="60" r="4"/><circle class="solid-amber" cx="250" cy="56" r="4"/><circle class="solid-amber" cx="300" cy="61" r="4"/><circle class="solid-amber" cx="350" cy="57" r="4"/><circle class="solid-amber" cx="400" cy="60" r="4"/><circle class="solid-amber" cx="460" cy="58" r="4"/><circle class="solid-amber" cx="500" cy="61" r="4"/>
+      </g>
+      <text x="270" y="44" text-anchor="middle" class="t-muted" font-size="11.5">orders pile up all day</text>
+      <rect class="b-amber" x="560" y="40" width="64" height="40" rx="8"/><text x="592" y="65" text-anchor="middle" font-size="11" font-weight="600">run job</text>
+      <path class="ln" d="M626 60 H 650" marker-end="url(#f210a)"/>
+      <rect class="b-surface" x="654" y="40" width="58" height="40" rx="8"/><text x="683" y="64" text-anchor="middle" font-size="10.5">report</text>
+      <text x="10" y="120" class="t-muted" font-size="12">Collect, then process the whole set at once. Latency: hours. Cheap, simple, complete.</text>
+      <text x="10" y="158" class="t-mono t-teal" font-size="12">STREAMING · FRIDGE SENSORS</text>
+      <path class="ln" d="M10 204 H600"/>
+      <g class="t-muted" font-size="10.5"><text x="10" y="226">09:00</text><text x="150" y="226">09:02</text><text x="290" y="226">09:04</text><text x="430" y="226">09:06</text><text x="560" y="226">09:08</text></g>
+      <g>
+        <circle class="solid-teal" cx="20" cy="194" r="4"/><path class="ln-accent" d="M20 190 v-14"/>
+        <circle class="solid-teal" cx="90" cy="194" r="4"/><path class="ln-accent" d="M90 190 v-14"/>
+        <circle class="solid-teal" cx="160" cy="194" r="4"/><path class="ln-accent" d="M160 190 v-14"/>
+        <circle class="solid-teal" cx="230" cy="194" r="4"/><path class="ln-accent" d="M230 190 v-14"/>
+        <circle class="solid-rose" cx="300" cy="194" r="5"/><path class="ln-accent" d="M300 190 v-14"/>
+      </g>
+      <rect class="b-rose" x="320" y="164" width="200" height="30" rx="8"/><text x="420" y="184" text-anchor="middle" class="t-rose" font-size="12" font-weight="600">09:04 · 5.4 °C → alert now</text>
+      <text x="10" y="250" class="t-muted" font-size="12">Process each event as it arrives. Latency: seconds. Needed when waiting costs something.</text>
+    </svg>
+    <figcaption><b>Figure 2.10 · Batch versus streaming.</b> In batch processing, data collects and is processed together on a schedule. In stream processing, each event is handled within seconds of arriving. The S03 fridge crossed 5 °C at 09:04 (see the <a href="../practice-files/fridge-readings.jsonl">readings</a>); a nightly batch would have reported it the next morning, after the paneer puffs had already gone warm.</figcaption>
+  </figure>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>Batch processing</strong> collects data over a period and processes it together at a set time, for example every night at 1 am.</p>
+    <p><strong>Stream processing</strong> handles each event, or a small group of events, continuously as it arrives, usually within seconds.</p>
+    <p><strong>Latency</strong> is the delay between something happening and its data being processed and usable.</p>
+    <p><strong>Micro-batch</strong> is a middle way: tiny batches every few seconds or minutes, which looks like streaming to the user.</p>
+  </div>
+
+  <h3>Windows: how a stream is summarised</h3>
+  <p>Here's a puzzle. A stream never ends, so you cannot ask “what is the average temperature?” over all of it. You would wait forever! Instead a stream processor chops time into <strong>windows</strong> and answers the question per window. The simplest kind is a <strong>tumbling window</strong>: fixed-size, back-to-back, non-overlapping slots, like the five-minute pages of a logbook.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 300" role="img" aria-label="Line chart of fridge temperatures for stores S03 and S06 from 09:00 to 09:09, split into two five-minute tumbling windows. S03 rises above the 5 degree limit from 09:04 to 09:08; S06 stays flat near 3.6 degrees.">
+      <rect class="b-teal" x="60" y="30" width="270" height="200" rx="4" opacity=".35"/>
+      <rect class="b-accent" x="330" y="30" width="300" height="200" rx="4" opacity=".35"/>
+      <text x="195" y="24" text-anchor="middle" class="t-mono t-teal" font-size="11">WINDOW 1 · 09:00–09:04</text>
+      <text x="480" y="24" text-anchor="middle" class="t-mono t-accent" font-size="11">WINDOW 2 · 09:05–09:09</text>
+      <path class="ln" d="M60 230 H630 M60 30 V230"/>
+      <g class="t-muted" font-size="10.5" text-anchor="end"><text x="54" y="224">3 °C</text><text x="54" y="152">5 °C</text><text x="54" y="80">7 °C</text></g>
+      <path class="ln-dash" d="M60 148 H630"/>
+      <text x="636" y="152" class="t-rose" font-size="11" font-weight="600">limit</text>
+      <g class="t-muted" font-size="10" text-anchor="middle"><text x="90" y="246">:00</text><text x="150" y="246">:01</text><text x="210" y="246">:02</text><text x="270" y="246">:03</text><text x="300" y="262">:04</text><text x="360" y="246">:05</text><text x="420" y="246">:06</text><text x="480" y="246">:07</text><text x="540" y="246">:08</text><text x="600" y="246">:09</text></g>
+      <polyline fill="none" stroke-width="3" style="stroke:var(--rose)" points="90,191 150,188 210,180 270,162 300,134 360,101 420,72 480,105 540,144 600,170"/>
+      <polyline fill="none" stroke-width="3" style="stroke:var(--teal)" points="90,202 150,202 210,198 270,198 300,195 360,198 420,202 480,198 540,202 600,198"/>
+      <g><circle class="solid-rose" cx="300" cy="134" r="4"/><circle class="solid-rose" cx="360" cy="101" r="4"/><circle class="solid-rose" cx="420" cy="72" r="4"/><circle class="solid-rose" cx="480" cy="105" r="4"/><circle class="solid-rose" cx="540" cy="144" r="4"/></g>
+      <rect class="b-surface" x="70" y="40" width="150" height="40" rx="6"/><text x="80" y="56" class="t-mono" font-size="10.5">S03 avg 4.36</text><text x="80" y="72" class="t-mono" font-size="10.5">S03 max 5.4</text>
+      <rect class="b-surface" x="470" y="160" width="150" height="40" rx="6"/><text x="480" y="176" class="t-mono" font-size="10.5">S03 avg 5.82 ⚠</text><text x="480" y="192" class="t-mono" font-size="10.5">S03 max 7.1</text>
+      <g font-size="11.5"><rect x="70" y="270" width="14" height="4" style="fill:var(--rose)"/><text x="90" y="276">S03 Indiranagar (door left open 09:02–09:06)</text><rect x="400" y="270" width="14" height="4" style="fill:var(--teal)"/><text x="420" y="276">S06 Connaught Place</text></g>
+      <text x="70" y="296" class="t-muted" font-size="11">Readings taken on the minute; the :04 reading is the last one in window 1.</text>
+    </svg>
+    <figcaption><b>Figure 2.11 · Two five-minute tumbling windows.</b> The same ten minutes of readings, summarised per window. Window 1 averages 4.36 °C for S03 but has already touched 5.4 °C; window 2 averages 5.82 °C, over the limit. S06 sits near 3.6 °C throughout. You will calculate these exact numbers in <a href="../labs/lab-02.html#ex-2-4">Lab 02, Exercise 2.4</a>.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Choose</th><th>When</th><th>Kettle &amp; Co. examples</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Batch</strong></td><td>The answer can wait; you need complete, reconciled data; cost matters most</td><td>Nightly sales load, monthly payroll, weekly supplier report</td></tr>
+      <tr><td><strong>Streaming</strong></td><td>The value of the data drops within seconds or minutes; you must react, not just report</td><td>Fridge alerts, payment fraud checks, live queue length on the app</td></tr>
+      <tr><td><strong>Both</strong></td><td>React now <em>and</em> keep the history for analysis</td><td>Fridge alerts in real time, plus the readings saved for monthly equipment reviews</td></tr>
+    </tbody>
+  </table></div>
+  <div class="block tip"><div class="bh">Tip</div>
+    <p>Here's the trick I use: ask “what would it cost to find out an hour later?” If the honest answer is “nothing”, batch is simpler and cheaper. Streaming is worth its extra complexity only when delay has a real cost, like a fridge full of spoiling paneer puffs.</p>
+  </div>
+  <p><strong>So, in one line:</strong> batch waits and processes together on a schedule; streaming reacts within seconds, and you pay for that speed.</p>
+</section>
+
+<!-- 02.6 -->
+<section id="pipelines">
+  <h2><span class="sec-num">02.6</span>Moving data: pipelines, ETL and ELT</h2>
+  <p>Figure 2.9 had a dashed arrow labelled “copy nightly”. That innocent little arrow hides a lot of real work. In practice it is a <strong>data pipeline</strong>: an automated series of steps that takes data from where it is created, prepares it and delivers it to where it is used. Building and running pipelines is the core job of a data engineer like Dev.</p>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>A data pipeline</strong> is an automated, repeatable process that moves data from one or more sources to a destination, often changing it on the way.</p>
+    <p><strong>Extract</strong>: read data out of a source system (the orders database, the app event store, the supplier's XML file).</p>
+    <p><strong>Transform</strong>: clean, combine and reshape it (remove duplicates, fix <code>Upi</code> to <code>UPI</code>, look up the city for each store, calculate revenue).</p>
+    <p><strong>Load</strong>: write the result into the destination (the warehouse or lakehouse).</p>
+  </div>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 300" role="img" aria-label="ETL transforms data on a separate processing server before loading it into the warehouse. ELT loads raw data first and transforms it inside the destination using its own compute.">
+      <defs><marker id="f212a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <text x="10" y="24" class="t-mono t-amber" font-size="12">ETL · EXTRACT → TRANSFORM → LOAD</text>
+      <g font-size="12.5">
+        <rect class="b-surface" x="10" y="40" width="120" height="80" rx="10"/><text x="70" y="74" text-anchor="middle" font-weight="600">Sources</text><text x="70" y="94" text-anchor="middle" class="t-muted" font-size="11">orders, events,</text><text x="70" y="108" text-anchor="middle" class="t-muted" font-size="11">price list</text>
+        <rect class="b-amber" x="190" y="40" width="200" height="80" rx="10"/><text x="290" y="70" text-anchor="middle" font-weight="600">Transform first</text><text x="290" y="90" text-anchor="middle" class="t-muted" font-size="11">on a separate processing</text><text x="290" y="104" text-anchor="middle" class="t-muted" font-size="11">engine: clean, join, fix</text>
+        <rect class="b-accent" x="450" y="40" width="150" height="80" rx="10"/><text x="525" y="74" text-anchor="middle" font-weight="600">Warehouse</text><text x="525" y="94" text-anchor="middle" class="t-muted" font-size="11">receives only</text><text x="525" y="108" text-anchor="middle" class="t-muted" font-size="11">clean data</text>
+      </g>
+      <path class="ln" d="M130 80 H186" marker-end="url(#f212a)"/><text x="158" y="72" text-anchor="middle" class="t-muted" font-size="11">E</text>
+      <path class="ln" d="M390 80 H446" marker-end="url(#f212a)"/><text x="418" y="72" text-anchor="middle" class="t-muted" font-size="11">L</text>
+      <text x="610" y="70" class="t-muted" font-size="11">Raw data is</text><text x="610" y="84" class="t-muted" font-size="11">not kept in</text><text x="610" y="98" class="t-muted" font-size="11">the destination</text>
+      <text x="10" y="170" class="t-mono t-teal" font-size="12">ELT · EXTRACT → LOAD → TRANSFORM</text>
+      <g font-size="12.5">
+        <rect class="b-surface" x="10" y="186" width="120" height="80" rx="10"/><text x="70" y="220" text-anchor="middle" font-weight="600">Sources</text><text x="70" y="240" text-anchor="middle" class="t-muted" font-size="11">orders, events,</text><text x="70" y="254" text-anchor="middle" class="t-muted" font-size="11">price list</text>
+        <rect class="b-teal" x="190" y="180" width="410" height="96" rx="12"/>
+        <text x="206" y="200" class="t-mono t-teal" font-size="11">DESTINATION (LAKEHOUSE OR WAREHOUSE)</text>
+        <rect class="b-surface" x="206" y="210" width="150" height="54" rx="8"/><text x="281" y="234" text-anchor="middle" font-weight="600">Raw copy</text><text x="281" y="252" text-anchor="middle" class="t-muted" font-size="11">loaded as-is</text>
+        <rect class="b-surface" x="430" y="210" width="156" height="54" rx="8"/><text x="508" y="234" text-anchor="middle" font-weight="600">Clean tables</text><text x="508" y="252" text-anchor="middle" class="t-muted" font-size="11">transformed inside</text>
+      </g>
+      <path class="ln" d="M130 226 H202" marker-end="url(#f212a)"/><text x="166" y="218" text-anchor="middle" class="t-muted" font-size="11">E + L</text>
+      <path class="ln" d="M356 237 H426" marker-end="url(#f212a)"/><text x="391" y="229" text-anchor="middle" class="t-muted" font-size="11">T</text>
+      <text x="610" y="216" class="t-muted" font-size="11">Raw data kept:</text><text x="610" y="230" class="t-muted" font-size="11">re-transform</text><text x="610" y="244" class="t-muted" font-size="11">any time</text>
+    </svg>
+    <figcaption><b>Figure 2.12 · ETL versus ELT.</b> Same three letters, different order. ETL cleans data on its way in, so the destination holds only finished tables. ELT lands the raw data first and uses the destination's own computing power to transform it, keeping the raw copy in case the rules change. Modern cloud platforms mostly favour ELT because storage is cheap and compute scales.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>ETL</th><th>ELT</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Where the transform runs</strong></td><td>A separate processing engine before loading</td><td>Inside the destination, after loading</td></tr>
+      <tr><td><strong>Raw data in the destination?</strong></td><td>No, only the cleaned result</td><td>Yes, kept alongside the clean tables</td></tr>
+      <tr><td><strong>Good when</strong></td><td>Sensitive fields must be removed before landing; the destination is small or expensive</td><td>Volumes are large; rules may change; you want to re-run history</td></tr>
+      <tr><td><strong>Kettle &amp; Co.</strong></td><td>Strip customer phone numbers before loading</td><td>Land every app event raw, decide later which ones matter</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Lake, warehouse and lakehouse: a first picture</h3>
+  <p>Where does the pipeline deliver to? Three names come up constantly, in job posts and in meetings. <a href="06-analytics.html#lakehouse">Chapter 06</a> builds each one properly; for now I will give you just enough to recognise them when you hear them.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 330" role="img" aria-label="Data lake: files of every type in object storage. Data warehouse: structured tables for SQL and reports. Lakehouse: lake storage with warehouse-style tables on top. Below, the medallion layers bronze, silver and gold.">
+      <defs><marker id="f213a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <rect class="b-blue" x="10" y="10" width="225" height="170" rx="14"/>
+      <text x="26" y="34" class="t-mono t-blue" font-size="12">DATA LAKE</text>
+      <g class="t-mono" font-size="9.5">
+        <rect class="b-amber" x="26" y="48" width="40" height="22" rx="3"/><text x="32" y="63">csv</text>
+        <rect class="b-teal" x="72" y="48" width="44" height="22" rx="3"/><text x="78" y="63">json</text>
+        <rect class="b-rose" x="122" y="48" width="38" height="22" rx="3"/><text x="128" y="63">jpg</text>
+        <rect class="b-violet" x="166" y="48" width="50" height="22" rx="3"/><text x="170" y="63">parquet</text>
+        <rect class="b-surface" x="26" y="76" width="38" height="22" rx="3"/><text x="32" y="91">log</text>
+        <rect class="b-surface" x="70" y="76" width="36" height="22" rx="3"/><text x="76" y="91">xml</text>
+        <rect class="b-surface" x="112" y="76" width="36" height="22" rx="3"/><text x="118" y="91">pdf</text>
+      </g>
+      <text x="26" y="124" font-size="12">Any file, any shape,</text><text x="26" y="140" font-size="12">stored cheaply as-is.</text>
+      <text x="26" y="164" class="t-muted" font-size="11">Flexible, but easy to make a mess.</text>
+      <rect class="b-teal" x="248" y="10" width="225" height="170" rx="14"/>
+      <text x="264" y="34" class="t-mono t-teal" font-size="12">DATA WAREHOUSE</text>
+      <g class="t-mono" font-size="9.5"><rect class="b-surface" x="264" y="48" width="190" height="18" rx="3"/><text x="270" y="61">fact_sales</text><rect class="b-surface" x="264" y="70" width="90" height="18" rx="3"/><text x="270" y="83">dim_store</text><rect class="b-surface" x="360" y="70" width="94" height="18" rx="3"/><text x="366" y="83">dim_date</text></g>
+      <text x="264" y="124" font-size="12">Clean tables with fixed</text><text x="264" y="140" font-size="12">columns, built for SQL.</text>
+      <text x="264" y="164" class="t-muted" font-size="11">Trusted and fast; less flexible.</text>
+      <rect class="b-accent" x="486" y="10" width="225" height="170" rx="14"/>
+      <text x="502" y="34" class="t-mono t-accent" font-size="12">LAKEHOUSE</text>
+      <g class="t-mono" font-size="9.5"><rect class="b-surface" x="502" y="48" width="190" height="18" rx="3"/><text x="508" y="61">tables (warehouse-style)</text><rect class="b-blue" x="502" y="72" width="190" height="26" rx="3"/><text x="508" y="89">files in lake storage</text></g>
+      <text x="502" y="124" font-size="12">Lake storage with table</text><text x="502" y="140" font-size="12">features layered on top.</text>
+      <text x="502" y="164" class="t-muted" font-size="11">Microsoft Fabric, Databricks.</text>
+      <text x="10" y="214" class="t-mono t-muted" font-size="12">MEDALLION LAYERS · A COMMON WAY TO ORGANISE A LAKEHOUSE</text>
+      <g font-size="12.5">
+        <rect x="10" y="226" width="210" height="94" rx="12" style="fill:#c98b4a;fill-opacity:.18;stroke:#c98b4a"/>
+        <text x="26" y="252" font-weight="700" style="fill:#a8682a">Bronze · raw</text><text x="26" y="274" class="t-muted" font-size="11.5">orders.csv exactly as it</text><text x="26" y="290" class="t-muted" font-size="11.5">arrived, duplicates and</text><text x="26" y="306" class="t-muted" font-size="11.5">all</text>
+        <rect x="255" y="226" width="210" height="94" rx="12" style="fill:#9aa3ad;fill-opacity:.2;stroke:#8a939d"/>
+        <text x="271" y="252" font-weight="700" style="fill:#5f6873">Silver · cleaned</text><text x="271" y="274" class="t-muted" font-size="11.5">duplicates removed,</text><text x="271" y="290" class="t-muted" font-size="11.5">UPI fixed, bad rows</text><text x="271" y="306" class="t-muted" font-size="11.5">quarantined</text>
+        <rect x="500" y="226" width="210" height="94" rx="12" style="fill:#d4a72c;fill-opacity:.2;stroke:#c99a1c"/>
+        <text x="516" y="252" font-weight="700" style="fill:#9a7410">Gold · ready to use</text><text x="516" y="274" class="t-muted" font-size="11.5">revenue by city and</text><text x="516" y="290" class="t-muted" font-size="11.5">month, shaped for the</text><text x="516" y="306" class="t-muted" font-size="11.5">dashboard</text>
+      </g>
+      <path class="ln" d="M220 273 H251" marker-end="url(#f213a)"/><path class="ln" d="M465 273 H496" marker-end="url(#f213a)"/>
+    </svg>
+    <figcaption><b>Figure 2.13 · Lake, warehouse, lakehouse, and the medallion layers.</b> A lake keeps everything as files; a warehouse keeps clean tables; a lakehouse puts table features on top of lake storage so one copy of the data serves both. Many lakehouses are organised in bronze, silver and gold layers, each cleaner than the last. In Lab 02 you will do a bronze-to-gold step by hand with SQL.</figcaption>
+  </figure>
+  <p><strong>So, in one line:</strong> a pipeline extracts, transforms and loads data; ETL cleans before landing, ELT lands first and cleans later.</p>
+</section>
+
+<!-- 02.7 -->
+<section id="lifecycle">
+  <h2><span class="sec-num">02.7</span>The data lifecycle</h2>
+  <p>Let's zoom out and put everything together. Think of it as the life story of one chai order. Every piece of data travels through the same stages, from the moment it is created to the moment it is deleted. Naming the stages helps you see where a problem sits, and which role and which tool belong to it.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 330" role="img" aria-label="The data lifecycle as eight stages in a loop: generate, ingest, store, process, model, serve and visualise, then archive or delete, with govern and secure in the centre touching every stage">
+      <defs><marker id="f214a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12.5">
+        <rect class="b-amber" x="10" y="20" width="150" height="70" rx="10"/><text x="22" y="42" class="t-mono t-amber" font-size="10.5">1 · GENERATE</text><text x="22" y="62" font-weight="600">Order at a till</text><text x="22" y="80" class="t-muted" font-size="11">sensor, app tap, review</text>
+        <rect class="b-blue" x="190" y="20" width="150" height="70" rx="10"/><text x="202" y="42" class="t-mono t-blue" font-size="10.5">2 · INGEST</text><text x="202" y="62" font-weight="600">Pipeline collects</text><text x="202" y="80" class="t-muted" font-size="11">batch or stream</text>
+        <rect class="b-teal" x="370" y="20" width="150" height="70" rx="10"/><text x="382" y="42" class="t-mono t-teal" font-size="10.5">3 · STORE</text><text x="382" y="62" font-weight="600">Lands in the lake</text><text x="382" y="80" class="t-muted" font-size="11">bronze, raw files</text>
+        <rect class="b-violet" x="550" y="20" width="160" height="70" rx="10"/><text x="562" y="42" class="t-mono t-violet" font-size="10.5">4 · PROCESS</text><text x="562" y="62" font-weight="600">Clean and combine</text><text x="562" y="80" class="t-muted" font-size="11">silver tables</text>
+        <rect class="b-accent" x="550" y="240" width="160" height="70" rx="10"/><text x="562" y="262" class="t-mono t-accent" font-size="10.5">5 · MODEL</text><text x="562" y="282" font-weight="600">Facts, dimensions</text><text x="562" y="300" class="t-muted" font-size="11">gold, star schema</text>
+        <rect class="b-green" x="370" y="240" width="150" height="70" rx="10"/><text x="382" y="262" class="t-mono t-green" font-size="10.5">6 · SERVE, VISUALISE</text><text x="382" y="282" font-weight="600">Dashboard, report</text><text x="382" y="300" class="t-muted" font-size="11">decision is made</text>
+        <rect class="b-rose" x="190" y="240" width="150" height="70" rx="10"/><text x="202" y="262" class="t-mono t-rose" font-size="10.5">7 · ARCHIVE, DELETE</text><text x="202" y="282" font-weight="600">Old data retired</text><text x="202" y="300" class="t-muted" font-size="11">by retention policy</text>
+        <rect class="b-surface" x="10" y="240" width="150" height="70" rx="10"/><text x="22" y="262" class="t-mono t-muted" font-size="10.5">AND AGAIN</text><text x="22" y="282" font-weight="600">New questions</text><text x="22" y="300" class="t-muted" font-size="11">new data to collect</text>
+      </g>
+      <path class="ln" d="M160 55 H186" marker-end="url(#f214a)"/><path class="ln" d="M340 55 H366" marker-end="url(#f214a)"/><path class="ln" d="M520 55 H546" marker-end="url(#f214a)"/>
+      <path class="ln" d="M630 90 V236" marker-end="url(#f214a)"/>
+      <path class="ln" d="M550 275 H524" marker-end="url(#f214a)"/><path class="ln" d="M370 275 H344" marker-end="url(#f214a)"/><path class="ln" d="M190 275 H164" marker-end="url(#f214a)"/>
+      <path class="ln-dash" d="M85 240 V94" marker-end="url(#f214a)"/>
+      <rect class="b-soft" x="190" y="118" width="330" height="94" rx="14"/>
+      <text x="355" y="144" text-anchor="middle" class="t-mono" font-size="11.5">8 · GOVERN AND SECURE · EVERY STAGE</text>
+      <text x="355" y="168" text-anchor="middle" font-size="12">who may see it · where it came from ·</text>
+      <text x="355" y="186" text-anchor="middle" font-size="12">is it accurate · is personal data protected ·</text>
+      <text x="355" y="204" text-anchor="middle" font-size="12">how long we keep it</text>
+    </svg>
+    <figcaption><b>Figure 2.14 · The data lifecycle at Kettle &amp; Co.</b> An order is generated at a till, ingested by a pipeline, stored raw, processed into clean tables, modelled for analysis and served on a dashboard, then archived or deleted when the retention period ends. Governance and security are not a stage at the end; they apply to every box.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Stage</th><th>The question it answers</th><th>Kettle &amp; Co. example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Generate</strong></td><td>Where is the data born?</td><td>Order 10001 created at the Koregaon Park till</td></tr>
+      <tr><td><strong>Ingest</strong></td><td>How does it get to us, and how often?</td><td>Nightly copy of orders; fridge readings streamed every minute</td></tr>
+      <tr><td><strong>Store</strong></td><td>Where is it kept, in what format?</td><td>Raw files in lake storage (bronze)</td></tr>
+      <tr><td><strong>Process</strong></td><td>How is it cleaned and combined?</td><td>Remove duplicate 10016, fix <code>Upi</code>, join store cities</td></tr>
+      <tr><td><strong>Model</strong></td><td>How is it shaped for questions?</td><td>Fact table of sales, dimensions for store, product, date</td></tr>
+      <tr><td><strong>Serve and visualise</strong></td><td>How do people use it?</td><td>Weekly revenue dashboard for Anika and Lin</td></tr>
+      <tr><td><strong>Govern and secure</strong></td><td>Is it trusted, protected and allowed?</td><td>Customer ids masked for store managers; lineage recorded</td></tr>
+      <tr><td><strong>Archive and delete</strong></td><td>How long do we keep it?</td><td>Raw app events deleted after a set period, as policy requires</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 02.8 -->
+<section id="roles">
+  <h2><span class="sec-num">02.8</span>Who does what: data roles</h2>
+  <p>Why should you care? Because one of these could be your job title in a year! Kettle &amp; Co. has just built a small data team. Spending a Tuesday with them is the quickest way I know to understand the three core roles that DP-900 describes, and the neighbouring roles you will hear about.</p>
+
+  <figure class="fig scene scroll">
+    <svg viewBox="0 0 720 300" role="img" aria-label="A day at Kettle and Co.: Tomás the database administrator keeps the order database healthy and secure; Dev the data engineer builds the nightly pipeline; Meera the data analyst builds the revenue dashboard Anika uses">
+      <defs><marker id="f215a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <rect class="b-teal" x="10" y="10" width="220" height="280" rx="14"/>
+      <g transform="translate(96,24)"><circle class="ill-skin" cx="24" cy="14" r="12"/><path class="ill-skin" d="M2 62q0-26 22-26t22 26z"/></g>
+      <text x="120" y="108" text-anchor="middle" class="t-head" font-size="15">Tomás</text>
+      <text x="120" y="126" text-anchor="middle" class="t-mono t-teal" font-size="11">DATABASE ADMINISTRATOR</text>
+      <g font-size="12"><text x="26" y="154">09:00 checks last night's backup</text><text x="26" y="176">11:00 grants Dev read access</text><text x="26" y="198">14:00 tunes a slow till query</text><text x="26" y="220">16:00 applies a security patch</text></g>
+      <text x="26" y="256" class="t-muted" font-size="11.5">Keeps operational databases</text><text x="26" y="272" class="t-muted" font-size="11.5">available, fast and secure.</text>
+      <rect class="b-amber" x="250" y="10" width="220" height="280" rx="14"/>
+      <g transform="translate(336,24)"><circle class="ill-skin" cx="24" cy="14" r="12"/><path class="ill-skin" d="M2 62q0-26 22-26t22 26z"/></g>
+      <text x="360" y="108" text-anchor="middle" class="t-head" font-size="15">Dev</text>
+      <text x="360" y="126" text-anchor="middle" class="t-mono t-amber" font-size="11">DATA ENGINEER</text>
+      <g font-size="12"><text x="266" y="154">09:30 nightly pipeline failed?</text><text x="266" y="176">10:00 adds a duplicate check</text><text x="266" y="198">13:00 streams fridge readings</text><text x="266" y="220">15:00 builds silver tables</text></g>
+      <text x="266" y="256" class="t-muted" font-size="11.5">Builds pipelines that move</text><text x="266" y="272" class="t-muted" font-size="11.5">and clean data reliably.</text>
+      <rect class="b-accent" x="490" y="10" width="220" height="280" rx="14"/>
+      <g transform="translate(576,24)"><circle class="ill-skin" cx="24" cy="14" r="12"/><path class="ill-skin" d="M2 62q0-26 22-26t22 26z"/></g>
+      <text x="600" y="108" text-anchor="middle" class="t-head" font-size="15">Meera</text>
+      <text x="600" y="126" text-anchor="middle" class="t-mono t-accent" font-size="11">DATA ANALYST</text>
+      <g font-size="12"><text x="506" y="154">09:00 meets Anika: questions</text><text x="506" y="176">11:00 models the gold tables</text><text x="506" y="198">14:00 builds the dashboard</text><text x="506" y="220">16:30 explains a Pune dip</text></g>
+      <text x="506" y="256" class="t-muted" font-size="11.5">Turns data into answers</text><text x="506" y="272" class="t-muted" font-size="11.5">people can act on.</text>
+      <path class="ln" d="M230 150 H246" marker-end="url(#f215a)"/><path class="ln" d="M470 150 H486" marker-end="url(#f215a)"/>
+    </svg>
+    <figcaption><b>Figure 2.15 · A Tuesday at Kettle &amp; Co.</b> Tomás keeps the order database healthy, Dev moves its data into the analytics platform, and Meera turns that data into a dashboard and an explanation. The arrows show how their work hands on: none of them can do their job well if the person before them does not.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Role</th><th>Main job</th><th>Lifecycle stages</th><th>Typical skills and tools</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Database administrator (DBA)</strong><br><span class="muted">Tomás</span></td><td>Install, configure, secure, back up, monitor and tune databases</td><td>Store, govern and secure</td><td>SQL, backup and restore, permissions, performance tuning; SQL Server, Azure SQL, PostgreSQL</td></tr>
+      <tr><td><strong>Data engineer</strong><br><span class="muted">Dev</span></td><td>Design and run pipelines; build the lake, lakehouse or warehouse</td><td>Ingest, store, process</td><td>SQL, Python, Spark, pipeline tools; Data Factory, Fabric, Databricks, Event Hubs</td></tr>
+      <tr><td><strong>Data analyst</strong><br><span class="muted">Meera</span></td><td>Understand the business question, model data, build reports, explain findings</td><td>Model, serve and visualise</td><td>SQL, Excel, data modelling, DAX, storytelling; Power BI</td></tr>
+      <tr><td><strong>Analytics engineer</strong></td><td>Bridge between engineer and analyst: build clean, tested, reusable models</td><td>Process, model</td><td>SQL, modelling, version control; Fabric, dbt-style tools</td></tr>
+      <tr><td><strong>Data scientist</strong></td><td>Find patterns and build predictive models (forecast demand per café)</td><td>Process, model</td><td>Python, statistics, machine learning; Azure Machine Learning, notebooks</td></tr>
+      <tr><td><strong>AI engineer</strong></td><td>Build applications that use AI models and the organisation's data</td><td>Serve</td><td>Python or C#, APIs, retrieval over data; Azure AI services</td></tr>
+      <tr><td><strong>Data steward / governance</strong></td><td>Define what data means, who owns it, who may use it, how good it must be</td><td>Govern and secure</td><td>Policies, catalogues, data quality rules; Microsoft Purview</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="block plain"><div class="bh">In plain words</div>
+    <p>The DBA looks after the engine. The data engineer builds the roads and lorries that carry data from where it is made to where it is used. The analyst drives to the destination and explains what the journey found. In a small company one person may wear all three hats (many people I have trained started exactly like that); in a large one, each is a whole team.</p>
+  </div>
+  <div class="try"><div class="bh">Try it now · 30 seconds</div>
+    <p>The nightly sales load did not run, so this morning's dashboard shows yesterday as zero. Whose job is it to fix the cause, and whose job is it to tell Anika the dashboard is wrong? <em>Answer: Dev (the pipeline) fixes the cause; Meera (who owns the dashboard) tells the people who use it.</em></p>
+  </div>
+</section>
+
+<!-- 02.9 -->
+<section id="azure-map">
+  <h2><span class="sec-num">02.9</span>The Azure data map</h2>
+  <p>Everything so far is true on any cloud and on your own servers. DP-900 uses Microsoft Azure as the worked example, so this section puts Azure service names on the stages you have just learnt. Please don't try to memorise them all now; nobody does on day one. Use this as a map you come back to, like the route map in a metro station. Phase 2 and phase 3 visit each area properly.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 1000 420" role="img" aria-label="Azure data services arranged by stage: operational databases, ingest, store, process and analyse, serve and visualise, with govern spanning all of them" style="min-width:820px">
+      <defs><marker id="f216a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12">
+        <rect class="b-teal" x="10" y="10" width="180" height="320" rx="14"/>
+        <text x="24" y="34" class="t-mono t-teal" font-size="11.5">OPERATIONAL (OLTP)</text>
+        <rect class="b-surface" x="22" y="48" width="156" height="50" rx="8"/><text x="32" y="68" font-weight="600">Azure SQL Database</text><text x="32" y="86" class="t-muted" font-size="10.5">+ Managed Instance, VMs</text>
+        <rect class="b-surface" x="22" y="106" width="156" height="50" rx="8"/><text x="32" y="126" font-weight="600">Azure Database for</text><text x="32" y="144" font-weight="600">PostgreSQL / MySQL</text>
+        <rect class="b-surface" x="22" y="164" width="156" height="50" rx="8"/><text x="32" y="184" font-weight="600">Azure Cosmos DB</text><text x="32" y="202" class="t-muted" font-size="10.5">documents, key-value, graph</text>
+        <text x="24" y="246" class="t-muted" font-size="11">Records the business:</text><text x="24" y="262" class="t-muted" font-size="11">tills, app, stock.</text>
+        <rect class="b-blue" x="210" y="10" width="180" height="320" rx="14"/>
+        <text x="224" y="34" class="t-mono t-blue" font-size="11.5">INGEST</text>
+        <rect class="b-surface" x="222" y="48" width="156" height="50" rx="8"/><text x="232" y="68" font-weight="600">Azure Data Factory</text><text x="232" y="86" class="t-muted" font-size="10.5">batch pipelines</text>
+        <rect class="b-surface" x="222" y="106" width="156" height="50" rx="8"/><text x="232" y="126" font-weight="600">Fabric Data Factory</text><text x="232" y="144" class="t-muted" font-size="10.5">pipelines, dataflows</text>
+        <rect class="b-surface" x="222" y="164" width="156" height="50" rx="8"/><text x="232" y="184" font-weight="600">Azure Event Hubs</text><text x="232" y="202" class="t-muted" font-size="10.5">receives event streams</text>
+        <text x="224" y="246" class="t-muted" font-size="11">Moves data in,</text><text x="224" y="262" class="t-muted" font-size="11">on a schedule or live.</text>
+        <rect class="b-amber" x="410" y="10" width="180" height="320" rx="14"/>
+        <text x="424" y="34" class="t-mono t-amber" font-size="11.5">STORE</text>
+        <rect class="b-surface" x="422" y="48" width="156" height="50" rx="8"/><text x="432" y="68" font-weight="600">Azure Blob Storage</text><text x="432" y="86" class="t-muted" font-size="10.5">object storage</text>
+        <rect class="b-surface" x="422" y="106" width="156" height="50" rx="8"/><text x="432" y="126" font-weight="600">Data Lake Storage</text><text x="432" y="144" class="t-muted" font-size="10.5">Gen2: folders for lakes</text>
+        <rect class="b-surface" x="422" y="164" width="156" height="50" rx="8"/><text x="432" y="184" font-weight="600">Fabric OneLake</text><text x="432" y="202" class="t-muted" font-size="10.5">one lake per organisation</text>
+        <rect class="b-surface" x="422" y="222" width="156" height="50" rx="8"/><text x="432" y="242" font-weight="600">Azure Files</text><text x="432" y="260" class="t-muted" font-size="10.5">shared network folders</text>
+        <rect class="b-violet" x="610" y="10" width="180" height="320" rx="14"/>
+        <text x="624" y="34" class="t-mono t-violet" font-size="11.5">PROCESS AND ANALYSE</text>
+        <rect class="b-surface" x="622" y="48" width="156" height="50" rx="8"/><text x="632" y="68" font-weight="600">Microsoft Fabric</text><text x="632" y="86" class="t-muted" font-size="10.5">lakehouse, warehouse, Spark</text>
+        <rect class="b-surface" x="622" y="106" width="156" height="50" rx="8"/><text x="632" y="126" font-weight="600">Azure Databricks</text><text x="632" y="144" class="t-muted" font-size="10.5">Spark-based lakehouse</text>
+        <rect class="b-surface" x="622" y="164" width="156" height="50" rx="8"/><text x="632" y="184" font-weight="600">Azure Synapse</text><text x="632" y="202" class="t-muted" font-size="10.5">Analytics (earlier platform)</text>
+        <rect class="b-surface" x="622" y="222" width="156" height="58" rx="8"/><text x="632" y="242" font-weight="600">Stream Analytics,</text><text x="632" y="258" font-weight="600">Fabric Real-Time</text><text x="632" y="274" class="t-muted" font-size="10.5">Intelligence: streams</text>
+        <rect class="b-green" x="810" y="10" width="180" height="320" rx="14"/>
+        <text x="824" y="34" class="t-mono t-green" font-size="11.5">SERVE, VISUALISE</text>
+        <rect class="b-surface" x="822" y="48" width="156" height="50" rx="8"/><text x="832" y="68" font-weight="600">Power BI</text><text x="832" y="86" class="t-muted" font-size="10.5">reports, dashboards</text>
+        <rect class="b-surface" x="822" y="106" width="156" height="50" rx="8"/><text x="832" y="126" font-weight="600">Fabric semantic</text><text x="832" y="144" font-weight="600">models</text>
+        <rect class="b-surface" x="822" y="164" width="156" height="50" rx="8"/><text x="832" y="184" font-weight="600">Azure Machine</text><text x="832" y="202" font-weight="600">Learning, AI apps</text>
+        <text x="824" y="246" class="t-muted" font-size="11">Where decisions</text><text x="824" y="262" class="t-muted" font-size="11">are made.</text>
+      </g>
+      <path class="ln" d="M190 170 H206" marker-end="url(#f216a)"/><path class="ln" d="M390 170 H406" marker-end="url(#f216a)"/><path class="ln" d="M590 170 H606" marker-end="url(#f216a)"/><path class="ln" d="M790 170 H806" marker-end="url(#f216a)"/>
+      <rect class="b-soft" x="10" y="346" width="980" height="62" rx="12"/>
+      <text x="26" y="372" class="t-mono" font-size="11.5">GOVERN AND SECURE · ACROSS EVERY COLUMN</text>
+      <text x="26" y="394" font-size="12.5"><tspan font-weight="700">Microsoft Purview</tspan>: catalogue, data map, lineage, sensitivity labels · <tspan font-weight="700">Microsoft Entra ID</tspan>: who you are and what you may access</text>
+    </svg>
+    <figcaption><b>Figure 2.16 · Azure data services by lifecycle stage.</b> Read it left to right like the lifecycle: operational databases record the business, ingestion services move data, storage holds it, processing services clean and analyse it, and Power BI puts it in front of people. Microsoft Fabric appears in several columns because it bundles many of these capabilities into one platform. Services are renamed and added often: confirm current names on <a href="https://learn.microsoft.com/azure/" rel="noopener">Microsoft Learn</a>.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Azure service</th><th>What it is for</th><th>The general idea / elsewhere called</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Azure SQL Database</strong>, <strong>Azure SQL Managed Instance</strong>, <strong>SQL Server on Azure VMs</strong></td><td>Relational OLTP databases based on SQL Server, from fully managed to full control</td><td>Managed relational database; AWS RDS, Google Cloud SQL</td></tr>
+      <tr><td><strong>Azure Database for PostgreSQL</strong> / <strong>for MySQL</strong></td><td>Managed versions of the popular open-source relational databases</td><td>Same open-source engines offered by every major cloud</td></tr>
+      <tr><td><strong>Azure Cosmos DB</strong></td><td>Globally distributed non-relational database: document, key-value, column-family and graph APIs</td><td>NoSQL database; AWS DynamoDB, MongoDB Atlas</td></tr>
+      <tr><td><strong>Azure Blob Storage</strong></td><td>Object storage for any file at any scale</td><td>Object storage; AWS S3, Google Cloud Storage</td></tr>
+      <tr><td><strong>Azure Data Lake Storage Gen2</strong></td><td>Blob Storage with a real folder hierarchy and permissions, for data lakes</td><td>Data lake storage</td></tr>
+      <tr><td><strong>Azure Files</strong></td><td>Shared network folders in the cloud that computers can map as a drive</td><td>Managed file share; AWS EFS / FSx</td></tr>
+      <tr><td><strong>Azure Data Factory</strong></td><td>Build and schedule data pipelines (ETL / ELT) between many sources</td><td>Data integration service; AWS Glue</td></tr>
+      <tr><td><strong>Microsoft Fabric</strong></td><td>All-in-one analytics platform: OneLake storage, Data Factory, Data Engineering (Spark), Data Warehouse, Real-Time Intelligence, Power BI</td><td>Unified analytics / lakehouse platform</td></tr>
+      <tr><td><strong>Azure Databricks</strong></td><td>Apache Spark-based lakehouse platform for engineering and data science</td><td>Databricks on other clouds; Spark platforms</td></tr>
+      <tr><td><strong>Azure Synapse Analytics</strong></td><td>Earlier integrated analytics service (warehouse plus Spark). Microsoft now points new analytics projects towards Fabric: check current guidance</td><td>Cloud data warehouse; Google BigQuery, Amazon Redshift, Snowflake</td></tr>
+      <tr><td><strong>Azure Event Hubs</strong></td><td>Receives millions of events per second from apps and devices</td><td>Event streaming; Apache Kafka, AWS Kinesis</td></tr>
+      <tr><td><strong>Azure Stream Analytics</strong>, <strong>Fabric Real-Time Intelligence</strong></td><td>Run continuous queries over streams, with windows and alerts</td><td>Stream processing</td></tr>
+      <tr><td><strong>Power BI</strong></td><td>Data models, interactive reports and dashboards</td><td>Business intelligence; Tableau, Looker</td></tr>
+      <tr><td><strong>Microsoft Purview</strong></td><td>Catalogue data, track lineage, classify sensitive data, apply governance</td><td>Data governance and catalogue</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="block safe"><div class="bh">Stay current</div>
+    <p>Cloud services change faster than any book. Names change, features move between products and earlier services are retired. When something here disagrees with Microsoft Learn, trust Microsoft Learn, and use the <em>idea</em> in the third column, which changes far more slowly.</p>
+  </div>
+</section>
+
+<!-- 02.10 -->
+<section id="dp900">
+  <h2><span class="sec-num">02.10</span>How this maps to DP-900 and the paths ahead</h2>
+  <p>The Microsoft Azure Data Fundamentals exam, DP-900, measures four skill areas. At the time of writing the published weightings are as below. Microsoft revises its exams regularly, so always check the live study guide: <a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-900" rel="noopener">DP-900 study guide on Microsoft Learn</a>.</p>
+
+  <div class="weights">
+    <div class="w"><span>Describe core data concepts</span><span class="bar"><i style="width:30%"></i></span><span class="pct">25–30%</span></div>
+    <div class="w"><span>Identify considerations for relational data on Azure</span><span class="bar"><i style="width:25%"></i></span><span class="pct">20–25%</span></div>
+    <div class="w"><span>Describe considerations for working with non-relational data on Azure</span><span class="bar"><i style="width:20%"></i></span><span class="pct">15–20%</span></div>
+    <div class="w"><span>Describe an analytics workload on Azure</span><span class="bar"><i style="width:30%"></i></span><span class="pct">25–30%</span></div>
+  </div>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 270" role="img" aria-label="The four DP-900 skill areas mapped to the handbook chapters: core data concepts to Chapters 01 and 02 in phase 1; relational data to Chapters 03 and 04 in phase 2; non-relational data to Chapter 05 in phase 2; analytics workloads to Chapters 06 and 07 in phase 3">
+      <defs><marker id="f217a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <text x="10" y="20" class="t-mono t-muted" font-size="11.5">DP-900 SKILL AREA</text>
+      <text x="430" y="20" class="t-mono t-muted" font-size="11.5">WHERE THIS HANDBOOK COVERS IT</text>
+      <g font-size="12.5">
+        <rect class="b-accent" x="10" y="30" width="330" height="48" rx="10"/><text x="24" y="59" font-weight="600">Core data concepts</text>
+        <rect class="b-teal" x="10" y="90" width="330" height="48" rx="10"/><text x="24" y="119" font-weight="600">Relational data on Azure</text>
+        <rect class="b-amber" x="10" y="150" width="330" height="48" rx="10"/><text x="24" y="179" font-weight="600">Non-relational data on Azure</text>
+        <rect class="b-violet" x="10" y="210" width="330" height="48" rx="10"/><text x="24" y="239" font-weight="600">Analytics workloads on Azure</text>
+        <rect class="b-accent" x="430" y="30" width="280" height="48" rx="10"/><text x="444" y="52" font-weight="600">Chapters 01 and 02</text><text x="444" y="70" class="t-accent" font-size="11">PHASE 1 · YOU ARE HERE</text>
+        <rect class="b-surface" x="430" y="90" width="280" height="48" rx="10"/><text x="444" y="112" font-weight="600">Chapters 03 and 04</text><text x="444" y="130" class="t-muted" font-size="11">PHASE 2 · SQL, Azure SQL</text>
+        <rect class="b-surface" x="430" y="150" width="280" height="48" rx="10"/><text x="444" y="172" font-weight="600">Chapter 05</text><text x="444" y="190" class="t-muted" font-size="11">PHASE 2 · Storage, Cosmos DB</text>
+        <rect class="b-surface" x="430" y="210" width="280" height="48" rx="10"/><text x="444" y="232" font-weight="600">Chapters 06 and 07</text><text x="444" y="250" class="t-muted" font-size="11">PHASE 3 · Fabric, Power BI</text>
+      </g>
+      <path class="ln" d="M340 54 H426" marker-end="url(#f217a)"/><path class="ln" d="M340 114 H426" marker-end="url(#f217a)"/><path class="ln" d="M340 174 H426" marker-end="url(#f217a)"/><path class="ln" d="M340 234 H426" marker-end="url(#f217a)"/>
+    </svg>
+    <figcaption><b>Figure 2.17 · DP-900 areas and this handbook.</b> Chapters 01 and 02 cover the first skill area. Phase 2 covers relational and non-relational data on Azure; phase 3 covers analytics, visualisation and where to go next. I wrote every chapter so you understand the idea first and the exam second.</figcaption>
+  </figure>
+
+  <h3>From roles to paths</h3>
+  <p>And here's the exciting bit for your career. Each role in Section 02.8 has a matching next step beyond the fundamentals. <a href="08-beyond-dp900.html#certifications">Chapter 08</a> explores these properly, with what each one involves day to day. As a first orientation:</p>
+  <div class="path-grid">
+    <div class="path-card t-teal"><span class="code">DP-300</span><h4>Database administrator</h4><p>Administer relational databases on Azure: security, performance, high availability.</p><span class="who">Tomás's path</span></div>
+    <div class="path-card t-amber"><span class="code">DP-700</span><h4>Data engineer</h4><p>Build ingestion, transformation and real-time solutions with Microsoft Fabric.</p><span class="who">Dev's path</span></div>
+    <div class="path-card t-violet"><span class="code">DP-600</span><h4>Analytics engineer</h4><p>Design lakehouses, warehouses and semantic models in Fabric.</p><span class="who">Between Dev and Meera</span></div>
+    <div class="path-card"><span class="code">PL-300</span><h4>Data analyst</h4><p>Prepare, model and visualise data with Power BI.</p><span class="who">Meera's path</span></div>
+    <div class="path-card t-rose"><span class="code">DP-100</span><h4>Data scientist</h4><p>Train and deploy machine-learning models with Azure Machine Learning.</p><span class="who">Forecasting demand</span></div>
+  </div>
+  <p class="muted">Explored in <a href="08-beyond-dp900.html">Chapter 08</a>. Microsoft updates, renames and retires certifications; check the current list on Microsoft Learn before planning.</p>
+</section>
+
+<!-- trainer -->
+<section id="from-the-trainer">
+  <h2>From the trainer</h2>
+  <div class="block voice"><div class="voice-head"><span class="avatar" aria-hidden="true">RR</span><div><b>From the trainer · Raushan Ranjan (MCT)</b><span>The one question I ask before any data design</span></div></div>
+    <p>When a team shows me a data problem, I ask one question before anything else: <em>“Is this system recording the business, or answering questions about it?”</em> More than half of the slow dashboards and frozen tills I have been asked to look at come from mixing the two: a report hammering the live order database at lunchtime, or an analytics store being used to take payments.</p>
+    <ol class="steps">
+      <li>I draw the two boxes from Figure 2.9 on the whiteboard: OLTP on the left, OLAP on the right.</li>
+      <li>I ask the team to place every system they own in one of the boxes. Anything that will not fit is usually the problem.</li>
+      <li>Then I ask, for each arrow between them, “how fresh does this need to be?” That one answer decides batch or streaming.</li>
+    </ol>
+    <p>Two questions, ten minutes, and the architecture usually draws itself. It feels like magic the first time; it is just good questions. Learn to ask them and you will understand every service on the Azure map, because each one is simply an answer to one of these questions.</p>
+  </div>
+</section>
+
+<!-- 02.11 -->
+<section id="selfcheck">
+  <h2><span class="sec-num">02.11</span>Self-check</h2>
+  <div class="quiz">
+    <p class="q">A customer pays in the app and the order must be saved, stock reduced and loyalty points added. Which kind of workload is this?</p>
+    <button class="quiz-option" data-correct="true" data-why="Several small changes that must succeed or fail together, as the business happens: a transaction in an OLTP system.">Transactional (OLTP)</button>
+    <button class="quiz-option" data-correct="false" data-why="Analytical workloads read and summarise history; they do not record a sale as it happens.">Analytical (OLAP)</button>
+    <button class="quiz-option" data-correct="false" data-why="Batch is about when data is processed, and a customer cannot wait until tonight for their order.">Nightly batch</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">Saturday rush: two tills try to sell the last paneer puff at the very same moment, and only one succeeds. Which ACID property made sure of that?</p>
+    <button class="quiz-option" data-correct="false" data-why="Atomicity is about all steps of one transaction succeeding or failing together.">Atomicity</button>
+    <button class="quiz-option" data-correct="false" data-why="Durability is about confirmed changes surviving a crash.">Durability</button>
+    <button class="quiz-option" data-correct="true" data-why="Isolation makes concurrent transactions behave as if they ran one after another, so they cannot both take the last item.">Isolation</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">Kettle &amp; Co. wants to land every raw app event first and decide later how to clean it. Which approach is that?</p>
+    <button class="quiz-option" data-correct="false" data-why="ETL transforms before loading, so the raw events would not be kept in the destination.">ETL</button>
+    <button class="quiz-option" data-correct="true" data-why="ELT loads raw data first and transforms it inside the destination later, keeping the raw copy.">ELT</button>
+    <button class="quiz-option" data-correct="false" data-why="Streaming describes when data is processed, not the order of load and transform.">Streaming</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="selfcheck">
+    <details><summary>Why do organisations copy data out of the order database instead of running reports on it directly?</summary><p>To protect the tills from slow, heavy queries; to combine data from several systems; and to keep history in a shape designed for reading. The analytical copy is not a backup.</p></details>
+    <details><summary>The fridge sensors send a reading every minute. When would batch processing be fine for them, and when would you need streaming?</summary><p>Batch is fine for a monthly report on which fridges run warm. Streaming is needed to alert staff while the door is still open, because the value of knowing drops within minutes.</p></details>
+    <details><summary>What is a tumbling window?</summary><p>A fixed-size, non-overlapping slice of time (for example each five minutes) over which a stream is summarised. Each event belongs to exactly one window.</p></details>
+    <details><summary>Name the lifecycle stage where each of these happens: removing duplicate orders; Anika reading the dashboard; deleting raw app events after the retention period.</summary><p>Process (cleaning); serve and visualise; archive and delete. Governance applies to all three.</p></details>
+    <details><summary>Which role would you call if the order database is running slowly, and which if the nightly pipeline failed?</summary><p>The database administrator (Tomás) for the slow database; the data engineer (Dev) for the failed pipeline.</p></details>
+  </div>
+
+  <div class="block takeaway"><div class="bh">Mindset takeaway</div>
+    <p>If you remember nothing else, remember this. Ask two questions of any data system: is it recording the business or answering questions about it, and how fresh must the data be? The answers tell you the workload, the design, the role and the service. You now think like a data architect. Not bad for Chapter 02!</p>
+  </div>
+
+  <div class="block next">
+    <div><strong>Now practise it.</strong> Lab 02 has five exercises: classify workloads, run a real transaction, clean and aggregate orders, and process fridge readings as a batch and as a stream.</div>
+    <a class="btn primary" href="../labs/lab-02.html">Open Lab 02 →</a>
+  </div>
+</section>
+
+<nav class="page-nav">
+  <a href="01-what-is-data.html"><small>Previous</small>← Chapter 01 · What Is Data?</a>
+  <a class="next" href="../labs/lab-02.html"><small>Next</small>Lab 02 · Workloads in Practice →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

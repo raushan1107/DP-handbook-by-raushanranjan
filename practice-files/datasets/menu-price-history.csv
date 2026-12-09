@@ -1,0 +1,24 @@
+item_id,item_name,category,is_veg,price_inr,valid_from,valid_to,is_current
+M01,Masala Chai,Tea,true,60,2026-01-01,2026-06-30,false
+M01,Masala Chai,Tea,true,65,2026-07-01,,true
+M02,Ginger Lemon Tea,Tea,true,70,2026-01-01,2026-06-30,false
+M02,Ginger Lemon Tea,Tea,true,75,2026-07-01,,true
+M03,Kashmiri Kahwa,Tea,true,110,2026-01-01,2026-06-30,false
+M03,Kashmiri Kahwa,Tea,true,120,2026-07-01,,true
+M04,Iced Peach Tea,Cold drinks,true,120,2026-01-01,,true
+M05,Filter Coffee,Coffee,true,80,2026-01-01,2026-06-30,false
+M05,Filter Coffee,Coffee,true,85,2026-07-01,,true
+M06,Cold Coffee,Cold drinks,true,140,2026-01-01,2026-06-30,false
+M06,Cold Coffee,Cold drinks,true,150,2026-07-01,,true
+M07,Vada Pav,Snacks,true,50,2026-01-01,2026-06-30,false
+M07,Vada Pav,Snacks,true,55,2026-07-01,,true
+M08,Paneer Puff,Snacks,true,65,2026-01-01,2026-06-30,false
+M08,Paneer Puff,Snacks,true,70,2026-07-01,,true
+M09,Chicken Sandwich,Snacks,false,150,2026-01-01,2026-06-30,false
+M09,Chicken Sandwich,Snacks,false,160,2026-07-01,,true
+M10,Bun Maska,Snacks,true,45,2026-01-01,2026-06-30,false
+M10,Bun Maska,Snacks,true,50,2026-07-01,,true
+M11,Rose Milk,Cold drinks,true,90,2026-01-01,2026-06-30,false
+M11,Rose Milk,Cold drinks,true,95,2026-07-01,,true
+M12,Samosa (2 pcs),Snacks,true,40,2026-01-01,2026-06-30,false
+M12,Samosa (2 pcs),Snacks,true,45,2026-07-01,,true

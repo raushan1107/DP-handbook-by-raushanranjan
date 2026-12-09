@@ -1,0 +1,52 @@
+[
+  {
+    "file": "stores-2026.csv",
+    "rows_including_header": 16,
+    "bytes": 873
+  },
+  {
+    "file": "menu-price-history.csv",
+    "rows_including_header": 24,
+    "bytes": 1341
+  },
+  {
+    "file": "customers.csv.gz",
+    "rows_including_header": 24001,
+    "bytes": 586841
+  },
+  {
+    "file": "orders-2026.csv.gz",
+    "rows_including_header": 106559,
+    "bytes": 1187330
+  },
+  {
+    "file": "order-lines-2026.csv.gz",
+    "rows_including_header": 181328,
+    "bytes": 632871
+  },
+  {
+    "file": "app-events-2026-q4.jsonl.gz",
+    "rows_including_header": 270355,
+    "bytes": 4118468
+  },
+  {
+    "file": "fridge-telemetry-2026-11.jsonl.gz",
+    "rows_including_header": 259092,
+    "bytes": 886580
+  },
+  {
+    "file": "reviews-2026.jsonl.gz",
+    "rows_including_header": 5487,
+    "bytes": 44330
+  },
+  {
+    "file": "supplier-deliveries-2026.csv.gz",
+    "rows_including_header": 4734,
+    "bytes": 42540
+  },
+  {
+    "file": "staff-shifts-2026-q4.csv.gz",
+    "rows_including_header": 4129,
+    "bytes": 11870
+  }
+]

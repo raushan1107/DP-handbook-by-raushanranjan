@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Capstone project: design Kettle & Co.'s complete data platform. Requirements, data classification, storage choices, pipeline and medallion architecture, star schema and report, security and governance, cost and operations, a hands-on slice in DuckDB and a presentation with a rubric.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<title>Capstone · Design Kettle &amp; Co.'s Data Platform | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-base=".." data-page="practise">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Capstone">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Capstone</div>
+  <span class="eyebrow">Workbook · Capstone</span>
+  <h1>Design Kettle &amp; Co.'s Data Platform</h1>
+  <p class="lead">This is it, the big one. Kettle &amp; Co. is growing from 12 cafés to 30, and its data needs are growing with it. In this capstone I am handing you the keys: you are the data team's lead. You will read the operations manager's brief, classify every data source, choose where each kind of data lives, design the pipelines and the analytics model, plan security, privacy and cost, build a working slice, and present your design. It pulls together every chapter of the handbook, and when you are done, it becomes the first project in your portfolio.</p>
+  <div class="hero-meta"><span class="chip accent">9 parts</span><span class="chip">Design + optional build</span><span class="chip">Reference answers for each part</span><span class="chip">Peer-review rubric</span><span class="chip">About 6–10 hours</span></div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<section id="how">
+  <h2>How the capstone works</h2>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 210" role="img" aria-label="Nine capstone parts in three stages. Understand: read the brief, classify the sources. Design: choose storage, design the pipeline, design the model and report, plan security, plan cost and operations. Deliver: build a slice, present it.">
+      <defs><marker id="cph" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <text x="20" y="22" class="t-mono t-accent" font-size="11.5">UNDERSTAND</text>
+      <text x="210" y="22" class="t-mono t-amber" font-size="11.5">DESIGN</text>
+      <text x="566" y="22" class="t-mono t-green" font-size="11.5">DELIVER</text>
+      <g font-size="12">
+        <rect class="b-accent" x="20" y="34" width="160" height="40" rx="8"/><text x="34" y="59"><tspan font-weight="700">C.1</tspan> Read the brief</text>
+        <rect class="b-accent" x="20" y="84" width="160" height="40" rx="8"/><text x="34" y="109"><tspan font-weight="700">C.2</tspan> Classify sources</text>
+        <rect class="b-amber" x="210" y="34" width="160" height="40" rx="8"/><text x="224" y="59"><tspan font-weight="700">C.3</tspan> Choose storage</text>
+        <rect class="b-amber" x="210" y="84" width="160" height="40" rx="8"/><text x="224" y="109"><tspan font-weight="700">C.4</tspan> Pipeline + layers</text>
+        <rect class="b-amber" x="210" y="134" width="160" height="40" rx="8"/><text x="224" y="159"><tspan font-weight="700">C.5</tspan> Model + report</text>
+        <rect class="b-amber" x="386" y="34" width="160" height="40" rx="8"/><text x="400" y="59"><tspan font-weight="700">C.6</tspan> Security plan</text>
+        <rect class="b-amber" x="386" y="84" width="160" height="40" rx="8"/><text x="400" y="109"><tspan font-weight="700">C.7</tspan> Cost + operations</text>
+        <rect class="b-green" x="566" y="34" width="140" height="40" rx="8"/><text x="580" y="59"><tspan font-weight="700">C.8</tspan> Build a slice</text>
+        <rect class="b-green" x="566" y="84" width="140" height="40" rx="8"/><text x="580" y="109"><tspan font-weight="700">C.9</tspan> Present it</text>
+      </g>
+      <path class="ln" d="M182 80 H206" marker-end="url(#cph)"/><path class="ln" d="M548 80 H562" marker-end="url(#cph)"/>
+      <text x="360" y="200" text-anchor="middle" class="t-muted" font-size="12.5">Do each part yourself first, then open the reference answer. There is more than one good design: compare reasoning, not wording.</text>
+      <text x="360" y="182" text-anchor="middle" class="t-muted" font-size="12.5">Keep everything in one folder: it becomes your portfolio repository (Chapter 08.7).</text>
+    </svg>
+  </figure>
+  <div class="block safe"><div class="bh">All data is fictional</div><p>Kettle &amp; Co., Anika and every number here are invented for training. Part C.8 runs only on your own computer, and no part of the capstone needs an Azure account or costs a single rupee.</p></div>
+</section>
+
+<section id="before">
+  <h2>Before you start</h2>
+  <div class="grid g2">
+    <div class="card t-accent"><h4>You need</h4>
+      <ul>
+        <li>All earlier chapters, at least read. Don't worry if some details are fuzzy: each part links back to the chapter it draws on.</li>
+        <li>A drawing tool: paper, a whiteboard photo, PowerPoint, draw.io (free, in the browser) or Excalidraw. Honestly, I still start every design on paper.</li>
+        <li>For C.8 only: DuckDB (<a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>) and <code>orders-nov-2026.csv</code> plus <code>stores.csv</code> from the <a href="../practice-files.html">Practice files</a> page, or Power BI Desktop from <a href="lab-07.html">Lab 07</a>.</li>
+      </ul>
+    </div>
+    <div class="card t-teal"><h4>Set up your capstone folder</h4>
+      <p>Create a folder called <code>kettle-data-platform</code> next to your <code>practice-files</code> folder, with this layout (Figure 8.15 in <a href="../modules/08-beyond-dp900.html#portfolio">Chapter 08</a>):</p>
+      <ul>
+        <li><code>README.md</code> (fill it in at the end)</li>
+        <li><code>docs/</code> for your answers to C.1–C.7 and diagrams</li>
+        <li><code>sql/</code> for the C.8 queries</li>
+        <li><code>reports/</code> for screenshots</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== C.1 ===================== -->
+<section class="ex" id="ex-c-1">
+  <div class="ex-head">
+    <span class="ex-num">Part C.1 · Understand</span>
+    <h2>Read the brief and list the requirements</h2>
+    <p class="muted">Every real data project I have worked on started the same way: somebody's problem, written in business language. Your first job is to translate it into a numbered list of requirements you can design against and test.</p>
+    <div class="hero-meta"><span class="chip">brief from Anika</span><span class="chip">30 minutes</span><span class="chip">Chapters 01–02</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="Anika hands a one-page memo to the data team; you split it into functional requirements, what the system must do, and non-functional requirements, how well it must do it">
+        <defs><marker id="cp1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <g transform="translate(20,40)"><circle class="ill-skin" cx="20" cy="14" r="12"/><path class="ill-skin" d="M0 66q0-28 20-28t20 28z"/></g>
+        <text x="40" y="136" text-anchor="middle" class="t-muted" font-size="11.5">Anika</text>
+        <g transform="translate(90,22)"><path class="ill-paper" d="M0 0h90l20 20v90H0z"/><path class="ill-paper" d="M90 0v20h20"/><text x="10" y="22" class="t-mono t-muted" font-size="9.5">MEMO</text><path class="ill-line" d="M10 36h84M10 48h70M10 60h84M10 72h60M10 84h84M10 96h50"/></g>
+        <path class="ln" d="M206 80 H250" marker-end="url(#cp1a)"/>
+        <rect class="b-teal" x="256" y="20" width="210" height="110" rx="12"/>
+        <text x="272" y="44" class="t-mono t-teal" font-size="11">FUNCTIONAL · WHAT</text>
+        <g font-size="12"><text x="272" y="68">F1 daily dashboard by 08:00</text><text x="272" y="88">F2 fridge alert within a minute</text><text x="272" y="108">F3 … </text></g>
+        <rect class="b-amber" x="490" y="20" width="220" height="110" rx="12"/>
+        <text x="506" y="44" class="t-mono t-amber" font-size="11">NON-FUNCTIONAL · HOW WELL</text>
+        <g font-size="12"><text x="506" y="68">N1 privacy of customer ids</text><text x="506" y="88">N2 within a monthly budget</text><text x="506" y="108">N3 … </text></g>
+      </svg></div>
+      <p>Separate <strong>functional</strong> requirements (what the platform must do) from <strong>non-functional</strong> ones (how fast, how safe, how cheap, how reliable). Number each one so later parts can point back to it: F1, F2… and N1, N2… Trust me, this numbering will save you in C.9.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <div class="doc">
+        <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>brief-from-anika.txt</span><button class="doc-copy" type="button">Copy text</button></div>
+<pre>TO: Data team (Dev, Meera, Tomás)
+FROM: Anika, Operations Manager, Kettle &amp; Co.
+RE: What we need from data next year  (fictional, for training)
+
+We open 18 new cafés over the next twelve months, including our first
+ones in Hyderabad and Chennai, so we will have 30 cafés. Our current
+spreadsheets and the nightly CSV exports will not cope. What I need:
+
+1. Every morning by 8 am, store managers and I want yesterday's sales
+   by café, city, channel (till / app / delivery) and menu category.
+   Finance (Lin) uses the same numbers for month-end, so they must
+   match the tills exactly. Lin signs off the month by the 3rd.
+2. If a fridge goes above 5 °C for more than two minutes, the café
+   must get an alert straight away, not tomorrow. Last month S03
+   threw away stock after a door was left open.
+3. Marketing wants to know where people give up in the app: how many
+   open it, add to cart, and actually check out, by city and app version.
+4. Store managers should see only their own café's numbers. Head office
+   sees everything.
+5. Customer ids and phone numbers must be protected. Legal says
+   analysts should not see who a customer is unless there is a reason.
+6. We want to read what customers say in reviews, grouped by theme,
+   once a month.
+7. We have a small team and a fixed monthly budget for cloud. I
+   would rather have something simple that works than something clever.
+8. The tills and the app must never go down because someone is
+   running a report.
+
+Anika</pre>
+      </div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>Read the memo twice. The second time, underline every number, deadline and “must”.</li>
+        <li>In <code>docs/01-requirements.md</code>, write each functional requirement as one line starting with a verb (“Show…”, “Alert…”, “Report…”).</li>
+        <li>Write each non-functional requirement with something measurable: a time, a size, a rule.</li>
+        <li>Estimate the data volume at 30 cafés. The November file (<code>orders-nov-2026.csv</code>) has 3,466 orders for 12 cafés in 30 days. Each café has two fridges reporting once a minute.</li>
+        <li>Write down any questions you would ask Anika before designing. Real projects always have them, and asking good questions is a skill interviewers notice.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None. A calculator helps for step 4.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Reference requirements list</summary><div class="rv">
+        <div class="grid g2">
+          <div class="card t-teal"><h4>Functional</h4>
+            <ul>
+              <li><strong>F1</strong> Show yesterday's sales by café, city, channel and category, ready by 08:00 every day.</li>
+              <li><strong>F2</strong> Reconcile month-end revenue to the tills exactly; support sign-off by the 3rd.</li>
+              <li><strong>F3</strong> Alert the café within about a minute when a fridge stays above 5 °C for more than two minutes.</li>
+              <li><strong>F4</strong> Report the app funnel (open → add to cart → checkout) by city and app version.</li>
+              <li><strong>F5</strong> Restrict each store manager to their own café's data; head office sees all.</li>
+              <li><strong>F6</strong> Group customer reviews by theme once a month.</li>
+              <li><strong>F7</strong> Add new cafés and cities without redesign.</li>
+            </ul>
+          </div>
+          <div class="card t-amber"><h4>Non-functional</h4>
+            <ul>
+              <li><strong>N1 Privacy</strong> Customer ids and phone numbers protected; analysts see pseudonymised ids by default.</li>
+              <li><strong>N2 Isolation</strong> Reporting must never slow the tills or the app (no reports on the live order database).</li>
+              <li><strong>N3 Freshness</strong> Sales: daily (batch). Fridges: within a minute (stream).</li>
+              <li><strong>N4 Accuracy</strong> One agreed definition of revenue; data-quality checks before gold.</li>
+              <li><strong>N5 Cost</strong> Stay inside a fixed monthly budget with alerts.</li>
+              <li><strong>N6 Simplicity</strong> Operable by a three-person team; prefer managed (PaaS/SaaS) services.</li>
+              <li><strong>N7 Scale</strong> 30 cafés and growing.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Estimate</th><th>Working</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Orders per month at 30 cafés</td><td>3,466 ÷ 12 cafés ≈ 289 per café per month; × 30</td><td>≈ 8,700 orders a month</td></tr>
+            <tr><td>Fridge readings per month</td><td>30 cafés × 2 fridges × 1,440 minutes × 30 days</td><td>2,592,000 readings</td></tr>
+            <tr><td>Fridge data size</td><td>≈ 100 bytes a reading (measured from <code>fridge-readings.jsonl</code>)</td><td>≈ 260 MB a month, raw</td></tr>
+          </tbody>
+        </table></div>
+        <p>Here's the surprise almost every batch of mine notices: the <strong>sensors</strong>, not the sales, produce by far the most rows. The humble fridge beats the till! Volume and velocity sit with the IoT data (the five Vs from <a href="../modules/01-what-is-data.html#scale">Chapter 01.7</a>).</p>
+        <p><strong>Good questions for Anika:</strong> what is the monthly budget? Who must receive a fridge alert, and how (app, SMS, Teams)? How long must raw data be kept? Do new cities bring new payment methods or menus? Is any review data allowed to leave India?</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <p>Hard to separate the two lists? Here's the trick I use. Ask of each line: “could I tick this off by building a feature?” If yes, it is functional. If it describes a quality every feature must have (fast, safe, cheap), it is non-functional. Missing measurable targets? Every “quickly” or “secure” should turn into a number or a rule; if the memo does not give one, it goes on your questions list.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== C.2 ===================== -->
+<section class="ex" id="ex-c-2">
+  <div class="ex-head">
+    <span class="ex-num">Part C.2 · Understand</span>
+    <h2>Classify every data source</h2>
+    <p class="muted">Before we even think about services, we describe each kind of data in the three ways that decide where it should go: its shape, its speed and its sensitivity. Know your ingredients before you pick the pan.</p>
+    <div class="hero-meta"><span class="chip">30 minutes</span><span class="chip">Chapter 01.3–01.9 · 02.5</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="Each data source is placed on three dials: shape from structured to unstructured, velocity from monthly batch to real-time stream, and sensitivity from public to restricted">
+        <g font-size="12">
+          <g transform="translate(20,20)"><rect class="b-surface" x="0" y="0" width="210" height="100" rx="12"/><text x="14" y="24" class="t-head" font-size="14">Shape</text>
+            <rect class="solid-green" x="14" y="44" width="60" height="12" rx="6"/><rect class="solid-amber" x="76" y="44" width="60" height="12" rx="6"/><rect class="solid-rose" x="138" y="44" width="58" height="12" rx="6"/>
+            <text x="14" y="76" class="t-muted" font-size="10.5">structured</text><text x="196" y="76" text-anchor="end" class="t-muted" font-size="10.5">unstructured</text></g>
+          <g transform="translate(255,20)"><rect class="b-surface" x="0" y="0" width="210" height="100" rx="12"/><text x="14" y="24" class="t-head" font-size="14">Velocity</text>
+            <rect class="solid-accent" x="14" y="44" width="182" height="12" rx="6" opacity=".35"/><circle class="solid-accent" cx="180" cy="50" r="9"/>
+            <text x="14" y="76" class="t-muted" font-size="10.5">monthly batch</text><text x="196" y="76" text-anchor="end" class="t-muted" font-size="10.5">real-time stream</text></g>
+          <g transform="translate(490,20)"><rect class="b-surface" x="0" y="0" width="210" height="100" rx="12"/><text x="14" y="24" class="t-head" font-size="14">Sensitivity</text>
+            <rect class="solid-green" x="14" y="44" width="44" height="12" rx="6"/><rect class="solid-blue" x="60" y="44" width="44" height="12" rx="6"/><rect class="solid-amber" x="106" y="44" width="44" height="12" rx="6"/><rect class="solid-rose" x="152" y="44" width="44" height="12" rx="6"/>
+            <text x="14" y="76" class="t-muted" font-size="10.5">public</text><text x="196" y="76" text-anchor="end" class="t-muted" font-size="10.5">restricted</text></g>
+        </g>
+      </svg></div>
+      <p>For each source, record shape, velocity, rough volume and sensitivity class (public, internal, confidential, restricted, from <a href="../modules/01-what-is-data.html#sensitive">Chapter 01.9</a>).</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>Your requirements from C.1 and the eight raw practice files, which are small examples of each source.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>List the sources: till orders, app orders, app events, fridge readings, customer accounts (id, phone), menu and stores, supplier price lists, reviews, web logs, receipt photos.</li>
+        <li>For each, fill in a table with the columns <strong>shape · velocity · volume · sensitivity · who needs it</strong> in <code>docs/02-sources.md</code>.</li>
+        <li>Mark the column in each source that makes it sensitive, if any.</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Reference classification</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Source</th><th>Shape</th><th>Velocity</th><th>Volume (30 cafés)</th><th>Sensitivity</th><th>Needed by</th></tr></thead>
+          <tbody>
+            <tr><td>Till and app orders</td><td>Structured</td><td>Continuous writes; analysed daily</td><td>≈ 8,700 orders a month</td><td>Confidential (revenue); <code>customer_id</code> personal</td><td>Tills, finance, managers</td></tr>
+            <tr><td>App events</td><td>Semi-structured (JSON, varying fields)</td><td>Continuous; analysed daily or weekly</td><td>Many times the orders</td><td>Internal; customer id personal</td><td>Marketing (F4)</td></tr>
+            <tr><td>Fridge readings</td><td>Semi-structured (JSON Lines)</td><td><strong>Stream</strong>, every minute</td><td>≈ 2.6 million a month</td><td>Internal</td><td>Cafés (F3), operations</td></tr>
+            <tr><td>Customer accounts</td><td>Structured</td><td>Small, changes daily</td><td>Thousands of rows</td><td><strong>Restricted</strong>: phone numbers</td><td>The app only</td></tr>
+            <tr><td>Menu, stores</td><td>Structured</td><td>Changes monthly</td><td>Tens of rows</td><td>Internal</td><td>Everyone</td></tr>
+            <tr><td>Supplier price lists</td><td>Semi-structured (XML)</td><td>Monthly batch</td><td>Small</td><td>Confidential (commercial terms)</td><td>Finance</td></tr>
+            <tr><td>Reviews</td><td>Unstructured text</td><td>Monthly batch</td><td>Hundreds a month</td><td>Public text, but may contain names</td><td>Marketing (F6)</td></tr>
+            <tr><td>Web logs</td><td>Semi-structured text</td><td>Continuous; weekly analysis</td><td>Medium</td><td>Internal; IP addresses can be personal data</td><td>Web team</td></tr>
+            <tr><td>Receipt photos</td><td>Unstructured (images)</td><td>Daily batch</td><td>Largest in bytes</td><td>Confidential</td><td>Finance audits</td></tr>
+          </tbody>
+        </table></div>
+        <p>Two findings drive the whole design, so circle them: <strong>fridge readings are the only true stream</strong> (F3), and <strong>personal data sits in a few specific columns</strong> (customer id, phone, IP address). That second one is good news: we can protect it column by column instead of locking away whole datasets.</p>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <p>Unsure whether something is semi-structured? Do what I always do: open the matching practice file in a text editor (<a href="lab-01.html#ex-1-1">Lab 01, Exercise 1.1</a>) and look. Unsure about sensitivity? Ask “could this, alone or combined with other data, identify a person?” If yes, treat it as personal data.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== C.3 ===================== -->
+<section class="ex" id="ex-c-3">
+  <div class="ex-head">
+    <span class="ex-num">Part C.3 · Design</span>
+    <h2>Choose where each kind of data lives</h2>
+    <p class="muted">Now we match each source to an operational store (where the app or till writes it) and an analytical home (where it is analysed). And every choice needs a “because”, tied to a requirement.</p>
+    <div class="hero-meta"><span class="chip">45 minutes</span><span class="chip">Chapters 02.9 · 04 · 05.9</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="Each source has two homes: an operational store where it is written as the business happens, and an analytical store where it is copied for questions. The arrow between them is the pipeline.">
+        <defs><marker id="cp3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <g font-size="12.5">
+          <rect class="b-surface" x="20" y="45" width="140" height="60" rx="10"/><text x="90" y="72" text-anchor="middle" font-weight="600">Source</text><text x="90" y="90" text-anchor="middle" class="t-muted" font-size="11">till, app, sensor</text>
+          <rect class="b-teal" x="230" y="30" width="190" height="90" rx="12"/><text x="246" y="56" class="t-mono t-teal" font-size="11">OPERATIONAL (OLTP)</text><text x="246" y="80">fast small writes</text><text x="246" y="100" class="t-muted" font-size="11.5">Azure SQL · Cosmos DB</text>
+          <rect class="b-violet" x="500" y="30" width="200" height="90" rx="12"/><text x="516" y="56" class="t-mono t-violet" font-size="11">ANALYTICAL (OLAP)</text><text x="516" y="80">big reads, history</text><text x="516" y="100" class="t-muted" font-size="11.5">lakehouse · warehouse</text>
+        </g>
+        <path class="ln" d="M160 75 H226" marker-end="url(#cp3a)"/><path class="ln-dash" d="M420 75 H496" marker-end="url(#cp3a)"/>
+        <text x="458" y="138" text-anchor="middle" class="t-muted" font-size="11.5">pipeline (C.4)</text>
+      </svg></div>
+      <p>This split is how you satisfy <strong>N2</strong>: reports never run against the databases the tills and app depend on. Nobody wants the till to freeze because someone opened a dashboard.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>docs/02-sources.md</code> from C.2; the decision figure in <a href="../modules/05-non-relational-azure.html#choose">Chapter 05.9</a> and the Azure map in <a href="../modules/02-core-concepts.html#azure-map">Chapter 02.9</a>.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>For each source, pick an operational store (or “none: arrives as files/stream”).</li>
+        <li>Pick its analytical home.</li>
+        <li>Write one sentence of justification that cites a requirement number (F or N) and one alternative you considered. “Because I like it” doesn't count.</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Reference storage decisions</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Data</th><th>Operational store</th><th>Analytical home</th><th>Why (requirement)</th><th>Reasonable alternative</th></tr></thead>
+          <tbody>
+            <tr><td>Orders, menu, stores, customers</td><td><strong>Azure SQL Database</strong></td><td>Lakehouse in Microsoft Fabric (OneLake)</td><td>Relational, needs transactions and constraints (F2 accuracy); managed PaaS (N6).</td><td>Azure Database for PostgreSQL flexible server.</td></tr>
+            <tr><td>App events</td><td><strong>Azure Cosmos DB for NoSQL</strong> (app's own store)</td><td>Lakehouse (bronze JSON → silver tables)</td><td>Flexible, nested JSON written at app speed (F4); partition by customer.</td><td>Send events straight to an event stream and land them in the lake.</td></tr>
+            <tr><td>Fridge readings</td><td>None: arrive as a <strong>stream</strong></td><td>Real-time store (Fabric eventhouse or Azure Stream Analytics output) + lake for history</td><td>Must alert within a minute (F3, N3).</td><td>Azure Event Hubs + Azure Stream Analytics.</td></tr>
+            <tr><td>Reviews, supplier XML, web logs</td><td>None: files</td><td>Lake (bronze files)</td><td>Cheap, any format, processed monthly (F6).</td><td>Azure Data Lake Storage Gen2 directly.</td></tr>
+            <tr><td>Receipt photos</td><td>Azure Blob Storage</td><td>Stay in Blob, cool or cold tier</td><td>Large, rarely read; tiers cut cost (N5).</td><td>Archive tier for photos older than a year.</td></tr>
+            <tr><td>Reports</td><td>—</td><td>Power BI semantic model and report</td><td>Dashboard by 08:00 (F1) with row-level security (F5).</td><td>—</td></tr>
+          </tbody>
+        </table></div>
+        <div class="block plain"><div class="bh">Why this is a good answer</div><p>It uses <strong>one</strong> analytical platform for everything (simple, N6), keeps operational and analytical stores apart (N2), and gives only the fridge data a real-time path because only F3 needs it. An answer using Azure Data Lake Storage Gen2 with Azure Databricks or Azure Synapse instead of Fabric is equally valid if justified.</p></div>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <p>Picked Cosmos DB for orders? Very common, don't worry. Ask whether orders need joins to menu and stores and exact month-end totals: they do, which favours relational (<a href="../modules/04-relational-azure.html#choose">Chapter 04.5</a>). Picked streaming for everything? Only data whose value drops within minutes needs it, and streaming costs more to run.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== C.4 ===================== -->
+<section class="ex" id="ex-c-4">
+  <div class="ex-head">
+    <span class="ex-num">Part C.4 · Design</span>
+    <h2>Design the pipeline and the medallion layers</h2>
+    <p class="muted">My favourite part. Draw how data travels from the sources to the 08:00 dashboard and the fridge alert. Show the batch path and the stream path separately, and what happens in bronze, silver and gold.</p>
+    <div class="hero-meta"><span class="chip">60–90 minutes</span><span class="chip">Chapters 02.5–02.7 · 06</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <p>Produce one architecture diagram (<code>docs/architecture.png</code>) and a short table describing each layer. Here's a trainer's tip: work <em>backwards</em> from the deadline. If the dashboard must be ready by 08:00, when must each step finish?</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>Your C.3 decisions; the medallion idea in <a href="../modules/02-core-concepts.html#pipelines">Chapter 02.6</a> and <a href="../modules/06-analytics.html">Chapter 06</a>.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>Draw sources on the left, the operational stores next, then the analytical platform, then the consumers (dashboard, alert, finance) on the right.</li>
+        <li>Draw the <strong>batch path</strong> (orders, events, files) and write its schedule on the arrows.</li>
+        <li>Draw the <strong>stream path</strong> (fridge readings → real-time store → alert) in a different colour.</li>
+        <li>Inside the analytical platform draw three boxes: bronze, silver, gold. Under each, write what is done there.</li>
+        <li>Add the quality checks from <a href="../modules/01-what-is-data.html#quality">Chapter 01.8</a> between bronze and silver.</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None. Use any drawing tool. You don't need to be an artist: neatness matters less than clear arrows and labels.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Reference architecture</summary><div class="rv">
+        <figure class="fig scroll">
+          <svg viewBox="0 0 1000 560" role="img" aria-label="Reference architecture for Kettle and Co. Sources: tills, mobile app, fridge sensors, files such as reviews, supplier XML, web logs and receipts. Operational stores: Azure SQL Database for orders, menu, stores and customers; Azure Cosmos DB for app events; Blob Storage for receipts. Batch path: a nightly pipeline at 02:00 copies orders and events into OneLake bronze; cleaning and quality checks produce silver by 04:00; gold star schema by 05:00; semantic model refresh at 06:00; Power BI dashboard ready by 07:00 with row-level security for store managers. Stream path: fridge readings go to an event stream, an eventhouse evaluates a two-minute window above 5 degrees and an alert goes to the café within about a minute; readings also land in bronze for history. Across everything: Microsoft Entra ID for identity, Microsoft Purview for catalogue and sensitivity labels, budgets and monitoring." style="min-width:860px">
+            <defs>
+              <marker id="cp4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker>
+              <marker id="cp4b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker>
+            </defs>
+            <!-- column labels -->
+            <g class="t-mono t-muted" font-size="11.5"><text x="20" y="22">SOURCES</text><text x="190" y="22">OPERATIONAL STORES</text><text x="420" y="22">ANALYTICS PLATFORM (Microsoft Fabric · OneLake)</text><text x="830" y="22">CONSUMERS</text></g>
+            <!-- sources -->
+            <g font-size="12.5">
+              <rect class="b-amber" x="20" y="36" width="140" height="50" rx="8"/><text x="34" y="58" font-weight="600">Tills (30 cafés)</text><text x="34" y="76" class="t-muted" font-size="11">orders</text>
+              <rect class="b-violet" x="20" y="100" width="140" height="50" rx="8"/><text x="34" y="122" font-weight="600">Mobile app</text><text x="34" y="140" class="t-muted" font-size="11">orders, events</text>
+              <rect class="b-teal" x="20" y="380" width="140" height="50" rx="8"/><text x="34" y="402" font-weight="600">Fridge sensors</text><text x="34" y="420" class="t-muted" font-size="11">every minute</text>
+              <rect class="b-rose" x="20" y="220" width="140" height="64" rx="8"/><text x="34" y="242" font-weight="600">Files</text><text x="34" y="260" class="t-muted" font-size="11">reviews · supplier XML</text><text x="34" y="275" class="t-muted" font-size="11">web logs · receipts</text>
+            </g>
+            <!-- operational -->
+            <g font-size="12.5">
+              <rect class="b-surface" x="190" y="36" width="190" height="64" rx="10"/><text x="204" y="58" font-weight="600">Azure SQL Database</text><text x="204" y="76" class="t-muted" font-size="11">orders · menu · stores</text><text x="204" y="91" class="t-muted" font-size="11">customers (phone: restricted)</text>
+              <rect class="b-surface" x="190" y="116" width="190" height="50" rx="10"/><text x="204" y="138" font-weight="600">Azure Cosmos DB</text><text x="204" y="156" class="t-muted" font-size="11">app events (NoSQL)</text>
+              <rect class="b-surface" x="190" y="220" width="190" height="64" rx="10"/><text x="204" y="242" font-weight="600">Blob Storage</text><text x="204" y="260" class="t-muted" font-size="11">receipt photos (cool tier)</text><text x="204" y="275" class="t-muted" font-size="11">file drops</text>
+              <rect class="b-surface" x="190" y="380" width="190" height="50" rx="10"/><text x="204" y="402" font-weight="600">Event stream</text><text x="204" y="420" class="t-muted" font-size="11">eventstream / Event Hubs</text>
+            </g>
+            <path class="ln" d="M160 61 H186" marker-end="url(#cp4a)"/><path class="ln" d="M160 120 C 172 120, 172 80, 186 80" marker-end="url(#cp4a)"/><path class="ln" d="M160 134 H186" marker-end="url(#cp4a)"/><path class="ln" d="M160 252 H186" marker-end="url(#cp4a)"/>
+            <path class="ln-accent" d="M160 405 H186" marker-end="url(#cp4b)"/>
+            <!-- platform frame -->
+            <rect class="b-soft" x="410" y="32" width="400" height="420" rx="14"/>
+            <!-- batch label -->
+            <text x="426" y="54" class="t-mono t-amber" font-size="11">BATCH PATH · NIGHTLY</text>
+            <g font-size="12">
+              <rect class="b-amber" x="426" y="64" width="110" height="130" rx="10"/><text x="440" y="86" class="t-head" font-size="14">Bronze</text><text x="440" y="106" font-size="11">raw copies,</text><text x="440" y="121" font-size="11">as received</text><text x="440" y="141" font-size="11">files, JSON,</text><text x="440" y="156" font-size="11">tables</text><text x="440" y="182" class="t-mono t-muted" font-size="10.5">by 02:30</text>
+              <rect class="b-surface" x="560" y="64" width="110" height="130" rx="10"/><text x="574" y="86" class="t-head" font-size="14">Silver</text><text x="574" y="106" font-size="11">cleaned, typed,</text><text x="574" y="121" font-size="11">de-duplicated,</text><text x="574" y="136" font-size="11">ids pseudonymised</text><text x="574" y="156" font-size="11">quality checked</text><text x="574" y="182" class="t-mono t-muted" font-size="10.5">by 04:00</text>
+              <rect class="b-green" x="690" y="64" width="110" height="130" rx="10"/><text x="704" y="86" class="t-head" font-size="14">Gold</text><text x="704" y="106" font-size="11">star schema:</text><text x="704" y="121" font-size="11">fact_sales,</text><text x="704" y="136" font-size="11">dimensions,</text><text x="704" y="151" font-size="11">app funnel</text><text x="704" y="182" class="t-mono t-muted" font-size="10.5">by 05:00</text>
+            </g>
+            <path class="ln" d="M536 129 H556" marker-end="url(#cp4a)"/><path class="ln" d="M670 129 H686" marker-end="url(#cp4a)"/>
+            <rect class="b-rose" x="560" y="200" width="110" height="26" rx="6"/><text x="615" y="218" text-anchor="middle" font-size="11" font-weight="600">quality gate</text>
+            <!-- pipeline from operational to bronze -->
+            <path class="ln" d="M380 68 C 400 68, 404 100, 422 100" marker-end="url(#cp4a)"/>
+            <path class="ln" d="M380 141 C 400 141, 404 130, 422 130" marker-end="url(#cp4a)"/>
+            <path class="ln" d="M380 252 C 404 252, 404 170, 422 170" marker-end="url(#cp4a)"/>
+            <text x="300" y="196" class="t-mono t-muted" font-size="10.5">pipeline 02:00</text>
+            <!-- semantic model -->
+            <g font-size="12">
+              <rect class="b-violet" x="560" y="250" width="240" height="60" rx="10"/><text x="574" y="274" font-weight="600">Semantic model</text><text x="574" y="294" class="t-muted" font-size="11">measures · RLS by café · refresh 06:00</text>
+            </g>
+            <path class="ln" d="M745 194 V246" marker-end="url(#cp4a)"/>
+            <!-- stream path -->
+            <text x="426" y="346" class="t-mono t-accent" font-size="11">STREAM PATH · SECONDS</text>
+            <g font-size="12">
+              <rect class="b-accent" x="426" y="356" width="180" height="76" rx="10"/><text x="440" y="378" font-weight="600">Real-time store</text><text x="440" y="396" class="t-muted" font-size="11">eventhouse (KQL) or</text><text x="440" y="411" class="t-muted" font-size="11">Stream Analytics job</text><text x="440" y="426" class="t-mono t-muted" font-size="10.5">2-min window &gt; 5 °C</text>
+              <rect class="b-rose" x="626" y="356" width="170" height="76" rx="10"/><text x="640" y="378" font-weight="600">Alert rule</text><text x="640" y="396" class="t-muted" font-size="11">e.g. an Activator item</text><text x="640" y="411" class="t-muted" font-size="11">or a Logic App</text><text x="640" y="426" class="t-mono t-muted" font-size="10.5">≈ 1 minute</text>
+            </g>
+            <path class="ln-accent" d="M380 405 H422" marker-end="url(#cp4b)"/><path class="ln-accent" d="M606 394 H622" marker-end="url(#cp4b)"/>
+            <path class="ln-dash" d="M470 356 C 470 300, 450 260, 470 198" marker-end="url(#cp4a)"/><text x="432" y="290" class="t-muted" font-size="10.5">history to bronze</text>
+            <!-- consumers -->
+            <g font-size="12">
+              <rect class="b-surface" x="830" y="236" width="160" height="86" rx="10"/><text x="844" y="258" font-weight="600">Power BI dashboard</text><text x="844" y="276" class="t-muted" font-size="11">ready by 07:00</text><text x="844" y="292" class="t-muted" font-size="11">managers: own café</text><text x="844" y="308" class="t-muted" font-size="11">head office: all</text>
+              <rect class="b-surface" x="830" y="140" width="160" height="70" rx="10"/><text x="844" y="162" font-weight="600">Finance (Lin)</text><text x="844" y="180" class="t-muted" font-size="11">month-end from gold,</text><text x="844" y="196" class="t-muted" font-size="11">reconciled to tills</text>
+              <rect class="b-surface" x="830" y="360" width="160" height="70" rx="10"/><text x="844" y="382" font-weight="600">Café staff</text><text x="844" y="400" class="t-muted" font-size="11">fridge alert on</text><text x="844" y="416" class="t-muted" font-size="11">phone or Teams</text>
+            </g>
+            <path class="ln" d="M800 280 H826" marker-end="url(#cp4a)"/><path class="ln" d="M800 110 C 815 110, 815 175, 826 175" marker-end="url(#cp4a)"/><path class="ln-accent" d="M796 394 H826" marker-end="url(#cp4b)"/>
+            <!-- governance band -->
+            <rect class="b-blue" x="20" y="470" width="970" height="76" rx="12"/>
+            <text x="36" y="494" class="t-mono t-blue" font-size="11.5">ACROSS EVERYTHING</text>
+            <g font-size="12"><text x="36" y="518"><tspan font-weight="600">Identity:</tspan> Microsoft Entra ID, groups, least privilege</text><text x="36" y="536"><tspan font-weight="600">Governance:</tspan> Microsoft Purview catalogue, lineage, sensitivity labels</text>
+              <text x="520" y="518"><tspan font-weight="600">Operations:</tspan> pipeline failure alerts, run history</text><text x="520" y="536"><tspan font-weight="600">Cost:</tspan> budgets and alerts per resource group / capacity</text></g>
+          </svg>
+          <figcaption><b>Reference architecture.</b> The batch path (grey) meets F1 and F2 with time to spare before 08:00; the stream path (blue) meets F3 within about a minute; operational and analytical stores stay separate (N2). Fabric is one valid choice: the same shape works with Azure Data Lake Storage Gen2, Azure Data Factory, Azure Databricks or Azure Synapse, Event Hubs and Stream Analytics. Product names for real-time alerting change: check current Microsoft Learn documentation.</figcaption>
+        </figure>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Layer</th><th>What happens there</th><th>Kettle example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Bronze</strong></td><td>Land raw data exactly as received, with load time and source. Never edited; lets you re-run everything.</td><td>Yesterday's orders table copy; app-event JSON; review text files.</td></tr>
+            <tr><td><strong>Silver</strong></td><td>Clean and conform: types, de-duplication, valid values, joins to reference data, pseudonymise personal ids. Rejected rows go to a quarantine table with the reason.</td><td>The six checks from Lab 01; <code>customer_id</code> replaced with a hashed key.</td></tr>
+            <tr><td><strong>Gold</strong></td><td>Business-ready tables shaped for questions: star schema, aggregates, KPIs with agreed definitions.</td><td><code>fact_sales</code>, <code>dim_store</code>, <code>dim_item</code>, <code>dim_date</code>, app funnel table.</td></tr>
+          </tbody>
+        </table></div>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <p>Diagram turning into spaghetti? Happens to everyone. Draw the batch path first, alone. Then add the stream path in another colour. Then add governance as one band underneath rather than arrows to everything. Unsure what goes in silver versus gold? Remember my one-liner: silver is <em>correct</em> data; gold is <em>useful</em> data.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== C.5 ===================== -->
+<section class="ex" id="ex-c-5">
+  <div class="ex-head">
+    <span class="ex-num">Part C.5 · Design</span>
+    <h2>Design the gold star schema and the report</h2>
+    <p class="muted">Decide the grain of the sales fact table, its dimensions and measures, then sketch the dashboard Anika opens with her morning chai at 08:00.</p>
+    <div class="hero-meta"><span class="chip">60 minutes</span><span class="chip">Chapters 02.4 · 03.4 · 06 · 07</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <p>A star schema that answers F1, F2 and F4, and a one-page wireframe of the report. And we start where I always start: by stating the <strong>grain</strong>, what one row of the fact table represents.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>Your C.1 requirements; <code>orders-nov-2026.csv</code> to see which columns exist.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>Write the grain of <code>fact_sales</code> in one sentence.</li>
+        <li>List its keys (to dimensions) and its numeric measures.</li>
+        <li>Draw each dimension with its useful attributes (for slicing and filtering).</li>
+        <li>Name four KPIs and define each in one line (e.g. “Revenue = sum of quantity × unit price”).</li>
+        <li>Sketch the report page: KPI cards across the top, two or three visuals below, slicers on the side.</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Reference star schema and wireframe</summary><div class="rv">
+        <p><strong>Grain:</strong> one row in <code>fact_sales</code> per order line (one item on one order).</p>
+        <figure class="fig scroll">
+          <svg viewBox="0 0 720 380" role="img" aria-label="Star schema: fact_sales in the centre with date_key, hour, store_key, item_key, channel_key, payment_method, customer_key (pseudonymised), quantity and revenue_inr. Around it: dim_date with date, weekday, week, month, is_weekend; dim_store with store id, name, city, opened_on, has_drive_thru; dim_item with item id, name, category, is_veg; dim_channel with till, app, delivery.">
+            <g font-size="12">
+              <rect class="b-accent" x="260" y="120" width="200" height="200" rx="12"/>
+              <text x="276" y="144" class="t-head" font-size="15">fact_sales</text>
+              <g class="t-mono" font-size="11.5"><text x="276" y="168">order_id</text><text x="276" y="186">date_key → dim_date</text><text x="276" y="204">hour</text><text x="276" y="222">store_key → dim_store</text><text x="276" y="240">item_key → dim_item</text><text x="276" y="258">channel_key → dim_channel</text><text x="276" y="276">customer_key (hashed)</text><text x="276" y="296" class="t-accent">quantity</text><text x="276" y="312" class="t-accent">revenue_inr</text></g>
+              <rect class="b-teal" x="20" y="20" width="200" height="130" rx="12"/><text x="36" y="44" class="t-head" font-size="14">dim_date</text>
+              <g class="t-mono" font-size="11"><text x="36" y="66">date_key, date</text><text x="36" y="84">weekday, week_no</text><text x="36" y="102">month, year</text><text x="36" y="120">is_weekend</text></g>
+              <rect class="b-amber" x="500" y="20" width="200" height="130" rx="12"/><text x="516" y="44" class="t-head" font-size="14">dim_store</text>
+              <g class="t-mono" font-size="11"><text x="516" y="66">store_key, store_id</text><text x="516" y="84">store_name, city</text><text x="516" y="102">opened_on, seats</text><text x="516" y="120">has_drive_thru</text></g>
+              <rect class="b-violet" x="20" y="230" width="200" height="120" rx="12"/><text x="36" y="254" class="t-head" font-size="14">dim_item</text>
+              <g class="t-mono" font-size="11"><text x="36" y="276">item_key, item_id</text><text x="36" y="294">item_name</text><text x="36" y="312">category, is_veg</text><text x="36" y="330">price_inr</text></g>
+              <rect class="b-rose" x="500" y="230" width="200" height="120" rx="12"/><text x="516" y="254" class="t-head" font-size="14">dim_channel</text>
+              <g class="t-mono" font-size="11"><text x="516" y="276">channel_key</text><text x="516" y="294">channel_name</text><text x="516" y="312">till · app · delivery</text></g>
+            </g>
+            <path class="ln" d="M220 110 L262 140"/><path class="ln" d="M500 110 L458 140"/><path class="ln" d="M220 280 L262 260"/><path class="ln" d="M500 280 L458 260"/>
+            <text x="360" y="370" text-anchor="middle" class="t-muted" font-size="12">Each line is one-to-many: one store, many sales rows.</text>
+          </svg>
+          <figcaption><b>Reference star schema.</b> The fact table holds keys and numbers; dimensions hold the words you slice by. <code>customer_key</code> is a hashed value from silver, so analysts can count distinct customers without seeing who they are (N1). A second fact table, <code>fact_app_event</code> (one row per app event), serves the funnel in F4.</figcaption>
+        </figure>
+        <div class="table-wrap"><table>
+          <thead><tr><th>KPI</th><th>Definition</th><th>November value (12 cafés)</th></tr></thead>
+          <tbody>
+            <tr><td>Revenue</td><td>Sum of quantity × unit price</td><td>₹5,91,020</td></tr>
+            <tr><td>Orders</td><td>Count of distinct order ids</td><td>3,466</td></tr>
+            <tr><td>Average order value</td><td>Revenue ÷ orders</td><td>₹170.52</td></tr>
+            <tr><td>App share</td><td>App orders ÷ all orders</td><td>27.6%</td></tr>
+          </tbody>
+        </table></div>
+        <figure class="fig scroll">
+          <svg viewBox="0 0 720 360" role="img" aria-label="Report wireframe. Top row: four KPI cards for revenue 5,91,020 rupees, orders 3,466, average order value 170.52 rupees and app share 27.6 percent. Left side: slicers for date, city and channel. Below: a bar chart of revenue by city with Mumbai highest, a line chart of orders by hour with morning and evening peaks, and a bar chart of revenue by category.">
+            <rect class="ill-paper" x="10" y="10" width="700" height="340" rx="10"/>
+            <text x="26" y="36" class="t-head" font-size="15">Kettle &amp; Co. · Daily sales</text><text x="694" y="36" text-anchor="end" class="t-muted" font-size="11">refreshed 06:00</text>
+            <g font-size="11"><rect class="b-soft" x="20" y="50" width="120" height="290" rx="8"/><text x="32" y="72" class="t-mono t-muted">SLICERS</text>
+              <rect class="b-surface" x="30" y="84" width="100" height="26" rx="5"/><text x="38" y="101">Date ▾</text>
+              <rect class="b-surface" x="30" y="118" width="100" height="26" rx="5"/><text x="38" y="135">City ▾</text>
+              <rect class="b-surface" x="30" y="152" width="100" height="26" rx="5"/><text x="38" y="169">Channel ▾</text></g>
+            <g font-size="11">
+              <rect class="b-accent" x="152" y="50" width="130" height="58" rx="8"/><text x="164" y="70" class="t-muted">Revenue</text><text x="164" y="96" class="t-head" font-size="17">₹5,91,020</text>
+              <rect class="b-accent" x="292" y="50" width="130" height="58" rx="8"/><text x="304" y="70" class="t-muted">Orders</text><text x="304" y="96" class="t-head" font-size="17">3,466</text>
+              <rect class="b-accent" x="432" y="50" width="130" height="58" rx="8"/><text x="444" y="70" class="t-muted">Avg order</text><text x="444" y="96" class="t-head" font-size="17">₹170.52</text>
+              <rect class="b-accent" x="572" y="50" width="128" height="58" rx="8"/><text x="584" y="70" class="t-muted">App share</text><text x="584" y="96" class="t-head" font-size="17">27.6%</text>
+            </g>
+            <g font-size="10.5">
+              <rect class="b-surface" x="152" y="120" width="270" height="110" rx="8"/><text x="164" y="138" class="t-muted">Revenue by city</text>
+              <rect class="solid-accent" x="164" y="148" width="200" height="14" rx="3"/><text x="370" y="159">Mumbai</text>
+              <rect class="solid-accent" x="164" y="168" width="128" height="14" rx="3"/><text x="298" y="179">Delhi</text>
+              <rect class="solid-accent" x="164" y="188" width="128" height="14" rx="3"/><text x="298" y="199">Bengaluru</text>
+              <rect class="solid-accent" x="164" y="208" width="79" height="14" rx="3"/><text x="249" y="219">Pune</text>
+              <rect class="b-surface" x="432" y="120" width="268" height="110" rx="8"/><text x="444" y="138" class="t-muted">Orders by hour</text>
+              <polyline fill="none" stroke="var(--teal)" stroke-width="2.5" points="446,212 462,180 478,170 494,190 510,203 526,195 542,198 558,207 574,208 590,200 606,186 622,188 638,198 654,208 670,218"/>
+              <text x="444" y="226" class="t-muted" font-size="9">07</text><text x="666" y="226" class="t-muted" font-size="9">21</text>
+              <rect class="b-surface" x="152" y="240" width="548" height="100" rx="8"/><text x="164" y="258" class="t-muted">Revenue by category</text>
+              <rect class="solid-amber" x="164" y="268" width="300" height="14" rx="3"/><text x="470" y="279">Snacks</text>
+              <rect class="solid-amber" x="164" y="288" width="241" height="14" rx="3"/><text x="411" y="299">Tea</text>
+              <rect class="solid-amber" x="164" y="308" width="226" height="14" rx="3"/><text x="396" y="319">Cold drinks</text>
+              <rect class="solid-amber" x="164" y="326" width="83" height="10" rx="3"/><text x="253" y="335">Coffee</text>
+            </g>
+          </svg>
+          <figcaption><b>Reference report wireframe.</b> KPIs first, then where (city), when (hour) and what (category). The hour line uses the real November pattern: a peak at 09:00 and a second one at 17:00. A store manager opening the same page sees only their café, through row-level security (F5).</figcaption>
+        </figure>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <p>Put city in the fact table? Move it to <code>dim_store</code>: the fact table holds keys and numbers only. Unsure about the grain? Quick test: if two people describe one row differently, the grain is not clear yet. Write it down before anything else.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== C.6 ===================== -->
+<section class="ex" id="ex-c-6">
+  <div class="ex-head">
+    <span class="ex-num">Part C.6 · Design</span>
+    <h2>Plan security, privacy and governance</h2>
+    <p class="muted">The part people skip and later regret. Decide who can see and do what, how personal data is protected, and how long data is kept.</p>
+    <div class="hero-meta"><span class="chip">45 minutes</span><span class="chip">Chapters 01.9 · 04.8 · 05</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="Layers of protection around customer data: identity, network, permissions, masking and pseudonymisation, encryption, auditing and retention">
+        <g font-size="11.5">
+          <rect class="b-blue" x="20" y="14" width="680" height="122" rx="16"/><text x="36" y="34" class="t-mono t-blue">IDENTITY · Entra ID groups</text>
+          <rect class="b-teal" x="60" y="40" width="600" height="90" rx="14"/><text x="76" y="58" class="t-mono t-teal">NETWORK · firewall, private endpoints</text>
+          <rect class="b-amber" x="100" y="64" width="520" height="60" rx="12"/><text x="116" y="82" class="t-mono t-amber">PERMISSIONS · least privilege, row-level security</text>
+          <rect class="b-rose" x="140" y="88" width="440" height="30" rx="10"/><text x="360" y="108" text-anchor="middle" font-weight="600">customer ids pseudonymised · phone numbers restricted · encrypted</text>
+        </g>
+      </svg></div>
+      <p>Write a checklist that a reviewer could tick, mapped to N1 and F5.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>docs/02-sources.md</code> (the sensitivity column).</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>List the groups of people (store managers, analysts, finance, engineers, DBA, auditors) and what each needs.</li>
+        <li>For each sensitive column, decide: remove, pseudonymise, mask, or restrict.</li>
+        <li>Decide retention: how long raw data, silver and gold are kept, and when they are deleted.</li>
+        <li>Decide how you will prove it later: auditing, catalogue, labels.</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Reference security and governance checklist</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Group</th><th>Access</th></tr></thead>
+          <tbody>
+            <tr><td>Store managers</td><td>Read the report only; row-level security limits them to their café.</td></tr>
+            <tr><td>Analysts (Meera)</td><td>Read gold and silver; customer ids only as hashed keys; no access to the customers table.</td></tr>
+            <tr><td>Finance (Lin)</td><td>Read gold sales; read supplier prices.</td></tr>
+            <tr><td>Data engineer (Dev)</td><td>Build and run pipelines in the analytics workspace; no standing access to production customer phone numbers.</td></tr>
+            <tr><td>DBA (Tomás)</td><td>Administers the operational databases; access reviewed quarterly.</td></tr>
+          </tbody>
+        </table></div>
+        <ul class="checklist">
+          <li><label><input type="checkbox"><span>Everyone signs in with Microsoft Entra ID; permissions are granted to <strong>groups</strong>, never to individuals.</span></label></li>
+          <li><label><input type="checkbox"><span>Least privilege: each group gets the smallest access that lets it do its job.</span></label></li>
+          <li><label><input type="checkbox"><span>Databases are not open to the internet: firewall rules or private endpoints only.</span></label></li>
+          <li><label><input type="checkbox"><span><code>customer_id</code> is replaced with a hashed key in silver; the lookup back to the person stays in the operational database.</span></label></li>
+          <li><label><input type="checkbox"><span>Phone numbers never leave the operational database; if needed elsewhere, they are masked.</span></label></li>
+          <li><label><input type="checkbox"><span>Encryption at rest and in transit is on (default for Azure SQL, Cosmos DB, Storage and Fabric).</span></label></li>
+          <li><label><input type="checkbox"><span>Microsoft Purview (or the platform's catalogue) lists every dataset, its owner and sensitivity label; lineage shows where gold numbers come from.</span></label></li>
+          <li><label><input type="checkbox"><span>Retention agreed with Legal, for example: raw fridge readings 13 months, raw app events 13 months, gold sales 7 years for finance; deletion is automated.</span></label></li>
+          <li><label><input type="checkbox"><span>Auditing on for the operational databases; access reviews every quarter.</span></label></li>
+          <li><label><input type="checkbox"><span>Reviews: names typed by customers are removed or masked before analysis.</span></label></li>
+        </ul>
+        <div class="block tip"><div class="bh">About the law</div><p>Kettle &amp; Co. operates in India, where the Digital Personal Data Protection Act, 2023 applies to personal data. This capstone does not give legal advice: in a real project, retention periods and processing purposes are agreed with the organisation's legal and privacy team.</p></div>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <p>Gave everyone access to everything “to keep it simple”? I see this a lot. Real simplicity comes from <em>groups</em>, not from wide access. Five groups with clear permissions are far simpler to audit than twenty individuals with exceptions.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== C.7 ===================== -->
+<section class="ex" id="ex-c-7">
+  <div class="ex-head">
+    <span class="ex-num">Part C.7 · Design</span>
+    <h2>Plan cost and operations</h2>
+    <p class="muted">A beautiful platform is useless if a small team can't run it every day within budget. So let's plan how.</p>
+    <div class="hero-meta"><span class="chip">30 minutes</span><span class="chip">Chapter 04.11</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="Three environments, development, test and production, each in its own resource group or workspace with its own budget; changes move from left to right; monitoring watches production">
+        <defs><marker id="cp7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <g font-size="12.5">
+          <rect class="b-surface" x="20" y="24" width="180" height="80" rx="12"/><text x="36" y="50" font-weight="600">Development</text><text x="36" y="70" class="t-muted" font-size="11">small, paused when idle</text><text x="36" y="88" class="t-mono t-muted" font-size="10.5">budget: low</text>
+          <rect class="b-surface" x="270" y="24" width="180" height="80" rx="12"/><text x="286" y="50" font-weight="600">Test</text><text x="286" y="70" class="t-muted" font-size="11">copy of prod shape</text><text x="286" y="88" class="t-mono t-muted" font-size="10.5">budget: low</text>
+          <rect class="b-green" x="520" y="24" width="180" height="80" rx="12"/><text x="536" y="50" font-weight="600">Production</text><text x="536" y="70" class="t-muted" font-size="11">monitored, alerting</text><text x="536" y="88" class="t-mono t-muted" font-size="10.5">budget: agreed</text>
+        </g>
+        <path class="ln" d="M200 64 H266" marker-end="url(#cp7a)"/><path class="ln" d="M450 64 H516" marker-end="url(#cp7a)"/>
+        <text x="360" y="130" text-anchor="middle" class="t-muted" font-size="12">Changes move left to right; nobody edits production directly.</text>
+      </svg></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>Your architecture from C.4.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>Decide how environments are separated and how changes reach production.</li>
+        <li>Set budgets and who receives the alerts.</li>
+        <li>List what is monitored and who is woken up for which failure.</li>
+        <li>Write the three-line runbook for “the 02:00 pipeline failed”.</li>
+        <li>List three ways to cut cost without breaking a requirement.</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None. Use the <a href="https://azure.microsoft.com/pricing/calculator/" rel="noopener">Azure pricing calculator</a> if you want rough figures; never put real prices in your portfolio without a date.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Reference cost and operations plan</summary><div class="rv">
+        <div class="grid g2">
+          <div class="card t-green"><h4>Cost</h4>
+            <ul>
+              <li>One resource group (and one Fabric workspace) per environment, each with a <strong>budget and alerts</strong> at 50%, 80% and 100% going to Anika and Dev.</li>
+              <li>Tags on every resource: <code>env</code>, <code>owner</code>, <code>cost-centre</code>.</li>
+              <li>Dev and test: smallest tiers, serverless or auto-pause where offered, and capacities paused outside working hours where the platform allows.</li>
+              <li>Receipt photos move to cooler storage tiers automatically after 30 days (lifecycle rules, <a href="../modules/05-non-relational-azure.html#blob">Chapter 05.5</a>).</li>
+              <li>Only fridge data uses the always-on stream path.</li>
+              <li>Unused resources are deleted, not just stopped; a monthly review checks for leftovers.</li>
+            </ul>
+          </div>
+          <div class="card t-amber"><h4>Operations</h4>
+            <ul>
+              <li>Pipelines and reports kept in Git; changes go dev → test → production.</li>
+              <li>Monitoring: pipeline failure → alert Dev; quality gate rejects more than 1% of rows → alert Dev and Meera; semantic model refresh failure → alert Meera; fridge alert path silent for 10 minutes → alert Dev.</li>
+              <li><strong>Runbook, “02:00 pipeline failed”:</strong> 1) check run history for the failing step and error; 2) fix or re-run from bronze (raw data is kept, so nothing is lost); 3) if not fixed by 07:00, post a banner on the dashboard saying data is from the previous day.</li>
+              <li>Point-in-time restore tested once a quarter on the orders database (Tomás).</li>
+            </ul>
+          </div>
+        </div>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <p>Struggling to cut cost? Look at what runs all the time and ask, honestly, whether a requirement truly needs it. Usually only one path (here, the fridge stream) must be always on. Everything else can sleep at night, just like us.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== C.8 ===================== -->
+<section class="ex" id="ex-c-8">
+  <div class="ex-head">
+    <span class="ex-num">Part C.8 · Deliver · optional hands-on</span>
+    <h2>Build a slice of the gold layer</h2>
+    <p class="muted">Talk is cheap, so let's prove part of the design works: compute gold revenue by city and one more KPI from the full November month, locally, with DuckDB.</p>
+    <div class="hero-meta"><span class="chip">orders-nov-2026.csv</span><span class="chip">stores.csv</span><span class="chip">DuckDB</span><span class="chip">45 minutes</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 130" role="img" aria-label="A slice of the design: the November orders file and the stores file are joined and summarised into gold tables of revenue by city and revenue per day by weekday">
+        <defs><marker id="cp8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <g font-size="12">
+          <rect class="b-surface" x="20" y="20" width="170" height="40" rx="8"/><text x="34" y="45" class="t-mono">orders-nov-2026.csv</text>
+          <rect class="b-surface" x="20" y="72" width="170" height="40" rx="8"/><text x="34" y="97" class="t-mono">stores.csv</text>
+          <rect class="b-accent" x="260" y="38" width="160" height="56" rx="10"/><text x="274" y="62" font-weight="600">DuckDB SQL</text><text x="274" y="80" class="t-muted" font-size="11">join · group · check</text>
+          <rect class="b-green" x="490" y="20" width="210" height="40" rx="8"/><text x="504" y="45">gold: revenue by city</text>
+          <rect class="b-green" x="490" y="72" width="210" height="40" rx="8"/><text x="504" y="97">gold: your second KPI</text>
+        </g>
+        <path class="ln" d="M190 40 C 225 40, 225 60, 256 60" marker-end="url(#cp8a)"/><path class="ln" d="M190 92 C 225 92, 225 74, 256 74" marker-end="url(#cp8a)"/>
+        <path class="ln" d="M420 60 C 455 60, 455 40, 486 40" marker-end="url(#cp8a)"/><path class="ln" d="M420 74 C 455 74, 455 92, 486 92" marker-end="url(#cp8a)"/>
+      </svg></div>
+      <p>If you prefer Power BI, build the C.5 wireframe as a real page instead, following <a href="lab-07.html">Lab 07</a>, and check the KPI cards against the values in step 5.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>orders-nov-2026.csv</code> (3,466 orders, 1–30 November 2026) and <code>stores.csv</code> in your practice-files folder. Save the SQL below as <code>sql/03_gold.sql</code> in your capstone folder too.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Open DuckDB in the practice-files folder">
+          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux</button>
+        </div>
+        <div role="tabpanel"><ol><li>Open File Explorer in your <code>practice-files</code> folder, click the address bar, type <code>powershell</code>, press <kbd>Enter</kbd>.</li><li>Type <code>duckdb</code> and press <kbd>Enter</kbd>. The prompt changes to <code>D</code>.</li></ol></div>
+        <div role="tabpanel" hidden><ol><li>Open Terminal, type <code>cd </code> and drag the <code>practice-files</code> folder into the window, press <kbd>Return</kbd>.</li><li>Type <code>duckdb</code> and press <kbd>Return</kbd>. The prompt changes to <code>D</code>.</li></ol></div>
+      </div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p><strong>A · Check the input first.</strong> I say this in every class: a gold table built on the wrong input is worse than no table at all.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · box A</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Row count, revenue and date range of the whole month</span>
+<span class="p">D </span>SELECT count(*)                          AS orders,
+       sum(quantity * unit_price_inr)    AS revenue_inr,
+       min(order_ts)                     AS first_order,
+       max(order_ts)                     AS last_order
+FROM 'orders-nov-2026.csv';</pre></div>
+      <p><strong>B · Gold KPI 1: revenue by city.</strong></p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · box B</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>SELECT s.city,
+       sum(o.quantity * o.unit_price_inr)                     AS revenue_inr,
+       count(*)                                               AS orders,
+       round(sum(o.quantity * o.unit_price_inr) / count(*), 2) AS avg_order_inr
+FROM 'orders-nov-2026.csv' AS o
+JOIN 'stores.csv' AS s ON o.store_id = s.store_id
+GROUP BY s.city
+ORDER BY revenue_inr DESC;</pre></div>
+      <p><strong>C · Gold KPI 2 (choose one or both).</strong> Option 1: revenue <em>per day</em> by weekday. November 2026 has five Sundays and five Mondays but only four of every other weekday, so raw weekday totals would mislead.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · box C1</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Normalise by the number of such days in the month</span>
+<span class="p">D </span>WITH o AS (
+    SELECT CAST(order_ts AS TIMESTAMP) AS ts, quantity * unit_price_inr AS revenue
+    FROM 'orders-nov-2026.csv'
+)
+SELECT dayname(ts)                                   AS weekday,
+       count(DISTINCT CAST(ts AS DATE))              AS days,
+       sum(revenue)                                  AS revenue_inr,
+       round(sum(revenue) / count(DISTINCT CAST(ts AS DATE)), 2) AS revenue_per_day
+FROM o
+GROUP BY dayname(ts)
+ORDER BY revenue_per_day DESC;</pre></div>
+      <p>Option 2: the app's share of orders by week of the month (week 1 = days 1–7, … week 5 = days 29–30).</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · box C2</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>WITH o AS (
+    SELECT CAST(ceil(day(CAST(order_ts AS TIMESTAMP)) / 7.0) AS INTEGER) AS week_no,
+           channel
+    FROM 'orders-nov-2026.csv'
+)
+SELECT week_no,
+       count(*)                                                        AS orders,
+       round(100.0 * sum(CASE WHEN channel = 'app' THEN 1 ELSE 0 END)
+             / count(*), 1)                                            AS app_share_pct
+FROM o
+GROUP BY week_no
+ORDER BY week_no;</pre></div>
+      <p>Type <code>.quit</code> when you are done.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Expected values (borders and column widths may look slightly different on your machine)</summary><div class="rv">
+        <div class="output"><div class="out-bar">Box A</div>
+<pre>┌────────┬─────────────┬─────────────────────┬─────────────────────┐
+│ orders │ revenue_inr │     first_order     │     last_order      │
+├────────┼─────────────┼─────────────────────┼─────────────────────┤
+│   3466 │      591020 │ 2026-11-01 07:18:54 │ 2026-11-30 21:31:22 │
+└────────┴─────────────┴─────────────────────┴─────────────────────┘</pre></div>
+        <p class="muted">DuckDB may show the times as text or as timestamps depending on how it detects the column; the values are the same.</p>
+        <div class="output"><div class="out-bar">Box B · revenue by city</div>
+<pre>┌───────────┬─────────────┬────────┬───────────────┐
+│   city    │ revenue_inr │ orders │ avg_order_inr │
+├───────────┼─────────────┼────────┼───────────────┤
+│ Mumbai    │      221240 │   1303 │        169.79 │
+│ Delhi     │      141120 │    829 │        170.23 │
+│ Bengaluru │      141060 │    832 │        169.54 │
+│ Pune      │       87600 │    502 │         174.5 │
+└───────────┴─────────────┴────────┴───────────────┘</pre></div>
+        <div class="output"><div class="out-bar">Box C1 · revenue per day by weekday</div>
+<pre>┌───────────┬──────┬─────────────┬─────────────────┐
+│  weekday  │ days │ revenue_inr │ revenue_per_day │
+├───────────┼──────┼─────────────┼─────────────────┤
+│ Sunday    │    5 │      119865 │         23973.0 │
+│ Saturday  │    4 │       88195 │        22048.75 │
+│ Friday    │    4 │       77020 │         19255.0 │
+│ Monday    │    5 │       92075 │         18415.0 │
+│ Thursday  │    4 │       72290 │         18072.5 │
+│ Wednesday │    4 │       71380 │         17845.0 │
+│ Tuesday   │    4 │       70195 │        17548.75 │
+└───────────┴──────┴─────────────┴─────────────────┘</pre></div>
+        <div class="output"><div class="out-bar">Box C2 · app share by week</div>
+<pre>┌─────────┬────────┬───────────────┐
+│ week_no │ orders │ app_share_pct │
+├─────────┼────────┼───────────────┤
+│       1 │    799 │          24.4 │
+│       2 │    810 │          25.7 │
+│       3 │    795 │          27.9 │
+│       4 │    803 │          31.1 │
+│       5 │    259 │          30.9 │
+└─────────┴────────┴───────────────┘</pre></div>
+        <div class="look-for">
+          <div class="good"><h4>What it tells Anika</h4><ul>
+            <li>Mumbai earns most because it has the most orders, not bigger orders: its average order is the lowest of the four cities.</li>
+            <li>Weekends earn about 20–35% more <em>per day</em> than weekdays. Monday's raw total looked strong only because November has five Mondays.</li>
+            <li>The app's share grew from about 24% to about 31% across the month. Week 5 has only two days, so do not read much into its dip.</li>
+          </ul></div>
+          <div class="bad"><h4>Checks to make</h4><ul>
+            <li>City revenues add up to ₹5,91,020, the total from box A. If not, a store id failed to join.</li>
+            <li>Orders by city add up to 3,466.</li>
+            <li>The days column adds up to 30.</li>
+          </ul></div>
+        </div>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>You see</th><th>Do this</th></tr></thead>
+        <tbody>
+          <tr><td><code>No files found that match the pattern</code></td><td>You are not in the practice-files folder, or <code>orders-nov-2026.csv</code> is not downloaded. <code>.quit</code>, check with <code>ls</code>, and start again.</td></tr>
+          <tr><td>City totals add up to less than 591020</td><td>Check <code>stores.csv</code> is the original 12-café file; an edited copy may be missing a store.</td></tr>
+          <tr><td>Weekday names in another language or order</td><td>Fine: compare the numbers, not the order of rows with equal values.</td></tr>
+          <tr><td>A different revenue total in box A</td><td>Download <code>orders-nov-2026.csv</code> again: the file is generated once and never changes, so any difference means the copy was edited.</td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== C.9 ===================== -->
+<section class="ex" id="ex-c-9">
+  <div class="ex-head">
+    <span class="ex-num">Part C.9 · Deliver</span>
+    <h2>Present it</h2>
+    <p class="muted">Here's a hard truth from the real world: a design that cannot be explained in five minutes will not be approved. So summarise it on one page, present it, and get it reviewed.</p>
+    <div class="hero-meta"><span class="chip">60 minutes</span><span class="chip">Chapter 07 · Chapter 08.7</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="Five minutes of presentation split into five parts: the problem, the design, the proof, the risks and the ask">
+        <g font-size="12">
+          <rect class="b-accent" x="20" y="30" width="120" height="64" rx="10"/><text x="80" y="56" text-anchor="middle" font-weight="600">Problem</text><text x="80" y="76" text-anchor="middle" class="t-muted" font-size="11">0:00–0:45</text>
+          <rect class="b-teal" x="156" y="30" width="160" height="64" rx="10"/><text x="236" y="56" text-anchor="middle" font-weight="600">Design</text><text x="236" y="76" text-anchor="middle" class="t-muted" font-size="11">0:45–2:30</text>
+          <rect class="b-green" x="332" y="30" width="130" height="64" rx="10"/><text x="397" y="56" text-anchor="middle" font-weight="600">Proof</text><text x="397" y="76" text-anchor="middle" class="t-muted" font-size="11">2:30–3:30</text>
+          <rect class="b-amber" x="478" y="30" width="110" height="64" rx="10"/><text x="533" y="56" text-anchor="middle" font-weight="600">Risks</text><text x="533" y="76" text-anchor="middle" class="t-muted" font-size="11">3:30–4:15</text>
+          <rect class="b-rose" x="604" y="30" width="96" height="64" rx="10"/><text x="652" y="56" text-anchor="middle" font-weight="600">Ask</text><text x="652" y="76" text-anchor="middle" class="t-muted" font-size="11">4:15–5:00</text>
+        </g>
+        <text x="360" y="124" text-anchor="middle" class="t-muted" font-size="12.5">Most of the time goes on the design; the ask is one clear decision you want.</text>
+      </svg></div>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>Everything in your capstone folder.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>Fill in the one-page summary template below as <code>docs/summary.md</code>.</li>
+        <li>Prepare the five-minute talk using the outline; use at most four slides or just your architecture diagram.</li>
+        <li>Present to a friend, classmate or colleague, with a timer running. Ask them to score you with the rubric. Yes, it feels awkward. Do it anyway: it is the best interview practice you will get.</li>
+        <li>Finish your <code>README.md</code> using the template in <a href="../modules/08-beyond-dp900.html#portfolio">Chapter 08.7</a> and publish the folder as a GitHub repository.</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">summary.md · template</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre># Kettle &amp; Co. data platform: one-page summary
+
+## Problem (from Anika's brief)
+Three sentences: what is wrong today and what must be true in a year.
+
+## Design in one picture
+docs/architecture.png  (batch path, stream path, bronze/silver/gold)
+
+## How it meets the requirements
+| Requirement | How the design meets it |
+| F1 dashboard by 08:00 | ... |
+| F3 fridge alert       | ... |
+| N1 privacy            | ... |
+| N2 tills never slowed | ... |
+
+## Proof
+Gold revenue by city from November data (C.8): Mumbai ₹2,21,240 ...
+
+## Risks and how we reduce them
+1. ...
+2. ...
+
+## Decision needed
+One sentence: what you are asking Anika to approve.</pre></div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result: the review rubric</h3>
+      <details class="reveal expected"><summary>Peer-review rubric</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Criterion</th><th>1 · Developing</th><th>2 · Good</th><th>3 · Excellent</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Requirements</strong></td><td>Lists features only</td><td>Functional and non-functional separated</td><td>Every item measurable and numbered, with questions for Anika</td></tr>
+            <tr><td><strong>Storage choices</strong></td><td>One store for everything</td><td>Operational and analytical stores separated</td><td>Each choice justified by a requirement, with an alternative considered</td></tr>
+            <tr><td><strong>Architecture</strong></td><td>Boxes without timings</td><td>Batch and stream paths clear</td><td>Timings meet 08:00; quality gate and re-run from bronze shown</td></tr>
+            <tr><td><strong>Model and report</strong></td><td>No grain stated</td><td>Star schema with clear grain</td><td>KPIs defined in words and checked against data</td></tr>
+            <tr><td><strong>Security and privacy</strong></td><td>“Access will be secured”</td><td>Groups and least privilege</td><td>Column-level protection, retention, labels and audits</td></tr>
+            <tr><td><strong>Cost and operations</strong></td><td>Not covered</td><td>Budgets and alerts</td><td>Environments, monitoring, runbook and cost levers</td></tr>
+            <tr><td><strong>Communication</strong></td><td>Over time, tool names</td><td>On time, clear structure</td><td>A non-technical listener could repeat the design and the decision</td></tr>
+          </tbody>
+        </table></div>
+        <p>Scores of 2 or more on every row mean the design is ready to discuss with a real stakeholder. Got some 1s? Great, that's your improvement list before publishing. Nobody gets all 3s the first time.</p>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <p>Over time? Cut tool names first: say “the nightly pipeline” rather than listing every product. Listener confused? Go back to the one picture and walk a single chai order through it, from till to dashboard. Stories beat slides.</p>
+    </div></div>
+  </div>
+</section>
+
+<section id="portfolio">
+  <h2><span class="sec-num">★</span>Turn your capstone into your flagship project</h2>
+  <p>If a recruiter opens only one repo on your GitHub, I want it to be this one. Your capstone already has what most student projects lack: a real business brief, written requirements, design decisions with reasons, and a working slice. Now we turn the design into a platform that actually runs on a year of messy, realistic data. This is the project you lead with on your resume and talk about in every interview.</p>
+  <div class="block def"><div class="bh">Project name</div>
+    <p><strong>Kettle &amp; Co. Data Platform, End to End</strong>: a batch lakehouse for sales, a near-real-time path for fridge sensors, an app funnel, supplier and review analytics, and the governance around them, built and documented from one business brief.</p>
+  </div>
+  <div class="block imagine"><div class="bh">The real problem it solves</div>
+    <p>A fast-growing chain is flying blind. Month-end numbers don't match, a fridge fails and nobody notices until the milk spoils, an app release quietly breaks checkout, a supplier keeps arriving late, and one café's weekend reviews keep dropping. Each of these costs real money, and each one is sitting in data nobody joins together. Your platform makes each of them visible, early, with numbers. That is exactly what data teams in retail, food and logistics are hired to do.</p>
+  </div>
+  <h3>Build it out in six steps</h3>
+  <ol class="steps">
+    <li><strong>Start from your design.</strong> Copy <code>docs/</code> from your capstone folder unchanged: requirements, sources, architecture, star schema, security and cost plans. Every build step below should point back to a requirement number (F1, N2…). That traceability is what makes it look enterprise-grade.</li>
+    <li><strong>Batch path: a year of sales.</strong> Using the Project Brewery files in <a href="../practice-files/datasets/README.md">practice-files/datasets</a> (<code>orders-2026.csv.gz</code>, <code>order-lines-2026.csv.gz</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>customers.csv.gz</code>), build bronze, silver and gold with real quality rules and a type 2 price dimension. Hash <code>customer_id</code> in silver, just as your C.6 plan says.</li>
+    <li><strong>Stream path: the fridges (F3).</strong> Replay <code>fridge-telemetry-2026-11.jsonl.gz</code> in time order with a small script and flag any fridge above 5 °C for more than two minutes. Then go further: can you spot a fridge drifting <em>before</em> it fails, one that goes silent, and one whose sensor is stuck? I won't tell you which ones. Find them.</li>
+    <li><strong>App funnel (F4).</strong> From <code>app-events-2026-q4.jsonl.gz</code>, build the open → cart → checkout funnel by platform and app version. If one release behaves very differently from the others, show when it started and when it stopped.</li>
+    <li><strong>Suppliers and customers.</strong> Score on-time and in-full delivery by supplier and quarter from <code>supplier-deliveries-2026.csv.gz</code>. Join <code>reviews-2026.jsonl.gz</code> with <code>staff-shifts-2026-q4.csv.gz</code> and ask why one café's weekend ratings are low. Answer with evidence, not guesses.</li>
+    <li><strong>Make it operable.</strong> One command rebuilds everything; quality checks stop the run when they fail; a short runbook and a data-quality report live in <code>docs/</code>. Add a Power BI or simple HTML report on top of gold. Optionally, repeat the batch path in a Fabric lakehouse and record the matching totals.</li>
+  </ol>
+  <h3>A repo layout that looks professional</h3>
+  <div class="output"><div class="out-bar">kettle-data-platform/</div>
+<pre>README.md                 problem, architecture, how to run, key findings, what I'd do next
+docs/
+  01-requirements.md      F1–F7, N1–N7 from the capstone
+  02-sources.md
+  architecture.png
+  star-schema.png
+  security-governance.md
+  cost-operations.md      budget, monitoring, the 02:00 runbook
+  findings.md             each finding: number, evidence, recommendation
+  data-quality-report.md
+data/                     (git-ignored) the Project Brewery files
+pipelines/
+  batch/                  bronze, silver, gold SQL + checks
+  stream/                 fridge replay and alert rules
+analysis/                 funnel, suppliers, reviews and shifts
+reports/                  screenshots, PDF export of the dashboard
+run.py                    rebuilds everything, stops on a failed check</pre></div>
+  <h3>Two resume bullets to adapt</h3>
+  <ul>
+    <li>Designed and built an end-to-end data platform for a [15]-café retail chain from a business brief: a medallion lakehouse over [106,000+] orders, a sensor-alert path over [259,000+] readings and an app funnel over [270,000+] events, all traced to [14] written requirements.</li>
+    <li>Detected [a failing fridge before breakdown, a checkout-breaking app release and a supplier whose lateness grew every quarter] using SQL and Python, and turned each into a recommendation with an estimated [business impact].</li>
+  </ul>
+  <p>Replace every [bracket] with what your repo actually shows. If you didn't build a part, leave it out of the bullet; an honest smaller claim beats a big one you can't defend.</p>
+  <h3>How to present it in an interview</h3>
+  <p>When an interviewer says “tell me about a project”, here is the two-minute shape I coach my students to use:</p>
+  <ol class="steps">
+    <li><strong>The problem, in business words (20 seconds).</strong> “A café chain growing from 12 to 30 stores couldn't trust its numbers and found out about broken fridges too late.”</li>
+    <li><strong>Your design and one trade-off (40 seconds).</strong> Show the architecture picture. Explain one choice and what you rejected, for example why only the fridge data gets a real-time path.</li>
+    <li><strong>One finding with a number (30 seconds).</strong> Pick your best story and say the number out loud. Numbers make people lean in.</li>
+    <li><strong>What you'd do next (20 seconds).</strong> Scale, automation, a cloud deployment. This shows you think beyond the assignment.</li>
+    <li><strong>Be ready for “why”.</strong> Why a star schema? Why hash customer ids? Why DuckDB and not a cloud service? Your <code>docs/</code> folder already holds every answer. Read it the night before.</li>
+  </ol>
+  <div class="block next">
+    <div><strong>Full brief: Kettle &amp; Co. Data Platform, End to End.</strong> The memo, milestones, hints, “done when” checks and stretch goals.</div>
+    <a class="btn primary" href="../projects.html#p-platform">Open the brief in Project Brewery →</a>
+  </div>
+</section>
+
+<section id="achieved">
+  <h2>What you have achieved</h2>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 250" role="img" aria-label="A path through the whole handbook: what data is, core concepts, relational data and SQL, relational data on Azure, non-relational data on Azure, analytics, visualisation and your path beyond DP-900, all leading to the capstone where you designed a complete data platform">
+      <defs><marker id="cpra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="11.5">
+        <g transform="translate(20,30)"><circle class="b-accent" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">01</text><text x="30" y="80" text-anchor="middle">What is data</text></g>
+        <g transform="translate(105,30)"><circle class="b-accent" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">02</text><text x="30" y="80" text-anchor="middle">Workloads</text></g>
+        <g transform="translate(190,30)"><circle class="b-teal" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">03</text><text x="30" y="80" text-anchor="middle">SQL</text></g>
+        <g transform="translate(275,30)"><circle class="b-teal" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">04</text><text x="30" y="80" text-anchor="middle">Azure SQL</text></g>
+        <g transform="translate(360,30)"><circle class="b-teal" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">05</text><text x="30" y="80" text-anchor="middle">NoSQL</text></g>
+        <g transform="translate(445,30)"><circle class="b-amber" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">06</text><text x="30" y="80" text-anchor="middle">Analytics</text></g>
+        <g transform="translate(530,30)"><circle class="b-amber" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">07</text><text x="30" y="80" text-anchor="middle">Power BI</text></g>
+        <g transform="translate(615,30)"><circle class="b-amber" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">08</text><text x="30" y="80" text-anchor="middle">Your path</text></g>
+      </g>
+      <path class="ln-accent" d="M80 60 H123M165 60 H208M250 60 H293M335 60 H378M420 60 H463M505 60 H548M590 60 H633"/>
+      <path class="ln-accent" d="M360 128 V150" marker-end="url(#cpra)"/>
+      <rect class="b-green" x="150" y="156" width="420" height="74" rx="14"/>
+      <text x="360" y="186" text-anchor="middle" class="t-head" font-size="17">Capstone: a complete data platform design</text>
+      <text x="360" y="210" text-anchor="middle" class="t-muted" font-size="12.5">requirements · storage · pipelines · model · security · cost · proof · pitch</text>
+    </svg>
+    <figcaption><b>The whole journey.</b> Remember where you started? Opening a CSV in a text editor. You have now designed, justified and partly built the data platform for a growing business, the same work a junior data professional is asked to contribute to in their first year. I'm genuinely proud of you.</figcaption>
+  </figure>
+
+  <div class="block takeaway"><div class="bh">Completion checklist</div>
+    <p>Tick each item honestly; nobody is watching but you. Your ticks are saved in this browser.</p>
+    <ul class="checklist">
+      <li><label><input type="checkbox" class="persist-check"><span>I finished every lab from Lab 01 to Lab 07, or know which ones to repeat.</span></label></li>
+      <li><label><input type="checkbox" class="persist-check"><span>I wrote numbered requirements from a business brief (C.1).</span></label></li>
+      <li><label><input type="checkbox" class="persist-check"><span>I classified every data source by shape, velocity and sensitivity (C.2).</span></label></li>
+      <li><label><input type="checkbox" class="persist-check"><span>I chose and justified a store for each kind of data (C.3).</span></label></li>
+      <li><label><input type="checkbox" class="persist-check"><span>I drew an architecture with batch and stream paths and medallion layers (C.4).</span></label></li>
+      <li><label><input type="checkbox" class="persist-check"><span>I designed a star schema with a stated grain and defined KPIs (C.5).</span></label></li>
+      <li><label><input type="checkbox" class="persist-check"><span>I wrote a security, privacy and cost plan (C.6, C.7).</span></label></li>
+      <li><label><input type="checkbox" class="persist-check"><span>I computed gold KPIs from a month of data and checked they add up (C.8).</span></label></li>
+      <li><label><input type="checkbox" class="persist-check"><span>I presented the design in five minutes and was scored with the rubric (C.9).</span></label></li>
+      <li><label><input type="checkbox" class="persist-check"><span>My capstone is in a public GitHub repository with a README.</span></label></li>
+    </ul>
+    <p>All ten ticked? Then congratulations: you have completed <strong>Data, Decoded</strong>. Choose your next road in <a href="../modules/08-beyond-dp900.html#choose">Chapter 08.4</a> and start your 90-day plan. And when you land that first data role, I would love to hear about it.</p>
+  </div>
+</section>
+
+<nav class="page-nav">
+  <a href="../modules/08-beyond-dp900.html"><small>Previous</small>← Chapter 08 · Beyond DP-900</a>
+  <a class="next" href="../index.html"><small>Finish</small>Back to the handbook map →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

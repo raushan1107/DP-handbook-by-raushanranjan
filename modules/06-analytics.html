@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Analytics workloads explained visually: analytics architecture, data warehouses and dimensional modelling (star schema, grain, slowly changing dimensions), data lakes, Delta Lake and the lakehouse, medallion layers, pipelines and Spark, real-time analytics, Microsoft Fabric, Azure Databricks, Azure Synapse and Microsoft Purview.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<title>Chapter 06 · Analytics Workloads | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-base=".." data-page="read">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Chapter 06">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#read">Part I · Read</a> / Chapter 06</div>
+  <span class="eyebrow">Chapter 06</span>
+  <h1>Analytics Workloads</h1>
+  <p class="lead">So far, in Chapters 03 to 05, we have been busy <em>keeping</em> data: every order stored safely, every app event stored flexibly, every file stored cheaply. Lovely. But nobody collects data just to admire it. In this chapter we start <em>learning from</em> it. I'll walk you through how organisations build an analytics platform end to end: how we shape data so questions become easy, how lakes and warehouses grew up into the lakehouse, how pipelines and Spark move and clean data, how real-time analytics spots a warm fridge within a minute, and where Microsoft Fabric, Azure Databricks and Azure Synapse fit in. Grab your chai; this is my favourite chapter to teach.</p>
+  <div class="hero-meta">
+    <span class="chip accent">Architecture</span><span class="chip">Star schema</span><span class="chip">Lakehouse and medallion</span><span class="chip">Spark</span><span class="chip">Real time</span><span class="chip">Microsoft Fabric</span><span class="chip">Governance</span>
+  </div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<!-- 06.1 -->
+<section id="outcomes">
+  <h2><span class="sec-num">06.1</span>What this chapter gives you</h2>
+  <p>Why should you care? Because this is where data finally starts paying for itself. Remember Lab 02? You answered “which city earned most?” for one morning of 27 orders, straight from a CSV file. Easy. Now Kettle &amp; Co. has a whole month: <strong>3,466 orders</strong> worth <strong>₹5,91,020</strong>. Next year it will have millions, plus app events, fridge readings and reviews. Do you think head office wants to rebuild every answer by hand, every single time? Of course not. They want a <strong>platform</strong>: something that collects everything, cleans it once, and lets anyone ask questions safely. Let me show you how that platform is built.</p>
+
+  <figure class="fig scene scroll">
+    <svg viewBox="0 0 720 260" role="img" aria-label="Head office questions about a month of Kettle and Co. data: which city earned most, are weekends busier, which hour needs more staff, is the new café growing, and is any fridge too warm right now. The first four look back over history; the last needs an answer within a minute.">
+      <defs><marker id="f61a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <!-- calendar of data -->
+      <g transform="translate(20,40)">
+        <rect class="ill-paper" x="0" y="0" width="190" height="170" rx="10"/>
+        <rect class="b-accent" x="0" y="0" width="190" height="30" rx="10"/>
+        <text x="95" y="20" text-anchor="middle" class="t-mono t-accent" font-size="11.5">NOVEMBER 2026</text>
+        <g class="t-mono" font-size="9">
+          <rect class="b-soft" x="10" y="40" width="22" height="22" rx="3"/><rect class="b-soft" x="35" y="40" width="22" height="22" rx="3"/><rect class="b-soft" x="60" y="40" width="22" height="22" rx="3"/><rect class="b-soft" x="85" y="40" width="22" height="22" rx="3"/><rect class="b-soft" x="110" y="40" width="22" height="22" rx="3"/><rect class="b-amber" x="135" y="40" width="22" height="22" rx="3"/><rect class="b-amber" x="160" y="40" width="22" height="22" rx="3"/>
+          <rect class="b-soft" x="10" y="66" width="22" height="22" rx="3"/><rect class="b-soft" x="35" y="66" width="22" height="22" rx="3"/><rect class="b-soft" x="60" y="66" width="22" height="22" rx="3"/><rect class="b-soft" x="85" y="66" width="22" height="22" rx="3"/><rect class="b-soft" x="110" y="66" width="22" height="22" rx="3"/><rect class="b-amber" x="135" y="66" width="22" height="22" rx="3"/><rect class="b-amber" x="160" y="66" width="22" height="22" rx="3"/>
+          <rect class="b-soft" x="10" y="92" width="22" height="22" rx="3"/><rect class="b-soft" x="35" y="92" width="22" height="22" rx="3"/><rect class="b-soft" x="60" y="92" width="22" height="22" rx="3"/><rect class="b-soft" x="85" y="92" width="22" height="22" rx="3"/><rect class="b-soft" x="110" y="92" width="22" height="22" rx="3"/><rect class="b-amber" x="135" y="92" width="22" height="22" rx="3"/><rect class="b-amber" x="160" y="92" width="22" height="22" rx="3"/>
+          <rect class="b-soft" x="10" y="118" width="22" height="22" rx="3"/><rect class="b-soft" x="35" y="118" width="22" height="22" rx="3"/><rect class="b-soft" x="60" y="118" width="22" height="22" rx="3"/><rect class="b-soft" x="85" y="118" width="22" height="22" rx="3"/><rect class="b-soft" x="110" y="118" width="22" height="22" rx="3"/><rect class="b-amber" x="135" y="118" width="22" height="22" rx="3"/><rect class="b-amber" x="160" y="118" width="22" height="22" rx="3"/>
+        </g>
+        <text x="95" y="160" text-anchor="middle" class="t-muted" font-size="11">3,466 orders · ₹5,91,020</text>
+      </g>
+      <path class="ln" d="M216 125 H250" marker-end="url(#f61a)"/>
+      <!-- Anika -->
+      <g transform="translate(258,92)"><circle class="ill-skin" cx="22" cy="16" r="14"/><path class="ill-skin" d="M0 80q0-36 22-36t22 36z"/></g>
+      <text x="280" y="196" text-anchor="middle" class="t-muted" font-size="12">Anika, head office</text>
+      <!-- question bubbles -->
+      <g font-size="12.5">
+        <rect class="ill-bubble" x="330" y="14" width="250" height="34" rx="10"/><text x="344" y="36">Which city earned most this month?</text>
+        <rect class="ill-bubble" x="330" y="56" width="250" height="34" rx="10"/><text x="344" y="78">Are weekends really busier?</text>
+        <rect class="ill-bubble" x="330" y="98" width="250" height="34" rx="10"/><text x="344" y="120">Which hour needs more staff?</text>
+        <rect class="ill-bubble" x="330" y="140" width="250" height="34" rx="10"/><text x="344" y="162">Is the new Lower Parel café growing?</text>
+        <rect class="b-rose" x="330" y="190" width="250" height="34" rx="10"/><text x="344" y="212" class="t-rose" font-weight="600">Is any fridge too warm right now?</text>
+      </g>
+      <path class="ln" d="M590 90 H612"/><path class="ln" d="M590 30 V160 H590"/><text x="602" y="84" class="t-muted" font-size="11.5">look back</text><text x="602" y="100" class="t-muted" font-size="11.5">over history:</text><text x="602" y="116" class="t-head" font-size="13">batch analytics</text>
+      <text x="602" y="206" class="t-muted" font-size="11.5">answer now:</text><text x="602" y="222" class="t-head t-rose" font-size="13">real-time</text>
+    </svg>
+    <figcaption><b>Figure 6.1 · The questions an analytics platform must answer.</b> Four of Anika's questions look back over history, and they can happily wait minutes or hours. One of them cannot wait: a warm fridge needs an answer within a minute. A good platform serves both kinds, and by the end of this chapter you'll know how.</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card"><h4>By the end you can</h4>
+      <ul>
+        <li>Draw an analytics architecture from source to dashboard and name each stage.</li>
+        <li>Design a star schema, choose its grain, and explain slowly changing dimensions.</li>
+        <li>Explain data lake, Delta Lake, lakehouse and the medallion layers with examples.</li>
+        <li>Describe pipelines, Apache Spark and incremental loads in plain words.</li>
+        <li>Explain real-time analytics and the Azure and Fabric services for it.</li>
+        <li>Say what Microsoft Fabric, Azure Databricks, Azure Synapse Analytics and Microsoft Purview are for.</li>
+      </ul>
+    </div>
+    <div class="card"><h4>Practise it in</h4>
+      <p><a href="../labs/lab-06.html">Lab 06 · Build a Mini Lakehouse</a>: build bronze, silver and gold layers on your laptop with DuckDB and Parquet, model a star schema, answer eight head-office questions, then (optionally) repeat it in a Microsoft Fabric lakehouse.</p>
+      <p class="muted">You need DuckDB (<a href="../labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>) and <code>orders-nov-2026.csv</code> from the <a href="../practice-files.html">Practice files</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 06.2 -->
+<section id="architecture">
+  <h2><span class="sec-num">06.2</span>From questions to an analytics architecture</h2>
+  <p>Why should you care? Because the first time someone shows you an architecture diagram at work, it looks like a plate of noodles: forty boxes and arrows everywhere. Here's the secret I share in every class. Every analytics platform, however large, does the same seven jobs in the same order. Different tools do them, and some tools do several at once, but the jobs never change. Learn these seven stages once and you can read any architecture diagram anyone puts in front of you, at work or in an interview.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 330" role="img" aria-label="Seven stages of an analytics architecture from left to right: sources, ingest, store, process, model, serve and visualise, with Kettle and Co. examples under each, and governance running underneath all of them">
+      <defs><marker id="f62a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="12">
+        <rect class="b-amber" x="6" y="20" width="92" height="230" rx="12"/>
+        <text x="52" y="44" text-anchor="middle" class="t-mono t-amber" font-size="10.5">1 · SOURCES</text>
+        <text x="52" y="76" text-anchor="middle">tills (SQL)</text><text x="52" y="100" text-anchor="middle">app events</text><text x="52" y="124" text-anchor="middle">(Cosmos DB)</text><text x="52" y="148" text-anchor="middle">fridge</text><text x="52" y="164" text-anchor="middle">sensors</text><text x="52" y="188" text-anchor="middle">reviews,</text><text x="52" y="204" text-anchor="middle">price lists</text>
+
+        <rect class="b-violet" x="108" y="20" width="92" height="230" rx="12"/>
+        <text x="154" y="44" text-anchor="middle" class="t-mono t-violet" font-size="10.5">2 · INGEST</text>
+        <text x="154" y="80" text-anchor="middle">copy on a</text><text x="154" y="96" text-anchor="middle">schedule</text><text x="154" y="132" text-anchor="middle">or stream</text><text x="154" y="148" text-anchor="middle">as it</text><text x="154" y="164" text-anchor="middle">happens</text>
+
+        <rect class="b-teal" x="210" y="20" width="92" height="230" rx="12"/>
+        <text x="256" y="44" text-anchor="middle" class="t-mono t-teal" font-size="10.5">3 · STORE</text>
+        <text x="256" y="80" text-anchor="middle">raw files</text><text x="256" y="96" text-anchor="middle">in a lake</text><text x="256" y="132" text-anchor="middle">cheap,</text><text x="256" y="148" text-anchor="middle">any shape,</text><text x="256" y="164" text-anchor="middle">kept forever</text>
+
+        <rect class="b-blue" x="312" y="20" width="92" height="230" rx="12"/>
+        <text x="358" y="44" text-anchor="middle" class="t-mono t-blue" font-size="10.5">4 · PROCESS</text>
+        <text x="358" y="80" text-anchor="middle">clean,</text><text x="358" y="96" text-anchor="middle">de-duplicate,</text><text x="358" y="112" text-anchor="middle">join, type</text><text x="358" y="148" text-anchor="middle">SQL or</text><text x="358" y="164" text-anchor="middle">Spark</text>
+
+        <rect class="b-accent" x="414" y="20" width="92" height="230" rx="12"/>
+        <text x="460" y="44" text-anchor="middle" class="t-mono t-accent" font-size="10.5">5 · MODEL</text>
+        <text x="460" y="80" text-anchor="middle">facts and</text><text x="460" y="96" text-anchor="middle">dimensions</text><text x="460" y="132" text-anchor="middle">a star</text><text x="460" y="148" text-anchor="middle">schema</text>
+
+        <rect class="b-green" x="516" y="20" width="92" height="230" rx="12"/>
+        <text x="562" y="44" text-anchor="middle" class="t-mono t-green" font-size="10.5">6 · SERVE</text>
+        <text x="562" y="80" text-anchor="middle">a warehouse</text><text x="562" y="96" text-anchor="middle">or SQL</text><text x="562" y="112" text-anchor="middle">endpoint;</text><text x="562" y="148" text-anchor="middle">a semantic</text><text x="562" y="164" text-anchor="middle">model</text>
+
+        <rect class="b-rose" x="618" y="20" width="96" height="230" rx="12"/>
+        <text x="666" y="44" text-anchor="middle" class="t-mono t-rose" font-size="10.5">7 · VISUALISE</text>
+        <rect class="ill-paper" x="634" y="66" width="64" height="48" rx="5"/>
+        <rect class="solid-accent" x="642" y="92" width="8" height="16"/><rect class="solid-teal" x="654" y="82" width="8" height="26"/><rect class="solid-amber" x="666" y="98" width="8" height="10"/><rect class="solid-green" x="678" y="88" width="8" height="20"/>
+        <text x="666" y="140" text-anchor="middle">reports,</text><text x="666" y="156" text-anchor="middle">dashboards,</text><text x="666" y="172" text-anchor="middle">alerts</text>
+      </g>
+      <path class="ln-accent" d="M98 135 H106" marker-end="url(#f62a)"/><path class="ln-accent" d="M200 135 H208" marker-end="url(#f62a)"/><path class="ln-accent" d="M302 135 H310" marker-end="url(#f62a)"/><path class="ln-accent" d="M404 135 H412" marker-end="url(#f62a)"/><path class="ln-accent" d="M506 135 H514" marker-end="url(#f62a)"/><path class="ln-accent" d="M608 135 H616" marker-end="url(#f62a)"/>
+      <rect class="b-soft" x="6" y="264" width="708" height="52" rx="12"/>
+      <text x="360" y="286" text-anchor="middle" class="t-head" font-size="14">Governance underneath every stage</text>
+      <text x="360" y="305" text-anchor="middle" class="t-muted" font-size="12">who may see what · where each number came from · is it good enough to trust</text>
+    </svg>
+    <figcaption><b>Figure 6.2 · The seven stages of an analytics architecture.</b> Read it left to right, like a factory line: raw material arrives, gets stored, cleaned, shaped into a model and served to the people asking questions. And notice the strip at the bottom. Governance is not a last step you tick off at the end: it runs underneath all of them.</figcaption>
+  </figure>
+
+  <p>Boxes on a diagram are easy to forget, so let's put real people on them. Here is what each stage looks like at Kettle &amp; Co., and who looks after it. You already met this team in <a href="02-core-concepts.html#roles">Chapter 02 · Who does what</a>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Stage</th><th>At Kettle &amp; Co.</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1 Sources</strong></td><td>The orders database in Azure SQL (<a href="04-relational-azure.html">Chapter 04</a>), app events in Azure Cosmos DB and fridge readings (<a href="05-non-relational-azure.html">Chapter 05</a>), supplier XML and reviews as files.</td><td>Tomás keeps the source databases healthy</td></tr>
+      <tr><td><strong>2 Ingest</strong></td><td>Copy yesterday's orders every night at 02:00; stream fridge readings continuously.</td><td>Dev (data engineer)</td></tr>
+      <tr><td><strong>3 Store</strong></td><td>Land everything as-is in the lake's raw (bronze) area, organised by source and date.</td><td>Dev</td></tr>
+      <tr><td><strong>4 Process</strong></td><td>Remove duplicates, fix <code>Upi</code>, drop unknown stores, convert text dates to real timestamps.</td><td>Dev</td></tr>
+      <tr><td><strong>5 Model</strong></td><td>Build <code>fact_sales</code> with <code>dim_store</code>, <code>dim_item</code>, <code>dim_date</code>, <code>dim_channel</code>.</td><td>Dev with Meera (an analytics engineer's job in bigger teams)</td></tr>
+      <tr><td><strong>6 Serve</strong></td><td>Expose the model through a SQL endpoint and a Power BI semantic model with agreed measures such as “Revenue”.</td><td>Meera</td></tr>
+      <tr><td><strong>7 Visualise</strong></td><td>A sales report for Anika and Lin; a fridge alert on Sam's phone.</td><td>Meera (<a href="07-visualising-data.html">Chapter 07</a>)</td></tr>
+    </tbody>
+  </table></div>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 300" role="img" aria-label="The same seven stages with typical Azure and Microsoft Fabric services under each: Azure SQL and Cosmos DB as sources, Data Factory and Event Hubs for ingest, Data Lake Storage Gen2 or OneLake to store, Spark notebooks or SQL to process, lakehouse and warehouse tables to model, SQL endpoint and semantic model to serve, Power BI to visualise, Microsoft Purview for governance">
+      <g font-size="11.5">
+        <text x="10" y="20" class="t-mono t-muted" font-size="11">STAGE</text>
+        <text x="130" y="20" class="t-mono t-accent" font-size="11">AZURE SERVICES (PaaS, you assemble them)</text>
+        <text x="440" y="20" class="t-mono t-teal" font-size="11">MICROSOFT FABRIC (SaaS, one product)</text>
+        <g>
+          <rect class="b-surface" x="6" y="30" width="110" height="30" rx="6"/><text x="16" y="50" font-weight="600">Ingest</text>
+          <rect class="b-accent" x="124" y="30" width="300" height="30" rx="6"/><text x="134" y="50">Azure Data Factory · Azure Event Hubs</text>
+          <rect class="b-teal" x="432" y="30" width="282" height="30" rx="6"/><text x="442" y="50">Data Factory pipelines · Eventstream</text>
+
+          <rect class="b-surface" x="6" y="66" width="110" height="30" rx="6"/><text x="16" y="86" font-weight="600">Store</text>
+          <rect class="b-accent" x="124" y="66" width="300" height="30" rx="6"/><text x="134" y="86">Azure Data Lake Storage Gen2</text>
+          <rect class="b-teal" x="432" y="66" width="282" height="30" rx="6"/><text x="442" y="86">OneLake (built on the same technology)</text>
+
+          <rect class="b-surface" x="6" y="102" width="110" height="30" rx="6"/><text x="16" y="122" font-weight="600">Process</text>
+          <rect class="b-accent" x="124" y="102" width="300" height="30" rx="6"/><text x="134" y="122">Azure Databricks · Synapse Spark · Stream Analytics</text>
+          <rect class="b-teal" x="432" y="102" width="282" height="30" rx="6"/><text x="442" y="122">Notebooks (Spark) · Dataflow Gen2 · SQL</text>
+
+          <rect class="b-surface" x="6" y="138" width="110" height="30" rx="6"/><text x="16" y="158" font-weight="600">Model</text>
+          <rect class="b-accent" x="124" y="138" width="300" height="30" rx="6"/><text x="134" y="158">Delta tables in Databricks · Synapse SQL pools</text>
+          <rect class="b-teal" x="432" y="138" width="282" height="30" rx="6"/><text x="442" y="158">Lakehouse · Warehouse · Eventhouse</text>
+
+          <rect class="b-surface" x="6" y="174" width="110" height="30" rx="6"/><text x="16" y="194" font-weight="600">Serve</text>
+          <rect class="b-accent" x="124" y="174" width="300" height="30" rx="6"/><text x="134" y="194">SQL endpoints · Power BI semantic model</text>
+          <rect class="b-teal" x="432" y="174" width="282" height="30" rx="6"/><text x="442" y="194">SQL analytics endpoint · semantic model</text>
+
+          <rect class="b-surface" x="6" y="210" width="110" height="30" rx="6"/><text x="16" y="230" font-weight="600">Visualise</text>
+          <rect class="b-accent" x="124" y="210" width="300" height="30" rx="6"/><text x="134" y="230">Power BI</text>
+          <rect class="b-teal" x="432" y="210" width="282" height="30" rx="6"/><text x="442" y="230">Power BI · Real-Time dashboards</text>
+
+          <rect class="b-surface" x="6" y="246" width="110" height="30" rx="6"/><text x="16" y="266" font-weight="600">Govern</text>
+          <rect class="b-soft" x="124" y="246" width="590" height="30" rx="6"/><text x="419" y="266" text-anchor="middle">Microsoft Purview (catalogue, lineage, sensitivity labels) across both</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.3 · The stages with Microsoft service names.</b> Two ways to build the same platform: assemble separate Azure services, or use Microsoft Fabric, where the stages are workloads inside one product sharing one lake. Sources (Azure SQL, Cosmos DB) were covered in Chapters 04 and 05. One honest warning from me: product names change more often than you'd like. Trust the stage, then check the current name on Microsoft Learn.</figcaption>
+  </figure>
+
+  <div class="block plain"><div class="bh">In plain words</div>
+    <p>An analytics platform is a factory for answers. Raw data comes in at one end, gets stored, cleaned and organised, and comes out the other end as tables and reports people can trust. Every tool name you will hear (Data Factory, Spark, Fabric, Power BI) is just one machine on that factory floor. Don't let the names scare you; ask “which stage does this machine do?” and you're sorted.</p>
+    <p><strong>So, in one line:</strong> sources, ingest, store, process, model, serve, visualise, with governance underneath. Seven jobs, always in that order.</p>
+  </div>
+</section>
+
+<!-- 06.3 -->
+<section id="warehouse">
+  <h2><span class="sec-num">06.3</span>Data warehouses and dimensional modelling</h2>
+  <p><a href="02-core-concepts.html#olap">Chapter 02</a> gave you a first look at facts, dimensions and the star schema. Now we do it properly. Why should you care? Because modelling is the step that decides whether every question after it is easy or painful. In my classes I say it like this: get the model right and the reports almost build themselves; get it wrong and you'll be fighting your own tables for months.</p>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>Dimensional modelling</strong> is a way of designing analytical tables around business processes: what happened (facts) and the context it happened in (dimensions).</p>
+    <p>A <strong>fact table</strong> records measurable events. Each row is one event; its numeric columns (<em>measures</em>) can be added up: quantity, revenue.</p>
+    <p>A <strong>dimension table</strong> describes the who, what, where and when of those events: store, item, date, channel. Its columns are used to <em>filter</em> and <em>group</em>.</p>
+    <p>The <strong>grain</strong> is what exactly one row of the fact table represents. Decide it first; everything else follows from it.</p>
+  </div>
+
+  <h3>Step 1: choose the grain</h3>
+  <p>Before you draw a single table, finish this sentence for me: <em>“One row in <code>fact_sales</code> is one …”</em>. Sounds too simple? It isn't. Your answer decides which questions you can ever ask. When I run this in class, half the room says “one order” and the other half says “one item”, and that little argument is exactly the point.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 250" role="img" aria-label="Three possible grains for Kettle's sales fact: one row per order line, which keeps full detail; one row per order, which loses item detail; one row per store per day, which is small but cannot answer item or hour questions">
+      <g font-size="12">
+        <rect class="b-green" x="8" y="14" width="228" height="222" rx="12"/>
+        <text x="22" y="38" class="t-mono t-green" font-size="11">GRAIN A · ORDER LINE ✓</text>
+        <g class="t-mono" font-size="10.5"><rect class="ill-paper" x="22" y="50" width="200" height="88" rx="6"/>
+          <text x="30" y="68">20001 · S06 · M01 · 2 · 120</text><text x="30" y="86">20002 · S10 · M06 · 1 · 140</text><text x="30" y="104">20003 · S03 · M07 · 3 · 150</text><text x="30" y="122">… 3,466 rows</text></g>
+        <text x="22" y="160">Most detail. Answers item,</text><text x="22" y="178">hour, channel and store</text><text x="22" y="196">questions. Can always be</text><text x="22" y="214">summed up later.</text>
+
+        <rect class="b-amber" x="246" y="14" width="228" height="222" rx="12"/>
+        <text x="260" y="38" class="t-mono t-amber" font-size="11">GRAIN B · WHOLE ORDER</text>
+        <g class="t-mono" font-size="10.5"><rect class="ill-paper" x="260" y="50" width="200" height="88" rx="6"/>
+          <text x="268" y="68">20001 · S06 · ₹120</text><text x="268" y="86">20002 · S10 · ₹140</text><text x="268" y="104">20003 · S03 · ₹150</text><text x="268" y="122">… one per basket</text></g>
+        <text x="260" y="160">Fine for basket size, but</text><text x="260" y="178">“which item sells most?”</text><text x="260" y="196">is now impossible: item</text><text x="260" y="214">detail is gone.</text>
+
+        <rect class="b-rose" x="484" y="14" width="228" height="222" rx="12"/>
+        <text x="498" y="38" class="t-mono t-rose" font-size="11">GRAIN C · STORE × DAY</text>
+        <g class="t-mono" font-size="10.5"><rect class="ill-paper" x="498" y="50" width="200" height="88" rx="6"/>
+          <text x="506" y="68">2026-11-01 · S01 · ₹1,885</text><text x="506" y="86">2026-11-01 · S02 · ₹1,240</text><text x="506" y="104">…</text><text x="506" y="122">360 rows</text></g>
+        <text x="498" y="160">Tiny and fast, but cannot</text><text x="498" y="178">answer “busiest hour” or</text><text x="498" y="196">“top item”. You cannot</text><text x="498" y="214">un-summarise data.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.4 · Choosing the grain.</b> The finest grain you can afford is usually right, because you can always build a summary from detail, but you can never get detail back from a summary. You can't un-mix sugar from chai. Kettle chooses grain A: one row per order line. (The figures in grain C are illustrative.)</figcaption>
+  </figure>
+
+  <h3>Step 2: draw the star</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 360" role="img" aria-label="Kettle and Co. star schema: fact_sales in the centre with order_id, date_key, store_key, item_key, channel_key, hour, quantity and revenue_inr; four dimensions around it: dim_date, dim_store, dim_item and dim_channel, each joined by a key">
+      <g font-size="12">
+        <!-- fact -->
+        <rect class="b-accent" x="250" y="110" width="220" height="150" rx="12" stroke-width="2"/>
+        <text x="360" y="134" text-anchor="middle" class="t-mono t-accent" font-size="11.5">FACT · fact_sales</text>
+        <g class="t-mono" font-size="11"><text x="266" y="158">order_id</text><text x="266" y="176" class="t-accent">date_key → dim_date</text><text x="266" y="194" class="t-accent">store_key → dim_store</text><text x="266" y="212" class="t-accent">item_key → dim_item</text><text x="266" y="230" class="t-accent">channel_key → dim_channel</text><text x="266" y="250" font-weight="600">hour · quantity · revenue_inr</text></g>
+        <!-- dims -->
+        <rect class="b-teal" x="20" y="14" width="200" height="120" rx="10"/>
+        <text x="34" y="36" class="t-mono t-teal" font-size="11">DIMENSION · dim_date</text>
+        <g class="t-mono" font-size="11"><text x="34" y="58">date_key  20261101</text><text x="34" y="76">date · day_name</text><text x="34" y="94">is_weekend · week</text><text x="34" y="112">month · festival</text></g>
+
+        <rect class="b-amber" x="500" y="14" width="200" height="120" rx="10"/>
+        <text x="514" y="36" class="t-mono t-amber" font-size="11">DIMENSION · dim_store</text>
+        <g class="t-mono" font-size="11"><text x="514" y="58">store_key · store_id</text><text x="514" y="76">store_name · city</text><text x="514" y="94">seats · has_drive_thru</text><text x="514" y="112">opened_on</text></g>
+
+        <rect class="b-violet" x="20" y="236" width="200" height="110" rx="10"/>
+        <text x="34" y="258" class="t-mono t-violet" font-size="11">DIMENSION · dim_item</text>
+        <g class="t-mono" font-size="11"><text x="34" y="280">item_key · item_id</text><text x="34" y="298">item_name · category</text><text x="34" y="316">price_inr · is_veg</text></g>
+
+        <rect class="b-rose" x="500" y="236" width="200" height="110" rx="10"/>
+        <text x="514" y="258" class="t-mono t-rose" font-size="11">DIMENSION · dim_channel</text>
+        <g class="t-mono" font-size="11"><text x="514" y="280">channel_key · channel</text><text x="514" y="298">till · app · delivery</text><text x="514" y="316">is_digital</text></g>
+      </g>
+      <path class="ln" d="M220 90 L250 130"/><path class="ln" d="M500 90 L470 130"/><path class="ln" d="M220 280 L250 240"/><path class="ln" d="M500 280 L470 240"/>
+      <g class="t-mono t-muted" font-size="10"><text x="224" y="104">1</text><text x="246" y="124">∞</text><text x="490" y="104">1</text><text x="468" y="124">∞</text><text x="224" y="272">1</text><text x="246" y="252">∞</text><text x="490" y="272">1</text><text x="468" y="252">∞</text></g>
+    </svg>
+    <figcaption><b>Figure 6.5 · Kettle &amp; Co.'s star schema.</b> See why it's called a star? One fact table in the middle holds the numbers; four dimensions around it hold the descriptions. Each dimension row (1) can relate to many fact rows (∞). “Revenue by city on weekends” becomes: sum <code>revenue_inr</code>, filter on <code>dim_date.is_weekend</code>, group by <code>dim_store.city</code>.</figcaption>
+  </figure>
+
+  <div class="block imagine"><div class="bh">Imagine this</div>
+    <p>A till receipt is the fact: it says <em>2 × item M01, ₹120</em>. The menu board, the shop sign and the calendar on the wall are the dimensions: they tell you M01 is <em>Masala Chai, a tea</em>, the shop is <em>Connaught Place, Delhi</em>, and the day is <em>a Saturday</em>. Analysis is simply reading the receipts while glancing at the board, the sign and the calendar. That's all a star schema is: receipts in the middle, context around them.</p>
+  </div>
+
+  <h3>Star or snowflake?</h3>
+  <p>In a <strong>snowflake schema</strong> the dimensions are themselves normalised (<a href="03-relational-sql.html#normalisation">Chapter 03</a>): <code>dim_item</code> points to a separate <code>dim_category</code>, <code>dim_store</code> to a separate <code>dim_city</code>. Like a snowflake, the arms branch out further. It saves a little repetition, but every branch is one more join for you to write.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 220" role="img" aria-label="Side by side: a star schema where dimensions connect directly to the fact table, and a snowflake schema where dimensions branch into further tables such as category and city">
+      <g font-size="12">
+        <text x="20" y="20" class="t-mono t-accent" font-size="11.5">STAR · one hop to every description</text>
+        <rect class="b-accent" x="120" y="90" width="100" height="44" rx="8"/><text x="170" y="117" text-anchor="middle" font-weight="600">fact_sales</text>
+        <rect class="b-soft" x="20" y="40" width="90" height="34" rx="6"/><text x="65" y="62" text-anchor="middle">dim_date</text>
+        <rect class="b-soft" x="230" y="40" width="90" height="34" rx="6"/><text x="275" y="62" text-anchor="middle">dim_store</text>
+        <rect class="b-soft" x="20" y="150" width="90" height="34" rx="6"/><text x="65" y="172" text-anchor="middle">dim_item</text>
+        <rect class="b-soft" x="230" y="150" width="90" height="34" rx="6"/><text x="275" y="172" text-anchor="middle">dim_channel</text>
+        <path class="ln" d="M110 66 L130 90M230 66 L210 90M110 164 L130 134M230 164 L210 134"/>
+
+        <text x="380" y="20" class="t-mono t-teal" font-size="11.5">SNOWFLAKE · dimensions branch out</text>
+        <rect class="b-teal" x="480" y="90" width="100" height="44" rx="8"/><text x="530" y="117" text-anchor="middle" font-weight="600">fact_sales</text>
+        <rect class="b-soft" x="380" y="40" width="90" height="34" rx="6"/><text x="425" y="62" text-anchor="middle">dim_date</text>
+        <rect class="b-soft" x="590" y="40" width="90" height="34" rx="6"/><text x="635" y="62" text-anchor="middle">dim_store</text>
+        <rect class="b-surface" x="620" y="0" width="90" height="28" rx="6" stroke-dasharray="4 3"/><text x="665" y="19" text-anchor="middle" class="t-muted">dim_city</text>
+        <rect class="b-soft" x="380" y="150" width="90" height="34" rx="6"/><text x="425" y="172" text-anchor="middle">dim_item</text>
+        <rect class="b-surface" x="380" y="192" width="90" height="26" rx="6" stroke-dasharray="4 3"/><text x="425" y="210" text-anchor="middle" class="t-muted">dim_category</text>
+        <rect class="b-soft" x="590" y="150" width="90" height="34" rx="6"/><text x="635" y="172" text-anchor="middle">dim_channel</text>
+        <path class="ln" d="M470 66 L490 90M590 66 L570 90M470 164 L490 134M590 164 L570 134M650 40 L660 28M425 184 V192"/>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.6 · Star versus snowflake.</b> Most teams, and Power BI in particular, prefer the star: fewer joins, simpler queries, easier for report users to understand. Repeating the word “Tea” on a few rows of a small dimension costs almost nothing.</figcaption>
+  </figure>
+
+  <h3>Surrogate keys and slowly changing dimensions</h3>
+  <p>Look again at Figure 6.5: the dimensions have a <code>store_key</code> and an <code>item_key</code> as well as the business ids <code>store_id</code> and <code>item_id</code>. Those extra keys are <strong>surrogate keys</strong>: meaningless numbers the warehouse assigns itself (<a href="03-relational-sql.html#tables-keys">Chapter 03</a> introduced the idea). Why bother with them? For one main reason: descriptions change over time.</p>
+  <p>Let me give you the example I always use. Suppose on 15 November Kettle raises the price of Masala Chai from ₹60 to ₹65. (Every chai lover groans.) Now, what should <code>dim_item</code> say? There are two common answers, and they have a slightly scary name, <strong>slowly changing dimension (SCD)</strong> types:</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 260" role="img" aria-label="Slowly changing dimension types. Type 1 overwrites the price, so history now wrongly shows 65 rupees for early November. Type 2 adds a new row with a new surrogate key and valid-from and valid-to dates, so early orders still point to the 60 rupee version.">
+      <g font-size="12">
+        <rect class="b-amber" x="8" y="10" width="300" height="236" rx="12"/>
+        <text x="22" y="34" class="t-mono t-amber" font-size="11">TYPE 1 · OVERWRITE</text>
+        <g class="t-mono" font-size="11">
+          <rect class="ill-paper" x="22" y="48" width="272" height="64" rx="6"/>
+          <text x="30" y="66" class="t-muted">item_key item_id name        price</text>
+          <text x="30" y="88">1        M01     Masala Chai <tspan style="text-decoration:line-through">60</tspan> 65</text>
+        </g>
+        <text x="22" y="140">Simple: the old value is gone.</text>
+        <text x="22" y="160">Fine for corrections (a typo</text>
+        <text x="22" y="180">in a name). Wrong for history:</text>
+        <text x="22" y="200">a 3 November report now shows</text>
+        <text x="22" y="220" class="t-rose" font-weight="600">₹65 that nobody ever paid.</text>
+
+        <rect class="b-teal" x="320" y="10" width="392" height="236" rx="12"/>
+        <text x="334" y="34" class="t-mono t-teal" font-size="11">TYPE 2 · ADD A NEW ROW, KEEP HISTORY</text>
+        <g class="t-mono" font-size="11">
+          <rect class="ill-paper" x="334" y="48" width="364" height="86" rx="6"/>
+          <text x="342" y="66" class="t-muted">key id  price valid_from  valid_to    current</text>
+          <text x="342" y="88">1   M01 60    2026-01-01  2026-11-14  no</text>
+          <text x="342" y="110" class="t-teal" font-weight="600">11  M01 65    2026-11-15  (open)      yes</text>
+        </g>
+        <text x="334" y="160">Orders before 15 Nov point to key 1;</text>
+        <text x="334" y="180">orders from 15 Nov point to key 11.</text>
+        <text x="334" y="200">Both are “Masala Chai”, and every</text>
+        <text x="334" y="220" class="t-teal" font-weight="600">report stays true to its date.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.7 · Slowly changing dimensions, type 1 and type 2.</b> Type 1 overwrites; type 2 keeps every version as its own row with its own surrogate key and validity dates. This is why warehouses use surrogate keys: the business id <code>M01</code> alone cannot tell the two versions apart. (Lab 06 keeps things simple and uses the business ids, because the month has no changes.)</figcaption>
+  </figure>
+
+  <div class="block trap"><div class="bh">Common trap</div>
+    <p>Mixing grains in one fact table, for example putting order-line rows and daily store targets in the same table. I see this in almost every batch. The sums then double-count, and nobody notices until a manager asks why revenue looks so healthy. If two processes have different grains (sales per line, targets per store per day), give each its own fact table and share the dimensions.</p>
+  </div>
+
+  <div class="try"><div class="bh">Try it now</div>
+    <p>Kettle wants to analyse <strong>fridge temperature readings</strong>. Say the grain of a <code>fact_fridge_reading</code> table in one sentence, and name two dimensions it would share with <code>fact_sales</code>.</p>
+    <details><summary>Show an answer</summary><p>Grain: one row per sensor reading (one device, one minute). Shared dimensions: <code>dim_store</code> and <code>dim_date</code>. Shared dimensions are what let you ask “were sales of cold drinks lower in stores whose fridge was warm?”</p></details>
+  </div>
+</section>
+
+<!-- 06.4 -->
+<section id="lakehouse">
+  <h2><span class="sec-num">06.4</span>Data lakes, file formats and the lakehouse</h2>
+  <p>Why should you care? Because real data is messy, and it doesn't all fit into neat tables. A warehouse is excellent for clean tables, but Kettle also has JSON events, XML price lists, review text and, one day, receipt photos. Forcing all of that into warehouse tables up front is slow, and you lose detail on the way. So organisations add a <strong>data lake</strong>: think of it as a big, cheap storeroom that keeps every file exactly as it arrived (<a href="05-non-relational-azure.html#adls">Chapter 05</a> built one in Azure Data Lake Storage Gen2).</p>
+
+  <div class="compare">
+    <div class="strong"><h4>What a lake does well</h4><ul><li>Stores any shape and any volume cheaply.</li><li>Keeps raw history, so you can re-process it when rules change.</li><li>Feeds data science and machine learning, which want raw detail.</li></ul></div>
+    <div class="weak"><h4>What goes wrong with a plain lake</h4><ul><li>Files have no transactions: a half-written load leaves half a table.</li><li>No easy way to update or delete a single row.</li><li>Without discipline it becomes a “data swamp”: nobody knows what is current.</li></ul></div>
+  </div>
+
+  <h3>Parquet and Delta Lake</h3>
+  <p>Analytics in a lake usually stores tables as <strong>Parquet</strong> files: compressed and column-oriented, so a query that needs two columns reads only those two (<a href="01-what-is-data.html#formats">Chapter 01 · File formats</a>). Parquet fixes speed and size. Brilliant. But it does not fix the missing transactions. That's the gap <strong>Delta Lake</strong> fills, and the idea is so simple you'll smile when you see it.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 260" role="img" aria-label="A Delta table is a folder containing Parquet data files plus a _delta_log folder of numbered JSON commit files. Each commit records which files were added or removed, giving transactions and the ability to read earlier versions.">
+      <g font-size="12">
+        <rect class="b-soft" x="10" y="14" width="420" height="232" rx="12"/>
+        <path class="solid-amber" d="M24 26h30l6 6h40v22H24z" opacity=".85"/><text x="108" y="46" class="t-mono" font-weight="600">fact_sales/   (a Delta table is a folder)</text>
+        <g class="t-mono" font-size="11.5">
+          <rect class="b-teal" x="40" y="66" width="170" height="28" rx="5"/><text x="50" y="85">part-0001.parquet</text>
+          <rect class="b-teal" x="40" y="100" width="170" height="28" rx="5"/><text x="50" y="119">part-0002.parquet</text>
+          <rect class="b-teal" x="40" y="134" width="170" height="28" rx="5"/><text x="50" y="153">part-0003.parquet</text>
+          <text x="50" y="186" class="t-muted">the data, as Parquet</text>
+
+          <path class="solid-amber" d="M230 66h22l5 5h40v20h-67z" opacity=".85"/><text x="302" y="83" font-weight="600">_delta_log/</text>
+          <rect class="b-accent" x="240" y="100" width="176" height="26" rx="5"/><text x="248" y="118">000…000.json  v0</text>
+          <rect class="b-accent" x="240" y="130" width="176" height="26" rx="5"/><text x="248" y="148">000…001.json  v1</text>
+          <rect class="b-accent" x="240" y="160" width="176" height="26" rx="5"/><text x="248" y="178">000…002.json  v2</text>
+          <text x="248" y="212" class="t-muted">the transaction log</text>
+        </g>
+        <g transform="translate(450,14)">
+          <rect class="b-surface" x="0" y="0" width="260" height="232" rx="12"/>
+          <text x="16" y="26" class="t-mono t-accent" font-size="11">WHAT THE LOG ADDS</text>
+          <text x="16" y="54" font-weight="600">Transactions (ACID)</text><text x="16" y="72" class="t-muted">a load is either fully in or not at all</text>
+          <text x="16" y="102" font-weight="600">Update, delete, merge</text><text x="16" y="120" class="t-muted">change single rows safely</text>
+          <text x="16" y="150" font-weight="600">Time travel</text><text x="16" y="168" class="t-muted">read the table as it was at v1</text>
+          <text x="16" y="198" font-weight="600">Schema enforcement</text><text x="16" y="216" class="t-muted">reject rows of the wrong shape</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.8 · What a Delta table really is.</b> No magic: ordinary Parquet files plus a <code>_delta_log</code> folder of numbered commit files, like a register at the café counter. Readers check the register to learn which files make up the current version. That small idea brings <a href="02-core-concepts.html#oltp">ACID transactions</a> to cheap lake storage. Microsoft Fabric and Azure Databricks both store tables in Delta format.</figcaption>
+  </figure>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>Delta Lake</strong> is an open-source table format that stores data as Parquet files plus a transaction log, adding ACID transactions, row-level changes, versioning (“time travel”) and schema enforcement to a data lake.</p>
+    <p>A <strong>lakehouse</strong> is a data platform that keeps data in open files in lake storage but manages them as tables with warehouse features: transactions, SQL queries, schemas and security. One copy of the data serves engineers, analysts and data scientists.</p>
+  </div>
+
+  <h3>The medallion architecture</h3>
+  <p>A lakehouse needs order, or it turns into a swamp. Trust me, I've seen lakes where nobody could tell which of five “final” folders was the real one. The most common way to keep things tidy is the <strong>medallion architecture</strong>: three layers named after Olympic medals, each one cleaner and more trusted than the last. Bronze, silver, gold. Easy to remember, right?</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 330" role="img" aria-label="Medallion architecture for Kettle and Co.: bronze holds raw copies of orders.csv, app events and fridge readings exactly as they arrived; silver holds cleaned, typed and de-duplicated tables; gold holds the star schema and summaries ready for reports. Data flows bronze to silver to gold, and reports read only gold.">
+      <defs><marker id="f69a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12">
+        <rect class="b-amber" x="8" y="14" width="220" height="250" rx="14"/>
+        <circle class="solid-amber" cx="34" cy="40" r="12"/><text x="54" y="45" class="t-head" font-size="16">Bronze · raw</text>
+        <g class="t-mono" font-size="11"><text x="22" y="76">orders.csv (31 rows, as-is)</text><text x="22" y="96">orders-nov-2026.csv</text><text x="22" y="116">app-events.json</text><text x="22" y="136">fridge-readings.jsonl</text><text x="22" y="156">supplier-prices.xml</text></g>
+        <text x="22" y="190" class="t-muted">exactly as it arrived,</text><text x="22" y="208" class="t-muted">duplicates and all;</text><text x="22" y="226" class="t-muted">never edited, only added to</text>
+
+        <rect class="b-soft" x="250" y="14" width="220" height="250" rx="14"/>
+        <circle cx="276" cy="40" r="12" style="fill:#a8b0bd"/><text x="296" y="45" class="t-head" font-size="16">Silver · clean</text>
+        <g class="t-mono" font-size="11"><text x="264" y="76">orders (typed timestamps,</text><text x="264" y="92">  no duplicates, UPI fixed)</text><text x="264" y="112">stores · menu</text><text x="264" y="132">app_events (flattened)</text><text x="264" y="152">fridge_readings</text></g>
+        <text x="264" y="190" class="t-muted">validated, de-duplicated,</text><text x="264" y="208" class="t-muted">correct types, one row</text><text x="264" y="226" class="t-muted">per real-world thing</text>
+
+        <rect class="b-green" x="492" y="14" width="220" height="250" rx="14"/>
+        <circle class="solid-green" cx="518" cy="40" r="12"/><text x="538" y="45" class="t-head" font-size="16">Gold · ready</text>
+        <g class="t-mono" font-size="11"><text x="506" y="76">fact_sales</text><text x="506" y="96">dim_store · dim_item</text><text x="506" y="116">dim_date · dim_channel</text><text x="506" y="136">daily_store_summary</text></g>
+        <text x="506" y="190" class="t-muted">modelled for questions;</text><text x="506" y="208" class="t-muted">agreed business rules;</text><text x="506" y="226" class="t-muted">what reports read</text>
+      </g>
+      <path class="ln" d="M228 140 H246" marker-end="url(#f69a)"/><path class="ln" d="M470 140 H488" marker-end="url(#f69a)"/>
+      <g font-size="12">
+        <rect class="b-surface" x="8" y="280" width="220" height="40" rx="10"/><text x="118" y="305" text-anchor="middle">Who reads it: engineers</text>
+        <rect class="b-surface" x="250" y="280" width="220" height="40" rx="10"/><text x="360" y="305" text-anchor="middle">engineers, data scientists</text>
+        <rect class="b-surface" x="492" y="280" width="220" height="40" rx="10"/><text x="602" y="305" text-anchor="middle">analysts, reports, everyone</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.9 · Bronze, silver and gold at Kettle &amp; Co.</b> If a cleaning rule turns out to be wrong (say, S13 was a real pop-up café after all), you fix the rule and rebuild silver and gold from bronze. Nothing is lost, because bronze was never edited. That safety net is the whole point. You will build all three layers yourself in <a href="../labs/lab-06.html">Lab 06</a>.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Data lake</th><th>Data warehouse</th><th>Lakehouse</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Stores</strong></td><td>Any file, any shape</td><td>Structured tables</td><td>Open files (Delta/Parquet) managed as tables</td></tr>
+      <tr><td><strong>Schema</strong></td><td>On read</td><td>On write</td><td>Both: raw files plus enforced tables</td></tr>
+      <tr><td><strong>Transactions</strong></td><td>No</td><td>Yes</td><td>Yes (via the table format)</td></tr>
+      <tr><td><strong>Best for</strong></td><td>Raw history, data science</td><td>Trusted reporting with SQL</td><td>Both, on one copy of the data</td></tr>
+      <tr><td><strong>In this book</strong></td><td>ADLS Gen2 (<a href="05-non-relational-azure.html#adls">Ch 05</a>)</td><td>Fabric Warehouse, Synapse SQL</td><td>Fabric lakehouse, Azure Databricks</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 06.5 -->
+<section id="ingest">
+  <h2><span class="sec-num">06.5</span>Ingesting and transforming at scale</h2>
+  <p>Why should you care? Because cleaning data once is a hobby; cleaning it every night is a job. In Lab 02 you cleaned 31 rows by typing a query. Nice work. Now picture Dev, who has to do that every night, for every source, while fast asleep, and the data keeps growing. That calls for three things: <strong>pipelines</strong> to orchestrate the work, an engine big enough to process it (<strong>SQL</strong> or <strong>Spark</strong>), and a habit of loading only what is new (<strong>incremental loads</strong>).</p>
+
+  <h3>Pipelines: the conductor</h3>
+  <p><a href="02-core-concepts.html#pipelines">Chapter 02</a> introduced pipelines and ETL versus ELT. Here's the thing many beginners miss: a pipeline tool doesn't usually do the heavy processing itself. Think of an orchestra conductor. The conductor plays no instrument, but nothing starts without them. A pipeline <strong>orchestrates</strong> in the same way: it runs steps in order, passes results between them, retries failures and sends alerts.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 240" role="img" aria-label="Kettle's nightly pipeline: a schedule trigger at 2 am starts a copy activity that lands yesterday's orders in bronze, then a notebook that builds silver, then a SQL step that builds gold, then a refresh of the report. A failure at any step sends an email to Dev.">
+      <defs><marker id="f610a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12">
+        <circle class="b-amber" cx="50" cy="90" r="36"/><text x="50" y="86" text-anchor="middle" font-weight="600">Trigger</text><text x="50" y="104" text-anchor="middle" class="t-mono" font-size="11">02:00</text>
+        <rect class="b-surface" x="110" y="62" width="130" height="56" rx="10"/><text x="175" y="86" text-anchor="middle" font-weight="600">Copy</text><text x="175" y="104" text-anchor="middle" class="t-muted" font-size="11">SQL → bronze</text>
+        <rect class="b-surface" x="268" y="62" width="130" height="56" rx="10"/><text x="333" y="86" text-anchor="middle" font-weight="600">Notebook</text><text x="333" y="104" text-anchor="middle" class="t-muted" font-size="11">bronze → silver</text>
+        <rect class="b-surface" x="426" y="62" width="130" height="56" rx="10"/><text x="491" y="86" text-anchor="middle" font-weight="600">SQL script</text><text x="491" y="104" text-anchor="middle" class="t-muted" font-size="11">silver → gold</text>
+        <rect class="b-surface" x="584" y="62" width="130" height="56" rx="10"/><text x="649" y="86" text-anchor="middle" font-weight="600">Refresh</text><text x="649" y="104" text-anchor="middle" class="t-muted" font-size="11">Power BI model</text>
+        <path class="ln" d="M86 90 H106" marker-end="url(#f610a)"/><path class="ln" d="M240 90 H264" marker-end="url(#f610a)"/><path class="ln" d="M398 90 H422" marker-end="url(#f610a)"/><path class="ln" d="M556 90 H580" marker-end="url(#f610a)"/>
+        <g class="t-green" font-size="10.5"><text x="244" y="82">on success</text><text x="402" y="82">on success</text><text x="560" y="82">on success</text></g>
+        <path class="ln-dash" d="M175 118 V170 H330"/><path class="ln-dash" d="M333 118 V170"/><path class="ln-dash" d="M491 118 V170 H330"/>
+        <rect class="b-rose" x="250" y="170" width="170" height="50" rx="10"/><text x="335" y="192" text-anchor="middle" font-weight="600" class="t-rose">on failure</text><text x="335" y="210" text-anchor="middle" font-size="11">email Dev, stop</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.10 · A nightly pipeline.</b> Each box is an <em>activity</em>; the arrows say “run the next one only if this succeeded”. In Azure this is built in <strong>Azure Data Factory</strong>; in Microsoft Fabric, in <strong>Data Factory pipelines</strong>. Both offer a visual designer, a library of connectors to hundreds of sources, schedules and monitoring.</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card t-accent"><h4>Pipelines</h4><p>Orchestrate and copy. Best when you are moving data between systems and chaining steps. Azure Data Factory or Fabric Data Factory pipelines.</p></div>
+    <div class="card t-teal"><h4>Dataflows (low-code transforms)</h4><p>Clean and shape data with a point-and-click editor based on Power Query, the same tool as in Excel and Power BI. Fabric calls them <strong>Dataflow Gen2</strong>. Good for analysts and moderate volumes.</p></div>
+  </div>
+
+  <h3>Apache Spark: many workers, one job</h3>
+  <p>Now, what if one step has to process a billion rows? One computer would chew on it for hours. This is where <strong>Apache Spark</strong> comes in: an open-source engine that splits the work across many computers working at the same time, then combines their answers. Many hands, light work.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 290" role="img" aria-label="Apache Spark: a driver receives the job 'revenue by city', splits the data into four partitions, sends each to a worker which computes partial sums, and then combines the partial results into the final answer">
+      <defs><marker id="f611a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="12">
+        <rect class="b-accent" x="270" y="10" width="180" height="56" rx="10"/><text x="360" y="34" text-anchor="middle" font-weight="600">Driver</text><text x="360" y="52" text-anchor="middle" class="t-muted" font-size="11">plans the job, splits it</text>
+        <g transform="translate(20,110)">
+          <rect class="b-teal" x="0" y="0" width="150" height="80" rx="10"/><text x="75" y="22" text-anchor="middle" font-weight="600">Worker 1</text><text x="75" y="42" text-anchor="middle" class="t-mono" font-size="10.5">rows 1–870</text><text x="75" y="62" text-anchor="middle" class="t-mono" font-size="10.5">Mumbai 55k …</text>
+        </g>
+        <g transform="translate(195,110)">
+          <rect class="b-teal" x="0" y="0" width="150" height="80" rx="10"/><text x="75" y="22" text-anchor="middle" font-weight="600">Worker 2</text><text x="75" y="42" text-anchor="middle" class="t-mono" font-size="10.5">rows 871–1,740</text><text x="75" y="62" text-anchor="middle" class="t-mono" font-size="10.5">Mumbai 56k …</text>
+        </g>
+        <g transform="translate(370,110)">
+          <rect class="b-teal" x="0" y="0" width="150" height="80" rx="10"/><text x="75" y="22" text-anchor="middle" font-weight="600">Worker 3</text><text x="75" y="42" text-anchor="middle" class="t-mono" font-size="10.5">rows 1,741–2,610</text><text x="75" y="62" text-anchor="middle" class="t-mono" font-size="10.5">Mumbai 54k …</text>
+        </g>
+        <g transform="translate(545,110)">
+          <rect class="b-teal" x="0" y="0" width="150" height="80" rx="10"/><text x="75" y="22" text-anchor="middle" font-weight="600">Worker 4</text><text x="75" y="42" text-anchor="middle" class="t-mono" font-size="10.5">rows 2,611–3,466</text><text x="75" y="62" text-anchor="middle" class="t-mono" font-size="10.5">Mumbai 56k …</text>
+        </g>
+        <path class="ln-accent" d="M330 66 L95 106" marker-end="url(#f611a)"/><path class="ln-accent" d="M350 66 L270 106" marker-end="url(#f611a)"/><path class="ln-accent" d="M370 66 L445 106" marker-end="url(#f611a)"/><path class="ln-accent" d="M390 66 L620 106" marker-end="url(#f611a)"/>
+        <path class="ln" d="M95 190 L330 230"/><path class="ln" d="M270 190 L345 230"/><path class="ln" d="M445 190 L375 230"/><path class="ln" d="M620 190 L390 230"/>
+        <rect class="b-green" x="250" y="230" width="220" height="50" rx="10"/><text x="360" y="252" text-anchor="middle" font-weight="600">Combine partial sums</text><text x="360" y="270" text-anchor="middle" class="t-mono" font-size="11">Mumbai 2,21,240 …</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.11 · How Spark works, in one picture.</b> The <em>driver</em> divides the data into partitions and sends each to a <em>worker</em> (Spark calls them executors). Each worker computes a partial answer on its slice; the partial answers are combined. Double the workers and a big job runs roughly twice as fast. (Partial figures are illustrative; the total is the real month.)</figcaption>
+  </figure>
+  <p>And how do you talk to Spark? Usually from a <strong>notebook</strong>: a web page of cells where each cell holds code (Python via <em>PySpark</em>, Spark SQL, Scala or R) and shows its result underneath. Spark is the engine behind Azure Databricks, Fabric's Data Engineering notebooks and Azure Synapse Spark pools.</p>
+
+  <div class="block plain"><div class="bh">In plain words</div>
+    <p>Counting the coins from one till is a one-person job. Counting the coins from every till in India overnight needs a supervisor who hands a bag to each of a hundred helpers and adds up their totals at the end. Spark is the supervisor plus the helpers.</p>
+    <p><strong>So, in one line:</strong> the pipeline decides <em>when</em> and <em>in what order</em>; Spark or SQL does the actual heavy lifting.</p>
+  </div>
+
+  <h3>ELT with SQL</h3>
+  <p>Don't worry if you're not a Python person yet: Spark is not the only way. Modern warehouses and lakehouses can run large SQL transformations themselves, so many teams do the <em>T</em> of ELT entirely in SQL: <code>CREATE TABLE silver_orders AS SELECT DISTINCT …</code>, exactly the pattern you used in Lab 02. My advice: use whichever your team already knows. The medallion layers look the same either way.</p>
+
+  <h3>Full loads and incremental loads</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 220" role="img" aria-label="A full load copies all orders every night, which grows slower each day. An incremental load remembers a watermark, the latest order time already copied, and each night copies only orders newer than it.">
+      <g font-size="12">
+        <rect class="b-rose" x="8" y="10" width="340" height="200" rx="12"/>
+        <text x="22" y="34" class="t-mono t-rose" font-size="11">FULL LOAD · copy everything, every night</text>
+        <g><rect class="solid-rose" x="22" y="52" width="60" height="16" rx="3" opacity=".6"/><text x="92" y="65" class="t-muted" font-size="11">day 1: 3,466 rows</text>
+        <rect class="solid-rose" x="22" y="76" width="120" height="16" rx="3" opacity=".6"/><text x="152" y="89" class="t-muted" font-size="11">day 30: 7,000</text>
+        <rect class="solid-rose" x="22" y="100" width="240" height="16" rx="3" opacity=".6"/><text x="270" y="113" class="t-muted" font-size="11">day 90: …</text></g>
+        <text x="22" y="150">Simple and always complete, but it</text><text x="22" y="170">gets slower and costlier every day.</text><text x="22" y="190">Fine for small tables such as stores.</text>
+
+        <rect class="b-green" x="370" y="10" width="342" height="200" rx="12"/>
+        <text x="384" y="34" class="t-mono t-green" font-size="11">INCREMENTAL · copy only what is new</text>
+        <rect class="b-surface" x="384" y="50" width="314" height="40" rx="8"/>
+        <text x="396" y="68" class="t-mono" font-size="11">watermark = 2026-11-30 21:31:22</text><text x="396" y="83" class="t-muted" font-size="10.5">the newest order already copied</text>
+        <text x="384" y="112" class="t-mono" font-size="11">WHERE order_ts &gt; watermark</text>
+        <text x="384" y="150">Each night copies only the day's new</text><text x="384" y="170">rows, then moves the watermark on.</text><text x="384" y="190">Same speed on day 1 and day 1,000.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.12 · Full versus incremental loads.</b> Why copy the whole register every night when only today's page is new? Large, growing tables such as orders are loaded incrementally using a <em>watermark</em>, usually a timestamp or an ever-increasing id. Small reference tables such as stores and menu are simply reloaded in full. (The watermark shown is the last order in the November file.)</figcaption>
+  </figure>
+</section>
+
+<!-- 06.6 -->
+<section id="real-time">
+  <h2><span class="sec-num">06.6</span>Real-time analytics</h2>
+  <p>Why should you care? Because some answers are worthless if they arrive late. Everything so far ran on a schedule. But on 2 November the fridge at S03 Indiranagar climbed above 5 °C at 09:04 and stayed there for five minutes (you saw it in <a href="../labs/lab-02.html#ex-2-4">Lab 02, Exercise 2.4</a>). A nightly report would tell Sam tomorrow, by which time the milk has gone sour. Sam needs to know <em>now</em>. And that, in simple words, is <strong>real-time analytics</strong>: processing events continuously, seconds after they happen. <a href="02-core-concepts.html#batch-stream">Chapter 02</a> explained batch versus streaming and windows; now let me show you the building blocks.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 300" role="img" aria-label="Real-time pipeline: fridge sensors send readings to an event ingestion service, a stream processing query computes one-minute averages per fridge and fires an alert to the store manager's phone when above 5 degrees, while also writing all readings to the lake for later analysis">
+      <defs><marker id="f613a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <g font-size="12">
+        <g transform="translate(10,90)"><rect class="b-teal" x="0" y="0" width="110" height="100" rx="10"/><rect class="ill-paper" x="16" y="16" width="30" height="58" rx="3"/><path class="ln-accent" d="M54 30q6 6 0 12M60 24q12 12 0 24"/><text x="55" y="92" text-anchor="middle" font-weight="600">Fridges</text></g>
+        <text x="65" y="210" text-anchor="middle" class="t-mono t-muted" font-size="10.5">1 reading / minute</text>
+        <rect class="b-violet" x="150" y="100" width="140" height="80" rx="10"/><text x="220" y="126" text-anchor="middle" font-weight="600">Ingest events</text><text x="220" y="146" text-anchor="middle" class="t-muted" font-size="11">Azure Event Hubs</text><text x="220" y="162" text-anchor="middle" class="t-muted" font-size="11">or Fabric Eventstream</text>
+        <rect class="b-accent" x="320" y="100" width="170" height="80" rx="10"/><text x="405" y="122" text-anchor="middle" font-weight="600">Stream query</text><text x="405" y="142" text-anchor="middle" class="t-mono" font-size="10.5">AVG(temp_c) per fridge</text><text x="405" y="158" text-anchor="middle" class="t-mono" font-size="10.5">per 1-minute window</text><text x="405" y="174" text-anchor="middle" class="t-mono" font-size="10.5">WHERE avg &gt; 5</text>
+        <path class="ln-accent" d="M120 140 H146" marker-end="url(#f613a)"/><path class="ln-accent" d="M290 140 H316" marker-end="url(#f613a)"/>
+        <!-- hot output -->
+        <path class="ln-accent" d="M490 120 C 530 120, 530 60, 560 60" marker-end="url(#f613a)"/>
+        <g transform="translate(566,20)"><rect class="b-rose" x="0" y="0" width="146" height="84" rx="10"/><rect class="ill-paper" x="12" y="12" width="34" height="58" rx="6"/><text x="29" y="46" text-anchor="middle" class="t-rose" font-size="16" font-weight="700">!</text><text x="58" y="34" font-weight="600" class="t-rose">Alert Sam</text><text x="58" y="52" class="t-muted" font-size="10.5">S03 fridge 5.4 °C</text><text x="58" y="68" class="t-muted" font-size="10.5">09:04</text></g>
+        <!-- live dashboard -->
+        <path class="ln-accent" d="M490 140 H560" marker-end="url(#f613a)"/>
+        <g transform="translate(566,112)"><rect class="b-surface" x="0" y="0" width="146" height="60" rx="10"/><path class="ln-accent" d="M12 44 L32 40 L52 42 L72 30 L92 18 L112 24 L132 36" fill="none"/><text x="73" y="54" text-anchor="middle" class="t-muted" font-size="10.5">live dashboard</text></g>
+        <!-- cold path -->
+        <path class="ln-dash" d="M220 180 V 250 H 560" marker-end="url(#f613a)"/>
+        <g transform="translate(566,220)"><rect class="b-soft" x="0" y="0" width="146" height="64" rx="10"/><text x="73" y="26" text-anchor="middle" font-weight="600">Lake (bronze)</text><text x="73" y="46" text-anchor="middle" class="t-muted" font-size="10.5">every reading kept</text></g>
+        <text x="390" y="244" text-anchor="middle" class="t-muted" font-size="11">also store everything for later batch analysis</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.13 · A real-time pipeline for fridge alerts.</b> Events are <em>ingested</em> by a service built to receive millions of messages, <em>processed</em> by a query that runs continuously over time windows, and sent to an alert, a live dashboard and the lake at the same time.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Job</th><th>Azure service</th><th>Microsoft Fabric (Real-Time Intelligence)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Receive events</strong> at high volume, keep them briefly, let several readers consume them</td><td><strong>Azure Event Hubs</strong> (also speaks the Apache Kafka protocol)</td><td><strong>Eventstream</strong>: capture, transform and route events without code</td></tr>
+      <tr><td><strong>Process streams</strong> with windows and filters</td><td><strong>Azure Stream Analytics</strong>: SQL-like queries with tumbling, hopping, sliding and session windows</td><td>Eventstream transformations, or queries in an eventhouse</td></tr>
+      <tr><td><strong>Store and query</strong> time-stamped events fast</td><td>Azure Data Explorer</td><td><strong>Eventhouse</strong> with KQL databases, queried in <strong>KQL</strong> (Kusto Query Language)</td></tr>
+      <tr><td><strong>Act and show</strong></td><td>Outputs to Power BI, Azure Functions, storage</td><td>Real-Time dashboards and <strong>Activator</strong> rules that trigger alerts and actions</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">A friendly heads-up: Fabric's real-time items have been renamed and regrouped more than once. Treat the right-hand column as “the job it does” and confirm today's item names on Microsoft Learn.</p>
+
+  <h3>Hot path and cold path</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 210" role="img" aria-label="The same events split into a hot path, which is fast and answers within seconds but may be approximate, and a cold path, which processes everything in batch later and is complete and accurate. Both meet in the serving layer.">
+      <defs><marker id="f614a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12">
+        <rect class="b-teal" x="8" y="76" width="110" height="56" rx="10"/><text x="63" y="102" text-anchor="middle" font-weight="600">Events</text><text x="63" y="120" text-anchor="middle" class="t-muted" font-size="11">fridge, app</text>
+        <rect class="b-rose" x="180" y="14" width="300" height="70" rx="10"/><text x="196" y="38" class="t-mono t-rose" font-size="11">HOT PATH · seconds</text><text x="196" y="58">stream processing, small windows</text><text x="196" y="74" class="t-muted" font-size="11">fast, may miss late or corrected events</text>
+        <rect class="b-blue" x="180" y="124" width="300" height="70" rx="10"/><text x="196" y="148" class="t-mono t-blue" font-size="11">COLD PATH · hours</text><text x="196" y="168">batch pipeline over the full history</text><text x="196" y="184" class="t-muted" font-size="11">slower, complete and corrected</text>
+        <rect class="b-green" x="560" y="76" width="152" height="56" rx="10"/><text x="636" y="102" text-anchor="middle" font-weight="600">Serving layer</text><text x="636" y="120" text-anchor="middle" class="t-muted" font-size="11">alerts + reports</text>
+        <path class="ln" d="M118 96 L176 54" marker-end="url(#f614a)"/><path class="ln" d="M118 112 L176 156" marker-end="url(#f614a)"/>
+        <path class="ln" d="M480 50 L556 96" marker-end="url(#f614a)"/><path class="ln" d="M480 158 L556 114" marker-end="url(#f614a)"/>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.14 · Hot path and cold path.</b> Many platforms send the same events down both: a hot path for immediate alerts and a cold path that later produces the complete, corrected history. This pairing is often called a <em>lambda architecture</em>. Some newer designs process everything as one stream instead (a <em>kappa architecture</em>); for now, you only need to recognise the names.</figcaption>
+  </figure>
+
+  <div class="block trap"><div class="bh">Common trap</div>
+    <p>Making everything real-time because it sounds modern. I get it, “real-time” sounds cool in a meeting. But streaming costs more and is harder to run. So ask one simple question: how quickly will someone <em>act</em> on the answer? Sam acts on a warm fridge within minutes: stream it. Lin closes the books monthly: a nightly batch is plenty.</p>
+  </div>
+</section>
+
+<!-- 06.7 -->
+<section id="fabric">
+  <h2><span class="sec-num">06.7</span>Microsoft Fabric</h2>
+  <p>Why should you care? Because Fabric is where a lot of Microsoft data jobs are heading, and it's the heart of DP-600 and DP-700. Remember Figure 6.3 showed two ways to build a platform? The Azure way is like buying every kitchen appliance separately and wiring them up yourself. <strong>Microsoft Fabric</strong> is the fitted kitchen: a single <strong>software-as-a-service (SaaS)</strong> analytics product where ingestion, engineering, warehousing, real-time, data science and Power BI are all <em>workloads</em> in one place, sharing one lake and one security model.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 330" role="img" aria-label="Microsoft Fabric: workloads such as Data Factory, Data Engineering, Data Warehouse, Data Science, Real-Time Intelligence, Databases and Power BI sit on top of OneLake, one lake for the whole organisation storing tables in Delta Parquet format, with shortcuts reaching data in Azure Data Lake Storage and other clouds without copying it">
+      <g font-size="11.5">
+        <text x="360" y="20" text-anchor="middle" class="t-mono t-accent" font-size="11.5">MICROSOFT FABRIC · ONE SaaS PRODUCT</text>
+        <g>
+          <rect class="b-violet" x="10" y="34" width="94" height="92" rx="10"/><text x="57" y="70" text-anchor="middle" font-weight="600">Data</text><text x="57" y="86" text-anchor="middle" font-weight="600">Factory</text><text x="57" y="108" text-anchor="middle" class="t-muted" font-size="10">ingest</text>
+          <rect class="b-blue" x="112" y="34" width="94" height="92" rx="10"/><text x="159" y="70" text-anchor="middle" font-weight="600">Data</text><text x="159" y="86" text-anchor="middle" font-weight="600">Engineering</text><text x="159" y="108" text-anchor="middle" class="t-muted" font-size="10">lakehouse, Spark</text>
+          <rect class="b-accent" x="214" y="34" width="94" height="92" rx="10"/><text x="261" y="70" text-anchor="middle" font-weight="600">Data</text><text x="261" y="86" text-anchor="middle" font-weight="600">Warehouse</text><text x="261" y="108" text-anchor="middle" class="t-muted" font-size="10">T-SQL</text>
+          <rect class="b-green" x="316" y="34" width="94" height="92" rx="10"/><text x="363" y="70" text-anchor="middle" font-weight="600">Data</text><text x="363" y="86" text-anchor="middle" font-weight="600">Science</text><text x="363" y="108" text-anchor="middle" class="t-muted" font-size="10">ML models</text>
+          <rect class="b-rose" x="418" y="34" width="94" height="92" rx="10"/><text x="465" y="70" text-anchor="middle" font-weight="600">Real-Time</text><text x="465" y="86" text-anchor="middle" font-weight="600">Intelligence</text><text x="465" y="108" text-anchor="middle" class="t-muted" font-size="10">streams, KQL</text>
+          <rect class="b-teal" x="520" y="34" width="94" height="92" rx="10"/><text x="567" y="78" text-anchor="middle" font-weight="600">Databases</text><text x="567" y="108" text-anchor="middle" class="t-muted" font-size="10">SQL database</text>
+          <rect class="b-amber" x="622" y="34" width="90" height="92" rx="10"/><text x="667" y="78" text-anchor="middle" font-weight="600">Power BI</text><text x="667" y="108" text-anchor="middle" class="t-muted" font-size="10">reports</text>
+        </g>
+        <!-- onelake -->
+        <path class="b-accent" d="M10 150 h702 v80 c0 14 -160 24 -351 24 s-351 -10 -351 -24z" stroke-width="2"/>
+        <ellipse class="b-accent" cx="361" cy="150" rx="351" ry="16"/>
+        <text x="361" y="198" text-anchor="middle" class="t-head" font-size="18">OneLake</text>
+        <text x="361" y="220" text-anchor="middle" class="t-muted" font-size="12">one lake per organisation · tables stored as Delta Parquet · every workload reads the same copy</text>
+        <!-- shortcuts -->
+        <g font-size="11">
+          <rect class="b-surface" x="60" y="276" width="170" height="40" rx="8" stroke-dasharray="5 3"/><text x="145" y="300" text-anchor="middle">Azure Data Lake Gen2</text>
+          <rect class="b-surface" x="276" y="276" width="170" height="40" rx="8" stroke-dasharray="5 3"/><text x="361" y="300" text-anchor="middle">Amazon S3, other clouds</text>
+          <rect class="b-surface" x="492" y="276" width="170" height="40" rx="8" stroke-dasharray="5 3"/><text x="577" y="300" text-anchor="middle">other OneLake workspaces</text>
+          <path class="ln-dash" d="M145 276 V256M361 276 V256M577 276 V256"/>
+          <text x="690" y="270" text-anchor="end" class="t-muted" font-size="10.5">shortcuts: use data where it lives, no copy</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.15 · Fabric: many workloads, one lake.</b> OneLake is often described as “OneDrive for data”: one store for the whole organisation, created automatically, built on the same technology as Azure Data Lake Storage Gen2. A table written by a Spark notebook can be read straight away by the warehouse's SQL and by Power BI, with no copying. <strong>Shortcuts</strong> make data stored elsewhere appear inside OneLake without moving it.</figcaption>
+  </figure>
+
+  <h3>How Fabric is organised</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 240" role="img" aria-label="Fabric hierarchy: a tenant, the organisation, has capacities, the paid compute; capacities host workspaces, which are team folders with roles; workspaces contain items such as a lakehouse, a warehouse, a pipeline, a notebook, a semantic model and a report">
+      <g font-size="12">
+        <rect class="b-soft" x="8" y="10" width="704" height="220" rx="14"/>
+        <text x="24" y="34" class="t-mono t-muted" font-size="11">TENANT · Kettle &amp; Co.'s Microsoft Entra organisation</text>
+        <rect class="b-amber" x="24" y="46" width="672" height="170" rx="12"/>
+        <text x="40" y="68" class="t-mono t-amber" font-size="11">CAPACITY · the compute you pay for (F SKUs) or a trial</text>
+        <rect class="b-surface" x="40" y="80" width="310" height="124" rx="10"/>
+        <text x="54" y="102" font-weight="600">Workspace · ws-sales</text><text x="54" y="118" class="t-muted" font-size="11">Admin · Member · Contributor · Viewer</text>
+        <g font-size="11"><rect class="b-blue" x="54" y="130" width="88" height="28" rx="6"/><text x="98" y="148" text-anchor="middle">lakehouse</text><rect class="b-violet" x="148" y="130" width="88" height="28" rx="6"/><text x="192" y="148" text-anchor="middle">pipeline</text><rect class="b-blue" x="242" y="130" width="94" height="28" rx="6"/><text x="289" y="148" text-anchor="middle">notebook</text>
+        <rect class="b-accent" x="54" y="164" width="88" height="28" rx="6"/><text x="98" y="182" text-anchor="middle">warehouse</text><rect class="b-amber" x="148" y="164" width="94" height="28" rx="6"/><text x="195" y="182" text-anchor="middle">semantic model</text><rect class="b-amber" x="248" y="164" width="88" height="28" rx="6"/><text x="292" y="182" text-anchor="middle">report</text></g>
+        <rect class="b-surface" x="370" y="80" width="310" height="124" rx="10"/>
+        <text x="384" y="102" font-weight="600">Workspace · ws-operations</text><text x="384" y="118" class="t-muted" font-size="11">its own people and permissions</text>
+        <g font-size="11"><rect class="b-rose" x="384" y="130" width="88" height="28" rx="6"/><text x="428" y="148" text-anchor="middle">eventstream</text><rect class="b-rose" x="478" y="130" width="88" height="28" rx="6"/><text x="522" y="148" text-anchor="middle">eventhouse</text><rect class="b-rose" x="572" y="130" width="94" height="28" rx="6"/><text x="619" y="148" text-anchor="middle">activator</text>
+        <rect class="b-amber" x="384" y="164" width="150" height="28" rx="6"/><text x="459" y="182" text-anchor="middle">real-time dashboard</text></g>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.16 · Tenant, capacity, workspace, item.</b> Read it top to bottom like Russian dolls. A <strong>workspace</strong> is a team's folder with roles that control who can do what. Everything you create in it (a lakehouse, a pipeline, a report) is an <strong>item</strong>. Workspaces run on a <strong>capacity</strong>, the pool of compute the organisation pays for.</figcaption>
+  </figure>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p>A <strong>Fabric lakehouse</strong> stores files and Delta tables in OneLake and automatically provides a read-only <strong>SQL analytics endpoint</strong> for querying its tables with T-SQL.</p>
+    <p>A <strong>Fabric warehouse</strong> is a full T-SQL data warehouse (reads and writes) whose tables are also stored as Delta in OneLake.</p>
+    <p>A <strong>semantic model</strong> is the layer Power BI reports use: tables, relationships and business measures such as “Revenue” defined once for everyone (<a href="07-visualising-data.html">Chapter 07</a>).</p>
+  </div>
+
+  <h3>How Kettle &amp; Co. would use it</h3>
+  <p>Enough theory. Here's how Kettle's whole factory line would look inside Fabric, in four steps:</p>
+  <ol class="steps">
+    <li>A <strong>pipeline</strong> copies orders from Azure SQL each night into the <strong>lakehouse</strong> Files area (bronze).</li>
+    <li>A <strong>notebook</strong> cleans them into silver Delta tables and builds the gold star schema.</li>
+    <li>The <strong>semantic model</strong> on the gold tables defines Revenue, Orders and Average order value; Meera's <strong>Power BI report</strong> reads it.</li>
+    <li>An <strong>eventstream</strong> receives fridge readings; an <strong>Activator</strong> rule alerts Sam when a fridge passes 5 °C; the readings also land in an <strong>eventhouse</strong> for history.</li>
+  </ol>
+
+  <div class="block tip"><div class="bh">Trying Fabric yourself</div>
+    <p>Microsoft offers a time-limited free <strong>Fabric trial</strong> capacity. It needs a <strong>work or school account</strong> (a Microsoft Entra ID account from an organisation or university); personal addresses such as Gmail or Outlook.com are generally not accepted. Eligibility and length change, so check the <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial" rel="noopener">Fabric trial page</a>. Lab 06 Part B walks you through it; and if you can't get a trial, don't stress. Part A gives you the same experience on your own laptop, and the ideas are exactly the same.</p>
+  </div>
+</section>
+
+<!-- 06.8 -->
+<section id="databricks-synapse">
+  <h2><span class="sec-num">06.8</span>Azure Databricks and Azure Synapse Analytics</h2>
+  <p>You will meet two more names in job adverts and in the DP-900 outline. Both overlap with Fabric, which is exactly why students keep asking me, “Sir, which one should I learn?” Let me untangle them for you, one at a time.</p>
+
+  <div class="grid g2">
+    <div class="card t-blue"><h4>Azure Databricks</h4>
+      <p>A lakehouse platform built around <strong>Apache Spark</strong> by the company founded by Spark's original creators, offered on Azure as a first-party service. Delta Lake started at Databricks. Strong for large-scale data engineering, machine learning and teams who work mainly in notebooks and code. It also runs on other clouds, which matters to multi-cloud organisations.</p>
+    </div>
+    <div class="card t-violet"><h4>Azure Synapse Analytics</h4>
+      <p>Microsoft's earlier integrated analytics service: <strong>dedicated SQL pools</strong> (a massively parallel data warehouse), <strong>serverless SQL pools</strong> (query lake files with SQL), <strong>Spark pools</strong> and pipelines in one studio. Many organisations still run it. For new projects, Microsoft points customers towards Fabric, which carries the same ideas forward as SaaS.</p>
+    </div>
+  </div>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 280" role="img" aria-label="Decision path: if your organisation already runs Synapse, keep it and plan a move to Fabric; if you need a code-first Spark platform across several clouds or advanced machine learning, consider Azure Databricks; if you want one SaaS product covering pipelines, lakehouse, warehouse, real-time and Power BI, consider Microsoft Fabric. Many organisations combine Databricks and Fabric through OneLake shortcuts.">
+      <defs><marker id="f617a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12">
+        <rect class="b-accent" x="250" y="8" width="220" height="44" rx="10"/><text x="360" y="35" text-anchor="middle" font-weight="600">New analytics platform?</text>
+        <rect class="b-surface" x="10" y="90" width="220" height="64" rx="10"/><text x="120" y="114" text-anchor="middle">Already running Synapse</text><text x="120" y="132" text-anchor="middle">and it works?</text>
+        <rect class="b-surface" x="250" y="90" width="220" height="64" rx="10"/><text x="360" y="114" text-anchor="middle">Code-first Spark team,</text><text x="360" y="132" text-anchor="middle">multi-cloud or heavy ML?</text>
+        <rect class="b-surface" x="490" y="90" width="220" height="64" rx="10"/><text x="600" y="114" text-anchor="middle">Want one SaaS product,</text><text x="600" y="132" text-anchor="middle">Power BI at the centre?</text>
+        <path class="ln" d="M300 52 L130 86" marker-end="url(#f617a)"/><path class="ln" d="M360 52 V86" marker-end="url(#f617a)"/><path class="ln" d="M420 52 L590 86" marker-end="url(#f617a)"/>
+        <rect class="b-violet" x="10" y="190" width="220" height="56" rx="10"/><text x="120" y="214" text-anchor="middle" font-weight="600">Keep Synapse;</text><text x="120" y="232" text-anchor="middle">plan the move to Fabric</text>
+        <rect class="b-blue" x="250" y="190" width="220" height="56" rx="10"/><text x="360" y="214" text-anchor="middle" font-weight="600">Azure Databricks</text><text x="360" y="232" text-anchor="middle" class="t-muted" font-size="11">(can feed Fabric via shortcuts)</text>
+        <rect class="b-teal" x="490" y="190" width="220" height="56" rx="10"/><text x="600" y="214" text-anchor="middle" font-weight="600">Microsoft Fabric</text><text x="600" y="232" text-anchor="middle" class="t-muted" font-size="11">Kettle &amp; Co.'s choice</text>
+        <path class="ln" d="M120 154 V186" marker-end="url(#f617a)"/><path class="ln" d="M360 154 V186" marker-end="url(#f617a)"/><path class="ln" d="M600 154 V186" marker-end="url(#f617a)"/>
+        <text x="360" y="272" text-anchor="middle" class="t-muted" font-size="11.5">Not exclusive: many organisations use Databricks for engineering and Fabric/Power BI for reporting.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.17 · Choosing between them, roughly.</b> Real decisions also weigh existing skills, contracts and cost. Kettle &amp; Co. is small, Microsoft-centred and wants Power BI, so Fabric suits it. Microsoft's positioning of these products changes; check current guidance on Microsoft Learn before advising anyone.</figcaption>
+  </figure>
+</section>
+
+<!-- 06.9 -->
+<section id="governance">
+  <h2><span class="sec-num">06.9</span>Governance and trust</h2>
+  <p>Why should you care? Because a platform nobody trusts is just an expensive hobby. It is only useful if people trust its numbers, and if only the right people see sensitive data. Remember Lab 02? ₹4,580 and ₹4,410 were both called “revenue”, and only one was right. <strong>Governance</strong> is simply the set of practices and tools that make sure everyone knows which one.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 270" role="img" aria-label="Microsoft Purview over the Kettle platform: it scans sources to build a catalogue where people search for data, it shows lineage from the till database through bronze, silver and gold to the sales report, and it applies sensitivity labels such as Confidential to columns like customer id">
+      <defs><marker id="f618a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12">
+        <rect class="b-accent" x="8" y="8" width="704" height="48" rx="10"/><text x="360" y="38" text-anchor="middle" class="t-head" font-size="15">Microsoft Purview · catalogue · lineage · classification and labels</text>
+        <text x="20" y="86" class="t-mono t-muted" font-size="11">LINEAGE · where did this number come from?</text>
+        <rect class="b-amber" x="20" y="100" width="120" height="50" rx="8"/><text x="80" y="122" text-anchor="middle">Azure SQL</text><text x="80" y="140" text-anchor="middle" class="t-muted" font-size="10.5">orders</text>
+        <rect class="b-amber" x="170" y="100" width="120" height="50" rx="8"/><text x="230" y="122" text-anchor="middle">bronze</text><text x="230" y="140" text-anchor="middle" class="t-muted" font-size="10.5">raw copy</text>
+        <rect class="b-soft" x="320" y="100" width="120" height="50" rx="8"/><text x="380" y="122" text-anchor="middle">silver</text><text x="380" y="140" text-anchor="middle" class="t-muted" font-size="10.5">clean orders</text>
+        <rect class="b-green" x="470" y="100" width="120" height="50" rx="8"/><text x="530" y="122" text-anchor="middle">gold</text><text x="530" y="140" text-anchor="middle" class="t-muted" font-size="10.5">fact_sales</text>
+        <rect class="b-rose" x="620" y="100" width="92" height="50" rx="8"/><text x="666" y="122" text-anchor="middle">report</text><text x="666" y="140" text-anchor="middle" class="t-muted" font-size="10.5">Revenue</text>
+        <path class="ln" d="M140 125 H166" marker-end="url(#f618a)"/><path class="ln" d="M290 125 H316" marker-end="url(#f618a)"/><path class="ln" d="M440 125 H466" marker-end="url(#f618a)"/><path class="ln" d="M590 125 H616" marker-end="url(#f618a)"/>
+        <rect class="b-surface" x="20" y="176" width="330" height="80" rx="10"/>
+        <text x="34" y="198" class="t-mono t-muted" font-size="11">CATALOGUE SEARCH</text>
+        <rect class="ill-paper" x="34" y="208" width="300" height="24" rx="6"/><text x="44" y="225" class="t-mono" font-size="11">“revenue” → fact_sales.revenue_inr ✓</text>
+        <text x="34" y="248" class="t-muted" font-size="11">owner: Meera · certified · refreshed 02:30</text>
+        <rect class="b-surface" x="370" y="176" width="342" height="80" rx="10"/>
+        <text x="384" y="198" class="t-mono t-muted" font-size="11">CLASSIFICATION AND LABELS</text>
+        <rect class="b-rose" x="384" y="210" width="150" height="26" rx="6"/><text x="459" y="228" text-anchor="middle" class="t-rose" font-size="11">customer_id · Confidential</text>
+        <rect class="b-green" x="544" y="210" width="156" height="26" rx="6"/><text x="622" y="228" text-anchor="middle" class="t-green" font-size="11">menu · General</text>
+        <text x="384" y="250" class="t-muted" font-size="11">labels travel with the data into reports and exports</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 6.18 · What governance looks like in practice.</b> <strong>Microsoft Purview</strong> scans data sources (Azure SQL, storage, Fabric and many others) to build a searchable <strong>catalogue</strong>, draws <strong>lineage</strong> so you can trace a report number back to its source, and applies <strong>classifications and sensitivity labels</strong> to personal and confidential data. Purview's feature names have changed over time; the jobs have not.</figcaption>
+  </figure>
+
+  <div class="grid g3">
+    <div class="card t-accent"><h4>Know your data</h4><p>A catalogue with owners and descriptions, so Meera finds the certified <code>fact_sales</code> instead of building her own from bronze.</p></div>
+    <div class="card t-green"><h4>Check it every load</h4><p>Quality rules inside pipelines: row counts, no duplicate keys, no negative quantities, every store known. Fail loudly rather than publish wrong numbers.</p></div>
+    <div class="card t-rose"><h4>Control access</h4><p>Workspace roles, table and row-level security, and labels on sensitive columns, applying least privilege (<a href="04-relational-azure.html#security">Chapter 04</a>) to the whole platform.</p></div>
+  </div>
+
+  <div class="block safe"><div class="bh">Safe practice</div>
+    <p>Personal data that entered the lake is still personal data (<a href="01-what-is-data.html#sensitive">Chapter 01</a>). Decide in silver which columns gold and reports truly need. Kettle's sales reports need city and item, not customer ids: leave those out of gold, and the risk of a leak through a report simply disappears. You can't leak what isn't there.</p>
+    <p><strong>So, in one line:</strong> know your data, check it every load, and control who sees it.</p>
+  </div>
+</section>
+
+<!-- from the trainer -->
+<section id="from-the-trainer">
+  <h2>From the trainer</h2>
+  <div class="block voice"><div class="voice-head"><span class="avatar" aria-hidden="true">RR</span><div><b>From the trainer · Raushan Ranjan (MCT)</b><span>The sentence I make every group write first</span></div></div>
+    <p>When teams show me a slow, confusing report, I rarely start with the tool. I ask one question: <em>“What is one row of your fact table?”</em> Surprisingly often nobody can answer, and that is the bug. Lines and orders are mixed, targets sit next to sales, and every total is slightly wrong in a different way.</p>
+    <p>So before any Fabric or Databricks demo, I make each group write the grain sentence on the whiteboard: <em>“One row in fact_sales is one order line.”</em> Then we draw the star around it. Tools change every year. That sentence has been the first step of good analytics for decades, and it will still be the first step when you sit DP-600 or DP-700.</p>
+  </div>
+</section>
+
+<!-- 06.10 -->
+<section id="selfcheck">
+  <h2><span class="sec-num">06.10</span>Self-check</h2>
+  <div class="quiz">
+    <p class="q">Meera is building a Power BI report for Anika. Quick one for you: which layer of the lakehouse should the report read?</p>
+    <button class="quiz-option" data-correct="false" data-why="Bronze is raw and unedited: duplicates, wrong types and unknown stores are all still there. Reports on bronze give numbers like ₹4,580 instead of ₹4,410.">Bronze, because it has all the data.</button>
+    <button class="quiz-option" data-correct="false" data-why="Silver is clean but not yet modelled for questions or agreed business rules. It is the right layer for engineers and data scientists, not for business reports.">Silver, because it is clean.</button>
+    <button class="quiz-option" data-correct="true" data-why="Gold holds the modelled star schema with agreed rules, built for questions. Every report reading gold shows the same revenue.">Gold, because it is modelled and agreed.</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">Kettle raises the price of Masala Chai on 15 November and wants reports for early November to keep showing ₹60. What should <code>dim_item</code> do?</p>
+    <button class="quiz-option" data-correct="false" data-why="Overwriting is type 1. Early-November reports would now show ₹65, a price nobody paid then.">Overwrite the price (SCD type 1).</button>
+    <button class="quiz-option" data-correct="true" data-why="Type 2 adds a new row with a new surrogate key and validity dates. Old orders keep pointing to the ₹60 version.">Add a new row with a new surrogate key and validity dates (SCD type 2).</button>
+    <button class="quiz-option" data-correct="false" data-why="Deleting the item would break every historical order that refers to it.">Delete the old item and insert a new one with the same id.</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">Sam must be told within a minute when a fridge passes 5 °C. Which pair of Azure services fits best?</p>
+    <button class="quiz-option" data-correct="false" data-why="A nightly pipeline runs once a day: Sam would learn about it tomorrow.">Azure Data Factory with a nightly schedule.</button>
+    <button class="quiz-option" data-correct="true" data-why="Event Hubs ingests the readings continuously; Stream Analytics runs a windowed query and raises the alert within seconds. In Fabric, an eventstream with an Activator rule does the same job.">Azure Event Hubs with Azure Stream Analytics.</button>
+    <button class="quiz-option" data-correct="false" data-why="Power BI shows data; it is not the right place to process a continuous stream and raise alerts on its own.">Power BI on its own.</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="selfcheck">
+    <details><summary>What is the grain of a fact table, and why decide it first?</summary><p>The grain is what one row represents, for example one order line. It decides which questions are possible: you can always summarise detail later, but you can never recover detail from a summary. Mixing grains in one fact table causes double counting.</p></details>
+    <details><summary>What does Delta Lake add to Parquet files?</summary><p>A transaction log (<code>_delta_log</code>) that gives ACID transactions, row-level update/delete/merge, versioning (“time travel”) and schema enforcement. The data itself stays in open Parquet files.</p></details>
+    <details><summary>Why is bronze never edited?</summary><p>So that silver and gold can always be rebuilt from the original data when a cleaning rule changes or a bug is found. Bronze is the evidence of what actually arrived.</p></details>
+    <details><summary>What is the difference between a full load and an incremental load?</summary><p>A full load copies the entire source every time; it is simple but grows slower as data grows. An incremental load copies only rows newer than a stored watermark (such as the latest timestamp already copied), so it takes about the same time every day.</p></details>
+    <details><summary>In one sentence each: Microsoft Fabric, Azure Databricks, Azure Synapse Analytics, Microsoft Purview.</summary><p>Fabric is Microsoft's all-in-one SaaS analytics product on a single lake (OneLake). Azure Databricks is a Spark-based lakehouse platform for code-first engineering and machine learning. Azure Synapse Analytics is Microsoft's earlier integrated analytics service of SQL pools, Spark pools and pipelines. Microsoft Purview catalogues, traces and labels data for governance.</p></details>
+  </div>
+
+  <div class="card t-accent"><h4>Maps to DP-900: describe an analytics workload</h4>
+    <ul>
+      <li>Describe common elements of large-scale analytics: data ingestion and processing (06.5), analytical data stores such as data warehouses, data lakes and lakehouses (06.3, 06.4), and platforms such as Microsoft Fabric and Azure Databricks (06.7, 06.8).</li>
+      <li>Describe considerations for real-time data analytics: batch versus streaming and the services for real-time analytics (06.6, and <a href="02-core-concepts.html#batch-stream">Chapter 02</a>).</li>
+      <li>Data visualisation with Power BI completes this skill area in <a href="07-visualising-data.html">Chapter 07</a>.</li>
+    </ul>
+    <p class="muted">Wording follows the DP-900 study guide at the time of writing. Check the current <a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-900" rel="noopener">study guide</a> for the live outline.</p>
+  </div>
+
+  <div class="block takeaway"><div class="bh">Mindset takeaway</div>
+    <p>If you remember only one thing from me today, let it be this: tools change; the factory line does not. Land data raw, clean it once, model it around a clear grain, serve one agreed version, and govern every step. Stream only what someone must act on now.</p>
+  </div>
+
+  <div class="block next">
+    <div><strong>Now build one with me.</strong> Reading about a lakehouse is nice; building one is how it sticks. Lab 06 takes a month of Kettle &amp; Co. orders from bronze to a gold star schema on your laptop, then (optionally) in Microsoft Fabric.</div>
+    <a class="btn primary" href="../labs/lab-06.html">Open Lab 06 →</a>
+  </div>
+</section>
+
+<nav class="page-nav">
+  <a href="../labs/lab-05.html"><small>Previous</small>← Lab 05 · Files, Lakes and Documents in Azure</a>
+  <a class="next" href="07-visualising-data.html"><small>Next</small>Chapter 07 · Visualising Data →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+item_id,item_name,category,price_inr,is_veg
+M01,Masala Chai,Tea,60,true
+M02,Ginger Lemon Tea,Tea,70,true
+M03,Kashmiri Kahwa,Tea,110,true
+M04,Iced Peach Tea,Cold drinks,120,true
+M05,Filter Coffee,Coffee,80,true
+M06,Cold Coffee,Cold drinks,140,true
+M07,Vada Pav,Snacks,50,true
+M08,Paneer Puff,Snacks,65,true
+M09,Chicken Sandwich,Snacks,150,false
+M10,Bun Maska,Snacks,45,true

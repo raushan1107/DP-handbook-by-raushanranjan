@@ -1,0 +1,241 @@
+/* Data, Decoded: The Practical Data Fundamentals Handbook · Written by Raushan Ranjan (MCT) */
+(() => {
+  const TITLE = 'Data, Decoded';
+  const GITHUB = 'https://github.com/raushan1107';
+  const LINKEDIN = 'https://www.linkedin.com/in/raushanranjan/';
+  const AUTHOR = 'Written by Raushan Ranjan (MCT)';
+  const base = document.body.dataset.base || '.';
+  const current = document.body.dataset.page || '';
+
+  /* ---- theme ---- */
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+  };
+  const savedTheme = store.get('dd-theme');
+  if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+
+  /* ---- header ---- */
+  const links = [
+    ['Chapters', `${base}/index.html#read`, 'read'],
+    ['Workbook', `${base}/index.html#practise`, 'practise'],
+    ['Career paths', `${base}/index.html#paths`, 'paths'],
+    ['Project Brewery', `${base}/projects.html`, 'projects'],
+    ['Glossary', `${base}/glossary.html`, 'glossary']
+  ];
+  const header = document.querySelector('#site-header');
+  if (header) {
+    header.outerHTML = `<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><div class="topbar-inner">
+  <a class="brand" href="${base}/index.html"><span class="brand-mark">DD</span><span class="brand-text"><b>${TITLE}</b><span>${AUTHOR}</span></span></a>
+  <nav>${links.map(([t, h, k]) => `<a class="hide-sm" href="${h}"${current === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </nav>
+  <div class="progress"></div>
+</div>
+<nav class="mobile-nav" id="mobile-nav" hidden>
+  <a href="${base}/index.html"${current === 'home' ? ' aria-current="page"' : ''}>Home</a>
+  ${links.map(([t, h, k]) => `<a href="${h}"${current === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+  <a href="${base}/practice-files.html">Practice files</a>
+  <a href="${base}/concept-map.html">Concept map</a>
+  <a href="${base}/sql-cheat-sheet.html">SQL cheat sheet</a>
+  <a href="${base}/exam-readiness.html">DP-900 readiness</a>
+  <a href="${LINKEDIN}" rel="author me noopener">About the author ↗</a>
+</nav></header>`;
+  }
+  const menuBtn = document.querySelector('.menu-btn');
+  const mobileNav = document.querySelector('#mobile-nav');
+  const setMenu = (open) => {
+    if (!menuBtn || !mobileNav) return;
+    mobileNav.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  };
+  menuBtn?.addEventListener('click', () => setMenu(mobileNav.hidden));
+  mobileNav?.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+  addEventListener('resize', () => { if (innerWidth > 820) setMenu(false); });
+  const footer = document.querySelector('#site-footer');
+  if (footer) {
+    footer.outerHTML = `<footer class="site-footer"><div class="inner">
+  <span><b>${TITLE}</b>: the practical data fundamentals handbook · <a href="${LINKEDIN}" rel="author me noopener">${AUTHOR}</a> · <a href="${GITHUB}" rel="me noopener">GitHub</a></span>
+  <span>Independent learning resource, not affiliated with or endorsed by Microsoft. Azure services, prices and exam outlines change: confirm in the official documentation.</span>
+</div></footer>`;
+  }
+
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const isDark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = isDark ? 'light' : 'dark';
+    store.set('dd-theme', root.dataset.theme);
+  });
+
+  /* ---- reading progress ---- */
+  const bar = document.querySelector('.progress');
+  const onScroll = () => {
+    const d = document.documentElement; const max = d.scrollHeight - d.clientHeight;
+    if (bar) bar.style.width = (max > 0 ? (d.scrollTop / max) * 100 : 0) + '%';
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  /* ---- figures on small screens: show a swipe hint only when the diagram is wider than the screen ---- */
+  const figs = [...document.querySelectorAll('.fig, .big-figure, .ex-illus')];
+  figs.forEach(f => {
+    if (f.querySelector(':scope > .swipe-hint')) return;
+    const hint = document.createElement('div');
+    hint.className = 'swipe-hint'; hint.setAttribute('aria-hidden', 'true');
+    hint.textContent = 'Swipe sideways to see the whole figure →';
+    f.prepend(hint);
+    f.addEventListener('scroll', () => { if (f.scrollLeft > 20) f.classList.add('swiped'); }, { passive: true });
+  });
+  const markScrollable = () => figs.forEach(f => f.classList.toggle('can-scroll', f.scrollWidth > f.clientWidth + 4));
+  addEventListener('resize', markScrollable); addEventListener('load', markScrollable); markScrollable();
+
+  /* ---- auto table of contents ---- */
+  const page = document.querySelector('.page.has-toc');
+  const sections = [...document.querySelectorAll('.content > section[id], .content > .ex[id]')];
+  if (page && sections.length) {
+    const label = s => {
+      const h = s.querySelector('h2'); if (!h) return s.id;
+      const num = h.querySelector('.sec-num')?.textContent.trim();
+      const rest = [...h.childNodes].filter(n => !(n.classList && n.classList.contains('sec-num'))).map(n => n.textContent).join('');
+      return ((num ? num + ' ' : '') + rest).replace(/\s+/g, ' ').trim();
+    };
+    const aside = document.createElement('aside');
+    aside.className = 'toc-side';
+    aside.innerHTML = `<div class="toc-title">${page.dataset.tocTitle || 'In this chapter'}</div>` +
+      sections.map(s => `<a href="#${s.id}">${label(s)}</a>`).join('');
+    page.prepend(aside);
+    const inline = document.querySelector('.toc-inline[data-auto]');
+    if (inline) inline.innerHTML = `<b>${page.dataset.tocTitle || 'In this chapter'}</b><ol>${sections.map(s => `<li><a href="#${s.id}">${label(s).replace(/^\d+(\.\d+)?\s*/, '')}</a></li>`).join('')}</ol>`;
+    const map = new Map(sections.map(s => [s, aside.querySelector(`a[href="#${s.id}"]`)]));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (e.isIntersecting) { aside.querySelectorAll('a').forEach(a => a.classList.remove('active')); map.get(e.target)?.classList.add('active'); }
+        });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      sections.forEach(s => io.observe(s));
+    }
+  }
+
+  /* ---- clipboard ---- */
+  const copyText = async (text, btn, doneLabel = 'Copied') => {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (_) { /* ignore */ } ta.remove();
+    }
+    const old = btn.textContent; btn.textContent = doneLabel; btn.classList.add('done');
+    setTimeout(() => { btn.textContent = old; btn.classList.remove('done'); }, 1400);
+  };
+  // Prompt copy. data-with-doc="id-of-doc-pre" appends the practice document underneath.
+  document.querySelectorAll('.copy-btn').forEach(btn => btn.addEventListener('click', () => {
+    const pre = btn.closest('.prompt')?.querySelector('pre');
+    // Command blocks: leave out prompt symbols (.p) and printed output (.o) so only the commands are copied.
+    let text = btn.dataset.copy || '';
+    if (pre) { const c = pre.cloneNode(true); c.querySelectorAll('.p, .o').forEach(x => x.remove());
+      text = c.textContent.split('\n').map(l => l.replace(/\s+$/, '')).filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n').trim(); }
+    // Comma-separated ids allowed; a pre's data-doc-label becomes a heading line, e.g. "SOURCE THREAD:".
+    if (btn.dataset.withDoc) {
+      btn.dataset.withDoc.split(',').map(s => s.trim()).filter(Boolean).forEach(id => {
+        const doc = document.getElementById(id);
+        if (!doc) return;
+        const label = doc.dataset.docLabel ? doc.dataset.docLabel + '\n' : '';
+        text += '\n\n' + label + '"""\n' + doc.innerText.trim() + '\n"""';
+      });
+    }
+    copyText(text, btn);
+  }));
+  document.querySelectorAll('.doc-copy').forEach(btn => btn.addEventListener('click', () => {
+    const pre = btn.closest('.doc')?.querySelector('pre');
+    if (pre) copyText(pre.innerText.trim(), btn);
+  }));
+
+  /* ---- route tabs (paste / upload / Copilot) ---- */
+  document.querySelectorAll('.routes').forEach((box, bi) => {
+    const tabs = [...box.querySelectorAll('[role="tab"]')];
+    const panels = [...box.querySelectorAll('[role="tabpanel"]')];
+    tabs.forEach((t, i) => {
+      t.id = t.id || `rt-${bi}-${i}`; panels[i]?.setAttribute('aria-labelledby', t.id);
+      t.addEventListener('click', () => {
+        tabs.forEach((x, j) => { x.setAttribute('aria-selected', String(j === i)); if (panels[j]) panels[j].hidden = j !== i; });
+        store.set('dd-route', String(i));
+      });
+    });
+    const pref = Number(store.get('dd-route') || 0);
+    tabs[pref < tabs.length ? pref : 0]?.click();
+  });
+
+  /* ---- quizzes ---- */
+  document.querySelectorAll('.quiz').forEach(q => q.addEventListener('click', e => {
+    const opt = e.target.closest('.quiz-option'); if (!opt) return;
+    q.querySelectorAll('.quiz-option').forEach(x => x.classList.remove('right', 'wrong'));
+    const ok = opt.dataset.correct === 'true';
+    opt.classList.add(ok ? 'right' : 'wrong');
+    const fb = q.querySelector('.quiz-feedback');
+    if (fb) fb.textContent = (ok ? 'Correct. ' : 'Not quite. ') + (opt.dataset.why || '');
+  }));
+
+  /* ---- concept map tree: filter, expand, collapse ---- */
+  document.querySelectorAll('[data-tree]').forEach(tree => {
+    const tools = document.querySelector('[data-tree-tools]');
+    const input = tools?.querySelector('[data-tree-filter]');
+    const status = tools?.querySelector('[data-tree-status]');
+    const items = [...tree.querySelectorAll('li')];
+    const setOpen = (mode) => {
+      tree.querySelectorAll('details').forEach(d => {
+        const li = d.parentElement;
+        if (mode === 'none') d.open = false;
+        else if (mode === 'all') d.open = true;
+        else d.open = !li.classList.contains('tn-leaf'); // branches: open everything except leaf cards
+      });
+    };
+    tools?.querySelectorAll('[data-tree-expand]').forEach(b => b.addEventListener('click', () => {
+      if (input) { input.value = ''; applyFilter(''); }
+      setOpen(b.dataset.treeExpand);
+    }));
+    const applyFilter = (q) => {
+      q = q.trim().toLowerCase();
+      items.forEach(li => li.classList.remove('tn-hide', 'tn-hit'));
+      if (!q) { if (status) status.textContent = ''; return; }
+      let hits = 0;
+      items.filter(li => li.classList.contains('tn-leaf')).forEach(li => {
+        const match = li.textContent.toLowerCase().includes(q);
+        if (match) {
+          hits++; li.classList.add('tn-hit');
+          let p = li.parentElement;
+          while (p && p !== tree) { if (p.tagName === 'DETAILS') p.open = true; p = p.parentElement; }
+        }
+      });
+      items.forEach(li => {
+        if (!li.classList.contains('tn-leaf')) {
+          const anyHit = li.querySelector('li.tn-hit') || li.querySelector(':scope > details > summary')?.textContent.toLowerCase().includes(q);
+          if (!anyHit) li.classList.add('tn-hide');
+        } else if (!li.classList.contains('tn-hit')) {
+          const parentBranchHit = li.closest('li:not(.tn-leaf)')?.querySelector(':scope > details > summary')?.textContent.toLowerCase().includes(q);
+          if (!parentBranchHit) li.classList.add('tn-hide');
+        }
+      });
+      if (status) status.textContent = hits ? `${hits} matching ${hits === 1 ? 'concept' : 'concepts'}` : 'No concepts match. Try a shorter word.';
+    };
+    input?.addEventListener('input', () => applyFilter(input.value));
+    // open a leaf when arriving via #anchor
+    const openHash = () => {
+      const el = location.hash && document.getElementById(location.hash.slice(1));
+      if (el && tree.contains(el)) {
+        let p = el; while (p && p !== tree) { if (p.tagName === 'DETAILS') p.open = true; p = p.parentElement; }
+        el.querySelector(':scope > details')?.setAttribute('open', '');
+      }
+    };
+    addEventListener('hashchange', openHash); openHash();
+  });
+
+  /* ---- persistent checklists ---- */
+  document.querySelectorAll('.persist-check').forEach((box, i) => {
+    const key = `dd-check-${location.pathname}-${i}`;
+    box.checked = store.get(key) === '1';
+    box.addEventListener('change', () => store.set(key, box.checked ? '1' : '0'));
+  });
+})();

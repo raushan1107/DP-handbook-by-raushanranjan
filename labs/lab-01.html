@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Hands-on lab: classify real-looking data files, open a CSV in a text editor and a spreadsheet, read JSON, install DuckDB and query CSV, JSON and Parquet files with SQL. Lab 01 of Data, Decoded.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<title>Lab 01 · Meet Kettle &amp; Co.'s Data | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-base=".." data-page="practise">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Lab 01">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Lab 01</div>
+  <span class="eyebrow">Workbook · Lab 01</span>
+  <h1>Meet Kettle &amp; Co.'s Data</h1>
+  <p class="lead">Welcome to your first lab! This is the hands-on side of <a href="../modules/01-what-is-data.html">Chapter 01</a>, and I'll be with you the whole way. Together we'll sort eight real-looking files by shape and source, open a CSV two ways and catch its problems, take a JSON document apart, and then install a free little tool called DuckDB and ask our very first questions in SQL. Grab a chai. Let's go.</p>
+  <div class="hero-meta"><span class="chip accent">5 exercises</span><span class="chip">About 90 minutes</span><span class="chip">Fictional files</span><span class="chip">Windows · macOS · Linux</span><span class="chip">Expected result for each</span></div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<section id="how">
+  <h2>How every exercise works</h2>
+  <p>Before we touch any file, let me show you the pattern. Every exercise in this workbook follows the same six steps, so once you know the rhythm, you'll never feel lost.</p>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 132" role="img" aria-label="Six steps: goal, files, steps, commands, compare with the expected result, and fix problems if something goes wrong">
+      <defs><marker id="l1h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="13">
+        <rect class="b-surface" x="4" y="22" width="104" height="64" rx="10"/><text x="56" y="49" text-anchor="middle" font-weight="600">1 · Goal</text><text x="56" y="69" text-anchor="middle" class="t-muted" font-size="11.5">what and why</text>
+        <rect class="b-teal" x="126" y="22" width="104" height="64" rx="10"/><text x="178" y="49" text-anchor="middle" font-weight="600">2 · Files</text><text x="178" y="69" text-anchor="middle" class="t-muted" font-size="11.5">what you need</text>
+        <rect class="b-amber" x="248" y="22" width="104" height="64" rx="10"/><text x="300" y="49" text-anchor="middle" font-weight="600">3 · Steps</text><text x="300" y="69" text-anchor="middle" class="t-muted" font-size="11.5">click by click</text>
+        <rect class="b-accent" x="370" y="22" width="104" height="64" rx="10"/><text x="422" y="49" text-anchor="middle" font-weight="600">4 · Commands</text><text x="422" y="69" text-anchor="middle" class="t-muted" font-size="11.5">copy and run</text>
+        <rect class="b-green" x="492" y="22" width="104" height="64" rx="10"/><text x="544" y="49" text-anchor="middle" font-weight="600">5 · Compare</text><text x="544" y="69" text-anchor="middle" class="t-muted" font-size="11.5">expected result</text>
+        <rect class="b-rose" x="614" y="22" width="102" height="64" rx="10"/><text x="665" y="49" text-anchor="middle" font-weight="600">6 · Fix</text><text x="665" y="69" text-anchor="middle" class="t-muted" font-size="11.5">if it goes wrong</text>
+      </g>
+      <path class="ln" d="M108 54 H122" marker-end="url(#l1h)"/><path class="ln" d="M230 54 H244" marker-end="url(#l1h)"/><path class="ln" d="M352 54 H366" marker-end="url(#l1h)"/><path class="ln" d="M474 54 H488" marker-end="url(#l1h)"/><path class="ln" d="M596 54 H610" marker-end="url(#l1h)"/>
+      <text x="360" y="112" text-anchor="middle" class="t-muted" font-size="12.5">Try each step yourself before opening the expected result. Exercises 1.1 to 1.3 need no installation.</text>
+    </svg>
+  </figure>
+  <div class="block safe"><div class="bh">All files are fictional</div><p>Kettle &amp; Co., its customers and its numbers are all made up by me for training. So relax: the files are safe to open in any tool, and you can't break anything. When you move on to real data, though, please follow the <a href="../modules/01-what-is-data.html#safe-checklist">safe-handling checklist</a>.</p></div>
+</section>
+
+<section id="before">
+  <h2>Before you start</h2>
+  <h3>1 · Make a working folder</h3>
+  <p>First, a home for your files. I want you to make <em>one</em> folder and use it for every lab in this handbook. That way, every command I give you points to the same place, and nobody spends twenty minutes hunting for a file. (Trust me, I've seen it happen in class many times.)</p>
+  <div class="routes">
+    <div role="tablist" aria-label="Create the working folder">
+      <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button>
+    </div>
+    <div role="tabpanel"><ol><li>Open <strong>File Explorer</strong> (press <kbd>Windows</kbd> + <kbd>E</kbd>).</li><li>Click <strong>Documents</strong> in the left pane.</li><li>Right-click an empty area › <strong>New</strong> › <strong>Folder</strong>, and name it <code>data-decoded</code> (all lower case, with the hyphen).</li></ol><p>Full path: <code>C:\Users\<em>your-name</em>\Documents\data-decoded</code></p></div>
+    <div role="tabpanel" hidden><ol><li>Open <strong>Finder</strong> and click <strong>Documents</strong> in the sidebar.</li><li>Choose <strong>File</strong> › <strong>New Folder</strong> (<kbd>Shift</kbd> + <kbd>Cmd</kbd> + <kbd>N</kbd>), and name it <code>data-decoded</code>.</li></ol><p>Full path: <code>/Users/<em>your-name</em>/Documents/data-decoded</code></p></div>
+    <div role="tabpanel" hidden><p>In a terminal run <code>mkdir -p ~/Documents/data-decoded</code>.</p></div>
+  </div>
+
+  <h3>2 · Download the eight practice files into it</h3>
+  <p>Now let's fill that folder. Click each <strong>Download</strong> link and save the file into <code>data-decoded</code>. If your browser drops everything into <em>Downloads</em> on its own, no problem: just move the files across afterwards. One small request: keep the file names exactly as they are, because my commands use those names.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>File</th><th>What it is</th><th>Download</th></tr></thead>
+    <tbody>
+      <tr><td><code>orders.csv</code></td><td>31 till, app and delivery orders from the morning of 2 November</td><td><a href="../practice-files/orders.csv" download>Download</a></td></tr>
+      <tr><td><code>stores.csv</code></td><td>The 12 cafés</td><td><a href="../practice-files/stores.csv" download>Download</a></td></tr>
+      <tr><td><code>menu.csv</code></td><td>The 10 menu items and prices</td><td><a href="../practice-files/menu.csv" download>Download</a></td></tr>
+      <tr><td><code>app-events.json</code></td><td>8 events from the mobile app</td><td><a href="../practice-files/app-events.json" download>Download</a></td></tr>
+      <tr><td><code>fridge-readings.jsonl</code></td><td>20 temperature readings from two fridges</td><td><a href="../practice-files/fridge-readings.jsonl" download>Download</a></td></tr>
+      <tr><td><code>supplier-prices.xml</code></td><td>A tea supplier's price list</td><td><a href="../practice-files/supplier-prices.xml" download>Download</a></td></tr>
+      <tr><td><code>customer-reviews.txt</code></td><td>6 customer reviews</td><td><a href="../practice-files/customer-reviews.txt" download>Download</a></td></tr>
+      <tr><td><code>web-access.log</code></td><td>7 lines from the website's server log</td><td><a href="../practice-files/web-access.log" download>Download</a></td></tr>
+    </tbody>
+  </table></div>
+  <div class="block tip"><div class="bh">Tip</div><p>Did a file open in the browser instead of downloading? Happens all the time. Right-click the link and choose <strong>Save link as…</strong> (Chrome, Edge) or <strong>Download Linked File</strong> (Safari). Windows may hide extensions such as <code>.csv</code>; to show them, in File Explorer choose <strong>View</strong> › <strong>Show</strong> › <strong>File name extensions</strong>.</p></div>
+
+  <h3>3 · Tools you need</h3>
+  <div class="grid g3">
+    <div class="card t-teal"><h4>A text editor</h4><p>Notepad (Windows) or TextEdit (macOS) is honestly enough. <a href="https://code.visualstudio.com/" rel="noopener">VS Code</a> is free and nicer, and it's what I use. Exercises 1.1–1.3.</p></div>
+    <div class="card t-amber"><h4>A spreadsheet</h4><p>Microsoft Excel, LibreOffice Calc (free) or Google Sheets (free, in the browser). Exercise 1.2.</p></div>
+    <div class="card t-accent"><h4>DuckDB</h4><p>A small free program that runs SQL on files. Don't worry about it yet: we'll install it together in Exercise 1.4, step by step.</p></div>
+  </div>
+</section>
+
+<!-- ===================== 1.1 ===================== -->
+<section class="ex" id="ex-1-1">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 1.1 · No install</span>
+    <h2>Sort the data</h2>
+    <p class="muted">Open each of the eight files, stare at it for a few seconds, and decide its shape, its source and its format. Think of it as a little detective game.</p>
+    <div class="hero-meta"><span class="chip">All 8 files</span><span class="chip">15 minutes</span><span class="chip">Chapter 01.3–01.6</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="Eight files on the left are sorted into three bins: structured, semi-structured and unstructured">
+        <defs><marker id="l11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <g font-size="10" class="t-mono">
+          <g transform="translate(14,14)"><path class="ill-paper" d="M0 0h34l10 10v42H0z"/><text x="22" y="64" text-anchor="middle">.csv</text></g>
+          <g transform="translate(66,14)"><path class="ill-paper" d="M0 0h34l10 10v42H0z"/><text x="22" y="64" text-anchor="middle">.json</text></g>
+          <g transform="translate(118,14)"><path class="ill-paper" d="M0 0h34l10 10v42H0z"/><text x="22" y="64" text-anchor="middle">.xml</text></g>
+          <g transform="translate(170,14)"><path class="ill-paper" d="M0 0h34l10 10v42H0z"/><text x="22" y="64" text-anchor="middle">.txt</text></g>
+          <g transform="translate(40,84)"><path class="ill-paper" d="M0 0h34l10 10v42H0z"/><text x="22" y="64" text-anchor="middle">.jsonl</text></g>
+          <g transform="translate(92,84)"><path class="ill-paper" d="M0 0h34l10 10v42H0z"/><text x="22" y="64" text-anchor="middle">.log</text></g>
+          <g transform="translate(144,84)"><path class="ill-paper" d="M0 0h34l10 10v42H0z"/><text x="22" y="64" text-anchor="middle">.csv ×2</text></g>
+        </g>
+        <path class="ln" d="M232 74 H290" marker-end="url(#l11a)"/>
+        <rect class="b-teal" x="300" y="24" width="130" height="100" rx="12"/><text x="365" y="80" text-anchor="middle" class="t-head" font-size="14">Structured</text>
+        <rect class="b-amber" x="442" y="24" width="130" height="100" rx="12"/><text x="507" y="80" text-anchor="middle" class="t-head" font-size="14">Semi-structured</text>
+        <rect class="b-violet" x="584" y="24" width="130" height="100" rx="12"/><text x="649" y="80" text-anchor="middle" class="t-head" font-size="14">Unstructured</text>
+      </svg></div>
+      <p>Why are we doing this? Because in real projects, people will send you files with zero explanation. "Here's the export, can you look at it?" Your first job is always to work out what you're holding. So let's practise recognising data just by looking at it, the skill from <a href="../modules/01-what-is-data.html#shapes">Chapter 01.4</a>.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>All eight files from <a href="#before">Before you start</a>, saved in your <code>data-decoded</code> folder.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Open a file in a text editor">
+          <button role="tab" type="button">Windows (Notepad)</button><button role="tab" type="button">macOS (TextEdit)</button><button role="tab" type="button">VS Code</button>
+        </div>
+        <div role="tabpanel"><ol><li>In File Explorer, open <code>Documents\data-decoded</code>.</li><li>Right-click <code>orders.csv</code> › <strong>Open with</strong> › <strong>Notepad</strong>. (On Windows 11 you may need <strong>Show more options</strong> first.) Do <em>not</em> double-click: that opens Excel.</li><li>Repeat for each file.</li></ol></div>
+        <div role="tabpanel" hidden><ol><li>In Finder, open <code>Documents/data-decoded</code>.</li><li>Right-click (or <kbd>Ctrl</kbd>-click) <code>orders.csv</code> › <strong>Open With</strong> › <strong>TextEdit</strong>.</li><li>Repeat for each file.</li></ol></div>
+        <div role="tabpanel" hidden><ol><li>Open VS Code, choose <strong>File</strong> › <strong>Open Folder…</strong>, select <code>data-decoded</code>, click <strong>Select Folder</strong> (Windows) or <strong>Open</strong> (macOS). If asked whether you trust the authors, choose <strong>Yes</strong>: these are your own files.</li><li>Click each file in the <strong>Explorer</strong> panel on the left to open it.</li></ol></div>
+      </div>
+      <p>For each file, copy this table into a notebook or a document and fill in the three blank columns. Guess if you're unsure. A wrong guess you can fix teaches you more than a blank.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>File</th><th>Shape</th><th>Source family</th><th>Format</th></tr></thead>
+        <tbody>
+          <tr><td><code>orders.csv</code></td><td></td><td></td><td></td></tr><tr><td><code>stores.csv</code></td><td></td><td></td><td></td></tr><tr><td><code>menu.csv</code></td><td></td><td></td><td></td></tr><tr><td><code>app-events.json</code></td><td></td><td></td><td></td></tr><tr><td><code>fridge-readings.jsonl</code></td><td></td><td></td><td></td></tr><tr><td><code>supplier-prices.xml</code></td><td></td><td></td><td></td></tr><tr><td><code>customer-reviews.txt</code></td><td></td><td></td><td></td></tr><tr><td><code>web-access.log</code></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">Source families from Chapter 01.3: people · transactions · machines and sensors · applications and logs · third parties · files and documents.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None at all. This one only needs your eyes and a bit of curiosity.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Compare with the expected result</h3>
+      <details class="reveal expected"><summary>Expected answer</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>File</th><th>Shape</th><th>Source family</th><th>Format</th><th>The clue</th></tr></thead>
+          <tbody>
+            <tr><td><code>orders.csv</code></td><td>Structured</td><td>Transactions</td><td>CSV</td><td>Header line, same 9 columns on every line</td></tr>
+            <tr><td><code>stores.csv</code></td><td>Structured</td><td>Files and documents (head-office spreadsheet)</td><td>CSV</td><td>Same 6 columns on every line</td></tr>
+            <tr><td><code>menu.csv</code></td><td>Structured</td><td>Files and documents</td><td>CSV</td><td>Same 5 columns on every line</td></tr>
+            <tr><td><code>app-events.json</code></td><td>Semi-structured</td><td>Applications and logs</td><td>JSON</td><td><code>[ { "name": value } ]</code>; events have different fields</td></tr>
+            <tr><td><code>fridge-readings.jsonl</code></td><td>Semi-structured</td><td>Machines and sensors (IoT)</td><td>JSON Lines</td><td>One <code>{ … }</code> per line, no surrounding <code>[ ]</code></td></tr>
+            <tr><td><code>supplier-prices.xml</code></td><td>Semi-structured</td><td>Third party (the supplier)</td><td>XML</td><td><code>&lt;tags&gt;</code> around every value; one product has an extra <code>&lt;note&gt;</code></td></tr>
+            <tr><td><code>customer-reviews.txt</code></td><td>Unstructured (with a little pattern)</td><td>People</td><td>Plain text</td><td>The review sentences have no fields</td></tr>
+            <tr><td><code>web-access.log</code></td><td>Semi-structured</td><td>Applications and logs</td><td>Log text</td><td>A repeating pattern per line, but no column names</td></tr>
+          </tbody>
+        </table></div>
+        <div class="look-for">
+          <div class="good"><h4>Good answers also notice</h4><ul><li><code>customer-reviews.txt</code> has a structured header line per review (source, store, stars) above free text: it sits on the spectrum, not in a box.</li><li>The fridge file is so regular it is almost structured.</li></ul></div>
+          <div class="bad"><h4>Common mistakes</h4><ul><li>Calling the log file unstructured: it has a strict pattern a program can split.</li><li>Calling the XML structured because it looks tidy: tidy is not the same as fixed columns.</li></ul></div>
+        </div>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>The file opens in Excel or a browser.</strong> Sneaky, isn't it? Use right-click › Open with, as in step 3.</li>
+        <li><strong>The JSON file shows as one long line.</strong> In VS Code press <kbd>Shift</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd> (Windows) or <kbd>Shift</kbd> + <kbd>Option</kbd> + <kbd>F</kbd> (macOS) to format it.</li>
+        <li><strong>TextEdit shows formatting instead of text.</strong> Choose <strong>Format</strong> › <strong>Make Plain Text</strong>.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 1.2 ===================== -->
+<section class="ex" id="ex-1-2">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 1.2 · No install</span>
+    <h2>One file, two views: find the six problems</h2>
+    <p class="muted">Open <code>orders.csv</code> as raw text and as a spreadsheet, then go hunting for its data-quality problems. This is my favourite exercise in the whole lab.</p>
+    <div class="hero-meta"><span class="chip">orders.csv · stores.csv</span><span class="chip">25 minutes</span><span class="chip">Chapter 01.8</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 210" role="img" aria-label="Left: a Notepad window showing raw CSV lines with commas. Right: a spreadsheet window showing the same data in a grid with column letters and row numbers. Both show the same order 10001.">
+        <!-- notepad -->
+        <rect class="ill-paper" x="10" y="10" width="330" height="190" rx="8"/>
+        <rect class="b-soft" x="10" y="10" width="330" height="26" rx="8"/>
+        <circle class="solid-rose" cx="26" cy="23" r="4"/><circle class="solid-amber" cx="40" cy="23" r="4"/><circle class="solid-green" cx="54" cy="23" r="4"/>
+        <text x="70" y="27" class="t-mono" font-size="11">orders.csv – Notepad</text>
+        <g class="t-mono" font-size="10">
+          <text x="20" y="56">order_id,order_ts,store_id,channel,…</text>
+          <text x="20" y="74">10001,2026-11-02 08:05:12,S01,till,…</text>
+          <text x="20" y="92">10002,2026-11-02 08:07:40,S01,till,…</text>
+          <text x="20" y="110">10003,2026-11-02 08:15:03,S03,app,…</text>
+          <text x="20" y="128">…</text>
+          <text x="20" y="146" class="t-rose">10020,02/11/2026 09:55,S06,till,…</text>
+        </g>
+        <text x="175" y="188" text-anchor="middle" class="t-muted" font-size="11.5">exactly what is in the file</text>
+        <!-- spreadsheet -->
+        <rect class="ill-paper" x="380" y="10" width="330" height="190" rx="8"/>
+        <rect class="b-green" x="380" y="10" width="330" height="26" rx="8"/>
+        <text x="392" y="27" class="t-mono" font-size="11">orders.csv – Spreadsheet</text>
+        <g class="t-mono" font-size="10">
+          <rect class="b-soft" x="380" y="36" width="330" height="18"/>
+          <text x="412" y="49">A</text><text x="470" y="49">B</text><text x="580" y="49">C</text><text x="640" y="49">D</text>
+          <rect class="b-soft" x="380" y="54" width="24" height="108"/>
+          <text x="388" y="68">1</text><text x="388" y="86">2</text><text x="388" y="104">3</text><text x="388" y="122">4</text><text x="386" y="152">21</text>
+          <path class="ill-line" d="M380 72H710M380 90H710M380 108H710M380 126H710M454 54V162M560 54V162M620 54V162"/>
+          <text x="408" y="68" font-weight="700">order_id</text><text x="458" y="68" font-weight="700">order_ts</text><text x="564" y="68" font-weight="700">store</text><text x="624" y="68" font-weight="700">channel</text>
+          <text x="420" y="86">10001</text><text x="458" y="86">02-11-2026 08:05</text><text x="564" y="86">S01</text><text x="624" y="86">till</text>
+          <text x="420" y="104">10002</text><text x="458" y="104">02-11-2026 08:07</text><text x="564" y="104">S01</text><text x="624" y="104">till</text>
+          <text x="420" y="122">10003</text><text x="458" y="122">02-11-2026 08:15</text><text x="564" y="122">S03</text><text x="624" y="122">app</text>
+          <text x="420" y="152">10020</text><text x="458" y="152" class="t-rose">11-02-2026 09:55?</text><text x="564" y="152">S06</text><text x="624" y="152">till</text>
+        </g>
+        <text x="545" y="188" text-anchor="middle" class="t-muted" font-size="11.5">helpful, but it reformats and guesses</text>
+      </svg></div>
+      <p>I want you to see two things with your own eyes. One: a CSV is just text. Two: a spreadsheet doesn't simply show that text, it <em>interprets</em> it (sometimes wrongly!). Along the way, we'll practise the six quality checks from <a href="../modules/01-what-is-data.html#quality">Chapter 01.8</a> on a real file.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <div class="doc">
+        <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>orders.csv (first 6 lines)</span><a class="doc-dl" href="../practice-files/orders.csv" download>Download full file</a></div>
+<pre>order_id,order_ts,store_id,channel,item_id,quantity,unit_price_inr,payment_method,customer_id
+10001,2026-11-02 08:05:12,S01,till,M01,2,60,UPI,C1042
+10002,2026-11-02 08:07:40,S01,till,M07,3,50,cash,
+10003,2026-11-02 08:15:03,S03,app,M05,1,80,card,C2210
+10004,2026-11-02 08:21:55,S06,till,M02,2,70,UPI,C3307
+10005,2026-11-02 08:22:10,S09,delivery,M06,2,140,card,C4120</pre>
+      </div>
+      <p>You also need <code>stores.csv</code> to check store ids.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <p><strong>Part A · the raw view.</strong> Open <code>orders.csv</code> in your text editor (as in Exercise 1.1). Answer: what separates the values? How many lines are there, including the header? (VS Code shows line numbers on the left; in Notepad, turn on <strong>View</strong> › <strong>Status bar</strong> and click the last line to see “Ln 32”.)</p>
+      <p><strong>Part B · the spreadsheet view.</strong> Now let's import the file properly. Please don't just double-click it: that lets the spreadsheet make guesses behind your back.</p>
+      <div class="routes">
+        <div role="tablist" aria-label="Import the CSV into a spreadsheet">
+          <button role="tab" type="button">Excel (Windows / Mac)</button><button role="tab" type="button">LibreOffice Calc</button><button role="tab" type="button">Google Sheets</button>
+        </div>
+        <div role="tabpanel"><ol><li>Open Excel and create a <strong>Blank workbook</strong>.</li><li>On the <strong>Data</strong> tab choose <strong>From Text/CSV</strong> (in some versions: <strong>Get Data</strong> › <strong>From File</strong> › <strong>From Text/CSV</strong>).</li><li>Select <code>orders.csv</code> in <code>data-decoded</code> and click <strong>Import</strong>.</li><li>In the preview window check: <strong>File Origin</strong> = <em>65001: Unicode (UTF-8)</em>, <strong>Delimiter</strong> = <em>Comma</em>. Look at how the <code>order_ts</code> column is shown in the preview.</li><li>Click <strong>Load</strong>. The data appears as a green-striped table on a new sheet.</li></ol></div>
+        <div role="tabpanel" hidden><ol><li>Open LibreOffice Calc. Choose <strong>File</strong> › <strong>Open…</strong> and select <code>orders.csv</code>.</li><li>The <strong>Text Import</strong> window appears. Set <strong>Character set</strong> to <em>Unicode (UTF-8)</em>, tick <strong>Separated by</strong> › <em>Comma</em> only.</li><li>Click <strong>OK</strong>.</li></ol></div>
+        <div role="tabpanel" hidden><ol><li>Go to <a href="https://sheets.new" rel="noopener">sheets.new</a> (signs you in to a new blank sheet).</li><li>Choose <strong>File</strong> › <strong>Import</strong> › <strong>Upload</strong> › <strong>Browse</strong>, and select <code>orders.csv</code>.</li><li>Set <strong>Import location</strong> = <em>Replace current sheet</em>, <strong>Separator type</strong> = <em>Comma</em>.</li><li>Click <strong>Import data</strong>.</li></ol></div>
+      </div>
+      <p><strong>Part C · the hunt.</strong> Here's the fun part. Using either view, find <strong>six</strong> data-quality problems. For each one, write the <code>order_id</code>, what's wrong, and the quality dimension (accuracy, completeness, consistency, validity, uniqueness, timeliness). I'll give you some hints, the same ones I give in class:</p>
+      <ul>
+        <li>Sort or scan <code>order_id</code>: is every id unique?</li>
+        <li>Look for numbers that simply cannot be true in a café.</li>
+        <li>Look for empty cells. But careful: is each one really a mistake?</li>
+        <li>Compare every <code>store_id</code> with the list in <code>stores.csv</code>.</li>
+        <li>Look for the same thing written two ways.</li>
+      </ul>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None yet. Enjoy doing it by hand this once, because in Exercise 1.4 I'll show you how to find the very same problems with SQL in seconds.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Compare with the expected result</h3>
+      <details class="reveal expected"><summary>Expected answer</summary><div class="rv">
+        <p><strong>Part A:</strong> values are separated by commas; there are 32 lines (1 header + 31 orders).</p>
+        <p><strong>Part C:</strong></p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>order_id</th><th>Problem</th><th>Dimension</th><th>Effect if ignored</th></tr></thead>
+          <tbody>
+            <tr><td>10016</td><td>The whole row appears twice</td><td>Uniqueness</td><td>₹140 counted twice</td></tr>
+            <tr><td>10018</td><td><code>quantity</code> is −2</td><td>Validity</td><td>Revenue reduced by ₹130</td></tr>
+            <tr><td>10020</td><td><code>order_ts</code> is <code>02/11/2026 09:55</code>; every other row is <code>2026-11-02 hh:mm:ss</code></td><td>Consistency (format)</td><td>Tools may read the column as text, or read this date as 11 February</td></tr>
+            <tr><td>10022</td><td><code>unit_price_inr</code> is blank</td><td>Completeness</td><td>Its revenue cannot be calculated</td></tr>
+            <tr><td>10023</td><td><code>store_id</code> S13 is not in <code>stores.csv</code></td><td>Accuracy / integrity</td><td>₹160 belongs to no café or city</td></tr>
+            <tr><td>10029</td><td><code>payment_method</code> is <code>Upi</code>, elsewhere <code>UPI</code></td><td>Consistency</td><td>A count by payment method shows two UPI groups</td></tr>
+          </tbody>
+        </table></div>
+        <div class="block trap"><div class="bh">The trap in this exercise</div><p>Six cash orders (10002, 10007, 10014, 10018, 10020, 10026) have a blank <code>customer_id</code>. That is <strong>not</strong> a problem: walk-in cash customers simply have no app account. Almost everyone falls for this one the first time, so don't feel bad if you did! Move them to a note headed “missing for a reason”. Deleting those rows would delete real sales, and Lin in finance would not be happy.</p></div>
+        <p>In the spreadsheet you probably also noticed that the dates look different from the file: Excel and Sheets reformat them to your computer's regional style. Row 10020 may show as a different date, as text aligned to the left, or as an error in Excel's preview. So here's my rule: the raw text view never lies about what is in the file. When in doubt, open it in a text editor.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Everything is squashed into column A.</strong> Classic! The delimiter was not set to Comma. Re-import and choose Comma.</li>
+        <li><strong>The ₹ sign or names look garbled.</strong> The character set is wrong. Choose UTF-8 (65001) when importing.</li>
+        <li><strong>I can't find From Text/CSV.</strong> On older Excel versions use <strong>Data</strong> › <strong>Get External Data</strong> › <strong>From Text</strong>; on Excel for Mac use <strong>File</strong> › <strong>Import</strong> › <strong>CSV file</strong>.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 1.3 ===================== -->
+<section class="ex" id="ex-1-3">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 1.3 · No install</span>
+    <h2>Take a JSON document apart</h2>
+    <p class="muted">Draw the structure of one app event as a tree, then flatten it into a single table row. Yes, with a pen and paper. It works, I promise.</p>
+    <div class="hero-meta"><span class="chip">app-events.json</span><span class="chip">20 minutes</span><span class="chip">Chapter 01.6</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="A nested JSON object becomes a tree of boxes, and the tree becomes one flat row with dotted column names such as user.customer_id">
+        <defs><marker id="l13a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <rect class="b-amber" x="10" y="20" width="170" height="110" rx="10"/>
+        <g class="t-mono" font-size="10.5"><text x="20" y="42">{ "event_id": …,</text><text x="20" y="58">  "user": {</text><text x="20" y="74">    "city": … },</text><text x="20" y="90">  "cart": {</text><text x="20" y="106">    "items": [ … ] } }</text></g>
+        <path class="ln" d="M186 75 H220" marker-end="url(#l13a)"/>
+        <rect class="b-accent" x="230" y="60" width="70" height="28" rx="6"/><text x="265" y="79" text-anchor="middle" font-size="11">event</text>
+        <path class="ln" d="M300 74 L330 34 M300 74 H330 M300 74 L330 114"/>
+        <rect class="b-surface" x="330" y="20" width="70" height="26" rx="6"/><text x="365" y="38" text-anchor="middle" font-size="11">user</text>
+        <rect class="b-surface" x="330" y="62" width="70" height="26" rx="6"/><text x="365" y="80" text-anchor="middle" font-size="11">cart</text>
+        <rect class="b-surface" x="330" y="102" width="70" height="26" rx="6"/><text x="365" y="120" text-anchor="middle" font-size="11">payment</text>
+        <path class="ln" d="M410 75 H444" marker-end="url(#l13a)"/>
+        <g class="t-mono" font-size="10">
+          <rect class="b-accent" x="454" y="48" width="256" height="22"/><text x="460" y="63" font-weight="600">event_id │user.city│cart.store_id│…</text>
+          <rect class="b-surface" x="454" y="70" width="256" height="22"/><text x="460" y="85">e-90006  │Mumbai   │S10          │…</text>
+        </g>
+        <text x="582" y="118" text-anchor="middle" class="t-muted" font-size="11.5">one flat row</text>
+      </svg></div>
+      <p>Nesting (boxes inside boxes) is what makes JSON semi-structured. Once you can read it, JSON stops looking scary. Then we'll turn it into a table, which, by the way, is exactly what data engineers like Dev do every single day.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <div class="doc">
+        <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>app-events.json · event e-90006</span><button class="doc-copy" type="button">Copy text</button><a class="doc-dl" href="../practice-files/app-events.json" download>Download full file</a></div>
+<pre>{
+  "event_id": "e-90006",
+  "event_type": "checkout",
+  "ts": "2026-11-02T08:52:33Z",
+  "user": { "customer_id": "C4188", "city": "Mumbai" },
+  "device": { "os": "iOS", "app_version": "3.4.0" },
+  "cart": { "store_id": "S10", "items": [ { "item_id": "M04", "qty": 2 } ] },
+  "payment": { "method": "UPI", "amount_inr": 240 },
+  "promo_code": "MONSOON10"
+}</pre>
+      </div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>Open <code>app-events.json</code> in your text editor and find the event whose <code>event_id</code> is <code>e-90006</code> (in Notepad or VS Code press <kbd>Ctrl</kbd> + <kbd>F</kbd>; on a Mac <kbd>Cmd</kbd> + <kbd>F</kbd>).</li>
+        <li>On paper, draw it as a tree: one box for the event, a branch for each top-level name (<code>event_id</code>, <code>user</code>, <code>cart</code>…), and smaller branches for names inside <code>{ }</code>. Draw a list <code>[ ]</code> as a stack of cards.</li>
+        <li>Now flatten it: make a table with one column per <em>leaf</em> (a value with nothing inside it). Name each column with its path joined by dots, for example <code>user.customer_id</code>. For the item inside the list, use <code>cart.items[0].item_id</code> (<code>[0]</code> means “the first item in the list”).</li>
+        <li>Now look at event <code>e-90004</code>. Its cart has <em>two</em> items. Hmm. Write down two ways you could put it in a table.</li>
+        <li>Bonus, for the curious ones: open <code>orders.csv</code>. Can you find the same purchase as e-90006? Look for store S10, customer C4188.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None. Paper first. In Exercise 1.5 I'll let DuckDB read this file for you.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Compare with the expected result</h3>
+      <details class="reveal expected"><summary>Expected tree and flattened row</summary><div class="rv">
+        <div class="ex-illus"><svg viewBox="0 0 720 250" role="img" aria-label="Tree of event e-90006: top-level event_id, event_type, ts, user with customer_id and city, device with os and app_version, cart with store_id and an items list holding item_id M04 and qty 2, payment with method and amount_inr, and promo_code">
+          <rect class="b-accent" x="300" y="8" width="120" height="30" rx="8"/><text x="360" y="28" text-anchor="middle" font-size="12" font-weight="600">e-90006</text>
+          <path class="ln" d="M360 38 V52 M40 52 H690"/>
+          <g font-size="11">
+            <path class="ln" d="M40 52 V66 M130 52 V66 M210 52 V66 M300 52 V66 M400 52 V66 M520 52 V66 M630 52 V66 M690 52 V66"/>
+            <rect class="b-surface" x="6" y="66" width="72" height="26" rx="6"/><text x="42" y="83" text-anchor="middle">event_type</text>
+            <rect class="b-surface" x="96" y="66" width="68" height="26" rx="6"/><text x="130" y="83" text-anchor="middle">ts</text>
+            <rect class="b-violet" x="176" y="66" width="68" height="26" rx="6"/><text x="210" y="83" text-anchor="middle">user { }</text>
+            <rect class="b-blue" x="262" y="66" width="76" height="26" rx="6"/><text x="300" y="83" text-anchor="middle">device { }</text>
+            <rect class="b-teal" x="362" y="66" width="76" height="26" rx="6"/><text x="400" y="83" text-anchor="middle">cart { }</text>
+            <rect class="b-green" x="476" y="66" width="88" height="26" rx="6"/><text x="520" y="83" text-anchor="middle">payment { }</text>
+            <rect class="b-surface" x="586" y="66" width="80" height="26" rx="6"/><text x="626" y="83" text-anchor="middle">promo_code</text>
+            <path class="ln" d="M210 92 V110 M176 110 H246 M176 110 V120 M246 110 V156"/>
+            <rect class="b-soft" x="140" y="120" width="76" height="24" rx="6"/><text x="178" y="136" text-anchor="middle">customer_id</text>
+            <rect class="b-soft" x="220" y="156" width="52" height="24" rx="6"/><text x="246" y="172" text-anchor="middle">city</text>
+            <path class="ln" d="M300 92 V200"/>
+            <rect class="b-soft" x="262" y="200" width="76" height="24" rx="6"/><text x="300" y="216" text-anchor="middle">os, version</text>
+            <path class="ln" d="M400 92 V110 M370 110 H440 M370 110 V120 M440 110 V120"/>
+            <rect class="b-soft" x="336" y="120" width="68" height="24" rx="6"/><text x="370" y="136" text-anchor="middle">store_id</text>
+            <rect class="b-amber" x="412" y="120" width="60" height="24" rx="6"/><text x="442" y="136" text-anchor="middle">items [ ]</text>
+            <path class="ln" d="M442 144 V160"/>
+            <rect class="b-soft" x="398" y="160" width="88" height="40" rx="6"/><text x="442" y="176" text-anchor="middle">[0] item_id M04</text><text x="442" y="192" text-anchor="middle">qty 2</text>
+            <path class="ln" d="M520 92 V120"/>
+            <rect class="b-soft" x="486" y="120" width="68" height="40" rx="6"/><text x="520" y="136" text-anchor="middle">method</text><text x="520" y="152" text-anchor="middle">amount_inr</text>
+          </g>
+          <text x="360" y="244" text-anchor="middle" class="t-muted" font-size="11.5">Coloured boxes are objects { } or lists [ ]; grey boxes are leaves, which become columns.</text>
+        </svg></div>
+        <p>Flattened (shown as a vertical list because it is wide: each line is one column):</p>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>column</th><th>value</th></tr></thead>
+          <tbody>
+            <tr><td>event_id</td><td>e-90006</td></tr><tr><td>event_type</td><td>checkout</td></tr><tr><td>ts</td><td>2026-11-02T08:52:33Z</td></tr>
+            <tr><td>user.customer_id</td><td>C4188</td></tr><tr><td>user.city</td><td>Mumbai</td></tr>
+            <tr><td>device.os</td><td>iOS</td></tr><tr><td>device.app_version</td><td>3.4.0</td></tr>
+            <tr><td>cart.store_id</td><td>S10</td></tr><tr><td>cart.items[0].item_id</td><td>M04</td></tr><tr><td>cart.items[0].qty</td><td>2</td></tr>
+            <tr><td>payment.method</td><td>UPI</td></tr><tr><td>payment.amount_inr</td><td>240</td></tr><tr><td>promo_code</td><td>MONSOON10</td></tr>
+          </tbody>
+        </table></div>
+        <p>That is 13 columns. Notice that most other events do not have <code>payment</code> or <code>promo_code</code>: in a table those cells would be empty (null). So in one line: that's why semi-structured data is often kept as JSON and only flattened when you actually need a table.</p>
+        <p><strong>Two items (e-90004):</strong> either (a) <em>one row per item</em>, repeating the event's other values on each row, or (b) <em>numbered columns</em> such as <code>item_1</code>, <code>item_2</code>. Option (a) is the usual choice because carts can have any number of items. Chapter 03 shows the proper relational answer: a separate table of order lines.</p>
+        <p><strong>Bonus:</strong> yes, order <code>10009</code> in <code>orders.csv</code>: store S10, app, item M04, quantity 2 at ₹120 (2 × 120 = ₹240, the <code>amount_inr</code>), UPI, customer C4188, time 08:52:33. Isn't that lovely? The same business event, recorded by two systems in two shapes.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>I lose track of which bracket closes which.</strong> You're not alone. In VS Code, click just after a <code>{</code> and its matching <code>}</code> is highlighted. You can also fold a block with the small arrow beside the line number.</li>
+        <li><strong>Is <code>"3.4.0"</code> a number?</strong> No: it is in quotes, so it is text. A version number has two dots and is never added up.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 1.4 ===================== -->
+<section class="ex" id="ex-1-4">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 1.4 · Install DuckDB</span>
+    <h2>Install DuckDB and ask your first questions</h2>
+    <p class="muted">Install one small free program, point it at <code>orders.csv</code>, and find every problem from Exercise 1.2 with a line of SQL. This is the moment it all clicks.</p>
+    <div class="hero-meta"><span class="chip">orders.csv · stores.csv</span><span class="chip">25 minutes</span><span class="chip">First SQL</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 200" role="img" aria-label="A terminal window running DuckDB. The user types a SQL question about orders.csv and DuckDB reads the file directly and prints a small result table.">
+        <defs><marker id="l14a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+        <g transform="translate(20,40)"><path class="ill-paper" d="M0 0h60l18 18v86H0z"/><path class="ill-line" d="M12 34h54M12 48h46M12 62h54M12 76h40"/><text x="39" y="124" text-anchor="middle" class="t-mono" font-size="11">orders.csv</text></g>
+        <path class="ln-accent" d="M112 100 H160" marker-end="url(#l14a)"/>
+        <text x="136" y="90" text-anchor="middle" class="t-muted" font-size="10.5">reads</text>
+        <rect x="170" y="14" width="540" height="176" rx="10" fill="#171b26"/>
+        <circle cx="188" cy="30" r="5" fill="#f0627a"/><circle cx="204" cy="30" r="5" fill="#f5c46b"/><circle cx="220" cy="30" r="5" fill="#6fd08c"/>
+        <text x="440" y="34" text-anchor="middle" font-size="11" fill="#a9b1c4" font-family="JetBrains Mono, monospace">Terminal · duckdb</text>
+        <g font-family="JetBrains Mono, monospace" font-size="12">
+          <text x="186" y="62" fill="#6fd08c">D</text><text x="200" y="62" fill="#eef0f6">SELECT count(*) AS row_count FROM 'orders.csv';</text>
+          <text x="186" y="86" fill="#b7c0d4">┌───────────┐</text>
+          <text x="186" y="104" fill="#b7c0d4">│ row_count │</text>
+          <text x="186" y="122" fill="#b7c0d4">├───────────┤</text>
+          <text x="186" y="140" fill="#eef0f6">│        31 │</text>
+          <text x="186" y="158" fill="#b7c0d4">└───────────┘</text>
+          <text x="186" y="180" fill="#6fd08c">D</text><text x="200" y="180" fill="#eef0f6">▌</text>
+        </g>
+      </svg></div>
+      <p>Today you get a real data tool running on your own computer and write your very first SQL. Exciting! Quick introductions first. <strong>SQL</strong> (Structured Query Language, said “S-Q-L” or “sequel”) is the language for asking questions of structured data. It is used by almost every database you will meet, including Azure SQL and Microsoft Fabric. <strong>DuckDB</strong> is a free, open-source database that runs SQL straight on CSV, JSON and Parquet files, with nothing else to set up.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>orders.csv</code> and <code>stores.csv</code> in your <code>data-decoded</code> folder.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps: install DuckDB and open it in your folder</h3>
+      <div class="block def"><div class="bh">What is a terminal?</div><p>Don't panic, it's friendlier than it looks. A <strong>terminal</strong> is simply a window where you type commands instead of clicking. On Windows it is called <strong>PowerShell</strong> (inside the <em>Terminal</em> app); on macOS it is the <strong>Terminal</strong> app. You type a command, press <kbd>Enter</kbd>, and it prints a reply.</p></div>
+      <div class="routes">
+        <div role="tablist" aria-label="Install DuckDB">
+          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button>
+        </div>
+        <div role="tabpanel">
+          <ol>
+            <li>Press <kbd>Windows</kbd>, type <code>Terminal</code> and press <kbd>Enter</kbd>. A window opens with a line ending in <code>&gt;</code>, for example <code>PS C:\Users\you&gt;</code>. (On older Windows 10, search for <code>PowerShell</code> instead.)</li>
+            <li>Type the install command below and press <kbd>Enter</kbd>. If asked to accept the source agreements, type <code>Y</code> and press <kbd>Enter</kbd>. If Windows asks “Do you want to allow this app to make changes?”, click <strong>Yes</strong>.</li>
+            <li>When it says <em>Successfully installed</em>, <strong>close the terminal window and open a new one</strong>. I know it feels silly, but the new window is what lets Windows find the program. Skipping this is the number one reason people tell me "it didn't install".</li>
+            <li>Check the install, then move into your folder and start DuckDB with the commands below.</li>
+          </ol>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># 1. install (needs internet; takes under a minute)</span>
+<span class="p">PS&gt; </span>winget install DuckDB.cli
+<span class="c"># 2. close this window, open a new Terminal, then check it works</span>
+<span class="p">PS&gt; </span>duckdb --version
+<span class="c"># 3. go to your working folder</span>
+<span class="p">PS&gt; </span>cd "$HOME\Documents\data-decoded"
+<span class="c"># 4. start DuckDB</span>
+<span class="p">PS&gt; </span>duckdb</pre></div>
+          <p class="muted">Folder somewhere else? In File Explorer, hold <kbd>Shift</kbd>, right-click the folder › <strong>Copy as path</strong>, then type <code>cd </code> (with a space) and paste with <kbd>Ctrl</kbd> + <kbd>V</kbd>.</p>
+        </div>
+        <div role="tabpanel" hidden>
+          <ol>
+            <li>Open <strong>Terminal</strong>: press <kbd>Cmd</kbd> + <kbd>Space</kbd>, type <code>Terminal</code>, press <kbd>Enter</kbd>.</li>
+            <li>DuckDB installs with <a href="https://brew.sh" rel="noopener">Homebrew</a>, a free package manager. If <code>brew --version</code> prints “command not found”, install Homebrew first by following the one-line instruction on brew.sh, then come back.</li>
+            <li>Run the commands below.</li>
+          </ol>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># 1. install</span>
+<span class="p">$ </span>brew install duckdb
+<span class="c"># 2. check it works</span>
+<span class="p">$ </span>duckdb --version
+<span class="c"># 3. go to your working folder</span>
+<span class="p">$ </span>cd ~/Documents/data-decoded
+<span class="c"># 4. start DuckDB</span>
+<span class="p">$ </span>duckdb</pre></div>
+          <p class="muted">Folder somewhere else? Type <code>cd </code> (with a space), then drag the folder from Finder into the Terminal window and press <kbd>Enter</kbd>.</p>
+        </div>
+        <div role="tabpanel" hidden>
+          <p>Follow the command-line instructions for your distribution on the official page, <a href="https://duckdb.org/docs/installation/" rel="noopener">duckdb.org/docs/installation</a> (choose <em>Command line</em> and your platform). Then:</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">bash · Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">$ </span>duckdb --version
+<span class="p">$ </span>cd ~/Documents/data-decoded
+<span class="p">$ </span>duckdb</pre></div>
+        </div>
+      </div>
+      <div class="output"><div class="out-bar">What you should see</div>
+<pre>v1.x.x (a version number and a code; yours may be newer)
+
+DuckDB v1.x.x …
+Enter ".help" for usage hints.
+Connected to a transient in-memory database.
+Use ".open FILENAME" to reopen on a persistent database.
+D </pre></div>
+      <p>The <code>D</code> at the start of the line is DuckDB's prompt: it is waiting for SQL. Everything in step 4 is typed after that <code>D</code>. Each SQL statement ends with a semicolon <code>;</code> and runs when you press <kbd>Enter</kbd>. If you see that <code>D</code>, take a moment: you've just installed a database. Well done!</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands: your first questions</h3>
+      <p>Right, let's ask some questions. Type (or copy and paste) each query, press <kbd>Enter</kbd>, and compare with the output. I recommend typing at least the first one yourself: your fingers learn SQL faster than your eyes do. In a SQL query, the file name in single quotes <code>'orders.csv'</code> is treated as a table.</p>
+
+      <h4>4a · Look at the first five rows</h4>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>SELECT * FROM 'orders.csv' LIMIT 5;</pre></div>
+      <p><code>SELECT *</code> means “all columns”; <code>LIMIT 5</code> means “only the first five rows”. If your window is narrow, DuckDB hides middle columns and shows <code>…</code>. Nothing is broken: widen the window or just ignore it.</p>
+
+      <h4>4b · What types did DuckDB detect?</h4>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>DESCRIBE SELECT * FROM 'orders.csv';</pre></div>
+      <div class="output"><div class="out-bar">Expected output (columns shown: name and type)</div>
+<pre>┌────────────────┬─────────────┬─────────┬───┐
+│  column_name   │ column_type │  null   │ … │
+├────────────────┼─────────────┼─────────┼───┤
+│ order_id       │ BIGINT      │ YES     │ … │
+│ order_ts       │ VARCHAR     │ YES     │ … │
+│ store_id       │ VARCHAR     │ YES     │ … │
+│ channel        │ VARCHAR     │ YES     │ … │
+│ item_id        │ VARCHAR     │ YES     │ … │
+│ quantity       │ BIGINT      │ YES     │ … │
+│ unit_price_inr │ BIGINT      │ YES     │ … │
+│ payment_method │ VARCHAR     │ YES     │ … │
+│ customer_id    │ VARCHAR     │ YES     │ … │
+└────────────────┴─────────────┴─────────┴───┘</pre></div>
+      <p><code>BIGINT</code> is a whole number, <code>VARCHAR</code> is text. Look at <code>order_ts</code>: it is <strong>VARCHAR (text), not a timestamp</strong>. One row (10020) is written <code>02/11/2026 09:55</code>, so DuckDB could not treat the whole column as dates. Read that again, because it's a big lesson: one inconsistent value changed the type of the entire column.</p>
+
+      <h4>4c · Count rows and unique ids</h4>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>SELECT count(*) AS row_count,
+         count(DISTINCT order_id) AS unique_ids
+  FROM 'orders.csv';</pre></div>
+      <div class="output"><div class="out-bar">Expected output</div>
+<pre>┌───────────┬────────────┐
+│ row_count │ unique_ids │
+│   int64   │   int64    │
+├───────────┼────────────┤
+│        31 │         30 │
+└───────────┴────────────┘</pre></div>
+      <p>31 rows but only 30 different ids. Something's fishy: one id is repeated. <code>AS</code> gives a result column a readable name.</p>
+
+      <h4>4d · Find each problem with one query</h4>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB · run one at a time</span><span class="pb-actions"><button class="copy-btn" type="button">Copy all</button></span></div>
+<pre><span class="c">-- uniqueness: ids that appear more than once</span>
+<span class="p">D </span>SELECT order_id, count(*) AS copies FROM 'orders.csv' GROUP BY order_id HAVING count(*) &gt; 1;
+
+<span class="c">-- validity: quantities that cannot be true</span>
+<span class="p">D </span>SELECT order_id, quantity FROM 'orders.csv' WHERE quantity &lt;= 0;
+
+<span class="c">-- completeness: missing prices</span>
+<span class="p">D </span>SELECT order_id, unit_price_inr FROM 'orders.csv' WHERE unit_price_inr IS NULL;
+
+<span class="c">-- accuracy: store ids that are not in the store list</span>
+<span class="p">D </span>SELECT order_id, store_id FROM 'orders.csv' WHERE store_id NOT IN (SELECT store_id FROM 'stores.csv');
+
+<span class="c">-- consistency: how is each payment method written?</span>
+<span class="p">D </span>SELECT payment_method, count(*) AS orders FROM 'orders.csv' GROUP BY payment_method ORDER BY payment_method;
+
+<span class="c">-- consistency: dates not written as 2026-…</span>
+<span class="p">D </span>SELECT order_id, order_ts FROM 'orders.csv' WHERE order_ts NOT LIKE '2026-%';</pre></div>
+      <p class="muted">Lines starting with <code>--</code> are comments: notes for humans that DuckDB ignores. Pasting them is fine.</p>
+      <p>When you have finished, leave DuckDB by typing <code>.quit</code> and pressing <kbd>Enter</kbd> (no semicolon: commands starting with a dot are DuckDB's own instructions, not SQL). You are back at <code>PS&gt;</code> or <code>$</code>.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Compare with the expected result</h3>
+      <details class="reveal expected"><summary>Expected output for 4a and 4d</summary><div class="rv">
+        <p class="muted">Borders, column widths and the small type labels under the headings may look slightly different on your machine, depending on your DuckDB version and window width. Compare the values.</p>
+        <p><strong>4a</strong> · first five rows:</p>
+        <div class="output"><div class="out-bar">SELECT * … LIMIT 5</div>
+<pre>┌──────────┬─────────────────────┬──────────┬──────────┬─────────┬──────────┬────────────────┬────────────────┬─────────────┐
+│ order_id │      order_ts       │ store_id │ channel  │ item_id │ quantity │ unit_price_inr │ payment_method │ customer_id │
+├──────────┼─────────────────────┼──────────┼──────────┼─────────┼──────────┼────────────────┼────────────────┼─────────────┤
+│    10001 │ 2026-11-02 08:05:12 │ S01      │ till     │ M01     │        2 │             60 │ UPI            │ C1042       │
+│    10002 │ 2026-11-02 08:07:40 │ S01      │ till     │ M07     │        3 │             50 │ cash           │ NULL        │
+│    10003 │ 2026-11-02 08:15:03 │ S03      │ app      │ M05     │        1 │             80 │ card           │ C2210       │
+│    10004 │ 2026-11-02 08:21:55 │ S06      │ till     │ M02     │        2 │             70 │ UPI            │ C3307       │
+│    10005 │ 2026-11-02 08:22:10 │ S09      │ delivery │ M06     │        2 │            140 │ card           │ C4120       │
+└──────────┴─────────────────────┴──────────┴──────────┴─────────┴──────────┴────────────────┴────────────────┴─────────────┘</pre></div>
+        <p>An empty cell in the CSV is shown as <code>NULL</code>: the database word for “no value”. (Some versions show it as a blank.)</p>
+        <p><strong>4d</strong> · the six problems:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Query</th><th>Rows returned</th><th>Dimension</th></tr></thead>
+          <tbody>
+            <tr><td>Duplicate ids</td><td><code>10016 | 2</code></td><td>Uniqueness</td></tr>
+            <tr><td><code>quantity &lt;= 0</code></td><td><code>10018 | -2</code></td><td>Validity</td></tr>
+            <tr><td><code>unit_price_inr IS NULL</code></td><td><code>10022 | NULL</code></td><td>Completeness</td></tr>
+            <tr><td>Store not in list</td><td><code>10023 | S13</code></td><td>Accuracy / integrity</td></tr>
+            <tr><td>Payment methods</td><td><code>UPI | 15</code>, <code>Upi | 1</code>, <code>card | 9</code>, <code>cash | 6</code></td><td>Consistency</td></tr>
+            <tr><td>Odd dates</td><td><code>10020 | 02/11/2026 09:55</code></td><td>Consistency (format)</td></tr>
+          </tbody>
+        </table></div>
+        <p>Notice the payment list: <code>UPI</code> and <code>Upi</code> are counted as two different groups, and capitals sort before lower case. 15 + 1 + 9 + 6 = 31, every row.</p>
+        <div class="block plain"><div class="bh">What you just did</div><p>Stop and enjoy this for a second. In Exercise 1.2 you found these problems by eye in 31 rows. The same six queries would find them in 31 million rows, in seconds. That, in one line, is why we learn SQL.</p></div>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong><code>winget</code> is not recognised.</strong> Update <em>App Installer</em> from the Microsoft Store, or download the Windows CLI zip from <a href="https://duckdb.org/docs/installation/" rel="noopener">duckdb.org/docs/installation</a>, unzip <code>duckdb.exe</code> into your <code>data-decoded</code> folder and run it as <code>.\duckdb</code>.</li>
+        <li><strong><code>duckdb</code> is not recognised right after installing.</strong> Told you this one is common! Close every terminal window and open a new one. If it still fails, restart the computer.</li>
+        <li><strong>“No files found that match the pattern orders.csv”.</strong> DuckDB is not running in the right folder. Type <code>.quit</code>, run <code>cd</code> to your folder again, check with <code>ls</code> that you can see <code>orders.csv</code>, then start <code>duckdb</code>.</li>
+        <li><strong>The prompt changed to <code>‣</code> or <code>·</code> and nothing happens.</strong> You pressed <kbd>Enter</kbd> before the semicolon. Type <code>;</code> and press <kbd>Enter</kbd>.</li>
+        <li><strong>“Parser Error”.</strong> Nine times out of ten it's the quotes. Check them: file names use single quotes <code>'orders.csv'</code>, and word processors sometimes change them to curly quotes. Copy from this page instead.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 1.5 ===================== -->
+<section class="ex" id="ex-1-5">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 1.5 · DuckDB</span>
+    <h2>Same data, different formats</h2>
+    <p class="muted">Save the orders as Parquet and JSON, compare the files, then query JSON and JSON Lines directly. Same data, three outfits.</p>
+    <div class="hero-meta"><span class="chip">orders.csv · app-events.json · fridge-readings.jsonl</span><span class="chip">20 minutes</span><span class="chip">Chapter 01.6</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="DuckDB converts orders.csv into orders.parquet and orders.json. Then it reads app-events.json and fridge-readings.jsonl directly with SQL.">
+        <defs><marker id="l15a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <g transform="translate(20,40)"><path class="ill-paper" d="M0 0h44l12 12v54H0z"/><text x="28" y="86" text-anchor="middle" class="t-mono" font-size="10.5">orders.csv</text></g>
+        <path class="ln" d="M84 74 H126" marker-end="url(#l15a)"/>
+        <rect class="b-accent" x="132" y="50" width="96" height="48" rx="10"/><text x="180" y="79" text-anchor="middle" class="t-head" font-size="14">DuckDB</text>
+        <path class="ln" d="M228 66 L278 40" marker-end="url(#l15a)"/><path class="ln" d="M228 84 L278 110" marker-end="url(#l15a)"/>
+        <g transform="translate(284,10)"><path class="b-teal" d="M0 0h44l12 12v46H0z"/><text x="28" y="74" text-anchor="middle" class="t-mono" font-size="10.5">.parquet</text></g>
+        <g transform="translate(284,84)"><path class="b-amber" d="M0 0h44l12 12v40H0z"/><text x="28" y="66" text-anchor="middle" class="t-mono" font-size="10.5">.json</text></g>
+        <path class="ln-dash" d="M380 10 V140"/>
+        <g transform="translate(420,24)"><path class="b-amber" d="M0 0h44l12 12v46H0z"/><text x="28" y="74" text-anchor="middle" class="t-mono" font-size="10">app-events</text></g>
+        <g transform="translate(500,24)"><path class="b-blue" d="M0 0h44l12 12v46H0z"/><text x="28" y="74" text-anchor="middle" class="t-mono" font-size="10">fridge .jsonl</text></g>
+        <path class="ln" d="M590 54 H622" marker-end="url(#l15a)"/>
+        <rect class="b-surface" x="628" y="30" width="86" height="50" rx="8"/><text x="671" y="52" text-anchor="middle" font-size="11">answers</text><text x="671" y="68" text-anchor="middle" font-size="11">in SQL</text>
+      </svg></div>
+      <p>I could just tell you that one dataset can be saved in several formats, that columnar Parquet is binary, and that SQL can query semi-structured JSON without converting it first. But it's much more fun to see it for yourself. So let's.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>orders.csv</code>, <code>app-events.json</code> and <code>fridge-readings.jsonl</code> in <code>data-decoded</code>. DuckDB will create <code>orders.parquet</code> and <code>orders.json</code> next to them.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>Open a terminal, <code>cd</code> to <code>data-decoded</code> and start <code>duckdb</code>, exactly as in Exercise 1.4 step 3.</li>
+        <li>Run the commands in step 4 in order.</li>
+        <li>After 4a, leave DuckDB open and look in File Explorer or Finder: two new files have appeared. Go on, try opening <code>orders.parquet</code> in Notepad or TextEdit. Have a look (it's a bit of a shock the first time), then close it <em>without saving</em>.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <h4>4a · Write the orders in two new formats</h4>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>COPY (SELECT * FROM 'orders.csv') TO 'orders.parquet' (FORMAT parquet);
+<span class="p">D </span>COPY (SELECT * FROM 'orders.csv') TO 'orders.json' (FORMAT json);</pre></div>
+      <p><code>COPY (query) TO 'file'</code> runs the query and saves the result in the format you name. Each line runs silently and returns to <code>D</code> (some versions print the number of rows written).</p>
+
+      <h4>4b · Read the Parquet file back</h4>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">D </span>SELECT * FROM 'orders.parquet' LIMIT 3;
+<span class="p">D </span>DESCRIBE SELECT * FROM 'orders.parquet';</pre></div>
+
+      <h4>4c · Compare the file sizes</h4>
+      <p>Type <code>.quit</code> to leave DuckDB, then:</p>
+      <div class="routes">
+        <div role="tablist" aria-label="List file sizes">
+          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux</button>
+        </div>
+        <div role="tabpanel">
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">PS&gt; </span>Get-ChildItem orders.*</pre></div>
+          <p class="muted">Or in File Explorer choose <strong>View</strong> › <strong>Details</strong> and read the <em>Size</em> column.</p>
+        </div>
+        <div role="tabpanel" hidden>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS / Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">$ </span>ls -l orders.*</pre></div>
+          <p class="muted">Or in Finder choose <strong>View</strong> › <strong>as List</strong> and read the <em>Size</em> column.</p>
+        </div>
+      </div>
+      <p>Write down the three sizes. We'll talk about them in a moment. The <em>Length</em> (Windows) or the number before the date (macOS/Linux) is the size in bytes.</p>
+
+      <h4>4d · Query JSON and JSON Lines directly</h4>
+      <p>Start <code>duckdb</code> again in the same folder, then:</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DuckDB</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- how many app events of each type?</span>
+<span class="p">D </span>SELECT event_type, count(*) AS events
+  FROM read_json_auto('app-events.json')
+  GROUP BY event_type
+  ORDER BY event_type;
+
+<span class="c">-- which fridge readings were above 5 °C?</span>
+<span class="p">D </span>SELECT store_id, ts, temp_c, door_open
+  FROM read_json_auto('fridge-readings.jsonl')
+  WHERE temp_c &gt; 5;</pre></div>
+      <p><code>read_json_auto</code> reads a JSON or JSON Lines file and works out the columns for you. Type <code>.quit</code> when finished.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Compare with the expected result</h3>
+      <details class="reveal expected"><summary>Expected results and what they mean</summary><div class="rv">
+        <p class="muted">Borders and column widths may look slightly different on your machine.</p>
+        <p><strong>4b:</strong> the same first three orders as in 4a of the previous exercise (10001, 10002, 10003). <code>DESCRIBE</code> shows the same column types, because Parquet <em>stores</em> the schema inside the file: the next tool to read it does not have to guess.</p>
+        <p><strong>Opening the Parquet file in Notepad</strong> shows mostly unreadable symbols, with a few recognisable words such as column names and the letters <code>PAR1</code>. Don't worry, nothing is broken. That is what “binary format” means: it is written for programs, not people.</p>
+        <p><strong>4c:</strong> <code>orders.csv</code> is about 1,770 bytes (the exact figure depends on how your computer saved the line endings). <code>orders.json</code> is noticeably larger, because every row repeats every column name. <code>orders.parquet</code> will be a few kilobytes and <strong>may not be smaller than the CSV</strong>. Students always ask me about this one. It's expected, not a mistake:</p>
+        <div class="grid g2">
+          <div class="card t-amber"><h4>Why Parquet is not smaller here</h4><p>A Parquet file carries a fixed amount of extra information: the schema, statistics for each column and other metadata. With only 31 rows, that overhead is larger than the savings.</p></div>
+          <div class="card t-green"><h4>Why it wins at scale</h4><p>With millions of rows, similar values stored together compress heavily, and a query that needs one column reads only that column. That is why data lakes and lakehouses store analytical data as Parquet.</p></div>
+        </div>
+        <div class="block tip"><div class="bh">Look inside orders.json</div><p>Open <code>orders.json</code> in your text editor. DuckDB has written <strong>one JSON object per line</strong> with no surrounding <code>[ ]</code>: it is really JSON Lines, the same layout as the fridge file. You can read it back with <code>read_json_auto('orders.json')</code>.</p></div>
+        <p><strong>4d · events by type:</strong></p>
+        <div class="output"><div class="out-bar">Expected output</div>
+<pre>┌──────────────────┬────────┐
+│    event_type    │ events │
+├──────────────────┼────────┤
+│ add_to_cart      │      2 │
+│ app_open         │      2 │
+│ checkout         │      3 │
+│ remove_from_cart │      1 │
+└──────────────────┴────────┘</pre></div>
+        <p>Eight events in total. DuckDB coped with events that have different fields: where an event has no <code>payment</code> or <code>promo_code</code>, it simply stores <code>NULL</code>.</p>
+        <p><strong>4d · warm fridge readings:</strong></p>
+        <div class="output"><div class="out-bar">Expected output</div>
+<pre>┌──────────┬─────────────────────┬────────┬───────────┐
+│ store_id │         ts          │ temp_c │ door_open │
+├──────────┼─────────────────────┼────────┼───────────┤
+│ S03      │ 2026-11-02 09:04:00 │    5.4 │ true      │
+│ S03      │ 2026-11-02 09:05:00 │    6.3 │ true      │
+│ S03      │ 2026-11-02 09:06:00 │    7.1 │ true      │
+│ S03      │ 2026-11-02 09:07:00 │    6.2 │ false     │
+│ S03      │ 2026-11-02 09:08:00 │    5.1 │ false     │
+└──────────┴─────────────────────┴────────┴───────────┘</pre></div>
+        <p class="muted">Your <code>ts</code> column may show with a <code>T</code>, a <code>Z</code> or a time-zone offset, depending on how your DuckDB version reads the time. The five rows are what matter.</p>
+        <p>All five are from the Indiranagar café, S03, where the fridge door was open from 09:02 to 09:06 and the temperature kept rising until it closed. Now open <code>customer-reviews.txt</code> and read Review 6: <em>“Paneer puff was cold. Fridge near the counter looked open for a long time around 9am.”</em> Sensor data (semi-structured) and a customer's words (unstructured) tell the same story. This gives me goosebumps every time I teach it. Putting different shapes of data together like this is exactly what data platforms are for.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>“IO Error: Cannot open file … permission denied”.</strong> The file is open in another program (often Excel). Close it there and run the command again.</li>
+        <li><strong>The files appeared somewhere unexpected.</strong> DuckDB writes to the folder you started it in. Check with <code>Get-Location</code> (Windows) or <code>pwd</code> (macOS/Linux).</li>
+        <li><strong>“Catalog Error: Table Function with name read_json_auto does not exist”.</strong> DuckDB normally loads its JSON extension automatically. Run <code>INSTALL json; LOAD json;</code> (needs internet) and try again.</li>
+        <li><strong>You want to start again.</strong> Totally fine. Delete <code>orders.parquet</code> and <code>orders.json</code>; the original files are untouched by everything in this lab.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section id="portfolio">
+  <h2><span class="sec-num">★</span>Turn this lab into a portfolio project</h2>
+  <p>Here's something I tell every student and career-switcher in my classes: a lab you finished is nice, but a lab you <em>shipped</em> gets you interviews. So let's take what you did today and grow it into a proper GitHub project. Same skills, bigger data, a real business question.</p>
+  <div class="grid g2">
+    <div class="card t-accent"><h4>Project name</h4><p><strong>Kettle &amp; Co. Sales Data Quality Audit</strong>. Feel free to give it your own spin, such as “Café Sales Data Health Check”.</p></div>
+    <div class="card t-amber"><h4>The real problem it solves</h4><p>Lin in finance says the yearly revenue never matches the till reports. Every company has this problem. Your job: find out <em>why</em>, prove it with SQL, and write a clear report she could act on.</p></div>
+  </div>
+
+  <h3>Your steps (4 to 6 evenings)</h3>
+  <ol>
+    <li><strong>Get the big file.</strong> Download <a href="../practice-files/datasets/orders-2026.csv.gz" download><code>orders-2026.csv.gz</code></a> (about 106,000 order rows for all of 2026), plus <a href="../practice-files/datasets/order-lines-2026.csv.gz" download><code>order-lines-2026.csv.gz</code></a> and <a href="../practice-files/datasets/stores-2026.csv" download><code>stores-2026.csv</code></a>. Don't unzip them: DuckDB reads <code>.gz</code> files directly. Lovely, isn't it?</li>
+    <li><strong>Profile it first.</strong> Before fixing anything, count rows, distinct ids, nulls per column and the types DuckDB detects, just like 4b and 4c today. Save each query in a <code>.sql</code> file, not just in your terminal history.</li>
+    <li><strong>Run the six checks at scale.</strong> Uniqueness, validity, completeness, accuracy (store ids that don't match the store list exactly), consistency (date formats, upper and lower case) and timeliness (any orders dated in the future?). Hint: the same queries from 4d work here with only small changes. If you find 397 duplicate rows, you're on the right track.</li>
+    <li><strong>Put a price on each problem.</strong> Join orders to order lines and work out how many rupees each problem would add or remove from revenue. Managers don't care about “397 duplicates”; they care about “₹X counted twice”.</li>
+    <li><strong>Write the fixes and a clean copy.</strong> Save a cleaned file as Parquet (you learnt <code>COPY … TO</code> in Exercise 1.5) and keep a list of every rule you applied, so anyone can repeat it.</li>
+    <li><strong>Write it up.</strong> A <code>README.md</code> with the problem, the six findings in a table, before-and-after revenue, and how to run your queries. Add one or two screenshots of your terminal output.</li>
+  </ol>
+
+  <h3>A repo layout I like</h3>
+  <div class="doc">
+    <div class="doc-bar"><span class="file">sales-data-quality-audit/</span></div>
+<pre>sales-data-quality-audit/
+├── README.md            the story: problem, findings, results, how to run
+├── data/
+│   └── README.md        where to download the files (don't commit big data)
+├── sql/
+│   ├── 01_profile.sql
+│   ├── 02_quality_checks.sql
+│   ├── 03_revenue_impact.sql
+│   └── 04_clean_export.sql
+├── output/
+│   └── findings.csv     one row per problem: rule, rows hit, ₹ impact
+└── images/
+    └── terminal-checks.png</pre>
+  </div>
+  <div class="block tip"><div class="bh">My small tip</div><p>Don't push the <code>.gz</code> files to GitHub. Put a link to them in <code>data/README.md</code> instead. Recruiters notice tidy repos, and a tidy repo never has 7 MB of data sitting in it.</p></div>
+
+  <h3>Two resume bullets (fill in your own numbers)</h3>
+  <ul>
+    <li>Audited [106,000+] retail order records with SQL (DuckDB), finding [6] classes of data-quality issues, including [397] duplicate rows, worth [₹X] of misstated revenue.</li>
+    <li>Built a repeatable cleaning workflow that exports analysis-ready Parquet, reducing manual checks from [N hours] to [one command].</li>
+  </ul>
+  <div class="block next">
+    <div><strong>Want the full brief?</strong> Milestones, “done when” checks and stretch goals are in Project Brewery.</div>
+    <a class="btn primary" href="../projects.html#p-data-quality-audit">Open “Sales Data Quality Audit” →</a>
+  </div>
+</section>
+
+<section id="recap">
+  <h2>What you practised</h2>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 170" role="img" aria-label="Recap of five skills: recognise the shape and source of a file, read raw text before trusting a spreadsheet, take nested JSON apart, query files with SQL in DuckDB, and convert between CSV, Parquet and JSON">
+      <g font-size="12">
+        <rect class="b-teal" x="6" y="14" width="134" height="140" rx="12"/><text x="73" y="44" text-anchor="middle" class="t-mono t-teal" font-size="11">1.1</text><text x="73" y="70" text-anchor="middle" font-weight="600">Recognise</text><text x="73" y="94" text-anchor="middle" class="t-muted" font-size="11.5">shape, source</text><text x="73" y="110" text-anchor="middle" class="t-muted" font-size="11.5">and format</text>
+        <rect class="b-amber" x="150" y="14" width="134" height="140" rx="12"/><text x="217" y="44" text-anchor="middle" class="t-mono t-amber" font-size="11">1.2</text><text x="217" y="70" text-anchor="middle" font-weight="600">Inspect</text><text x="217" y="94" text-anchor="middle" class="t-muted" font-size="11.5">raw text first,</text><text x="217" y="110" text-anchor="middle" class="t-muted" font-size="11.5">6 quality checks</text>
+        <rect class="b-violet" x="294" y="14" width="134" height="140" rx="12"/><text x="361" y="44" text-anchor="middle" class="t-mono t-violet" font-size="11">1.3</text><text x="361" y="70" text-anchor="middle" font-weight="600">Flatten</text><text x="361" y="94" text-anchor="middle" class="t-muted" font-size="11.5">nested JSON</text><text x="361" y="110" text-anchor="middle" class="t-muted" font-size="11.5">into a row</text>
+        <rect class="b-accent" x="438" y="14" width="134" height="140" rx="12"/><text x="505" y="44" text-anchor="middle" class="t-mono t-accent" font-size="11">1.4</text><text x="505" y="70" text-anchor="middle" font-weight="600">Query</text><text x="505" y="94" text-anchor="middle" class="t-muted" font-size="11.5">first SQL on</text><text x="505" y="110" text-anchor="middle" class="t-muted" font-size="11.5">a CSV file</text>
+        <rect class="b-green" x="582" y="14" width="132" height="140" rx="12"/><text x="648" y="44" text-anchor="middle" class="t-mono t-green" font-size="11">1.5</text><text x="648" y="70" text-anchor="middle" font-weight="600">Convert</text><text x="648" y="94" text-anchor="middle" class="t-muted" font-size="11.5">CSV, Parquet,</text><text x="648" y="110" text-anchor="middle" class="t-muted" font-size="11.5">JSON, JSON Lines</text>
+      </g>
+    </svg>
+  </figure>
+  <p>Look at you: files sorted, problems found, your first SQL written. Great work! Keep your <code>data-decoded</code> folder and DuckDB installed, because Lab 02 builds on both. And if you skipped the portfolio steps above, go back to them: that's how today's work ends up on your GitHub. To revisit any idea, go back to <a href="../modules/01-what-is-data.html">Chapter 01 · What Is Data?</a>.</p>
+  <div class="block next">
+    <div><strong>Next: Chapter 02.</strong> Where data lives and how it is used: transactions, analytics, batch and streaming, and the people who work with it.</div>
+    <a class="btn primary" href="../modules/02-core-concepts.html">Open Chapter 02 →</a>
+  </div>
+</section>
+
+<nav class="page-nav">
+  <a href="../modules/01-what-is-data.html"><small>Previous</small>← Chapter 01 · What Is Data?</a>
+  <a class="next" href="../modules/02-core-concepts.html"><small>Next</small>Chapter 02 · Core Data Concepts and Workloads →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

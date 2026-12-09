@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Hands-on lab: create an Azure Storage account with Data Lake Storage Gen2, build a folder structure and upload files, set access tiers and a lifecycle rule, then create Azure Cosmos DB for NoSQL, load app events and query them. Step by step with expected results.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<title>Lab 05 · Files, Lakes and Documents in Azure | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-base=".." data-page="practise">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Lab 05">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Lab 05</div>
+  <span class="eyebrow">Workbook · Lab 05</span>
+  <h1>Files, Lakes and Documents in Azure</h1>
+  <p class="lead">This is the hands-on side of <a href="../modules/05-non-relational-azure.html">Chapter 05</a>, and we're leaving neat tables behind for a while. Together we'll build Kettle &amp; Co.'s very first data lake in Azure and upload the practice files into a dated folder structure. You'll see why a private file slams the door on a stranger's browser. You'll set an access tier and draft a lifecycle rule. Then we'll create an Azure Cosmos DB database, load the app events and query them with SQL you already know. And, as always, we finish by deleting everything so nothing keeps costing money.</p>
+  <div class="hero-meta"><span class="chip accent">8 exercises</span><span class="chip">Azure portal</span><span class="chip">Storage + Cosmos DB</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes</span></div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<section id="how">
+  <h2>How every exercise works</h2>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 132" role="img" aria-label="Six steps in every exercise: goal, files, steps, commands or values, expected result, and what to do if something goes wrong">
+      <defs><marker id="l5h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12.5">
+        <rect class="b-surface" x="4" y="22" width="104" height="64" rx="10"/><text x="56" y="49" text-anchor="middle" font-weight="600">1 · Goal</text><text x="56" y="69" text-anchor="middle" class="t-muted" font-size="11">what and why</text>
+        <rect class="b-teal" x="126" y="22" width="104" height="64" rx="10"/><text x="178" y="49" text-anchor="middle" font-weight="600">2 · Files</text><text x="178" y="69" text-anchor="middle" class="t-muted" font-size="11">what you need</text>
+        <rect class="b-amber" x="248" y="22" width="104" height="64" rx="10"/><text x="300" y="49" text-anchor="middle" font-weight="600">3 · Steps</text><text x="300" y="69" text-anchor="middle" class="t-muted" font-size="11">every click</text>
+        <rect class="b-accent" x="370" y="22" width="104" height="64" rx="10"/><text x="422" y="49" text-anchor="middle" font-weight="600">4 · Values</text><text x="422" y="69" text-anchor="middle" class="t-muted" font-size="11">copy exactly</text>
+        <rect class="b-green" x="492" y="22" width="104" height="64" rx="10"/><text x="544" y="49" text-anchor="middle" font-weight="600">5 · Expected</text><text x="544" y="69" text-anchor="middle" class="t-muted" font-size="11">compare</text>
+        <rect class="b-rose" x="614" y="22" width="102" height="64" rx="10"/><text x="665" y="49" text-anchor="middle" font-weight="600">6 · If stuck</text><text x="665" y="69" text-anchor="middle" class="t-muted" font-size="11">common fixes</text>
+      </g>
+      <path class="ln" d="M108 54 H122" marker-end="url(#l5h)"/><path class="ln" d="M230 54 H244" marker-end="url(#l5h)"/><path class="ln" d="M352 54 H366" marker-end="url(#l5h)"/><path class="ln" d="M474 54 H488" marker-end="url(#l5h)"/><path class="ln" d="M596 54 H610" marker-end="url(#l5h)"/>
+      <text x="360" y="112" text-anchor="middle" class="t-muted" font-size="12.5">Each step says what you are trying to achieve, so you can still find your way if a button has moved.</text>
+    </svg>
+  </figure>
+  <div class="block safe"><div class="bh">All files are fictional</div><p>Kettle &amp; Co., its customers and every number are invented by me for training. So relax: it's completely safe to upload them to your own Azure account.</p></div>
+</section>
+
+<section id="before">
+  <h2>Before you start</h2>
+  <div class="grid g2">
+    <div class="card t-accent"><h4>You need</h4>
+      <ul>
+        <li>An <strong>Azure account</strong> you can sign in to at <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a>: a free account or Azure for Students (<a href="../modules/00-before-you-begin.html#step-azure">Before You Begin · Azure</a>). Exercises 5.5–5.7 can also be done with <em>Try Azure Cosmos DB free</em>, which needs no subscription.</li>
+        <li>The resource group <code>rg-data-decoded</code> and a <strong>budget alert</strong>, both created in <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a>.</li>
+        <li>From your <code>practice-files</code> folder: <code>orders.csv</code>, <code>app-events.json</code>, <code>fridge-readings.jsonl</code>, <code>customer-reviews.txt</code> and <code>app-events-cosmos.json</code>. Download any that are missing from the <a href="../practice-files.html">Practice files</a> page.</li>
+      </ul>
+    </div>
+    <div class="card t-amber"><h4>Skipped Lab 04? Create the resource group now</h4>
+      <ol>
+        <li>Sign in to <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a>.</li>
+        <li>In the search bar at the top, type <code>Resource groups</code> and choose it.</li>
+        <li>Select <strong>+ Create</strong>. <strong>Subscription</strong>: your subscription. <strong>Resource group</strong>: <code>rg-data-decoded</code>. <strong>Region</strong>: one near you, for example <em>Central India</em> or <em>UK South</em>.</li>
+        <li>Select <strong>Review + create</strong>, then <strong>Create</strong>.</li>
+      </ol>
+      <p class="muted">Then set a budget alert as in <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> before creating anything else.</p>
+    </div>
+  </div>
+  <div class="block tip"><div class="bh">The portal changes; the intent does not</div>
+    <p>Microsoft updates the Azure portal often, so don't be surprised if a tab or button has a slightly different name from what you see here. Each step tells you its <em>intent</em>, so look for the thing that does that job on the same screen. Any field I don't mention can stay at its default.</p>
+  </div>
+  <div class="block trap"><div class="bh">Cost</div>
+    <p>A small storage account holding a few kilobytes costs very little, and the Cosmos DB free tier or Try-free account covers this lab. In my experience, surprise bills almost always come from one thing: forgetting to delete. <a href="#ex-5-8">Exercise 5.8</a> deletes everything, so please don't skip it.</p>
+  </div>
+</section>
+
+<!-- ===================== 5.1 ===================== -->
+<section class="ex" id="ex-5-1">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 5.1 · Azure portal</span>
+    <h2>Create a storage account with Data Lake Storage Gen2</h2>
+    <p class="muted">We create one storage account for Kettle &amp; Co.'s lake, and switch on the hierarchical namespace so it gets real folders.</p>
+    <div class="hero-meta"><span class="chip">rg-data-decoded</span><span class="chip">10 minutes</span><span class="chip">Chapter 05.4, 05.6</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 130" role="img" aria-label="Inside the resource group rg-data-decoded, a new storage account named kettlelake plus your initials, with LRS redundancy and the hierarchical namespace switched on">
+        <rect class="b-soft" x="10" y="10" width="700" height="110" rx="14"/>
+        <text x="26" y="34" class="t-mono t-muted" font-size="11">RESOURCE GROUP · rg-data-decoded</text>
+        <rect class="b-accent" x="40" y="46" width="300" height="60" rx="10"/>
+        <text x="56" y="70" font-size="13" font-weight="600">kettlelakerr2601</text><text x="56" y="90" class="t-muted" font-size="11.5">storage account · Standard · LRS</text>
+        <rect class="b-green" x="380" y="52" width="300" height="48" rx="24"/>
+        <circle class="solid-green" cx="404" cy="76" r="10"/><text x="424" y="81" font-size="12.5" font-weight="600">Hierarchical namespace: Enabled</text>
+      </svg></div>
+      <p>A storage account is the container for all of Azure Storage's services (<a href="../modules/05-non-relational-azure.html#storage-account">Chapter 05.4</a>). Turning on the hierarchical namespace makes it Data Lake Storage Gen2 (<a href="../modules/05-non-relational-azure.html#adls">05.6</a>). One thing to remember: you choose this setting when you create the account, so we get it right the first time.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None yet. Decide your account name now. It must be <strong>3–24 characters, lowercase letters and digits only, no hyphens</strong>, and unique across all of Azure. Use <code>kettlelake</code> + your initials + four digits, for example <code>kettlelakerr2601</code>. Write it in your learning log.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>In the portal search bar type <code>Storage accounts</code> and choose <strong>Storage accounts</strong>. Select <strong>+ Create</strong>. <span class="muted">(Intent: start the “create storage account” wizard.)</span></li>
+        <li>On the <strong>Basics</strong> tab, fill in the values from step 4. If you see a <strong>Primary service</strong> list, choose <strong>Azure Blob Storage or Azure Data Lake Storage Gen2</strong>.</li>
+        <li>Select <strong>Next</strong> until you reach the <strong>Advanced</strong> tab. Under <em>Hierarchical Namespace</em>, tick <strong>Enable hierarchical namespace</strong>. Leave <em>Allow enabling anonymous access on individual containers</em> unticked.</li>
+        <li>Leave the <strong>Networking</strong>, <strong>Data protection</strong>, <strong>Encryption</strong> and <strong>Tags</strong> tabs at their defaults.</li>
+        <li>Select <strong>Review + create</strong>. Wait for <em>Validation passed</em>, check that <em>Hierarchical namespace</em> shows <em>Enabled</em>, then select <strong>Create</strong>.</li>
+        <li>When the page says <em>Your deployment is complete</em> (usually under a minute), select <strong>Go to resource</strong>.</li>
+      </ol>
+      <figure class="fig inline scroll">
+        <svg viewBox="0 0 720 300" role="img" aria-label="Drawn Azure portal: Create a storage account, Basics tab. Fields: subscription, resource group rg-data-decoded, storage account name kettlelakerr2601, region, primary service Azure Blob Storage or Azure Data Lake Storage Gen2, performance Standard, redundancy Locally-redundant storage LRS. Tabs along the top include Advanced, where the hierarchical namespace tick box lives.">
+          <rect class="ill-paper" x="6" y="6" width="708" height="288" rx="10"/>
+          <rect class="b-accent" x="6" y="6" width="708" height="30" rx="10"/><text x="20" y="26" font-size="12" font-weight="600">Microsoft Azure</text><text x="360" y="26" text-anchor="middle" class="t-muted" font-size="11">Search resources, services and docs</text>
+          <text x="20" y="58" class="t-head" font-size="15">Create a storage account</text>
+          <g font-size="11.5"><text x="20" y="82" font-weight="700" class="t-accent">Basics</text><path d="M20 87h40" stroke="var(--accent)" stroke-width="2"/><text x="78" y="82" class="t-muted">Advanced</text><text x="150" y="82" class="t-muted">Networking</text><text x="230" y="82" class="t-muted">Data protection</text><text x="330" y="82" class="t-muted">Encryption</text><text x="408" y="82" class="t-muted">Tags</text><text x="450" y="82" class="t-muted">Review + create</text></g>
+          <g font-size="12">
+            <text x="20" y="116">Subscription *</text><rect class="b-surface" x="250" y="102" width="300" height="22" rx="4"/><text x="258" y="118" class="t-muted">your subscription</text>
+            <text x="20" y="144">Resource group *</text><rect class="b-surface" x="250" y="130" width="300" height="22" rx="4"/><text x="258" y="146" class="t-mono">rg-data-decoded</text>
+            <text x="20" y="172">Storage account name *</text><rect class="b-green" x="250" y="158" width="300" height="22" rx="4"/><text x="258" y="174" class="t-mono">kettlelakerr2601</text><text x="560" y="174" class="t-green" font-size="11">✓ available</text>
+            <text x="20" y="200">Region *</text><rect class="b-surface" x="250" y="186" width="300" height="22" rx="4"/><text x="258" y="202" class="t-muted">same as resource group</text>
+            <text x="20" y="228">Primary service</text><rect class="b-surface" x="250" y="214" width="300" height="22" rx="4"/><text x="258" y="230" font-size="11">Azure Blob Storage or Azure Data Lake Storage Gen2</text>
+            <text x="20" y="256">Performance *</text><circle class="solid-accent" cx="258" cy="252" r="5"/><text x="270" y="256">Standard</text><circle cx="350" cy="252" r="5" fill="none" stroke="var(--muted)"/><text x="362" y="256" class="t-muted">Premium</text>
+            <text x="20" y="284">Redundancy *</text><rect class="b-surface" x="250" y="270" width="300" height="22" rx="4"/><text x="258" y="286">Locally-redundant storage (LRS)</text>
+          </g>
+        </svg>
+        <figcaption><b>What the Basics tab looks like (drawn).</b> The exact order of fields may differ. The tick box that matters most is not here: it is on the <em>Advanced</em> tab.</figcaption>
+      </figure>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Values</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Tab · field</th><th>Value</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Basics · Subscription</td><td>your subscription</td><td>The bill this account is charged to.</td></tr>
+          <tr><td>Basics · Resource group</td><td><code>rg-data-decoded</code></td><td>So clean-up removes it with everything else.</td></tr>
+          <tr><td>Basics · Storage account name</td><td>your name, e.g. <code>kettlelakerr2601</code></td><td>Becomes part of the web address (Figure 5.9).</td></tr>
+          <tr><td>Basics · Region</td><td>the same region as the resource group</td><td>Keep a lab's resources together.</td></tr>
+          <tr><td>Basics · Performance</td><td><strong>Standard</strong></td><td>General purpose and cheapest.</td></tr>
+          <tr><td>Basics · Redundancy</td><td><strong>Locally-redundant storage (LRS)</strong></td><td>Three copies in one datacentre: enough for practice files you can download again, and the cheapest option (Figure 5.10).</td></tr>
+          <tr><td>Advanced · Enable hierarchical namespace</td><td><strong>ticked</strong></td><td>Makes this Data Lake Storage Gen2.</td></tr>
+          <tr><td>Advanced · Allow enabling anonymous access on individual containers</td><td>unticked (default)</td><td>Nothing in this account should ever be public.</td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>What the storage account's Overview should show</summary><div class="rv">
+        <div class="output"><div class="out-bar">Overview page · Essentials (values you should recognise)</div>
+<pre>Resource group         rg-data-decoded
+Location               (your region)
+Performance            Standard
+Replication            Locally-redundant storage (LRS)
+Account kind           StorageV2 (general purpose v2)
+Hierarchical namespace Enabled</pre></div>
+        <p>In the left menu, under <strong>Settings → Endpoints</strong>, you will find addresses like <code>https://kettlelakerr2601.blob.core.windows.net/</code> and <code>https://kettlelakerr2601.dfs.core.windows.net/</code>. The <code>dfs</code> one exists because the hierarchical namespace is on: compare Figure 5.9.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>You see</th><th>Do this</th></tr></thead>
+        <tbody>
+          <tr><td>“The storage account named … is already taken”</td><td>Names are global. Change the digits at the end and try again.</td></tr>
+          <tr><td>“The name can contain only lowercase letters and numbers”</td><td>Remove capitals, hyphens and spaces.</td></tr>
+          <tr><td><em>Hierarchical namespace: Disabled</em> on the Overview</td><td>It cannot be switched on simply afterwards. Delete this storage account (Overview → <strong>Delete</strong>) and create it again with the box ticked.</td></tr>
+          <tr><td>Deployment fails with a policy or region error</td><td>Your subscription may restrict regions or services (common with student and company subscriptions). Try another region, or ask the subscription owner.</td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 5.2 ===================== -->
+<section class="ex" id="ex-5-2">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 5.2 · Azure portal</span>
+    <h2>Build the lake: a container, dated folders and uploads</h2>
+    <p class="muted">We create the <code>raw</code> container, build the folder tree from Figure 5.15 and upload four practice files. Then we play stranger and see what happens when a browser asks for a private file.</p>
+    <div class="hero-meta"><span class="chip">4 practice files</span><span class="chip">15 minutes</span><span class="chip">Chapter 05.5, 05.6</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 170" role="img" aria-label="Target folder tree in the raw container: sales/2026/11/02 holds orders.csv; events/2026/11/02 holds app-events.json and fridge-readings.jsonl; reviews holds customer-reviews.txt">
+        <g class="t-mono" font-size="12">
+          <text x="20" y="26" class="t-amber" font-weight="600">raw/ (container, private)</text>
+          <path class="ill-line" d="M30 34v110"/>
+          <path class="ill-line" d="M30 52h18"/><text x="54" y="56">sales/2026/11/02/</text><text x="300" y="56" class="t-accent">orders.csv</text>
+          <path class="ill-line" d="M30 84h18"/><text x="54" y="88">events/2026/11/02/</text><text x="300" y="88" class="t-accent">app-events.json</text>
+          <text x="300" y="108" class="t-accent">fridge-readings.jsonl</text>
+          <path class="ill-line" d="M30 136h18"/><text x="54" y="140">reviews/</text><text x="300" y="140" class="t-accent">customer-reviews.txt</text>
+        </g>
+        <rect class="b-surface" x="500" y="40" width="210" height="100" rx="10"/>
+        <text x="514" y="64" font-size="12.5" font-weight="600">Rule used here</text>
+        <text x="514" y="86" class="t-muted" font-size="11.5">source / year / month / day</text>
+        <text x="514" y="104" class="t-muted" font-size="11.5">as on Kettle's sample date,</text>
+        <text x="514" y="122" class="t-muted" font-size="11.5">2 November 2026</text>
+      </svg></div>
+      <p>Why do folders with dates matter? Because six months from now, someone will ask “what did the tills send on 2 November?”, and a tidy lake answers in seconds. So let's practise the lake layout from <a href="../modules/05-non-relational-azure.html#adls">Chapter 05.6</a>, and see for yourself that private really means private (<a href="../modules/05-non-relational-azure.html#blob">Figure 5.13</a>).</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>orders.csv</code>, <code>app-events.json</code>, <code>fridge-readings.jsonl</code>, <code>customer-reviews.txt</code> from your <code>practice-files</code> folder.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <p><strong>A · Create the container</strong> <span class="muted">(intent: make a private top-level container called raw)</span></p>
+      <ol>
+        <li>In your storage account's left menu, select <strong>Storage browser</strong>, then <strong>Blob containers</strong>. (Alternatively: left menu <strong>Data storage → Containers</strong>.)</li>
+        <li>Select <strong>+ Add container</strong> (or <strong>+ Container</strong>). <strong>Name</strong>: <code>raw</code>. If an <strong>Anonymous access level</strong> field appears, leave it at <strong>Private (no anonymous access)</strong>. Select <strong>Create</strong>.</li>
+      </ol>
+      <p><strong>B · Create the folders</strong> <span class="muted">(intent: real directories, possible because the hierarchical namespace is on)</span></p>
+      <ol start="3">
+        <li>Select the <code>raw</code> container to open it. Select <strong>+ Add Directory</strong>, type <code>sales</code>, select <strong>OK</strong> (or <strong>Save</strong>).</li>
+        <li>Open <code>sales</code> and add a directory <code>2026</code>; open that and add <code>11</code>; open that and add <code>02</code>. The path shown above the list should read <code>raw / sales / 2026 / 11 / 02</code>.</li>
+        <li>Go back to <code>raw</code> (click <em>raw</em> in that path) and repeat to create <code>events / 2026 / 11 / 02</code>, then <code>reviews</code>.</li>
+      </ol>
+      <p><strong>C · Upload</strong> <span class="muted">(intent: put each file into its folder)</span></p>
+      <ol start="6">
+        <li>Open <code>raw / sales / 2026 / 11 / 02</code>. Select <strong>Upload</strong>, drag in <code>orders.csv</code> (or <strong>Browse for files</strong>), then select <strong>Upload</strong>.</li>
+        <li>Open <code>raw / events / 2026 / 11 / 02</code> and upload <code>app-events.json</code> and <code>fridge-readings.jsonl</code> together.</li>
+        <li>Open <code>raw / reviews</code> and upload <code>customer-reviews.txt</code>.</li>
+      </ol>
+      <p><strong>D · Look at a blob, then try to open it</strong> <span class="muted">(intent: see the metadata and test private access)</span></p>
+      <ol start="9">
+        <li>Open <code>raw / sales / 2026 / 11 / 02</code> and select <code>orders.csv</code> (click its name, or <strong>…</strong> → <strong>View/edit</strong> or <strong>Properties</strong>). Note the <strong>URL</strong>, <strong>size</strong>, <strong>content type</strong> and <strong>access tier</strong>.</li>
+        <li>Copy the URL. Open a <strong>private/incognito</strong> browser window (so you are not signed in), paste the URL and press <kbd>Enter</kbd>.</li>
+      </ol>
+      <figure class="fig inline scroll">
+        <svg viewBox="0 0 720 230" role="img" aria-label="Drawn storage browser: the path raw / events / 2026 / 11 / 02 at the top, buttons Upload and Add Directory, and two files listed: app-events.json at about 2.4 KiB and fridge-readings.jsonl at about 2 KiB, both block blobs in the Hot tier">
+          <rect class="ill-paper" x="6" y="6" width="708" height="218" rx="10"/>
+          <text x="20" y="32" class="t-head" font-size="14">Storage browser</text>
+          <text x="20" y="56" class="t-mono" font-size="12">raw / events / 2026 / 11 / 02</text>
+          <g font-size="11.5"><rect class="b-accent" x="20" y="68" width="76" height="24" rx="5"/><text x="58" y="84" text-anchor="middle">⬆ Upload</text><rect class="b-surface" x="104" y="68" width="110" height="24" rx="5"/><text x="159" y="84" text-anchor="middle">+ Add Directory</text><rect class="b-surface" x="222" y="68" width="80" height="24" rx="5"/><text x="262" y="84" text-anchor="middle">Refresh</text></g>
+          <g font-size="11.5">
+            <rect class="b-soft" x="20" y="104" width="680" height="24"/><text x="30" y="120" font-weight="600">Name</text><text x="300" y="120" font-weight="600">Last modified</text><text x="450" y="120" font-weight="600">Access tier</text><text x="540" y="120" font-weight="600">Blob type</text><text x="630" y="120" font-weight="600">Size</text>
+            <text x="30" y="150" class="t-mono">app-events.json</text><text x="300" y="150" class="t-muted">today</text><text x="450" y="150">Hot (Inferred)</text><text x="540" y="150">Block blob</text><text x="630" y="150">2.42 KiB</text>
+            <text x="30" y="178" class="t-mono">fridge-readings.jsonl</text><text x="300" y="178" class="t-muted">today</text><text x="450" y="178">Hot (Inferred)</text><text x="540" y="178">Block blob</text><text x="630" y="178">1.99 KiB</text>
+          </g>
+          <text x="360" y="210" text-anchor="middle" class="t-muted" font-size="11.5">“Inferred” means the blob uses the account's default tier rather than one set on the blob itself.</text>
+        </svg>
+        <figcaption><b>The events folder after uploading (drawn).</b> Sizes are shown in KiB (1 KiB = 1,024 bytes), so your numbers may be rounded slightly differently.</figcaption>
+      </figure>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Values</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Folder (inside <code>raw</code>)</th><th>Upload</th><th>Size in bytes</th></tr></thead>
+        <tbody>
+          <tr><td><code>sales/2026/11/02</code></td><td><code>orders.csv</code></td><td>1,767</td></tr>
+          <tr><td><code>events/2026/11/02</code></td><td><code>app-events.json</code>, <code>fridge-readings.jsonl</code></td><td>2,473 · 2,035</td></tr>
+          <tr><td><code>reviews</code></td><td><code>customer-reviews.txt</code></td><td>1,025</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">Sizes are for the files as downloaded from this site. If you opened and re-saved a file on Windows, it may be a few bytes larger because of different line endings. That does not matter.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Blob properties, and what the browser shows</summary><div class="rv">
+        <div class="output"><div class="out-bar">orders.csv · properties (example)</div>
+<pre>URL           https://kettlelakerr2601.blob.core.windows.net/raw/sales/2026/11/02/orders.csv
+Size          1.73 KiB
+Content type  text/csv  (may show application/vnd.ms-excel or application/octet-stream)
+Access tier   Hot (Inferred)
+Blob type     Block blob</pre></div>
+        <p>The private browser window does <strong>not</strong> download the file. Instead it shows a short XML error page. The exact code depends on your settings, typically:</p>
+        <div class="output"><div class="out-bar">Browser, not signed in</div>
+<pre>&lt;Error&gt;
+  &lt;Code&gt;PublicAccessNotPermitted&lt;/Code&gt;   (or ResourceNotFound)
+  &lt;Message&gt;Public access is not permitted on this storage account. …&lt;/Message&gt;
+&lt;/Error&gt;</pre></div>
+        <p><strong>Why this is good news:</strong> even if someone learns the address, they still can't read the file. The door is locked. People and apps get in through Microsoft Entra permissions, or with a short-lived shared access signature (SAS) link (Chapter 05.5). <code>ResourceNotFound</code> may look like the file is missing, but Azure deliberately does not confirm to strangers that a private blob exists.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>You see</th><th>Do this</th></tr></thead>
+        <tbody>
+          <tr><td>No <strong>+ Add Directory</strong> button</td><td>The hierarchical namespace is off. Check the Overview (Exercise 5.1, step 5). In a plain Blob account you can still type a path such as <code>sales/2026/11/02</code> under <em>Upload → Advanced → Upload to folder</em>, but the folders are only part of the name.</td></tr>
+          <tr><td>“This request is not authorized to perform this operation” when listing or uploading</td><td>Your sign-in lacks a <em>data</em> role. Either switch the authentication method link at the top of the browser to <strong>Access key</strong>, or give yourself the <strong>Storage Blob Data Contributor</strong> role on the account (<strong>Access control (IAM) → + Add → Add role assignment</strong>) and wait a few minutes.</td></tr>
+          <tr><td>The file uploads into the wrong folder</td><td>Select it, choose <strong>Delete</strong>, open the right folder and upload again. With the hierarchical namespace you can also <strong>Rename</strong> a folder in one step.</td></tr>
+          <tr><td>The browser downloads the file instead of showing an error</td><td>Anonymous access is enabled on the container. Set the container's access level back to <strong>Private</strong>.</td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 5.3 ===================== -->
+<section class="ex" id="ex-5-3">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 5.3 · Azure portal</span>
+    <h2>Access tiers and a lifecycle rule</h2>
+    <p class="muted">First we move one file to the cool tier by hand. Then we draft a rule that does it automatically for the whole lake, because nobody wants to do that by hand a thousand times.</p>
+    <div class="hero-meta"><span class="chip">customer-reviews.txt</span><span class="chip">10 minutes</span><span class="chip">Chapter 05.5</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="A lifecycle rule for blobs whose names start with raw: after 30 days without change move to cool, after 365 days delete">
+        <defs><marker id="l53a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <g font-size="12.5">
+          <rect class="b-rose" x="20" y="30" width="170" height="70" rx="12"/><text x="105" y="60" text-anchor="middle" font-weight="600">Hot</text><text x="105" y="80" text-anchor="middle" class="t-muted" font-size="11">day 0 · uploaded</text>
+          <rect class="b-amber" x="270" y="30" width="170" height="70" rx="12"/><text x="355" y="60" text-anchor="middle" font-weight="600">Cool</text><text x="355" y="80" text-anchor="middle" class="t-muted" font-size="11">after 30 days</text>
+          <rect class="b-soft" x="520" y="30" width="180" height="70" rx="12" stroke-dasharray="6 4"/><text x="610" y="60" text-anchor="middle" font-weight="600">Deleted</text><text x="610" y="80" text-anchor="middle" class="t-muted" font-size="11">after 365 days</text>
+        </g>
+        <path class="ln" d="M194 65 H264" marker-end="url(#l53a)"/><path class="ln" d="M444 65 H514" marker-end="url(#l53a)"/>
+        <text x="360" y="126" text-anchor="middle" class="t-muted" font-size="12.5">Applies to every block blob whose path starts with raw/</text>
+      </svg></div>
+      <p>Think of tiers like a café's storage: the fridge by the counter for today's milk, the back store for things you need now and then. You'll see how a tier is set on a single blob, and how a lifecycle management rule saves money across thousands of files without anyone having to remember (<a href="../modules/05-non-relational-azure.html#blob">Figure 5.12</a>).</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>raw/reviews/customer-reviews.txt</code>, uploaded in Exercise 5.2.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <p><strong>A · Change one blob's tier</strong></p>
+      <ol>
+        <li>In the Storage browser, open <code>raw / reviews</code>. Tick the box next to <code>customer-reviews.txt</code>.</li>
+        <li>Select <strong>Change tier</strong> (it may be under <strong>…</strong> on the row or toolbar). Choose <strong>Cool</strong>, then <strong>Save</strong>.</li>
+        <li>Look at the <em>Access tier</em> column. Now open the tier list again <em>without saving</em> and read the options. Note that choosing <strong>Archive</strong> would make the file unreadable until rehydrated. Select <strong>Cancel</strong>.</li>
+      </ol>
+      <p><strong>B · Draft a lifecycle rule</strong> <span class="muted">(intent: automate tiering and deletion for everything in raw/)</span></p>
+      <ol start="4">
+        <li>In the storage account's left menu, select <strong>Data management → Lifecycle management</strong>, then <strong>+ Add a rule</strong>.</li>
+        <li><strong>Details</strong> tab: <strong>Rule name</strong> <code>raw-tiering</code>. <strong>Rule scope</strong>: <em>Limit blobs with filters</em>. <strong>Blob type</strong>: <em>Block blobs</em>. <strong>Blob subtype</strong>: <em>Base blobs</em>. Select <strong>Next</strong>.</li>
+        <li><strong>Base blobs</strong> tab: <em>If</em> <strong>Last modified</strong>, <em>More than (days ago)</em> <code>30</code>, <em>Then</em> <strong>Move to cool storage</strong>.</li>
+        <li>Select <strong>+ Add conditions</strong>: <strong>Last modified</strong>, <code>365</code> days, <strong>Delete the blob</strong>.</li>
+        <li><strong>Filter set</strong> tab: <strong>Blob prefix</strong> <code>raw/</code> (the container name followed by a slash).</li>
+        <li>Read the rule back to yourself in plain words, like you're explaining it to Lin in finance. Then either select <strong>Add</strong> to save it (harmless: nothing is 30 days old, and you delete the account in Exercise 5.8) or <strong>Cancel</strong>.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Values</h3>
+      <div class="output"><div class="out-bar">The rule in plain words</div>
+<pre>Rule      raw-tiering
+Applies   block blobs, base versions, path starts with  raw/
+After 30 days without modification   → move to Cool
+After 365 days without modification  → delete</pre></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>What you should see, and the reasoning</summary><div class="rv">
+        <ul>
+          <li><code>customer-reviews.txt</code> now shows <strong>Cool</strong> in the <em>Access tier</em> column (no longer <em>Inferred</em>), and you can still open and download it immediately. Cool is online; only Archive is offline.</li>
+          <li>If you saved the rule, <strong>Lifecycle management</strong> lists <code>raw-tiering</code> as <em>Enabled</em>. Azure evaluates rules about once a day, so nothing moves straight away.</li>
+          <li>Why 30 days, not 1? Cool has a minimum storage period. Moving files that will be read again next week only adds early-deletion and read charges. Tier by how data is really used.</li>
+          <li>Why delete raw files at all? Kettle &amp; Co. keeps cleaned data elsewhere, and keeping raw personal data longer than needed is a privacy risk (<a href="../modules/01-what-is-data.html#sensitive">Chapter 01.9</a>). Retention is a business and legal decision, not a technical one.</li>
+        </ul>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Change tier is greyed out:</strong> tick the blob's box first, not a folder's.</li>
+        <li><strong>No Cold option:</strong> availability of tiers varies by account type and region; Cool is enough for this exercise.</li>
+        <li><strong>The rule won't save, complaining about the prefix:</strong> the prefix must start with the container name, such as <code>raw/</code>, not a folder inside it on its own.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 5.4 ===================== -->
+<section class="ex" id="ex-5-4">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 5.4 · Optional</span>
+    <h2>The same lake from your desktop</h2>
+    <p class="muted">Here's a little secret: professionals rarely upload one file at a time in the portal. Two free Microsoft tools do the bulk work. Skip this one if you can't install software on your machine.</p>
+    <div class="hero-meta"><span class="chip">Optional</span><span class="chip">10 minutes</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 120" role="img" aria-label="Two routes from your laptop to the lake: Azure Storage Explorer, a desktop app with folders you drag files into, and AzCopy, a command-line tool that copies whole folders">
+        <defs><marker id="l54a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <rect class="ill-paper" x="20" y="34" width="120" height="56" rx="8"/><text x="80" y="66" text-anchor="middle" font-size="12.5">your laptop</text>
+        <rect class="b-teal" x="230" y="14" width="240" height="38" rx="8"/><text x="350" y="38" text-anchor="middle" font-size="12.5" font-weight="600">Storage Explorer (desktop app)</text>
+        <rect class="b-accent" x="230" y="70" width="240" height="38" rx="8"/><text x="350" y="94" text-anchor="middle" font-size="12.5" font-weight="600">AzCopy (command line)</text>
+        <rect class="b-amber" x="560" y="34" width="140" height="56" rx="8"/><text x="630" y="66" text-anchor="middle" font-size="12.5">raw/ lake</text>
+        <path class="ln" d="M144 56 L226 36" marker-end="url(#l54a)"/><path class="ln" d="M144 68 L226 88" marker-end="url(#l54a)"/>
+        <path class="ln" d="M474 34 L556 56" marker-end="url(#l54a)"/><path class="ln" d="M474 88 L556 68" marker-end="url(#l54a)"/>
+      </svg></div>
+      <p>Simple goal: know that these tools exist and what each one is for. When an interviewer says “how would you move 10,000 files?”, you'll have an answer.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>Your <code>practice-files</code> folder.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Which tool">
+          <button role="tab" type="button">Storage Explorer</button><button role="tab" type="button">AzCopy</button>
+        </div>
+        <div role="tabpanel"><ol>
+          <li>Download and install from <a href="https://azure.microsoft.com/products/storage/storage-explorer/" rel="noopener">Azure Storage Explorer</a>.</li>
+          <li>Open it, select the <strong>person icon</strong> (Account Management) → <strong>Add an account</strong> → <strong>Subscription</strong> → <strong>Azure</strong>, and sign in.</li>
+          <li>In the Explorer tree expand your subscription → <strong>Storage Accounts</strong> → your account → <strong>Blob Containers</strong> → <code>raw</code>. You see the same folders as in the portal.</li>
+          <li>Drag <code>menu.csv</code> from File Explorer or Finder into <code>raw / sales / 2026 / 11 / 02</code>.</li>
+        </ol></div>
+        <div role="tabpanel" hidden><ol>
+          <li>Download AzCopy for your system from <a href="https://learn.microsoft.com/azure/storage/common/storage-use-azcopy-v10" rel="noopener">Get started with AzCopy</a> and unzip it. It is a single program; no installer.</li>
+          <li>In a terminal in the unzipped folder, sign in with <code>azcopy login</code> and follow the browser prompt. (You need the <em>Storage Blob Data Contributor</em> role from Exercise 5.2's troubleshooting table.)</li>
+          <li>Copy a file, replacing the path and account name with yours:</li>
+        </ol>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · AzCopy</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># Copy menu.csv into the dated sales folder (use your own path and account name)</span>
+<span class="p">&gt; </span>azcopy copy "C:\Users\you\Documents\data-decoded\practice-files\menu.csv" "https://kettlelakerr2601.blob.core.windows.net/raw/sales/2026/11/02/menu.csv"</pre></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Values</h3>
+      <p>Your account name and the folder <code>raw/sales/2026/11/02</code>.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>What you should see</summary><div class="rv">
+        <p><code>menu.csv</code> (373 bytes) appears next to <code>orders.csv</code> in the portal's Storage browser after a refresh. AzCopy ends its output with a summary that includes a line like <code>Final Job Status: Completed</code>.</p>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <p>Nine times out of ten it's permissions (see Exercise 5.2's table) or a typo in the URL. Remember, the container name comes straight after <code>.net/</code>.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 5.5 ===================== -->
+<section class="ex" id="ex-5-5">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 5.5 · Azure portal or Try free</span>
+    <h2>Create an Azure Cosmos DB for NoSQL account</h2>
+    <p class="muted">Now we switch from files to documents. We create the account that will hold Kettle &amp; Co.'s app events, and we stay within a free allowance.</p>
+    <div class="hero-meta"><span class="chip">No files</span><span class="chip">10 minutes + waiting</span><span class="chip">Chapter 05.8</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 130" role="img" aria-label="Two ways to get a Cosmos DB account: Try Azure Cosmos DB free with no subscription, time-limited; or create one in your subscription with the free tier discount applied">
+        <rect class="b-green" x="20" y="20" width="320" height="90" rx="12"/>
+        <text x="36" y="46" font-size="13.5" font-weight="600">Route A · Try Azure Cosmos DB free</text>
+        <text x="36" y="70" class="t-muted" font-size="12">no subscription, no card, time-limited</text>
+        <text x="36" y="90" class="t-muted" font-size="12">good if your subscription is restricted</text>
+        <rect class="b-teal" x="380" y="20" width="320" height="90" rx="12"/>
+        <text x="396" y="46" font-size="13.5" font-weight="600">Route B · In your subscription</text>
+        <text x="396" y="70" class="t-muted" font-size="12">rg-data-decoded, free tier discount</text>
+        <text x="396" y="90" class="t-muted" font-size="12">the way a real project starts</text>
+      </svg></div>
+      <p>An account is the top of the Cosmos DB hierarchy (<a href="../modules/05-non-relational-azure.html#cosmos">Figure 5.18</a>): the API, regions and default consistency are chosen here.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None. Choose an account name: <code>kettle-cosmos-</code> + your initials + digits, for example <code>kettle-cosmos-rr2601</code> (lowercase letters, digits and hyphens; globally unique).</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Which route">
+          <button role="tab" type="button">Route B · Your subscription</button><button role="tab" type="button">Route A · Try free</button>
+        </div>
+        <div role="tabpanel"><ol>
+          <li>In the portal search bar type <code>Azure Cosmos DB</code> and open it. Select <strong>+ Create</strong>.</li>
+          <li>On <em>Which API best suits your workload?</em>, under <strong>Azure Cosmos DB for NoSQL</strong>, select <strong>Create</strong>.</li>
+          <li>If asked for a <strong>Workload type</strong>, choose <strong>Learning</strong> (or <strong>Development</strong>): it pre-selects low-cost settings.</li>
+          <li>Fill in the <strong>Basics</strong> tab with the values in step 4. The important two: <strong>Capacity mode</strong> = <em>Provisioned throughput</em>, and <strong>Apply Free Tier Discount</strong> = <em>Apply</em> if offered.</li>
+          <li>On the <strong>Global Distribution</strong> tab, set <strong>Geo-Redundancy</strong> and <strong>Multi-region Writes</strong> to <em>Disable</em> (extra regions cost money).</li>
+          <li>Leave other tabs at their defaults. Select <strong>Review + create</strong>, then <strong>Create</strong>.</li>
+          <li>Wait. Cosmos DB accounts can take <strong>5–15 minutes</strong> to deploy, so this is the perfect moment for a chai. When complete, select <strong>Go to resource</strong>.</li>
+        </ol></div>
+        <div role="tabpanel" hidden><ol>
+          <li>Go to <a href="https://learn.microsoft.com/azure/cosmos-db/try-free" rel="noopener">Try Azure Cosmos DB free</a> and follow its link to start a trial.</li>
+          <li>Choose <strong>NoSQL</strong> as the API and sign in with a Microsoft account when asked.</li>
+          <li>When the account is ready, open it in the portal or the Data Explorer as instructed on screen. You are then at the start of Exercise 5.6.</li>
+          <li>Note the expiry date shown: the account and its data are removed when the trial ends.</li>
+        </ol></div>
+      </div>
+      <figure class="fig inline scroll">
+        <svg viewBox="0 0 720 280" role="img" aria-label="Drawn Azure portal: Create Azure Cosmos DB Account for NoSQL, Basics tab. Fields: resource group rg-data-decoded, account name kettle-cosmos-rr2601, location, capacity mode Provisioned throughput selected, Apply Free Tier Discount set to Apply, and Limit total account throughput ticked.">
+          <rect class="ill-paper" x="6" y="6" width="708" height="268" rx="10"/>
+          <rect class="b-accent" x="6" y="6" width="708" height="30" rx="10"/><text x="20" y="26" font-size="12" font-weight="600">Microsoft Azure</text>
+          <text x="20" y="58" class="t-head" font-size="15">Create Azure Cosmos DB Account – Azure Cosmos DB for NoSQL</text>
+          <g font-size="11.5"><text x="20" y="82" font-weight="700" class="t-accent">Basics</text><path d="M20 87h40" stroke="var(--accent)" stroke-width="2"/><text x="78" y="82" class="t-muted">Global Distribution</text><text x="200" y="82" class="t-muted">Networking</text><text x="280" y="82" class="t-muted">Backup Policy</text><text x="374" y="82" class="t-muted">Encryption</text><text x="452" y="82" class="t-muted">Review + create</text></g>
+          <g font-size="12">
+            <text x="20" y="114">Resource Group *</text><rect class="b-surface" x="250" y="100" width="300" height="22" rx="4"/><text x="258" y="116" class="t-mono">rg-data-decoded</text>
+            <text x="20" y="142">Account Name *</text><rect class="b-green" x="250" y="128" width="300" height="22" rx="4"/><text x="258" y="144" class="t-mono">kettle-cosmos-rr2601</text>
+            <text x="20" y="170">Location *</text><rect class="b-surface" x="250" y="156" width="300" height="22" rx="4"/><text x="258" y="172" class="t-muted">your region</text>
+            <text x="20" y="198">Capacity mode *</text><circle class="solid-accent" cx="258" cy="194" r="5"/><text x="270" y="198">Provisioned throughput</text><circle cx="430" cy="194" r="5" fill="none" stroke="var(--muted)"/><text x="442" y="198" class="t-muted">Serverless</text>
+            <text x="20" y="226">Apply Free Tier Discount</text><rect class="b-green" x="250" y="212" width="70" height="22" rx="4"/><text x="285" y="228" text-anchor="middle" font-weight="600">Apply</text><rect class="b-surface" x="324" y="212" width="100" height="22" rx="4"/><text x="374" y="228" text-anchor="middle" class="t-muted">Do Not Apply</text>
+            <text x="20" y="254">Limit total account throughput</text><rect class="solid-accent" x="252" y="243" width="12" height="12" rx="2"/><text x="272" y="254" class="t-muted" font-size="11">keeps you within the free amount</text>
+          </g>
+        </svg>
+        <figcaption><b>The Basics tab (drawn).</b> If <em>Apply Free Tier Discount</em> is missing or greyed out, your subscription already has a free-tier account, or your subscription type does not offer it.</figcaption>
+      </figure>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Values (Route B)</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Field</th><th>Value</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Resource Group</td><td><code>rg-data-decoded</code></td><td>Deleted together at the end.</td></tr>
+          <tr><td>Account Name</td><td>e.g. <code>kettle-cosmos-rr2601</code></td><td>Becomes <code>https://kettle-cosmos-rr2601.documents.azure.com</code>.</td></tr>
+          <tr><td>Location</td><td>same region as before</td><td>Keep resources together.</td></tr>
+          <tr><td>Capacity mode</td><td><strong>Provisioned throughput</strong></td><td>The free tier applies to provisioned throughput. (If the free tier is not available to you, <strong>Serverless</strong> is the cheapest choice for a tiny lab: you pay only per RU used.)</td></tr>
+          <tr><td>Apply Free Tier Discount</td><td><strong>Apply</strong> (if offered)</td><td>One free-tier account per subscription. Check the current allowance on the <a href="https://learn.microsoft.com/azure/cosmos-db/free-tier" rel="noopener">free tier page</a>.</td></tr>
+          <tr><td>Limit total account throughput</td><td><strong>ticked</strong></td><td>Prevents accidentally provisioning more than the free amount.</td></tr>
+          <tr><td>Global Distribution · Geo-Redundancy / Multi-region Writes</td><td><strong>Disable</strong> / <strong>Disable</strong></td><td>One region only, for cost.</td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>What the account's Overview shows</summary><div class="rv">
+        <div class="output"><div class="out-bar">Overview · Essentials (values you should recognise)</div>
+<pre>Status            Online
+Resource group    rg-data-decoded
+URI               https://kettle-cosmos-rr2601.documents.azure.com:443/
+Read Locations    (your region)
+Write Locations   (your region)
+Free Tier         On        (Route B with the discount applied)</pre></div>
+        <p>On the left menu, <strong>Settings → Default consistency</strong> shows <strong>Session</strong> selected: the default from Figure 5.22. Leave it.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>You see</th><th>Do this</th></tr></thead>
+        <tbody>
+          <tr><td>Deployment still “in progress” after 5 minutes</td><td>Normal for Cosmos DB. Wait up to 15–20 minutes before worrying.</td></tr>
+          <tr><td>“Sorry, we are currently experiencing high demand in this region”</td><td>Delete the failed deployment if listed, and create the account again in another nearby region.</td></tr>
+          <tr><td>Free tier option missing</td><td>Use Serverless instead, or Route A. Do not raise throughput to “fix” anything in this lab.</td></tr>
+          <tr><td>Your subscription blocks Cosmos DB</td><td>Use Route A (Try free).</td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 5.6 ===================== -->
+<section class="ex" id="ex-5-6">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 5.6 · Data Explorer</span>
+    <h2>Create a database and container, then load the app events</h2>
+    <p class="muted">We create the <code>kettle</code> database and the <code>appEvents</code> container with a well-chosen partition key, upload eight events and peek inside one.</p>
+    <div class="hero-meta"><span class="chip">app-events-cosmos.json</span><span class="chip">10 minutes</span><span class="chip">Chapter 05.8</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="The file app-events-cosmos.json, an array of eight JSON documents, is uploaded into the container appEvents in database kettle, where the items are grouped into three partitions by customer: C1043 with three events, C4188 with three, C2299 with two">
+        <defs><marker id="l56a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <g transform="translate(20,30)"><path class="ill-paper" d="M0 0h110l18 18v74H0z"/><path class="ill-paper" d="M110 0v18h18"/><text x="10" y="40" class="t-mono" font-size="10">app-events-</text><text x="10" y="56" class="t-mono" font-size="10">cosmos.json</text><text x="10" y="80" class="t-mono t-muted" font-size="10">[ 8 items ]</text></g>
+        <path class="ln" d="M156 76 H200" marker-end="url(#l56a)"/><text x="178" y="66" text-anchor="middle" class="t-muted" font-size="10.5">Upload</text>
+        <rect class="b-teal" x="206" y="14" width="500" height="124" rx="12"/>
+        <text x="220" y="34" class="t-mono t-teal" font-size="11">kettle / appEvents · partition key /user/customer_id</text>
+        <g font-size="11.5">
+          <rect class="b-surface" x="220" y="46" width="150" height="80" rx="8"/><text x="232" y="66" class="t-mono">C1043</text><text x="232" y="90" class="t-muted">3 events</text><text x="232" y="108" class="t-muted" font-size="10.5">open · add · checkout</text>
+          <rect class="b-surface" x="384" y="46" width="150" height="80" rx="8"/><text x="396" y="66" class="t-mono">C4188</text><text x="396" y="90" class="t-muted">3 events</text><text x="396" y="108" class="t-muted" font-size="10.5">add · remove · checkout</text>
+          <rect class="b-surface" x="548" y="46" width="146" height="80" rx="8"/><text x="560" y="66" class="t-mono">C2299</text><text x="560" y="90" class="t-muted">2 events</text><text x="560" y="108" class="t-muted" font-size="10.5">open · checkout</text>
+        </g>
+      </svg></div>
+      <p>Build the hierarchy from <a href="../modules/05-non-relational-azure.html#cosmos">Figure 5.18</a> and use the partition key reasoned out in <a href="../modules/05-non-relational-azure.html#from-the-trainer">From the trainer</a>.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>app-events-cosmos.json</code>. It is the same eight events as <code>app-events.json</code>, with one addition: each event has an <code>"id"</code> property (copied from <code>event_id</code>), because Cosmos DB requires every item to have an <code>id</code>.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>In your Cosmos DB account's left menu, select <strong>Data Explorer</strong>. (Close any welcome or tour pop-up.)</li>
+        <li>Select <strong>+ New Container</strong> (it may be under a drop-down next to <em>New Container</em>). A panel opens on the right.</li>
+        <li>Fill in the panel with the values in step 4, then select <strong>OK</strong>. After a few seconds, the left tree shows <code>kettle</code> with <code>appEvents</code> inside.</li>
+        <li>Expand <code>appEvents</code> and select <strong>Items</strong>. The list is empty.</li>
+        <li>On the toolbar select <strong>Upload Item</strong> (it may be under <strong>…</strong>). Choose <code>app-events-cosmos.json</code> from your <code>practice-files</code> folder, then select <strong>Upload</strong>. Close the panel when it reports success.</li>
+        <li>Refresh the Items list. Select the item <code>e-90006</code> to open it in the editor on the right.</li>
+      </ol>
+      <figure class="fig inline scroll">
+        <svg viewBox="0 0 720 300" role="img" aria-label="Drawn New Container panel in Data Explorer: Database id Create new kettle, Share throughput across containers unticked, Container id appEvents, Partition key /user/customer_id, Container throughput Manual 400 RU/s">
+          <rect class="ill-paper" x="6" y="6" width="708" height="288" rx="10"/>
+          <rect class="b-soft" x="6" y="6" width="250" height="288" rx="10"/>
+          <text x="20" y="32" class="t-head" font-size="14">Data Explorer</text>
+          <g font-size="11.5"><rect class="b-accent" x="20" y="46" width="130" height="24" rx="5"/><text x="85" y="62" text-anchor="middle">+ New Container</text>
+          <text x="20" y="96" class="t-mono t-muted">NOSQL API</text><text x="28" y="118" class="t-mono">▸ (empty)</text></g>
+          <text x="276" y="32" class="t-head" font-size="14">New Container</text>
+          <g font-size="12">
+            <text x="276" y="62" font-weight="600">Database id *</text>
+            <circle class="solid-accent" cx="284" cy="78" r="5"/><text x="296" y="82">Create new</text><circle cx="384" cy="78" r="5" fill="none" stroke="var(--muted)"/><text x="396" y="82" class="t-muted">Use existing</text>
+            <rect class="b-green" x="276" y="90" width="280" height="22" rx="4"/><text x="284" y="106" class="t-mono">kettle</text>
+            <rect x="278" y="120" width="12" height="12" rx="2" fill="none" stroke="var(--muted)"/><text x="298" y="131" class="t-muted" font-size="11">Share throughput across containers</text>
+            <text x="276" y="160" font-weight="600">Container id *</text><rect class="b-green" x="276" y="168" width="280" height="22" rx="4"/><text x="284" y="184" class="t-mono">appEvents</text>
+            <text x="276" y="212" font-weight="600">Partition key *</text><rect class="b-green" x="276" y="220" width="280" height="22" rx="4"/><text x="284" y="236" class="t-mono">/user/customer_id</text>
+            <text x="276" y="264" font-weight="600">Container throughput</text><circle cx="284" cy="280" r="5" fill="none" stroke="var(--muted)"/><text x="296" y="284" class="t-muted">Autoscale</text><circle class="solid-accent" cx="380" cy="280" r="5"/><text x="392" y="284">Manual</text><rect class="b-surface" x="450" y="270" width="70" height="20" rx="4"/><text x="485" y="285" text-anchor="middle" class="t-mono">400</text><text x="526" y="285" class="t-muted" font-size="11">RU/s</text>
+          </g>
+        </svg>
+        <figcaption><b>The New Container panel (drawn).</b> The partition key starts with a slash and follows the JSON path to the property: <code>user</code>, then <code>customer_id</code>.</figcaption>
+      </figure>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Values</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Field</th><th>Value</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Database id</td><td><strong>Create new</strong> · <code>kettle</code></td><td>One database for Kettle &amp; Co.'s NoSQL data.</td></tr>
+          <tr><td>Share throughput across containers</td><td><strong>unticked</strong></td><td>Simplest: the container gets its own throughput.</td></tr>
+          <tr><td>Container id</td><td><code>appEvents</code></td><td>Case-sensitive: type it exactly.</td></tr>
+          <tr><td>Partition key</td><td><code>/user/customer_id</code></td><td>Many values, even spread, used in the commonest query (Figure 5.20). Cannot be changed later.</td></tr>
+          <tr><td>Container throughput</td><td><strong>Manual</strong> · <code>400</code> RU/s</td><td>The smallest provisioned amount, within the free tier. (On Serverless there is no throughput field.)</td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>The items list and one item</summary><div class="rv">
+        <p>The Items list shows <strong>8 items</strong>, <code>e-90001</code> to <code>e-90008</code>, with a column for the partition key value (<code>C1043</code>, <code>C4188</code> or <code>C2299</code>). Item <code>e-90006</code> opens as:</p>
+        <div class="output"><div class="out-bar">Item e-90006 (your system values will differ)</div>
+<pre>{
+    "id": "e-90006",
+    "event_id": "e-90006",
+    "event_type": "checkout",
+    "ts": "2026-11-02T08:52:33Z",
+    "user": { "customer_id": "C4188", "city": "Mumbai" },
+    "device": { "os": "iOS", "app_version": "3.4.0" },
+    "cart": { "store_id": "S10", "items": [ { "item_id": "M04", "qty": 2 } ] },
+    "payment": { "method": "UPI", "amount_inr": 240 },
+    "promo_code": "MONSOON10",
+    "_rid": "…",
+    "_self": "dbs/…/colls/…/docs/…/",
+    "_etag": "\"…\"",
+    "_attachments": "attachments/",
+    "_ts": 1796…
+}</pre></div>
+        <p>The properties starting with <code>_</code> were added by Cosmos DB: <code>_rid</code> is its internal id, <code>_etag</code> changes on every update (used to stop two people overwriting each other), and <code>_ts</code> is the time of the last change in seconds since 1 January 1970. The editor may lay the JSON out over more lines than shown here.</p>
+        <p>Now look closely. <code>e-90001</code> has no <code>cart</code> or <code>payment</code> at all, yet it sits happily in the same container. No complaints, no errors. That is the flexible schema of <a href="../modules/05-non-relational-azure.html#why-nosql">Figure 5.2</a> in action.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>You see</th><th>Do this</th></tr></thead>
+        <tbody>
+          <tr><td>Upload fails: “The input content is invalid because the required properties - 'id; ' - are missing”</td><td>You chose <code>app-events.json</code>. Upload <code>app-events-cosmos.json</code> instead.</td></tr>
+          <tr><td>Only some items uploaded, or “Conflict”</td><td>You uploaded twice; items with the same <code>id</code> and partition key already exist. Nothing is wrong: you still have one copy of each.</td></tr>
+          <tr><td>Throughput error when creating the container</td><td>You are above the account's throughput limit. Use 400 RU/s, or delete any other container you created.</td></tr>
+          <tr><td>Wrong partition key</td><td>It cannot be edited. Delete the container (<strong>…</strong> next to it → <strong>Delete Container</strong>) and create it again.</td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 5.7 ===================== -->
+<section class="ex" id="ex-5-7">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 5.7 · Data Explorer</span>
+    <h2>Query JSON documents with SQL</h2>
+    <p class="muted">Good news: your SQL works here too. We ask six questions of the app events in Cosmos DB's SQL-like query language, and read the request charge of each.</p>
+    <div class="hero-meta"><span class="chip">appEvents</span><span class="chip">15 minutes</span><span class="chip">Chapter 05.8</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="A query in Cosmos DB reads inside nested JSON: c is each item, c.user.city reaches into the user object, and JOIN i IN c.cart.items unfolds the list of cart items into one result per item. Every query reports its request charge in RUs.">
+        <rect class="b-surface" x="20" y="20" width="420" height="100" rx="10"/>
+        <g class="t-mono" font-size="12"><text x="34" y="46">SELECT c.event_type, c.ts</text><text x="34" y="66">FROM c</text><text x="34" y="86">WHERE c.<tspan class="t-accent">user.city</tspan> = "Mumbai"</text></g>
+        <text x="34" y="110" class="t-muted" font-size="11">c = each item · dots reach into nested objects</text>
+        <rect class="b-amber" x="470" y="34" width="230" height="72" rx="10"/>
+        <text x="486" y="60" font-size="12.5" font-weight="600">Query Stats</text>
+        <text x="486" y="84" class="t-mono" font-size="12">Request Charge: ~3 RUs</text>
+      </svg></div>
+      <p>Use the SQL you learnt for tables (<a href="../modules/03-relational-sql.html">Chapter 03</a>) on documents, and see how nested properties and lists are handled. Read every query's RU charge (<a href="../modules/05-non-relational-azure.html#cosmos">Figure 5.19</a>).</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>The eight items loaded in Exercise 5.6.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>In Data Explorer, select the <code>appEvents</code> container, then <strong>New SQL Query</strong> on the toolbar. A query tab opens with <code>SELECT * FROM c</code>.</li>
+        <li>Replace the text with query 1 from step 4 and select <strong>Execute Query</strong> (or press <kbd>Shift</kbd>+<kbd>Enter</kbd>).</li>
+        <li>Under the results, open the <strong>Query Stats</strong> tab and note the <strong>Request Charge</strong>.</li>
+        <li>Repeat for queries 2–6. Do me a favour and type at least one yourself rather than pasting. Your fingers learn things your eyes don't.</li>
+      </ol>
+      <div class="block plain"><div class="bh">Reading the syntax</div>
+        <p><code>FROM c</code> gives each item the short name <code>c</code> (any name works). <code>c.user.city</code> reaches into the nested <code>user</code> object. <code>VALUE</code> returns bare values instead of objects. <code>IS_DEFINED(x)</code> asks “does this property exist in this item?”, which you need because items differ. <code>JOIN i IN c.cart.items</code> joins an item with <em>its own</em> list, producing one result per cart line; it never joins two different items.</p>
+      </div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Queries</h3>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 1 · everything</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT * FROM c</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 2 · filter on a nested property</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT c.event_type, c.ts FROM c WHERE c.user.city = "Mumbai"</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 3 · count</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT VALUE COUNT(1) FROM c</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 4 · group and count</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT c.event_type, COUNT(1) AS events FROM c GROUP BY c.event_type</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 5 · only items that have a payment</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT c.id, c.payment.amount_inr FROM c WHERE IS_DEFINED(c.payment)</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 6 · unfold each cart's item list</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT c.id, i.item_id, i.qty FROM c JOIN i IN c.cart.items</pre></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>Results for all six queries</summary><div class="rv">
+        <p>Results come back as JSON. The <strong>order of results may differ</strong> from below, because items from different partitions can come back in any order unless you add <code>ORDER BY</code>.</p>
+        <div class="output"><div class="out-bar">1 · SELECT * FROM c</div>
+<pre>8 items: e-90001 … e-90008, each with its own properties plus _rid, _self, _etag, _attachments, _ts</pre></div>
+        <div class="output"><div class="out-bar">2 · Mumbai events</div>
+<pre>[
+    { "event_type": "add_to_cart",      "ts": "2026-11-02T08:50:15Z" },
+    { "event_type": "remove_from_cart", "ts": "2026-11-02T08:51:40Z" },
+    { "event_type": "checkout",         "ts": "2026-11-02T08:52:33Z" }
+]</pre></div>
+        <div class="output"><div class="out-bar">3 · count</div>
+<pre>[
+    8
+]</pre></div>
+        <div class="output"><div class="out-bar">4 · events by type</div>
+<pre>[
+    { "event_type": "app_open",         "events": 2 },
+    { "event_type": "add_to_cart",      "events": 2 },
+    { "event_type": "remove_from_cart", "events": 1 },
+    { "event_type": "checkout",         "events": 3 }
+]</pre></div>
+        <div class="output"><div class="out-bar">5 · items with a payment</div>
+<pre>[
+    { "id": "e-90003", "amount_inr": 60 },
+    { "id": "e-90006", "amount_inr": 240 },
+    { "id": "e-90008", "amount_inr": 160 }
+]</pre></div>
+        <div class="output"><div class="out-bar">6 · one row per cart line (7 rows)</div>
+<pre>[
+    { "id": "e-90002", "item_id": "M01", "qty": 1 },
+    { "id": "e-90003", "item_id": "M01", "qty": 1 },
+    { "id": "e-90004", "item_id": "M04", "qty": 2 },
+    { "id": "e-90004", "item_id": "M10", "qty": 1 },
+    { "id": "e-90005", "item_id": "M10", "qty": 1 },
+    { "id": "e-90006", "item_id": "M04", "qty": 2 },
+    { "id": "e-90008", "item_id": "M05", "qty": 2 }
+]</pre></div>
+        <h4>What the results teach</h4>
+        <ul>
+          <li><strong>Query 2</strong> returned 3 of 8 items, but because it filters on <code>city</code>, not on the partition key, Cosmos DB had to look in every partition (a <em>cross-partition</em> query). Try <code>SELECT * FROM c WHERE c.user.customer_id = "C4188"</code>: same three items, but read from one partition. On 8 items the RU difference is tiny. On 8 million, it's the difference between a cheap app and a very expensive one. This is exactly why I keep going on about partition keys.</li>
+          <li><strong>Query 5</strong>: the three checkouts total ₹460. They match orders 10006 (₹60), 10009 (₹240) and 10013 (₹160) in <code>orders.csv</code>: the same purchases seen from the app's side.</li>
+          <li><strong>Query 6</strong>: <code>e-90004</code> appears twice because its cart had two lines. <code>app_open</code> events have no cart, so they produce no rows at all.</li>
+          <li><strong>Request charges</strong>: expect small numbers, roughly 2–3 RUs for these queries. A point read (opening one item from the list) costs about 1 RU. Exact charges vary.</li>
+        </ul>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>You see</th><th>Do this</th></tr></thead>
+        <tbody>
+          <tr><td>Empty result <code>[]</code></td><td>Property names are case-sensitive: <code>c.user.city</code>, not <code>c.User.City</code>. Values too: <code>"Mumbai"</code>, not <code>"mumbai"</code>.</td></tr>
+          <tr><td>Syntax error near a quote</td><td>Use straight double quotes <code>"</code> for strings. Curly quotes from a word processor break queries.</td></tr>
+          <tr><td>Query 4 errors or groups oddly</td><td>Check that <code>GROUP BY</code> uses exactly the same expression as the <code>SELECT</code> (<code>c.event_type</code>).</td></tr>
+          <tr><td>Only some results shown, with <em>Load more</em></td><td>Data Explorer pages large results. Select <strong>Load more</strong>.</td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== 5.8 ===================== -->
+<section class="ex" id="ex-5-8">
+  <div class="ex-head">
+    <span class="ex-num">Exercise 5.8 · Azure portal · Do not skip</span>
+    <h2>Clean up: delete the resource group</h2>
+    <p class="muted">Our ritual. We delete everything from Labs 04 and 05 in one action, then prove it's gone.</p>
+    <div class="hero-meta"><span class="chip">rg-data-decoded</span><span class="chip">5 minutes + waiting</span></div>
+  </div>
+  <div class="ex-body">
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="Deleting the resource group rg-data-decoded deletes everything inside it: the storage account, the Cosmos DB account and anything left from Lab 04, such as the SQL server and database">
+        <defs><marker id="l58a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+        <rect class="b-rose" x="20" y="20" width="420" height="100" rx="14"/>
+        <text x="36" y="44" class="t-mono t-rose" font-size="11.5">rg-data-decoded</text>
+        <g font-size="11.5"><rect class="b-surface" x="36" y="56" width="120" height="48" rx="8"/><text x="96" y="84" text-anchor="middle">storage account</text>
+        <rect class="b-surface" x="166" y="56" width="120" height="48" rx="8"/><text x="226" y="84" text-anchor="middle">Cosmos DB</text>
+        <rect class="b-surface" x="296" y="56" width="128" height="48" rx="8"/><text x="360" y="78" text-anchor="middle">Lab 04 leftovers</text><text x="360" y="94" text-anchor="middle" class="t-muted" font-size="10.5">(SQL server, DB)</text></g>
+        <path class="ln" d="M446 70 H530" marker-end="url(#l58a)"/>
+        <rect class="b-soft" x="540" y="34" width="160" height="72" rx="12" stroke-dasharray="6 4"/>
+        <text x="620" y="66" text-anchor="middle" font-size="13" font-weight="600">nothing left</text><text x="620" y="86" text-anchor="middle" class="t-muted" font-size="11">nothing to pay for</text>
+      </svg></div>
+      <p>This is the habit that protects you from surprise bills, and by now you know I won't stop repeating it: everything for a lab lives in one resource group, and the lab ends by deleting that group (<a href="../modules/04-relational-azure.html#cost">Chapter 04 · cost</a>).</p>
+    </div></div>
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None. If you want to keep anything, it is already on your laptop: the practice files never left it.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol>
+        <li>In the portal search bar type <code>Resource groups</code> and open <code>rg-data-decoded</code>. Read the list of resources: everything here will be deleted.</li>
+        <li>Select <strong>Delete resource group</strong> on the toolbar.</li>
+        <li>In the panel, type the name <code>rg-data-decoded</code> to confirm. If there is an option to <em>apply force delete</em>, you can leave it unticked. Select <strong>Delete</strong>, then confirm again if asked.</li>
+        <li>Watch the <strong>Notifications</strong> bell (top right). Deleting a Cosmos DB account can take several minutes.</li>
+        <li><strong>Check:</strong> open <strong>Resource groups</strong> again and select <strong>Refresh</strong>: <code>rg-data-decoded</code> is no longer listed. Then search <code>All resources</code>: nothing from these labs should remain.</li>
+        <li>If you used <strong>Route A · Try free</strong> for Cosmos DB, there is nothing to delete in your subscription; the trial account expires on its own. You can delete its database in Data Explorer if you prefer.</li>
+      </ol>
+    </div></div>
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Values</h3>
+      <p>The name to type: <code>rg-data-decoded</code>.</p>
+    </div></div>
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>How you know it worked</summary><div class="rv">
+        <ul>
+          <li>A notification reading like <em>Deleted resource group rg-data-decoded</em>.</li>
+          <li><strong>Resource groups</strong> no longer lists it, and <strong>All resources</strong> shows nothing from Labs 04–05 (other default items, such as a <em>NetworkWatcherRG</em>, may exist and are not from this lab).</li>
+          <li>Your budget alert from Lab 04 is a subscription setting and remains: that is fine and useful.</li>
+        </ul>
+        <p>Don't feel sad about deleting it. Phase 3 will ask you to create a fresh resource group anyway, so you lose nothing.</p>
+      </div></details>
+    </div></div>
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Deletion fails because of a lock:</strong> open the resource group's <strong>Locks</strong> page, delete the lock, and try again.</li>
+        <li><strong>Still listed after 20 minutes:</strong> select <strong>Refresh</strong>; if it shows an error, open the failed notification to see which resource blocked it, delete that resource on its own, then delete the group.</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<section id="portfolio">
+  <h2><span class="sec-num">★</span>Turn this lab into a portfolio project</h2>
+  <p>Today you put eight app events into Cosmos DB. Cute, but eight events won't get you hired. A quarter of a million events, a broken app release nobody noticed, and <em>you</em> being the one who found it? That's a story you can tell in any interview. And here's the fun part: the Project Brewery app data really does hide a bad release. Let's go and catch it.</p>
+  <div class="grid g2">
+    <div class="card t-accent"><h4>Project name</h4>
+      <p><strong>App Checkout Funnel and Release Health</strong></p>
+      <p class="muted">Product and growth teams at every app company need exactly this.</p>
+    </div>
+    <div class="card t-teal"><h4>The real problem it solves</h4>
+      <p>Kettle &amp; Co.'s app orders dipped in November and customers are complaining that “payment didn't go through”. Is it the payment gateway? One city? One phone? One app version? Nobody knows, because the events are sitting in raw JSON that nobody reads. You'll turn them into a funnel and a release-health check that answers the question in minutes.</p>
+    </div>
+  </div>
+  <h3>Steps to extend it (one to two weeks)</h3>
+  <ol>
+    <li><strong>Land the data like a pro.</strong> Use the dated-folder layout from Exercise 5.2 for <code>practice-files/datasets/app-events-2026-q4.jsonl.gz</code>, either in your storage account or in a local <code>lake/raw/events/</code> folder that mirrors it. Write down your layout rule in the README.</li>
+    <li><strong>Flatten the JSON.</strong> In DuckDB, <code>read_json_auto('…jsonl.gz')</code> reads it directly. Pull the nested fields (<code>device.os</code>, <code>device.app_version</code>, <code>user.city</code>, <code>error_code</code>) into flat columns and save the result as Parquet. Hint: about 270,000 events, so check your row count matches before you go further.</li>
+    <li><strong>Build the funnel.</strong> Count sessions at each step: <code>app_open</code> → <code>view_menu</code> → <code>add_to_cart</code> → <code>checkout_started</code> → <code>checkout_completed</code>. Show the drop-off at each step, by week. Hint: you'll find more sessions adding to cart than viewing the menu (think of a “reorder” button). Real data is like that. Decide whether a session must pass every step in order or simply reach it, and explain your choice in the README. Interviewers love that kind of thinking.</li>
+    <li><strong>Find the bad release.</strong> Calculate the checkout failure rate (<code>checkout_failed</code> ÷ <code>checkout_started</code>) by OS, app version and day. One combination will stand out a lot. Find the dates it started and stopped, and which <code>error_code</code> dominates. I won't spoil the answer!</li>
+    <li><strong>Bring Cosmos DB back in (optional, small).</strong> Load a sample of a few hundred events into your Cosmos DB container and compare the request charge of a query on the partition key with a cross-partition one. Put the RU numbers in a small table. It shows you understand <em>why</em> partition keys matter, not just the definition.</li>
+    <li><strong>Write the incident memo.</strong> One page for Anika: what broke, when, how many checkouts failed, a rough ₹ estimate of lost orders (use <code>amount_inr</code> on the failed events), and a rule you'd alert on next time (for example “failure rate above X% for one version for an hour”).</li>
+  </ol>
+  <div class="block trap"><div class="bh">Cost and secrets</div><p>If you use Azure, keep the budget alert on and delete the resource group at the end of each session (Exercise 5.8). Never commit storage account keys, SAS links or Cosmos DB keys: keep them in a <code>.env</code> file listed in <code>.gitignore</code>.</p></div>
+  <h3>Suggested repo layout</h3>
+  <div class="output"><div class="out-bar">app-checkout-funnel/</div>
+<pre>app-checkout-funnel/
+├── README.md                 problem, funnel chart, findings, how to run
+├── sql/
+│   ├── 01_flatten_events.sql JSON → Parquet
+│   ├── 02_funnel.sql
+│   └── 03_release_health.sql failure rate by os × version × day
+├── cosmos/ru-comparison.md   partition vs cross-partition charges
+├── docs/
+│   ├── incident-memo.md      the one-page story for Anika
+│   └── funnel.png
+└── .gitignore                .env, lake/, *.parquet, *.duckdb</pre></div>
+  <h3>Résumé bullets (fill in your own numbers)</h3>
+  <ul>
+    <li>Processed [270K] semi-structured app events (JSON) with DuckDB into a Parquet-backed checkout funnel, measuring step-by-step drop-off across [N] weeks and [M] app versions.</li>
+    <li>Identified a faulty mobile release whose checkout failure rate was [X]× the baseline over [N] days, estimated [₹Y] in lost orders, and proposed an alert threshold to catch it within an hour.</li>
+  </ul>
+  <div class="block next">
+    <div><strong>Want the full brief?</strong> The Project Brewery version has milestones, “done when” checks and stretch goals.</div>
+    <a class="btn primary" href="../projects.html#p-app-funnel">Open the App Checkout Funnel brief →</a>
+  </div>
+</section>
+
+<section id="recap">
+  <h2>What you did in this lab</h2>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Recap of Lab 05: raw files went into a Data Lake Storage Gen2 account in dated folders, private, with a cool tier and a lifecycle rule; app events went into Cosmos DB for NoSQL, partitioned by customer and queried with SQL; and everything was deleted at the end">
+      <g font-size="12">
+        <rect class="b-amber" x="10" y="20" width="228" height="170" rx="12"/>
+        <text x="24" y="44" class="t-mono t-amber" font-size="10.5">5.1 – 5.4 · STORAGE</text>
+        <text x="24" y="68" font-weight="600">Files → data lake</text>
+        <text x="24" y="92" class="t-muted" font-size="11.5">HNS on: real folders</text>
+        <text x="24" y="110" class="t-muted" font-size="11.5">raw/source/yyyy/mm/dd</text>
+        <text x="24" y="128" class="t-muted" font-size="11.5">private: browser refused</text>
+        <text x="24" y="146" class="t-muted" font-size="11.5">Cool tier + lifecycle rule</text>
+        <rect class="b-violet" x="246" y="20" width="228" height="170" rx="12"/>
+        <text x="260" y="44" class="t-mono t-violet" font-size="10.5">5.5 – 5.7 · COSMOS DB</text>
+        <text x="260" y="68" font-weight="600">Events → documents</text>
+        <text x="260" y="92" class="t-muted" font-size="11.5">kettle / appEvents</text>
+        <text x="260" y="110" class="t-muted" font-size="11.5">key /user/customer_id</text>
+        <text x="260" y="128" class="t-muted" font-size="11.5">8 items, 4 event types</text>
+        <text x="260" y="146" class="t-muted" font-size="11.5">3 checkouts = ₹460</text>
+        <rect class="b-green" x="482" y="20" width="228" height="170" rx="12"/>
+        <text x="496" y="44" class="t-mono t-green" font-size="10.5">5.8 · CLEAN UP</text>
+        <text x="496" y="68" font-weight="600">One group, one delete</text>
+        <text x="496" y="92" class="t-muted" font-size="11.5">storage, Cosmos DB and</text>
+        <text x="496" y="110" class="t-muted" font-size="11.5">Lab 04 leftovers gone</text>
+        <text x="496" y="128" class="t-muted" font-size="11.5">budget alert kept</text>
+      </g>
+      <text x="360" y="216" text-anchor="middle" class="t-muted" font-size="12.5">Same Kettle &amp; Co. data as Labs 01–04, now stored the way each piece wants to be stored.</text>
+    </svg>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Data</th><th>Lab 01–02 (laptop)</th><th>Lab 04 (Azure)</th><th>Lab 05 (Azure)</th></tr></thead>
+    <tbody>
+      <tr><td>Orders</td><td>CSV file, queried with DuckDB</td><td>Tables in Azure SQL Database</td><td>Raw copy in the lake, <code>raw/sales/…</code></td></tr>
+      <tr><td>App events</td><td>JSON file</td><td>—</td><td>Documents in Cosmos DB, and raw copy in the lake</td></tr>
+      <tr><td>Fridge readings</td><td>JSON Lines file</td><td>—</td><td>Raw copy in the lake, <code>raw/events/…</code></td></tr>
+      <tr><td>Reviews</td><td>Text file</td><td>—</td><td>Blob in the lake, cool tier</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="block takeaway"><div class="bh">Takeaway</div>
+    <p>If you remember one thing from today, make it this: choosing a store is choosing how data will be read. Files went where files are cheap and organised. Events went where they can be queried in their own shape, split by the field the app asks about most. And every cloud lab ends the same way: delete the resource group.</p>
+  </div>
+  <div class="block tip"><div class="bh">Storing data: done · Next: using it</div>
+    <p>Look how far you've come. You now know where every kind of data lives. The last part of the handbook is about <em>using</em> it: Chapter 06 turns the raw lake into a lakehouse and warehouse with Microsoft Fabric and processes the fridge stream in real time; Chapter 07 builds a Power BI report on the cleaned orders; Chapter 08 maps the career and certification paths after DP-900.</p>
+  </div>
+  <div class="block next">
+    <div><strong>Keep the SQL handy.</strong> The <a href="../sql-cheat-sheet.html">SQL cheat sheet</a> collects every SQL statement from Labs 01–05 on one page. Next comes Chapter 06.</div>
+    <a class="btn primary" href="../sql-cheat-sheet.html">Open the SQL cheat sheet →</a>
+  </div>
+</section>
+
+<nav class="page-nav">
+  <a href="../modules/05-non-relational-azure.html"><small>Previous</small>← Chapter 05 · Non-Relational Data on Azure</a>
+  <a class="next" href="../modules/06-analytics.html"><small>Next</small>Chapter 06 · Analytics Workloads →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

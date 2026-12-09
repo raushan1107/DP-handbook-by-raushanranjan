@@ -1,0 +1,69 @@
+[
+  {
+    "event_id": "e-90001",
+    "event_type": "app_open",
+    "ts": "2026-11-02T08:28:10Z",
+    "user": { "customer_id": "C1043", "city": "Pune" },
+    "device": { "os": "Android", "app_version": "3.4.1" }
+  },
+  {
+    "event_id": "e-90002",
+    "event_type": "add_to_cart",
+    "ts": "2026-11-02T08:29:02Z",
+    "user": { "customer_id": "C1043", "city": "Pune" },
+    "device": { "os": "Android", "app_version": "3.4.1" },
+    "cart": { "store_id": "S02", "items": [ { "item_id": "M01", "qty": 1 } ] }
+  },
+  {
+    "event_id": "e-90003",
+    "event_type": "checkout",
+    "ts": "2026-11-02T08:30:41Z",
+    "user": { "customer_id": "C1043", "city": "Pune" },
+    "device": { "os": "Android", "app_version": "3.4.1" },
+    "cart": { "store_id": "S02", "items": [ { "item_id": "M01", "qty": 1 } ] },
+    "payment": { "method": "UPI", "amount_inr": 60 }
+  },
+  {
+    "event_id": "e-90004",
+    "event_type": "add_to_cart",
+    "ts": "2026-11-02T08:50:15Z",
+    "user": { "customer_id": "C4188", "city": "Mumbai" },
+    "device": { "os": "iOS", "app_version": "3.4.0" },
+    "cart": { "store_id": "S10", "items": [ { "item_id": "M04", "qty": 2 }, { "item_id": "M10", "qty": 1 } ] }
+  },
+  {
+    "event_id": "e-90005",
+    "event_type": "remove_from_cart",
+    "ts": "2026-11-02T08:51:40Z",
+    "user": { "customer_id": "C4188", "city": "Mumbai" },
+    "device": { "os": "iOS", "app_version": "3.4.0" },
+    "cart": { "store_id": "S10", "items": [ { "item_id": "M10", "qty": 1 } ] }
+  },
+  {
+    "event_id": "e-90006",
+    "event_type": "checkout",
+    "ts": "2026-11-02T08:52:33Z",
+    "user": { "customer_id": "C4188", "city": "Mumbai" },
+    "device": { "os": "iOS", "app_version": "3.4.0" },
+    "cart": { "store_id": "S10", "items": [ { "item_id": "M04", "qty": 2 } ] },
+    "payment": { "method": "UPI", "amount_inr": 240 },
+    "promo_code": "MONSOON10"
+  },
+  {
+    "event_id": "e-90007",
+    "event_type": "app_open",
+    "ts": "2026-11-02T09:09:55Z",
+    "user": { "customer_id": "C2299", "city": "Bengaluru" },
+    "device": { "os": "Android", "app_version": "3.3.9" }
+  },
+  {
+    "event_id": "e-90008",
+    "event_type": "checkout",
+    "ts": "2026-11-02T09:12:44Z",
+    "user": { "customer_id": "C2299", "city": "Bengaluru" },
+    "device": { "os": "Android", "app_version": "3.3.9" },
+    "cart": { "store_id": "S05", "items": [ { "item_id": "M05", "qty": 2 } ] },
+    "payment": { "method": "UPI", "amount_inr": 160 },
+    "rating_prompt_shown": true
+  }
+]

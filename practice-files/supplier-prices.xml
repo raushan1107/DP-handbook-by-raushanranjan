@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fictional supplier price list for Kettle & Co. training use only -->
+<priceList supplier="Nilgiri Leaf Traders" currency="INR" validFrom="2026-11-01">
+  <product sku="TEA-ASSAM-1KG">
+    <name>Assam CTC tea, 1 kg</name>
+    <unit>kg</unit>
+    <price>420.00</price>
+    <minOrder>10</minOrder>
+  </product>
+  <product sku="TEA-KAHWA-500G">
+    <name>Kashmiri kahwa blend, 500 g</name>
+    <unit>pack</unit>
+    <price>610.00</price>
+    <minOrder>4</minOrder>
+  </product>
+  <product sku="SPICE-GINGER-1KG">
+    <name>Dried ginger, 1 kg</name>
+    <unit>kg</unit>
+    <price>380.00</price>
+    <minOrder>5</minOrder>
+    <note>Price rises 8% from 1 December</note>
+  </product>
+  <product sku="MILK-UHT-1L">
+    <name>UHT toned milk, 1 litre</name>
+    <unit>litre</unit>
+    <price>68.00</price>
+    <minOrder>120</minOrder>
+  </product>
+</priceList>

@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Relational data on Azure explained visually: cloud basics, IaaS and PaaS, the Azure SQL family (SQL Server on VMs, SQL Managed Instance, SQL Database), PostgreSQL and MySQL flexible server, pricing models, security, backups, high availability, connecting and cost control.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<title>Chapter 04 · Relational Data on Azure | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-base=".." data-page="read">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Chapter 04">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#read">Part I · Read</a> / Chapter 04</div>
+  <span class="eyebrow">Chapter 04</span>
+  <h1>Relational Data on Azure</h1>
+  <p class="lead">In Chapter 03 you designed Kettle &amp; Co.'s database and talked to it in SQL on your own laptop. Well done! Now, a laptop is a lovely place to learn and a terrible place to run a business. It gets switched off, stolen and, in my experience, spilled on with chai. So in this chapter we move the same database into Microsoft Azure. I'll teach you just enough cloud to find your way around. You'll see the difference between renting a server and renting a database, meet the Azure SQL family and learn when to pick each member, look at the open-source alternatives, understand how you pay, and see how the cloud keeps your data safe, backed up and reachable. Don't worry: no cloud background needed.</p>
+  <div class="hero-meta">
+    <span class="chip accent">Azure SQL</span><span class="chip">IaaS and PaaS</span><span class="chip">PostgreSQL and MySQL</span><span class="chip">Security</span><span class="chip">Backups and HA</span><span class="chip">Cost control</span>
+  </div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<!-- 04.1 -->
+<section id="outcomes">
+  <h2><span class="sec-num">04.1</span>What this chapter gives you</h2>
+  <p>Kettle &amp; Co.'s orders database started life on a small server in the back office of the Koregaon Park café. Tomás, the database administrator, patches it on Sunday nights, copies a backup to a USB drive every Friday, and worries every monsoon about the power. When the business grew to twelve cafés and an app, Anika asked a simple question: <em>can someone else worry about the server, so Tomás can worry about the data?</em> That question is what this chapter answers.</p>
+
+  <figure class="fig scene scroll">
+    <svg viewBox="0 0 720 260" role="img" aria-label="Before and after. Before: an orders database on a single server in a café back office, with Tomás patching it, a USB backup and a power cut warning. After: the same database in an Azure region, with automatic backups, patching and a standby copy, and Tomás working only on the data.">
+      <defs><marker id="f41a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <rect class="b-rose" x="10" y="10" width="300" height="240" rx="16"/>
+      <text x="28" y="36" class="t-mono t-rose" font-size="12">BEFORE · IN THE BACK OFFICE</text>
+      <g transform="translate(40,60)">
+        <rect class="ill-paper" x="0" y="0" width="70" height="110" rx="6"/>
+        <path class="ill-line" d="M10 20h50M10 40h50M10 60h50"/>
+        <circle class="solid-green" cx="56" cy="92" r="4"/>
+      </g>
+      <text x="75" y="190" text-anchor="middle" class="t-muted" font-size="11.5">one server</text>
+      <g transform="translate(136,62)"><circle class="ill-skin" cx="20" cy="12" r="11"/><path class="ill-skin" d="M0 60q0-26 20-26t20 26z"/></g>
+      <text x="156" y="140" text-anchor="middle" class="t-muted" font-size="11.5">Tomás patches</text>
+      <text x="156" y="155" text-anchor="middle" class="t-muted" font-size="11.5">on Sundays</text>
+      <rect class="b-amber" x="206" y="70" width="86" height="34" rx="8"/><text x="249" y="92" text-anchor="middle" font-size="11.5" font-weight="600">USB backup</text>
+      <rect class="b-amber" x="206" y="114" width="86" height="34" rx="8"/><text x="249" y="136" text-anchor="middle" font-size="11.5" font-weight="600">⚡ power cut</text>
+      <text x="160" y="222" text-anchor="middle" font-size="12.5">Everything depends on one box and one person.</text>
+      <path class="ln-accent" d="M316 130 H 402" marker-end="url(#f41a)"/>
+      <text x="358" y="120" text-anchor="middle" class="t-accent" font-size="12" font-weight="600">move</text>
+      <rect class="b-teal" x="410" y="10" width="300" height="240" rx="16"/>
+      <text x="428" y="36" class="t-mono t-teal" font-size="12">AFTER · IN AZURE</text>
+      <g transform="translate(440,56)">
+        <path class="b-accent" d="M0 14v50c0 7 20 12 44 12s44-5 44-12V14"/><ellipse class="b-accent" cx="44" cy="14" rx="44" ry="12"/>
+        <text x="44" y="52" text-anchor="middle" class="t-mono" font-size="10">kettledb</text>
+      </g>
+      <g font-size="11.5">
+        <rect class="b-surface" x="560" y="54" width="134" height="26" rx="6"/><text x="570" y="72">✓ backups, automatic</text>
+        <rect class="b-surface" x="560" y="86" width="134" height="26" rx="6"/><text x="570" y="104">✓ patching, automatic</text>
+        <rect class="b-surface" x="560" y="118" width="134" height="26" rx="6"/><text x="570" y="136">✓ standby copies</text>
+      </g>
+      <g transform="translate(450,156)"><circle class="ill-skin" cx="20" cy="12" r="11"/><path class="ill-skin" d="M0 60q0-26 20-26t20 26z"/></g>
+      <text x="580" y="186" text-anchor="middle" font-size="12" font-weight="600">Tomás now tunes</text>
+      <text x="580" y="202" text-anchor="middle" font-size="12" font-weight="600">queries and security</text>
+      <text x="560" y="236" text-anchor="middle" class="t-muted" font-size="12">The database is the same. The worries moved.</text>
+    </svg>
+    <figcaption><b>Figure 4.1 · Same data, different worries.</b> Moving a database to the cloud does not change your tables or your SQL. It changes who looks after the machine underneath, and that frees people to work on the data itself.</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card"><h4>By the end you can</h4>
+      <ul>
+        <li>Explain regions, subscriptions, resource groups and resources, and find them in the Azure portal.</li>
+        <li>Say who manages what under IaaS, PaaS and SaaS.</li>
+        <li>Describe SQL Server on Azure VMs, Azure SQL Managed Instance and Azure SQL Database, and choose between them.</li>
+        <li>Name Azure's managed PostgreSQL and MySQL services and say why someone would pick them.</li>
+        <li>Describe how Azure SQL is paid for, secured, backed up and connected to, and how to keep your own costs at zero while learning.</li>
+      </ul>
+    </div>
+    <div class="card"><h4>Practise it in</h4>
+      <p><a href="../labs/lab-04.html">Workbook · Lab 04</a>: set a budget alert, create a free Azure SQL Database, load Kettle &amp; Co.'s data, query it in the cloud, look at its safety net and clean up.</p>
+      <p class="muted">You will need an Azure account for the lab. Reading this chapter needs nothing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 04.2 -->
+<section id="cloud-basics">
+  <h2><span class="sec-num">04.2</span>Cloud basics you need first</h2>
+  <p>Why should you care? Because the first time anyone opens the Azure portal, it looks like an aeroplane cockpit. I've watched whole classrooms freeze at that screen.</p>
+  <p>Here's the good news. You don't need to be a cloud engineer to use a cloud database. You need just five words: <strong>cloud</strong>, <strong>region</strong>, <strong>subscription</strong>, <strong>resource group</strong> and <strong>resource</strong>. Learn these five, and the cockpit turns back into a normal website.</p>
+
+  <h3>What “the cloud” actually is</h3>
+  <p>Let me take the magic out of it. The cloud is simply other people's computers, rented by the minute. They sit in very large, very well-guarded buildings called <strong>datacentres</strong>. Instead of buying a server, waiting weeks for it to arrive and installing it, you ask for one (or for a ready-made database) through a website, and it exists a few minutes later. And when you no longer need it? You delete it and stop paying. Like booking a cab instead of buying a car.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 240" role="img" aria-label="Owning versus renting. Owning a server means buying hardware, waiting weeks, installing, paying even when idle and fixing it yourself. Renting from the cloud means asking online, having it in minutes, paying for what you use and deleting it when done.">
+      <rect class="b-amber" x="10" y="10" width="340" height="220" rx="14"/>
+      <text x="28" y="36" class="t-mono t-amber" font-size="12">OWN IT (ON-PREMISES)</text>
+      <g font-size="13">
+        <text x="28" y="68">1. Choose and buy a server</text>
+        <text x="28" y="94">2. Wait days or weeks for delivery</text>
+        <text x="28" y="120">3. Install the operating system and database</text>
+        <text x="28" y="146">4. Pay for it even when nobody uses it</text>
+        <text x="28" y="172">5. Replace broken parts yourself</text>
+      </g>
+      <text x="28" y="210" class="t-muted" font-size="12">Like buying a car: yours, but every repair is yours too.</text>
+      <rect class="b-teal" x="370" y="10" width="340" height="220" rx="14"/>
+      <text x="388" y="36" class="t-mono t-teal" font-size="12">RENT IT (CLOUD)</text>
+      <g font-size="13">
+        <text x="388" y="68">1. Fill in a form in a web portal</text>
+        <text x="388" y="94">2. Ready in minutes</text>
+        <text x="388" y="120">3. Provider runs the hardware (and more)</text>
+        <text x="388" y="146">4. Pay for what you use, often by the second</text>
+        <text x="388" y="172">5. Delete it when done, and charges stop</text>
+      </g>
+      <text x="388" y="210" class="t-muted" font-size="12">Like a taxi: no garage, no servicing, pay per ride.</text>
+    </svg>
+    <figcaption><b>Figure 4.2 · Owning versus renting.</b> Neither is always cheaper. Renting wins when needs change, when you start small, or when you would rather not run a datacentre. Many organisations do both, which is called <em>hybrid</em>.</figcaption>
+  </figure>
+
+  <h3>Regions and availability zones</h3>
+  <p>Azure's datacentres are grouped into <strong>regions</strong>: a geographical area such as <em>Central India</em> (Pune), <em>South India</em> (Chennai), <em>West Europe</em> or <em>East US</em>. When you create anything, you choose a region. My simple rule: pick one near your users (shorter distances mean faster responses), and one that meets any rules about where data must be kept.</p>
+  <p>Many regions are split further into <strong>availability zones</strong>. Think of them as separate datacentres in the same region, each with its own power, cooling and network, a few kilometres apart. If one zone has a fire or a flood, the others just carry on serving chai, so to speak.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 250" role="img" aria-label="A region shown as a large box containing three availability zones, each a separate datacentre with its own power, cooling and network. A second region far away is paired for disaster recovery.">
+      <defs><marker id="f43a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <rect class="b-accent" x="10" y="20" width="480" height="210" rx="16"/>
+      <text x="28" y="46" class="t-mono t-accent" font-size="12">REGION · e.g. CENTRAL INDIA</text>
+      <g font-size="12.5">
+        <g transform="translate(30,64)"><rect class="b-surface" x="0" y="0" width="140" height="146" rx="10"/><text x="70" y="24" text-anchor="middle" font-weight="600">Zone 1</text><rect class="ill-paper" x="30" y="38" width="80" height="60" rx="4"/><path class="ill-line" d="M40 52h60M40 66h60M40 80h60"/><text x="70" y="120" text-anchor="middle" class="t-muted" font-size="11">own power,</text><text x="70" y="135" text-anchor="middle" class="t-muted" font-size="11">cooling, network</text></g>
+        <g transform="translate(180,64)"><rect class="b-surface" x="0" y="0" width="140" height="146" rx="10"/><text x="70" y="24" text-anchor="middle" font-weight="600">Zone 2</text><rect class="ill-paper" x="30" y="38" width="80" height="60" rx="4"/><path class="ill-line" d="M40 52h60M40 66h60M40 80h60"/><text x="70" y="120" text-anchor="middle" class="t-muted" font-size="11">a few km</text><text x="70" y="135" text-anchor="middle" class="t-muted" font-size="11">away</text></g>
+        <g transform="translate(330,64)"><rect class="b-surface" x="0" y="0" width="140" height="146" rx="10"/><text x="70" y="24" text-anchor="middle" font-weight="600">Zone 3</text><rect class="ill-paper" x="30" y="38" width="80" height="60" rx="4"/><path class="ill-line" d="M40 52h60M40 66h60M40 80h60"/><text x="70" y="120" text-anchor="middle" class="t-muted" font-size="11">survives if</text><text x="70" y="135" text-anchor="middle" class="t-muted" font-size="11">one zone fails</text></g>
+      </g>
+      <rect class="b-violet" x="540" y="70" width="170" height="110" rx="14"/>
+      <text x="625" y="100" text-anchor="middle" class="t-mono t-violet" font-size="11.5">ANOTHER REGION</text>
+      <text x="625" y="124" text-anchor="middle" font-size="12.5" font-weight="600">hundreds of km away</text>
+      <text x="625" y="146" text-anchor="middle" class="t-muted" font-size="11.5">for disaster recovery</text>
+      <path class="ln-dash" d="M492 125 H536" marker-end="url(#f43a)"/>
+      <text x="250" y="246" text-anchor="middle" class="t-muted" font-size="12">Zones protect against a building failing. A second region protects against a whole area failing.</text>
+    </svg>
+    <figcaption><b>Figure 4.3 · Regions and availability zones.</b> You will meet both again in <a href="#availability">04.9</a>: “zone-redundant” means copies in several zones of one region; “geo-replication” means a copy in another region.</figcaption>
+  </figure>
+
+  <h3>Subscriptions, resource groups and resources</h3>
+  <p>When I teach this, I draw a set of boxes inside boxes. Everything you create in Azure (a database, a storage account, a virtual machine) is a <strong>resource</strong>. Resources live in a <strong>resource group</strong>, which is just a folder you create to keep related things together. Resource groups live in a <strong>subscription</strong>, which is the billing account: every charge lands on a subscription. Above that sits your organisation's directory, called a <strong>Microsoft Entra tenant</strong>, which knows who you are.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 300" role="img" aria-label="Hierarchy: a Microsoft Entra tenant contains subscriptions; a subscription contains resource groups; the resource group rg-data-decoded contains a logical SQL server, the kettledb database and later a storage account.">
+      <defs><marker id="f44a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <rect class="b-soft" x="10" y="10" width="700" height="280" rx="16"/>
+      <text x="28" y="36" class="t-mono t-muted" font-size="12">MICROSOFT ENTRA TENANT · who you are (your sign-in)</text>
+      <rect class="b-amber" x="30" y="50" width="660" height="226" rx="14"/>
+      <text x="48" y="74" class="t-mono t-amber" font-size="12">SUBSCRIPTION · who pays (e.g. “Azure for Students”)</text>
+      <rect class="b-teal" x="50" y="88" width="440" height="174" rx="12"/>
+      <text x="68" y="112" class="t-mono t-teal" font-size="12">RESOURCE GROUP · rg-data-decoded</text>
+      <g font-size="12.5">
+        <rect class="b-surface" x="70" y="128" width="190" height="56" rx="8"/><text x="84" y="152" font-weight="600">Logical SQL server</text><text x="84" y="171" class="t-muted" font-size="11">kettle-sql-rr1234</text>
+        <rect class="b-surface" x="70" y="194" width="190" height="56" rx="8"/><text x="84" y="218" font-weight="600">SQL database</text><text x="84" y="237" class="t-muted" font-size="11">kettledb</text>
+        <rect class="b-surface" x="280" y="128" width="190" height="56" rx="8"/><text x="294" y="152" font-weight="600">Storage account</text><text x="294" y="171" class="t-muted" font-size="11">Chapter 05</text>
+        <rect class="b-surface" x="280" y="194" width="190" height="56" rx="8"/><text x="294" y="218" font-weight="600">Cosmos DB account</text><text x="294" y="237" class="t-muted" font-size="11">Chapter 05</text>
+      </g>
+      <path class="ln" d="M165 184 V 192" marker-end="url(#f44a)"/>
+      <rect class="b-surface" x="510" y="88" width="160" height="174" rx="12"/>
+      <text x="590" y="112" text-anchor="middle" class="t-mono t-muted" font-size="11">OTHER RESOURCE</text>
+      <text x="590" y="128" text-anchor="middle" class="t-mono t-muted" font-size="11">GROUPS</text>
+      <text x="590" y="166" text-anchor="middle" font-size="12">e.g. rg-website</text>
+      <text x="590" y="186" text-anchor="middle" font-size="12">rg-app-prod</text>
+      <text x="590" y="236" text-anchor="middle" class="t-muted" font-size="11">kept separate</text>
+    </svg>
+    <figcaption><b>Figure 4.4 · Tenant, subscription, resource group, resource.</b> Think of a resource group as one box for one project. Put everything for this handbook in <code>rg-data-decoded</code>; when you finish, deleting that one box deletes everything inside it, and the charges stop.</figcaption>
+  </figure>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>Region</strong>: a geographical area containing one or more Azure datacentres. <strong>Availability zone</strong>: a physically separate datacentre location within a region.</p>
+    <p><strong>Subscription</strong>: a billing and access boundary; all resources in it are charged to it. <strong>Resource group</strong>: a logical container for resources that share a lifecycle. <strong>Resource</strong>: any single manageable item in Azure.</p>
+  </div>
+
+  <h3>A tour of the Azure portal</h3>
+  <p>The <strong>Azure portal</strong> at <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a> is the website where you create and manage resources by clicking. Yes, professionals also use command-line tools and scripts. But for learning, I always start with the portal, because you can <em>see</em> everything you create.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 320" role="img" aria-label="Drawn Azure portal: a top bar with the search box, Cloud Shell and account icons; a left menu with Home, Create a resource and All resources; the main area showing a resource group overview with its resources listed and command buttons such as Create and Delete resource group.">
+      <rect class="ill-paper" x="10" y="10" width="700" height="300" rx="10"/>
+      <rect x="10" y="10" width="700" height="34" rx="10" style="fill:#1b1f27"/>
+      <text x="26" y="32" font-size="13" font-weight="600" style="fill:#fff">Microsoft Azure</text>
+      <rect x="200" y="18" width="300" height="20" rx="4" style="fill:#3a404c"/>
+      <text x="212" y="32" font-size="11" style="fill:#c4c9d3">🔍 Search resources, services and docs (G+/)</text>
+      <circle cx="610" cy="27" r="8" style="fill:#3a404c"/><circle cx="636" cy="27" r="8" style="fill:#3a404c"/><circle cx="680" cy="27" r="11" style="fill:#5cc0e4"/>
+      <text x="680" y="31" text-anchor="middle" font-size="9" font-weight="700" style="fill:#0e1116">RR</text>
+      <rect class="b-surface" x="10" y="44" width="150" height="266"/>
+      <g font-size="12"><text x="24" y="70">☰  Home</text><text x="24" y="96" class="t-accent" font-weight="600">+  Create a resource</text><text x="24" y="122">▦  All resources</text><text x="24" y="148">▤  Resource groups</text><text x="24" y="174">$  Cost Management</text><text x="24" y="200">⚙  Subscriptions</text></g>
+      <text x="176" y="70" class="t-muted" font-size="11">Home › Resource groups ›</text>
+      <text x="176" y="94" class="t-head" font-size="18">rg-data-decoded</text>
+      <text x="176" y="112" class="t-muted" font-size="11.5">Resource group</text>
+      <g font-size="11.5"><rect class="b-soft" x="176" y="124" width="70" height="22" rx="4"/><text x="186" y="139">+ Create</text><rect class="b-soft" x="254" y="124" width="150" height="22" rx="4"/><text x="264" y="139">🗑 Delete resource group</text><rect class="b-soft" x="412" y="124" width="70" height="22" rx="4"/><text x="422" y="139">↻ Refresh</text></g>
+      <rect class="b-surface" x="176" y="158" width="520" height="140" rx="6"/>
+      <g font-size="12"><text x="190" y="180" class="t-muted" font-weight="600">Name</text><text x="430" y="180" class="t-muted" font-weight="600">Type</text><text x="590" y="180" class="t-muted" font-weight="600">Location</text>
+        <path class="ill-line" d="M186 188h500"/>
+        <text x="190" y="210" class="t-accent">kettle-sql-rr1234</text><text x="430" y="210">SQL server</text><text x="590" y="210">Central India</text>
+        <text x="190" y="238" class="t-accent">kettledb (kettle-sql-rr1234/kettledb)</text><text x="430" y="238">SQL database</text><text x="590" y="238">Central India</text>
+        <text x="190" y="270" class="t-muted" font-size="11.5">← click a name to open that resource's own page (its “blade”)</text></g>
+    </svg>
+    <figcaption><b>Figure 4.5 · The Azure portal, drawn.</b> The search box at the top finds any service or resource by name: it is the fastest way around. The left menu holds shortcuts. Each resource opens on its own page (people often call it a <em>blade</em>) with its own menu down the left. Microsoft redesigns the portal from time to time, so look for the same words if the layout differs.</figcaption>
+  </figure>
+
+  <div class="try"><div class="bh">Try it now</div><p>Without an account you cannot sign in, but you can still read the portal's map: open <a href="https://azure.microsoft.com/explore/global-infrastructure/geographies/" rel="noopener">Azure geographies</a> and find the region closest to you. Note its name; you will choose it in Lab 04.</p></div>
+  <p><strong>So, in one line:</strong> a resource lives in a resource group, which lives in a subscription that pays the bill, all in a region you choose.</p>
+</section>
+
+<!-- 04.3 -->
+<section id="service-models">
+  <h2><span class="sec-num">04.3</span>IaaS, PaaS and SaaS for databases</h2>
+  <p>Why should you care? Because DP-900 loves this topic, and because every cloud decision you'll ever be part of starts here.</p>
+  <p>“Moving to the cloud” can mean very different things. Two people can say the same words and mean completely different setups. The one question that separates them is: <strong>who looks after which layer?</strong> A database sits on top of a stack: building and hardware, then an operating system, then the database software, then your tables and data. Cloud services differ in how much of that stack the provider takes off your hands.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 360" role="img" aria-label="Responsibility stack for four options: on-premises, IaaS virtual machine, PaaS managed database and SaaS application. Layers from bottom: datacentre and hardware, operating system, database engine install and patching, backups and high availability, schema and queries, data and access. Provider-managed layers are shaded teal, customer-managed layers amber.">
+      <g font-size="11.5">
+        <text x="90" y="24" text-anchor="middle" class="t-mono" font-size="11.5" font-weight="600">On-premises</text>
+        <text x="250" y="24" text-anchor="middle" class="t-mono" font-size="11.5" font-weight="600">IaaS · SQL on a VM</text>
+        <text x="410" y="24" text-anchor="middle" class="t-mono" font-size="11.5" font-weight="600">PaaS · Azure SQL DB</text>
+        <text x="570" y="24" text-anchor="middle" class="t-mono" font-size="11.5" font-weight="600">SaaS · an app</text>
+      </g>
+      <!-- rows: y from bottom -->
+      <g font-size="11.5">
+        <!-- column on-prem all amber -->
+        <rect class="b-amber" x="20" y="40" width="140" height="44" rx="6"/><text x="90" y="66" text-anchor="middle">Your data &amp; access</text>
+        <rect class="b-amber" x="20" y="88" width="140" height="44" rx="6"/><text x="90" y="114" text-anchor="middle">Schema &amp; queries</text>
+        <rect class="b-amber" x="20" y="136" width="140" height="44" rx="6"/><text x="90" y="162" text-anchor="middle">Backups &amp; HA</text>
+        <rect class="b-amber" x="20" y="184" width="140" height="44" rx="6"/><text x="90" y="210" text-anchor="middle">DB engine &amp; patches</text>
+        <rect class="b-amber" x="20" y="232" width="140" height="44" rx="6"/><text x="90" y="258" text-anchor="middle">Operating system</text>
+        <rect class="b-amber" x="20" y="280" width="140" height="44" rx="6"/><text x="90" y="306" text-anchor="middle">Hardware &amp; building</text>
+        <!-- IaaS -->
+        <rect class="b-amber" x="180" y="40" width="140" height="44" rx="6"/><text x="250" y="66" text-anchor="middle">Your data &amp; access</text>
+        <rect class="b-amber" x="180" y="88" width="140" height="44" rx="6"/><text x="250" y="114" text-anchor="middle">Schema &amp; queries</text>
+        <rect class="b-amber" x="180" y="136" width="140" height="44" rx="6"/><text x="250" y="162" text-anchor="middle">Backups &amp; HA</text>
+        <rect class="b-amber" x="180" y="184" width="140" height="44" rx="6"/><text x="250" y="210" text-anchor="middle">DB engine &amp; patches</text>
+        <rect class="b-amber" x="180" y="232" width="140" height="44" rx="6"/><text x="250" y="258" text-anchor="middle">Operating system</text>
+        <rect class="b-teal" x="180" y="280" width="140" height="44" rx="6"/><text x="250" y="306" text-anchor="middle">Hardware &amp; building</text>
+        <!-- PaaS -->
+        <rect class="b-amber" x="340" y="40" width="140" height="44" rx="6"/><text x="410" y="66" text-anchor="middle">Your data &amp; access</text>
+        <rect class="b-amber" x="340" y="88" width="140" height="44" rx="6"/><text x="410" y="114" text-anchor="middle">Schema &amp; queries</text>
+        <rect class="b-teal" x="340" y="136" width="140" height="44" rx="6"/><text x="410" y="162" text-anchor="middle">Backups &amp; HA</text>
+        <rect class="b-teal" x="340" y="184" width="140" height="44" rx="6"/><text x="410" y="210" text-anchor="middle">DB engine &amp; patches</text>
+        <rect class="b-teal" x="340" y="232" width="140" height="44" rx="6"/><text x="410" y="258" text-anchor="middle">Operating system</text>
+        <rect class="b-teal" x="340" y="280" width="140" height="44" rx="6"/><text x="410" y="306" text-anchor="middle">Hardware &amp; building</text>
+        <!-- SaaS -->
+        <rect class="b-amber" x="500" y="40" width="140" height="44" rx="6"/><text x="570" y="66" text-anchor="middle">Your data &amp; access</text>
+        <rect class="b-teal" x="500" y="88" width="140" height="44" rx="6"/><text x="570" y="114" text-anchor="middle">Schema &amp; queries</text>
+        <rect class="b-teal" x="500" y="136" width="140" height="44" rx="6"/><text x="570" y="162" text-anchor="middle">Backups &amp; HA</text>
+        <rect class="b-teal" x="500" y="184" width="140" height="44" rx="6"/><text x="570" y="210" text-anchor="middle">DB engine &amp; patches</text>
+        <rect class="b-teal" x="500" y="232" width="140" height="44" rx="6"/><text x="570" y="258" text-anchor="middle">Operating system</text>
+        <rect class="b-teal" x="500" y="280" width="140" height="44" rx="6"/><text x="570" y="306" text-anchor="middle">Hardware &amp; building</text>
+      </g>
+      <rect class="b-amber" x="656" y="60" width="18" height="18" rx="4"/><text x="680" y="74" font-size="11">you</text>
+      <rect class="b-teal" x="656" y="88" width="18" height="18" rx="4"/><text x="680" y="102" font-size="11">Azure</text>
+      <text x="330" y="350" text-anchor="middle" class="t-muted" font-size="12.5">Moving right, the provider takes more layers. Your data and who may see it are always yours.</text>
+    </svg>
+    <figcaption><b>Figure 4.6 · Who looks after which layer.</b> This is called the <em>shared responsibility model</em>. Note the top row: in every option, including SaaS, deciding who can see the data is your job. The cloud never takes that off you.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Model</th><th>You rent…</th><th>Database example on Azure</th><th>Kettle &amp; Co. would use it if…</th></tr></thead>
+    <tbody>
+      <tr><td><strong>IaaS</strong><br><span class="muted">Infrastructure as a service</span></td><td>A virtual machine: a computer in the cloud. You install and run everything on it.</td><td>SQL Server on Azure Virtual Machines</td><td>The till vendor's software insists on a specific old SQL Server setting that only a full server allows.</td></tr>
+      <tr><td><strong>PaaS</strong><br><span class="muted">Platform as a service</span></td><td>A ready database. You create tables and run SQL; Azure runs the server, patches, backups and failover.</td><td>Azure SQL Database, Azure SQL Managed Instance, Azure Database for PostgreSQL / MySQL</td><td>It just wants a reliable orders database without Sunday-night patching. (This is the usual answer.)</td></tr>
+      <tr><td><strong>SaaS</strong><br><span class="muted">Software as a service</span></td><td>A finished application. The database is hidden inside it.</td><td>Microsoft 365, Dynamics 365, a hosted point-of-sale service</td><td>It bought a complete cloud till system and never touches the database at all.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="block imagine"><div class="bh">Imagine this</div><p>You want chai. <strong>On-premises</strong>: grow the tea, buy the stove, make it. <strong>IaaS</strong>: rent a kitchen with a stove; bring your own tea, pots and skills. <strong>PaaS</strong>: a chai stall where you choose the recipe and they brew it. <strong>SaaS</strong>: order a cup from Kettle &amp; Co. and drink it. This is my favourite way to explain it, and in years of teaching nobody has forgotten it.</p></div>
+  <p><strong>So, in one line:</strong> IaaS rents you a machine, PaaS rents you a ready database, SaaS rents you a finished app, and who-can-see-the-data stays your job in all three.</p>
+</section>
+
+<!-- 04.4 -->
+<section id="azure-sql">
+  <h2><span class="sec-num">04.4</span>The Azure SQL family</h2>
+  <p>Why should you care? Because “which Azure SQL should we use?” is a real meeting-room question, and after this section you'll be the one with the answer.</p>
+  <p>Think of it as one family with three siblings. <strong>Azure SQL</strong> is the family name for Microsoft's cloud services built on the <strong>SQL Server</strong> database engine, the same engine many companies already run in their own offices. All three members speak the same SQL dialect, <strong>T-SQL</strong> (Transact-SQL), which is what you used for Kettle &amp; Co.'s tables in <a href="03-relational-sql.html#select">Chapter 03</a> with small differences from DuckDB. What differs is how much of the machine you see.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 270" role="img" aria-label="A spectrum from most control to most managed: SQL Server on Azure Virtual Machines (IaaS, full control of the operating system), Azure SQL Managed Instance (PaaS, a whole managed SQL Server instance), and Azure SQL Database (PaaS, a single managed database).">
+      <defs><marker id="f47a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <path class="ln" d="M30 30 H690" marker-end="url(#f47a)" marker-start="url(#f47a)"/>
+      <text x="30" y="20" class="t-mono t-amber" font-size="11.5">MORE CONTROL · MORE WORK</text>
+      <text x="690" y="20" text-anchor="end" class="t-mono t-teal" font-size="11.5">LESS WORK · LESS CONTROL</text>
+      <g font-size="12.5">
+        <rect class="b-amber" x="20" y="50" width="220" height="200" rx="14"/>
+        <text x="36" y="76" class="t-mono t-amber" font-size="11">IaaS</text>
+        <text x="36" y="98" class="t-head" font-size="15">SQL Server on</text><text x="36" y="116" class="t-head" font-size="15">Azure VMs</text>
+        <rect class="ill-paper" x="36" y="128" width="188" height="70" rx="6"/>
+        <text x="48" y="148" class="t-mono t-muted" font-size="10">WINDOWS / LINUX VM</text>
+        <rect class="b-accent" x="48" y="156" width="164" height="34" rx="4"/><text x="130" y="178" text-anchor="middle" font-size="11.5">SQL Server (you install)</text>
+        <text x="36" y="222" class="t-muted" font-size="11.5">Full OS access. You patch,</text><text x="36" y="238" class="t-muted" font-size="11.5">back up and configure.</text>
+        <rect class="b-violet" x="250" y="50" width="220" height="200" rx="14"/>
+        <text x="266" y="76" class="t-mono t-violet" font-size="11">PaaS</text>
+        <text x="266" y="98" class="t-head" font-size="15">Azure SQL</text><text x="266" y="116" class="t-head" font-size="15">Managed Instance</text>
+        <rect class="b-surface" x="266" y="128" width="188" height="70" rx="6" stroke-dasharray="5 3"/>
+        <text x="278" y="148" class="t-mono t-muted" font-size="10">A WHOLE INSTANCE</text>
+        <rect class="b-accent" x="278" y="156" width="50" height="34" rx="4"/><rect class="b-accent" x="334" y="156" width="50" height="34" rx="4"/><rect class="b-accent" x="390" y="156" width="50" height="34" rx="4"/>
+        <text x="266" y="222" class="t-muted" font-size="11.5">Many databases, SQL Agent,</text><text x="266" y="238" class="t-muted" font-size="11.5">near-full SQL Server features.</text>
+        <rect class="b-teal" x="480" y="50" width="220" height="200" rx="14"/>
+        <text x="496" y="76" class="t-mono t-teal" font-size="11">PaaS</text>
+        <text x="496" y="98" class="t-head" font-size="15">Azure SQL</text><text x="496" y="116" class="t-head" font-size="15">Database</text>
+        <g transform="translate(560,130)"><path class="b-accent" d="M0 10v40c0 6 14 10 30 10s30-4 30-10V10"/><ellipse class="b-accent" cx="30" cy="10" rx="30" ry="9"/></g>
+        <text x="496" y="222" class="t-muted" font-size="11.5">Just a database. Built for</text><text x="496" y="238" class="t-muted" font-size="11.5">new cloud applications.</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 4.7 · The Azure SQL family.</b> Same engine, three levels of management. Moving left gives you the whole machine; moving right gives you only the database and takes everything else off your hands.</figcaption>
+  </figure>
+
+  <h3>SQL Server on Azure Virtual Machines (IaaS)</h3>
+  <p>A <strong>virtual machine (VM)</strong> is a computer that exists as software on Azure's hardware. You pick its size, sign in as an administrator, and SQL Server runs on it exactly as it would in your office. Azure images can come with SQL Server already installed, and an Azure extension can automate some patching and backups, but you are still responsible for the operating system and the database server. Choose it when you need something only a full server allows: a specific SQL Server version, access to the operating system, or other software that must run on the same machine.</p>
+
+  <h3>Azure SQL Managed Instance (PaaS)</h3>
+  <p>A <strong>managed instance</strong> gives you a whole SQL Server <em>instance</em> (a server that can hold many databases) without the machine. Microsoft runs the operating system, patching, backups and high availability, but you keep almost all SQL Server features: <strong>SQL Server Agent</strong> scheduled jobs, queries that join across databases on the same instance, Database Mail and more. It is designed for <strong>lift-and-shift</strong>: moving an existing on-premises SQL Server to the cloud with few or no code changes. It is deployed into your own private network in Azure (a virtual network).</p>
+
+  <h3>Azure SQL Database (PaaS)</h3>
+  <p><strong>Azure SQL Database</strong> is a single, fully managed database. You get a database, a connection address and T-SQL; everything else is Microsoft's job. It is the usual choice for <strong>new applications built for the cloud</strong>, and it is what you will create in Lab 04. Every Azure SQL Database belongs to a <strong>logical server</strong>: not a machine you can sign in to, but a named gateway that holds the login, firewall rules and connection address for one or more databases.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 290" role="img" aria-label="Four ways to run Azure SQL Database: a single database with its own resources; an elastic pool where several databases share one pool of resources; the serverless compute tier that scales with load and pauses when idle; and the Hyperscale tier for very large databases with storage that grows independently.">
+      <g font-size="12">
+        <rect class="b-teal" x="10" y="10" width="170" height="270" rx="12"/>
+        <text x="24" y="34" class="t-mono t-teal" font-size="11">SINGLE DATABASE</text>
+        <g transform="translate(60,60)"><path class="b-accent" d="M0 10v44c0 6 16 10 35 10s35-4 35-10V10"/><ellipse class="b-accent" cx="35" cy="10" rx="35" ry="9"/></g>
+        <rect class="b-surface" x="40" y="146" width="110" height="24" rx="5"/><text x="95" y="162" text-anchor="middle" font-size="11">its own resources</text>
+        <text x="24" y="206" font-size="11.5">One app, one database,</text><text x="24" y="222" font-size="11.5">steady use.</text>
+        <text x="24" y="256" class="t-muted" font-size="11">Kettle's orders DB</text>
+
+        <rect class="b-violet" x="190" y="10" width="170" height="270" rx="12"/>
+        <text x="204" y="34" class="t-mono t-violet" font-size="11">ELASTIC POOL</text>
+        <rect class="b-surface" x="206" y="52" width="138" height="104" rx="10" stroke-dasharray="5 3"/>
+        <g transform="translate(216,66)"><path class="b-accent" d="M0 6v24c0 4 8 6 18 6s18-2 18-6V6"/><ellipse class="b-accent" cx="18" cy="6" rx="18" ry="5"/></g>
+        <g transform="translate(258,66)"><path class="b-accent" d="M0 6v24c0 4 8 6 18 6s18-2 18-6V6"/><ellipse class="b-accent" cx="18" cy="6" rx="18" ry="5"/></g>
+        <g transform="translate(300,66)"><path class="b-accent" d="M0 6v24c0 4 8 6 18 6s18-2 18-6V6"/><ellipse class="b-accent" cx="18" cy="6" rx="18" ry="5"/></g>
+        <text x="275" y="136" text-anchor="middle" font-size="11">shared pool</text>
+        <text x="204" y="206" font-size="11.5">Many databases with</text><text x="204" y="222" font-size="11.5">ups and downs at</text><text x="204" y="238" font-size="11.5">different times.</text>
+        <text x="204" y="262" class="t-muted" font-size="11">one DB per franchise</text>
+
+        <rect class="b-amber" x="370" y="10" width="170" height="270" rx="12"/>
+        <text x="384" y="34" class="t-mono t-amber" font-size="11">SERVERLESS</text>
+        <path class="ln" d="M384 140 H526"/>
+        <path class="ln-accent" d="M386 136 L410 100 L430 110 L450 76 L470 120 L486 136 L526 136" fill="none"/>
+        <rect class="b-rose" x="488" y="118" width="38" height="18" rx="3"/><text x="507" y="131" text-anchor="middle" font-size="9.5">paused</text>
+        <text x="384" y="158" class="t-muted" font-size="10.5">compute follows the load</text>
+        <text x="384" y="206" font-size="11.5">Scales up and down</text><text x="384" y="222" font-size="11.5">automatically; can pause</text><text x="384" y="238" font-size="11.5">when idle.</text>
+        <text x="384" y="262" class="t-muted" font-size="11">dev and test, quiet apps</text>
+
+        <rect class="b-blue" x="550" y="10" width="160" height="270" rx="12"/>
+        <text x="564" y="34" class="t-mono t-blue" font-size="11">HYPERSCALE</text>
+        <g transform="translate(580,52)"><path class="b-accent" d="M0 8v86c0 5 22 9 50 9s50-4 50-9V8"/><ellipse class="b-accent" cx="50" cy="8" rx="50" ry="8"/><path class="ln-dash" d="M50 30v50M40 40l10-10 10 10"/></g>
+        <text x="564" y="190" font-size="11.5">Very large databases;</text><text x="564" y="206" font-size="11.5">storage grows</text><text x="564" y="222" font-size="11.5">independently and</text><text x="564" y="238" font-size="11.5">fast to scale.</text>
+        <text x="564" y="262" class="t-muted" font-size="11">tens of TB and more</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 4.8 · Ways to run Azure SQL Database.</b> These are options inside the same service, chosen when you create the database and changeable later. <em>Single database</em> and <em>elastic pool</em> are deployment choices; <em>serverless</em> is a compute tier; <em>Hyperscale</em> is a service tier for very large data. Exact limits change, so check the current documentation.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>SQL Server on Azure VMs</th><th>Azure SQL Managed Instance</th><th>Azure SQL Database</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Service model</strong></td><td>IaaS</td><td>PaaS</td><td>PaaS</td></tr>
+      <tr><td><strong>What you get</strong></td><td>A whole virtual machine</td><td>A whole SQL Server instance</td><td>One database (or a pool of them) on a logical server</td></tr>
+      <tr><td><strong>Operating system access</strong></td><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><td><strong>Patching and backups</strong></td><td>Yours (with optional automation)</td><td>Microsoft's</td><td>Microsoft's</td></tr>
+      <tr><td><strong>SQL Server compatibility</strong></td><td>Complete: it is SQL Server</td><td>Near complete (SQL Agent, cross-database queries)</td><td>Database-level features; no SQL Agent, no cross-database joins in the usual way</td></tr>
+      <tr><td><strong>Best for</strong></td><td>Apps that need OS access or unusual features</td><td>Moving existing SQL Server estates with minimal change</td><td>New cloud applications; least administration</td></tr>
+      <tr><td><strong>Kettle &amp; Co. example</strong></td><td>A third-party back-office tool that needs its own server</td><td>Moving the old back-office server, with its Sunday jobs, as it is</td><td>The new mobile-app orders database</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="block trap"><div class="bh">Common trap</div><p>“Azure SQL” and “Azure SQL Database” are not the same thing. <em>Azure SQL</em> is the whole family of three; <em>Azure SQL Database</em> is one member. It's like the difference between “the Sharma family” and one Sharma. Exam questions use the difference on purpose, so read every word.</p></div>
+</section>
+
+<!-- 04.5 -->
+<section id="choose">
+  <h2><span class="sec-num">04.5</span>Choosing one: a decision path</h2>
+  <p>Why should you care? Because scenario questions like “which service fits best?” are everywhere in DP-900, and in real projects too.</p>
+  <p>Here's the trick I use. Don't try to memorise a giant comparison chart. Instead, ask a few questions, in order. The first “yes” usually decides it. Try it with me.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 380" role="img" aria-label="Decision tree. Question 1: do you need the operating system or a feature only full SQL Server has? Yes leads to SQL Server on Azure VMs. No leads to question 2: are you moving an existing SQL Server that uses instance features like SQL Agent jobs or cross-database queries? Yes leads to Azure SQL Managed Instance. No leads to Azure SQL Database, then question 3 about many databases with varying load (elastic pool), idle periods (serverless) or very large size (Hyperscale).">
+      <defs><marker id="f49a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12.5">
+        <rect class="b-surface" x="160" y="10" width="400" height="56" rx="12"/>
+        <text x="360" y="34" text-anchor="middle" font-weight="600">1 · Do you need the operating system, or a</text>
+        <text x="360" y="52" text-anchor="middle" font-weight="600">feature only full SQL Server on a machine has?</text>
+        <path class="ln" d="M160 38 H70 V100" marker-end="url(#f49a)"/><text x="110" y="32" class="t-amber" font-weight="600">yes</text>
+        <rect class="b-amber" x="10" y="104" width="130" height="56" rx="10"/><text x="75" y="128" text-anchor="middle" font-weight="600">SQL Server</text><text x="75" y="146" text-anchor="middle" font-weight="600">on Azure VMs</text>
+        <path class="ln" d="M360 66 V100" marker-end="url(#f49a)"/><text x="372" y="88" class="t-teal" font-weight="600">no</text>
+        <rect class="b-surface" x="160" y="104" width="400" height="56" rx="12"/>
+        <text x="360" y="128" text-anchor="middle" font-weight="600">2 · Are you moving an existing SQL Server that uses</text>
+        <text x="360" y="146" text-anchor="middle" font-weight="600">SQL Agent jobs, cross-database queries and similar?</text>
+        <path class="ln" d="M560 132 H650 V192" marker-end="url(#f49a)"/><text x="590" y="126" class="t-violet" font-weight="600">yes</text>
+        <rect class="b-violet" x="580" y="196" width="130" height="56" rx="10"/><text x="645" y="220" text-anchor="middle" font-weight="600">SQL Managed</text><text x="645" y="238" text-anchor="middle" font-weight="600">Instance</text>
+        <path class="ln" d="M360 160 V196" marker-end="url(#f49a)"/><text x="372" y="182" class="t-teal" font-weight="600">no</text>
+        <rect class="b-teal" x="230" y="200" width="260" height="46" rx="10"/><text x="360" y="228" text-anchor="middle" font-weight="600">Azure SQL Database</text>
+        <path class="ln" d="M360 246 V266" marker-end="url(#f49a)"/>
+        <rect class="b-surface" x="110" y="270" width="500" height="34" rx="10"/><text x="360" y="292" text-anchor="middle" font-weight="600">3 · Then pick how to run it:</text>
+        <g font-size="12">
+          <rect class="b-soft" x="30" y="318" width="210" height="50" rx="8"/><text x="135" y="338" text-anchor="middle" font-weight="600">Many DBs, varying load</text><text x="135" y="356" text-anchor="middle" class="t-muted">→ elastic pool</text>
+          <rect class="b-soft" x="255" y="318" width="210" height="50" rx="8"/><text x="360" y="338" text-anchor="middle" font-weight="600">Long idle periods</text><text x="360" y="356" text-anchor="middle" class="t-muted">→ serverless</text>
+          <rect class="b-soft" x="480" y="318" width="210" height="50" rx="8"/><text x="585" y="338" text-anchor="middle" font-weight="600">Very large, fast-growing</text><text x="585" y="356" text-anchor="middle" class="t-muted">→ Hyperscale</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>Figure 4.9 · Choosing a member of the Azure SQL family.</b> If none of the questions in step 3 applies, a single database on the provisioned compute tier is the plain, sensible default. Real migrations also weigh cost, licences you already own and the team's skills, but this path gets the right answer most of the time.</figcaption>
+  </figure>
+
+  <h3>Kettle &amp; Co. scenarios</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Scenario</th><th>Choice</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Dev is building a new database for the mobile-app orders.</td><td><strong>Azure SQL Database</strong></td><td>A new cloud application; no legacy features; least administration.</td></tr>
+      <tr><td>Tomás must move the old back-office SQL Server, which runs nightly SQL Agent jobs and joins the orders and loyalty databases in one query.</td><td><strong>Azure SQL Managed Instance</strong></td><td>Instance features (SQL Agent, cross-database queries) with minimal changes: lift-and-shift.</td></tr>
+      <tr><td>A supplier's stock-planning tool must be installed on the same Windows machine as its SQL Server.</td><td><strong>SQL Server on Azure VMs</strong></td><td>Needs operating system access for other software.</td></tr>
+      <tr><td>Dev's test database is used for an hour or two a day.</td><td><strong>Azure SQL Database, serverless</strong></td><td>Scales down and can pause while idle, so it costs less.</td></tr>
+      <tr><td>Kettle &amp; Co. sells its ordering system to 40 franchise owners, one database each, each busy at different hours.</td><td><strong>Azure SQL Database, elastic pool</strong></td><td>Databases share one pool of resources; quiet ones lend capacity to busy ones.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 04.6 -->
+<section id="open-source">
+  <h2><span class="sec-num">04.6</span>Open-source databases on Azure</h2>
+  <p>Why should you care? Because a huge number of start-ups and websites you use every day run on these two, and you'll likely meet them in your career.</p>
+  <p>SQL Server is not the only relational engine in town. Two hugely popular ones are <strong>open source</strong>, meaning anyone can use, study and change the software free of licence fees: <strong>PostgreSQL</strong> (often called “Postgres”) and <strong>MySQL</strong>. Many websites, start-ups and open-source products are built on them. Azure runs both as managed PaaS services, so you get the same engine without running the server.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Azure's managed relational services side by side: Azure SQL family running the SQL Server engine with T-SQL; Azure Database for PostgreSQL flexible server running PostgreSQL; Azure Database for MySQL flexible server running MySQL. All three are relational, use SQL, and are managed by Azure.">
+      <g font-size="12.5">
+        <rect class="b-accent" x="10" y="20" width="220" height="190" rx="14"/>
+        <text x="26" y="46" class="t-mono t-accent" font-size="11">ENGINE · SQL SERVER</text>
+        <text x="26" y="74" class="t-head" font-size="15">Azure SQL family</text>
+        <text x="26" y="100">Dialect: T-SQL</text>
+        <text x="26" y="122" class="t-muted" font-size="12">Microsoft's commercial engine</text>
+        <text x="26" y="144" class="t-muted" font-size="12">Common in enterprises already</text>
+        <text x="26" y="166" class="t-muted" font-size="12">running SQL Server</text>
+        <rect class="b-blue" x="250" y="20" width="220" height="190" rx="14"/>
+        <text x="266" y="46" class="t-mono t-blue" font-size="11">ENGINE · POSTGRESQL</text>
+        <text x="266" y="74" class="t-head" font-size="15">Azure Database for</text>
+        <text x="266" y="94" class="t-head" font-size="15">PostgreSQL</text>
+        <text x="266" y="118">flexible server</text>
+        <text x="266" y="144" class="t-muted" font-size="12">Open source, feature-rich,</text>
+        <text x="266" y="166" class="t-muted" font-size="12">many extensions</text>
+        <rect class="b-amber" x="490" y="20" width="220" height="190" rx="14"/>
+        <text x="506" y="46" class="t-mono t-amber" font-size="11">ENGINE · MYSQL</text>
+        <text x="506" y="74" class="t-head" font-size="15">Azure Database for</text>
+        <text x="506" y="94" class="t-head" font-size="15">MySQL</text>
+        <text x="506" y="118">flexible server</text>
+        <text x="506" y="144" class="t-muted" font-size="12">Open source, very widely</text>
+        <text x="506" y="166" class="t-muted" font-size="12">used by web applications</text>
+      </g>
+      <text x="360" y="226" text-anchor="middle" class="t-muted" font-size="12">All three: relational tables, keys, SQL, ACID transactions, managed backups and patching.</text>
+    </svg>
+    <figcaption><b>Figure 4.10 · Three engines, one idea.</b> Everything you learnt in Chapter 03 (tables, keys, joins, transactions) applies to all three. The SQL dialects differ in details, such as <code>TOP 5</code> in T-SQL versus <code>LIMIT 5</code> in PostgreSQL and MySQL.</figcaption>
+  </figure>
+
+  <p>Why would an organisation choose them over Azure SQL?</p>
+  <ul>
+    <li><strong>The application already uses them.</strong> A website built on MySQL moves to Azure Database for MySQL with little change.</li>
+    <li><strong>No licence cost for the engine.</strong> You still pay Azure for compute and storage, but not for a SQL Server licence.</li>
+    <li><strong>Portability.</strong> The same engine runs on every cloud and on a laptop, so teams avoid being tied to one vendor's engine.</li>
+    <li><strong>Skills and ecosystem.</strong> The team knows Postgres, or needs one of its extensions (for example for maps and locations).</li>
+  </ul>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Azure service</th><th>Engine</th><th>The general idea, and what others call it</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Azure SQL Database / Managed Instance</strong></td><td>SQL Server</td><td>Managed relational database; AWS offers SQL Server on Amazon RDS, Google Cloud on Cloud SQL</td></tr>
+      <tr><td><strong>Azure Database for PostgreSQL flexible server</strong></td><td>PostgreSQL</td><td>Managed PostgreSQL; Amazon RDS / Aurora for PostgreSQL, Google Cloud SQL for PostgreSQL</td></tr>
+      <tr><td><strong>Azure Database for MySQL flexible server</strong></td><td>MySQL</td><td>Managed MySQL; Amazon RDS / Aurora for MySQL, Google Cloud SQL for MySQL</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="block tip"><div class="bh">Retired options you may still read about</div>
+    <p><strong>Azure Database for MariaDB</strong> (MariaDB is a close relative of MySQL) was retired in September 2025; MariaDB workloads move to Azure Database for MySQL. The older <em>single server</em> versions of the PostgreSQL and MySQL services were also retired, so always choose <strong>flexible server</strong>. Older blog posts and practice questions may still mention them.</p>
+  </div>
+</section>
+
+<!-- 04.7 -->
+<section id="pricing">
+  <h2><span class="sec-num">04.7</span>Paying for it: compute, storage and the free offer</h2>
+  <p>Why should you care? Because nothing ruins a love for the cloud faster than a surprise bill. Let's make sure that never happens to you.</p>
+  <p>A cloud database bill has two main parts, a bit like a café's costs: the staff doing the work and the shelf space. In cloud words, <strong>compute</strong> (the processing power and memory that run your queries) and <strong>storage</strong> (the space your data and backups take). Azure SQL Database lets you buy compute in two ways, called <strong>purchasing models</strong>.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 260" role="img" aria-label="Two purchasing models. DTU: a fixed bundle of compute, memory and input-output sold in sizes like a set meal, in Basic, Standard and Premium tiers. vCore: choose the number of virtual CPU cores and the service tier separately, like ordering à la carte, in General Purpose, Business Critical and Hyperscale tiers.">
+      <rect class="b-amber" x="10" y="10" width="340" height="240" rx="14"/>
+      <text x="28" y="36" class="t-mono t-amber" font-size="12">DTU MODEL · A SET MEAL</text>
+      <g transform="translate(40,54)">
+        <rect class="ill-paper" x="0" y="0" width="140" height="100" rx="10"/>
+        <rect class="b-teal" x="12" y="14" width="116" height="20" rx="4"/><text x="70" y="28" text-anchor="middle" font-size="11">CPU</text>
+        <rect class="b-violet" x="12" y="40" width="116" height="20" rx="4"/><text x="70" y="54" text-anchor="middle" font-size="11">memory</text>
+        <rect class="b-blue" x="12" y="66" width="116" height="20" rx="4"/><text x="70" y="80" text-anchor="middle" font-size="11">reads / writes</text>
+      </g>
+      <text x="200" y="84" font-size="12.5" font-weight="600">One number,</text>
+      <text x="200" y="102" font-size="12.5" font-weight="600">a fixed mix</text>
+      <text x="200" y="128" class="t-muted" font-size="11.5">Basic · Standard</text>
+      <text x="200" y="144" class="t-muted" font-size="11.5">· Premium</text>
+      <text x="28" y="190" font-size="12.5">Simple: pick a size, get a bundle.</text>
+      <text x="28" y="210" class="t-muted" font-size="12">Good for small, predictable databases.</text>
+      <rect class="b-teal" x="370" y="10" width="340" height="240" rx="14"/>
+      <text x="388" y="36" class="t-mono t-teal" font-size="12">vCORE MODEL · À LA CARTE</text>
+      <g font-size="11.5">
+        <rect class="b-surface" x="388" y="54" width="140" height="30" rx="6"/><text x="400" y="74">vCores: 2 · 4 · 8 …</text>
+        <rect class="b-surface" x="388" y="92" width="140" height="30" rx="6"/><text x="400" y="112">storage: you choose</text>
+        <rect class="b-surface" x="388" y="130" width="140" height="30" rx="6"/><text x="400" y="150">tier: GP · BC · HS</text>
+      </g>
+      <text x="548" y="84" font-size="12.5" font-weight="600">Choose each</text>
+      <text x="548" y="102" font-size="12.5" font-weight="600">part separately</text>
+      <text x="548" y="128" class="t-muted" font-size="11.5">serverless lives</text>
+      <text x="548" y="144" class="t-muted" font-size="11.5">here</text>
+      <text x="388" y="190" font-size="12.5">Flexible; maps to on-premises cores.</text>
+      <text x="388" y="210" class="t-muted" font-size="12">Most new databases use vCore.</text>
+      <text x="388" y="232" class="t-muted" font-size="11">GP General Purpose · BC Business Critical · HS Hyperscale</text>
+    </svg>
+    <figcaption><b>Figure 4.11 · DTU versus vCore.</b> A <em>DTU</em> (database transaction unit) is a blended measure of CPU, memory and reads and writes sold as one bundle. A <em>vCore</em> is a virtual processor core you choose directly, along with memory and storage options. Same database, two ways of buying the engine that runs it.</figcaption>
+  </figure>
+
+  <h3>Provisioned or serverless</h3>
+  <p>Within the vCore model you choose a <strong>compute tier</strong>. <strong>Provisioned</strong> means you reserve a fixed amount of compute and pay for it every hour, busy or not: right for a database that is used all day. <strong>Serverless</strong> means Azure adds and removes compute as the load changes and bills per second of use. It can also <strong>auto-pause</strong> after a period of no activity, when you pay only for storage, and resume automatically on the next connection (the first query after a pause waits a little while the database wakes up).</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 230" role="img" aria-label="A day of Dev's test database on serverless: compute rises during morning testing, falls, then the database auto-pauses overnight and resumes when the next connection arrives. Billing follows the compute line; during the pause only storage is charged.">
+      <defs><marker id="f412a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <path class="ln" d="M50 180 H690" marker-end="url(#f412a)"/><path class="ln" d="M50 180 V30" marker-end="url(#f412a)"/>
+      <text x="40" y="30" text-anchor="end" class="t-muted" font-size="11">compute</text>
+      <g class="t-muted" font-size="11"><text x="60" y="198">08:00</text><text x="190" y="198">10:00</text><text x="320" y="198">12:00</text><text x="450" y="198">18:00</text><text x="600" y="198">next day 08:00</text></g>
+      <rect class="b-rose" x="420" y="60" width="200" height="120" opacity=".55"/>
+      <text x="520" y="90" text-anchor="middle" class="t-rose" font-size="12.5" font-weight="600">auto-paused</text>
+      <text x="520" y="110" text-anchor="middle" class="t-muted" font-size="11.5">storage billed only</text>
+      <path class="ln-accent" d="M60 170 L90 120 L130 70 L170 90 L210 60 L250 120 L300 150 L340 140 L380 170 L420 176 L620 176 L630 140 L660 110 L690 120" fill="none" stroke-width="3"/>
+      <text x="150" y="50" text-anchor="middle" font-size="12" font-weight="600">testing: scales up</text>
+      <text x="330" y="120" text-anchor="middle" font-size="12">quiet: scales down</text>
+      <text x="660" y="94" text-anchor="middle" font-size="12" font-weight="600">resumes</text>
+      <text x="370" y="222" text-anchor="middle" class="t-muted" font-size="12">A provisioned database would be a flat line all day and night, billed the whole time.</text>
+    </svg>
+    <figcaption><b>Figure 4.12 · Serverless in a day.</b> Serverless suits databases with gaps: development, testing, internal tools used in office hours. A busy orders database used every minute is usually cheaper and steadier on provisioned compute.</figcaption>
+  </figure>
+
+  <h3>The Azure SQL Database free offer</h3>
+  <p>For learning, Microsoft offers a <strong>free Azure SQL Database</strong>: a monthly allowance of compute (measured in vCore seconds) and a small amount of storage for each free database, with a limited number of free databases per subscription. When you create it you choose what happens if the monthly allowance runs out: pause the database until the next month (no charge), or keep it running and pay for the extra. The allowance renews each month. Lab 04 uses this offer.</p>
+  <p class="muted">The allowance, the number of free databases and the eligible subscription types change from time to time. Check the current details on the <a href="https://learn.microsoft.com/azure/azure-sql/database/free-offer" rel="noopener">Azure SQL Database free offer</a> page before you rely on it.</p>
+
+  <div class="block trap"><div class="bh">Common trap: “I only created it for a test”</div><p>A database you forgot about bills every hour, whether anyone uses it or not (unless it is free-offer or paused serverless). Real costs are rarely the database you are using; they are the ones you forgot. That is why <a href="#cost">04.11</a> and every Azure lab end with clean-up.</p></div>
+  <p>And one honest piece of advice: never trust a price you read in a book, including this one. Prices differ by region, change over time and depend on discounts. To estimate a cost, use the official <a href="https://azure.microsoft.com/pricing/calculator/" rel="noopener">Azure pricing calculator</a>.</p>
+</section>
+
+<!-- 04.8 -->
+<section id="security">
+  <h2><span class="sec-num">04.8</span>Keeping it safe</h2>
+  <p>Why should you care? Because one leaked database can end a company's reputation overnight, and security questions are a big part of any data role.</p>
+  <p>Kettle &amp; Co.'s orders database holds customer ids, payment methods and revenue. That's exactly what an attacker, or even a careless colleague, should not see. So how do we protect it? Not with one big lock, but with <strong>layers</strong>, like an onion. If one layer fails, the next one still stops the problem. This approach has a name: <strong>defence in depth</strong>.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 330" role="img" aria-label="Defence in depth as nested rings around the data: network (firewall rules, private endpoint), identity (Microsoft Entra or SQL authentication), permissions (roles, least privilege), encryption (TLS in transit, TDE at rest, Always Encrypted for chosen columns), and monitoring (auditing, Microsoft Defender for SQL) around everything.">
+      <rect class="b-soft" x="10" y="10" width="700" height="310" rx="18"/>
+      <text x="30" y="34" class="t-mono t-muted" font-size="11.5">5 · MONITORING · auditing · Microsoft Defender for SQL</text>
+      <rect class="b-rose" x="40" y="46" width="640" height="262" rx="16"/>
+      <text x="58" y="70" class="t-mono t-rose" font-size="11.5">1 · NETWORK · firewall rules · private endpoint</text>
+      <rect class="b-amber" x="70" y="82" width="580" height="214" rx="14"/>
+      <text x="88" y="106" class="t-mono t-amber" font-size="11.5">2 · IDENTITY · who are you? Microsoft Entra ID or SQL login</text>
+      <rect class="b-violet" x="100" y="118" width="520" height="166" rx="12"/>
+      <text x="118" y="142" class="t-mono t-violet" font-size="11.5">3 · PERMISSIONS · what may you do? roles, least privilege</text>
+      <rect class="b-teal" x="130" y="154" width="460" height="118" rx="10"/>
+      <text x="148" y="178" class="t-mono t-teal" font-size="11.5">4 · ENCRYPTION · TLS in transit · TDE at rest · Always Encrypted</text>
+      <g transform="translate(320,190)"><path class="b-accent" d="M0 10v44c0 6 18 10 40 10s40-4 40-10V10"/><ellipse class="b-accent" cx="40" cy="10" rx="40" ry="10"/><text x="40" y="46" text-anchor="middle" class="t-mono" font-size="10.5">kettledb</text></g>
+    </svg>
+    <figcaption><b>Figure 4.13 · Defence in depth.</b> To reach Kettle &amp; Co.'s data, a request must come from an allowed network, prove who it is, have permission for the specific action, and even then sees only encrypted traffic and files. Monitoring watches all of it and records who did what.</figcaption>
+  </figure>
+
+  <h3>1 · Network: who can even knock on the door?</h3>
+  <p>Here's something reassuring: a new Azure SQL Database server refuses every connection until you allow one. Locked by default. With a <strong>public endpoint</strong>, you add <strong>firewall rules</strong>: lists of IP addresses (the internet addresses of computers or offices) that may connect. Everyone else is turned away before they can try a password. For production, organisations often use a <strong>private endpoint</strong> instead, which gives the database an address inside their own private Azure network so it is not reachable from the internet at all.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 220" role="img" aria-label="Server firewall: a request from Meera's laptop at IP 203.0.113.24, which is on the allowed list, passes through to the database. A request from an unknown address 198.51.100.99 is blocked at the firewall before any password is checked.">
+      <defs><marker id="f414a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12">
+        <rect class="b-green" x="10" y="30" width="190" height="60" rx="10"/><text x="24" y="54" font-weight="600">Meera's laptop</text><text x="24" y="74" class="t-mono" font-size="11">203.0.113.24</text>
+        <rect class="b-rose" x="10" y="130" width="190" height="60" rx="10"/><text x="24" y="154" font-weight="600">Unknown computer</text><text x="24" y="174" class="t-mono" font-size="11">198.51.100.99</text>
+      </g>
+      <rect class="b-amber" x="300" y="14" width="140" height="192" rx="12"/>
+      <text x="370" y="40" text-anchor="middle" class="t-mono t-amber" font-size="11">FIREWALL RULES</text>
+      <rect class="b-surface" x="312" y="54" width="116" height="40" rx="6"/><text x="370" y="72" text-anchor="middle" class="t-mono" font-size="10">203.0.113.24</text><text x="370" y="86" text-anchor="middle" class="t-green" font-size="10.5" font-weight="600">allowed</text>
+      <text x="370" y="120" text-anchor="middle" class="t-muted" font-size="11">everything else</text><text x="370" y="136" text-anchor="middle" class="t-rose" font-size="11" font-weight="600">denied</text>
+      <path class="ln" d="M200 60 H296" marker-end="url(#f414a)"/>
+      <path class="ln" d="M440 60 H560" marker-end="url(#f414a)"/>
+      <path class="ln" d="M200 160 H296" marker-end="url(#f414a)"/>
+      <text x="470" y="166" class="t-rose" font-size="22" font-weight="700">✕</text>
+      <text x="500" y="166" class="t-muted" font-size="12">stopped before login</text>
+      <g transform="translate(570,30)"><path class="b-accent" d="M0 10v44c0 6 16 10 36 10s36-4 36-10V10"/><ellipse class="b-accent" cx="36" cy="10" rx="36" ry="10"/></g>
+      <text x="606" y="118" text-anchor="middle" class="t-mono" font-size="11">kettledb</text>
+    </svg>
+    <figcaption><b>Figure 4.14 · The server firewall.</b> In Lab 04 you add your own computer's address with one tick box (“Add current client IP address”). If you later connect from a different Wi-Fi network, your address changes and you must add the new one. The addresses shown are reserved for documentation.</figcaption>
+  </figure>
+
+  <h3>2 · Identity: prove who you are</h3>
+  <p><strong>Authentication</strong> checks identity. Azure SQL supports two kinds of login:</p>
+  <ul>
+    <li><strong>Microsoft Entra authentication</strong> (Microsoft Entra ID was previously called Azure Active Directory): people sign in with their organisation account, with the organisation's password rules and multi-factor authentication. When someone leaves, disabling their one account removes their database access too. This is the recommended choice for organisations.</li>
+    <li><strong>SQL authentication</strong>: a username and password stored in the database server itself, such as the <code>kettleadmin</code> login you create in Lab 04. Simple, works from any tool, but every password is one more secret to manage.</li>
+  </ul>
+
+  <h3>3 · Permissions: what may you do?</h3>
+  <p><strong>Authorisation</strong> decides what an authenticated person may do. Database permissions are usually granted through <strong>roles</strong>, such as a role that may only read data. The rule is <strong>least privilege</strong>: give each person the smallest set of permissions their job needs. Meera, the analyst, needs to <em>read</em> orders, not delete them; the mobile app needs to insert orders, not drop tables. The administrator login you create in the lab can do everything, which is exactly why it should not be used day to day. You don't hand the master key of the café to every new barista, do you?</p>
+
+  <h3>4 · Encryption: unreadable if stolen</h3>
+  <div class="grid g3">
+    <div class="card t-teal"><h4>In transit · TLS</h4><p>Data travelling between your app and the database is encrypted with TLS, the same technology as the padlock in your browser. Azure SQL requires encrypted connections.</p></div>
+    <div class="card t-accent"><h4>At rest · TDE</h4><p><strong>Transparent data encryption</strong> encrypts the database files and backups on disk. It is switched on by default for new Azure SQL databases and needs no change to your SQL.</p></div>
+    <div class="card t-violet"><h4>Chosen columns · Always Encrypted</h4><p>Encrypts specific sensitive columns so that even database administrators see only scrambled values; only the application holding the key can read them.</p></div>
+  </div>
+
+  <h3>5 · Monitoring: know what happened</h3>
+  <p><strong>Auditing</strong> records database events (who signed in, what they queried or changed) to a storage account or log service, so questions like “who deleted those orders?” have answers. <strong>Microsoft Defender for SQL</strong> adds vulnerability assessments (checking for risky settings) and alerts on suspicious activity such as a sudden attempt to guess passwords. Both are optional features you switch on, and Defender is a paid add-on after any trial.</p>
+
+  <div class="block plain"><div class="bh">In plain words</div><p>Lock the gate (firewall), check ID at the door (authentication), give each visitor a key to only the rooms they need (permissions), keep valuables in a safe (encryption), and keep the CCTV running (auditing). Five layers, one simple story.</p></div>
+  <p><strong>So, in one line:</strong> network, identity, permissions, encryption and monitoring, stacked so that no single mistake exposes the data.</p>
+</section>
+
+<!-- 04.9 -->
+<section id="availability">
+  <h2><span class="sec-num">04.9</span>Backups, high availability and disaster recovery</h2>
+  <p>Why should you care? Because things <em>will</em> go wrong. Not maybe. Will. The question is only whether you're ready.</p>
+  <p>Let's be calm and practical about it. Three different kinds of things can go wrong, and the cloud has a different answer for each. Once you see them side by side, these three topics stop blurring together.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>What goes wrong</th><th>Kettle &amp; Co. example</th><th>The protection</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Someone makes a mistake</strong></td><td>Dev runs <code>DELETE FROM orders</code> without a <code>WHERE</code> at 10:15.</td><td><strong>Backups</strong> and <strong>point-in-time restore</strong></td></tr>
+      <tr><td><strong>A machine or rack fails</strong></td><td>The server hosting <code>kettledb</code> loses a disk.</td><td><strong>High availability</strong>: built-in standby copies, optionally across zones</td></tr>
+      <tr><td><strong>A whole region has a disaster</strong></td><td>A flood takes the Central India region offline.</td><td><strong>Disaster recovery</strong>: geo-replication or failover groups to another region</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Automated backups and point-in-time restore</h3>
+  <p>Remember Tomás and his Friday USB drive? Here's the relief: Azure SQL Database backs itself up automatically: periodic full backups, more frequent differential backups, and transaction log backups every few minutes. Together they let you <strong>restore the database to any moment</strong> within the retention period (seven days by default, adjustable). A restore creates a <strong>new database</strong> next to the old one; you then copy back what you need, or switch the application over.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Timeline of backups: full backups weekly, differential backups more often, log backups every few minutes. Dev's mistaken delete happens at 10:15. A point-in-time restore to 10:14 creates a new database kettledb-restored containing the orders as they were one minute before the mistake.">
+      <defs><marker id="f415a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <path class="ln" d="M30 110 H690" marker-end="url(#f415a)"/>
+      <text x="690" y="132" text-anchor="end" class="t-muted" font-size="11">time</text>
+      <rect class="solid-accent" x="50" y="80" width="14" height="30" rx="2"/><text x="57" y="72" text-anchor="middle" font-size="10.5">full</text>
+      <rect class="solid-teal" x="200" y="90" width="12" height="20" rx="2"/><text x="206" y="82" text-anchor="middle" font-size="10.5">diff</text>
+      <rect class="solid-teal" x="350" y="90" width="12" height="20" rx="2"/><text x="356" y="82" text-anchor="middle" font-size="10.5">diff</text>
+      <g class="solid-amber"><rect x="90" y="98" width="4" height="12"/><rect x="120" y="98" width="4" height="12"/><rect x="150" y="98" width="4" height="12"/><rect x="240" y="98" width="4" height="12"/><rect x="270" y="98" width="4" height="12"/><rect x="300" y="98" width="4" height="12"/><rect x="390" y="98" width="4" height="12"/><rect x="420" y="98" width="4" height="12"/><rect x="450" y="98" width="4" height="12"/><rect x="480" y="98" width="4" height="12"/><rect x="510" y="98" width="4" height="12"/></g>
+      <text x="300" y="150" text-anchor="middle" class="t-amber" font-size="11">log backups every few minutes</text>
+      <path class="ln-dash" d="M540 40 V110"/>
+      <rect class="b-rose" x="550" y="24" width="150" height="40" rx="8"/><text x="560" y="42" font-size="11.5" font-weight="600">10:15 · DELETE</text><text x="560" y="58" class="t-muted" font-size="10.5">all orders gone</text>
+      <path class="ln-accent" d="M520 112 C 520 170, 470 180, 430 190" marker-end="url(#f415a)"/>
+      <text x="528" y="140" class="t-accent" font-size="11" font-weight="600">restore to 10:14</text>
+      <g transform="translate(260,170)"><rect class="b-green" x="0" y="0" width="170" height="46" rx="8"/><text x="85" y="20" text-anchor="middle" font-size="12" font-weight="600">kettledb-restored</text><text x="85" y="36" text-anchor="middle" class="t-muted" font-size="10.5">orders as at 10:14</text></g>
+    </svg>
+    <figcaption><b>Figure 4.15 · Point-in-time restore.</b> No USB drives and no Friday routine: the backups happen whether anyone remembers or not. The restored copy is a separate database, so the mistake can be studied and the right rows copied back.</figcaption>
+  </figure>
+
+  <h3>High availability and disaster recovery</h3>
+  <p><strong>High availability (HA)</strong> keeps the database running when a component fails, usually by keeping standby copies ready to take over within seconds. It is built into Azure SQL Database; you do not set it up. Choosing <strong>zone redundancy</strong> places those copies in different availability zones, so a whole datacentre can fail. <strong>Disaster recovery (DR)</strong> protects against losing an entire region: <strong>active geo-replication</strong> keeps a readable copy of the database in another region, and <strong>failover groups</strong> let a whole group of databases switch regions together, keeping the same connection address.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 250" role="img" aria-label="Primary region Central India with the primary database and two standby replicas in different zones, which gives high availability. A geo-replica in South India receives continuous copies, which gives disaster recovery. RPO is how much recent data you could lose; RTO is how long until you are running again.">
+      <defs><marker id="f416a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
+      <rect class="b-accent" x="10" y="20" width="380" height="170" rx="14"/>
+      <text x="26" y="44" class="t-mono t-accent" font-size="11.5">PRIMARY REGION · CENTRAL INDIA</text>
+      <g font-size="11.5">
+        <g transform="translate(30,60)"><rect class="b-surface" x="0" y="0" width="104" height="110" rx="8"/><text x="52" y="20" text-anchor="middle" class="t-muted">zone 1</text><g transform="translate(22,32)"><path class="b-green" d="M0 8v36c0 5 13 8 30 8s30-3 30-8V8"/><ellipse class="b-green" cx="30" cy="8" rx="30" ry="8"/></g><text x="52" y="102" text-anchor="middle" font-weight="600">primary</text></g>
+        <g transform="translate(146,60)"><rect class="b-surface" x="0" y="0" width="104" height="110" rx="8"/><text x="52" y="20" text-anchor="middle" class="t-muted">zone 2</text><g transform="translate(22,32)"><path class="b-soft" d="M0 8v36c0 5 13 8 30 8s30-3 30-8V8"/><ellipse class="b-soft" cx="30" cy="8" rx="30" ry="8"/></g><text x="52" y="102" text-anchor="middle">standby</text></g>
+        <g transform="translate(262,60)"><rect class="b-surface" x="0" y="0" width="104" height="110" rx="8"/><text x="52" y="20" text-anchor="middle" class="t-muted">zone 3</text><g transform="translate(22,32)"><path class="b-soft" d="M0 8v36c0 5 13 8 30 8s30-3 30-8V8"/><ellipse class="b-soft" cx="30" cy="8" rx="30" ry="8"/></g><text x="52" y="102" text-anchor="middle">standby</text></g>
+      </g>
+      <text x="200" y="210" text-anchor="middle" class="t-accent" font-size="12" font-weight="600">high availability (zone-redundant)</text>
+      <path class="ln-accent" d="M392 105 H500" marker-end="url(#f416a)"/>
+      <text x="446" y="96" text-anchor="middle" class="t-muted" font-size="11">continuous copy</text>
+      <rect class="b-violet" x="506" y="40" width="204" height="130" rx="14"/>
+      <text x="522" y="64" class="t-mono t-violet" font-size="11.5">SECOND REGION · SOUTH INDIA</text>
+      <g transform="translate(578,80)"><path class="b-violet" d="M0 8v36c0 5 13 8 30 8s30-3 30-8V8"/><ellipse class="b-violet" cx="30" cy="8" rx="30" ry="8"/></g>
+      <text x="608" y="158" text-anchor="middle" font-size="11.5" font-weight="600">geo-replica</text>
+      <text x="608" y="210" text-anchor="middle" class="t-violet" font-size="12" font-weight="600">disaster recovery</text>
+      <text x="360" y="240" text-anchor="middle" class="t-muted" font-size="12">RPO: how much recent data could be lost. RTO: how long until the business is running again.</text>
+    </svg>
+    <figcaption><b>Figure 4.16 · High availability versus disaster recovery.</b> HA copes with everyday failures inside a region automatically. DR is a deliberate design choice for rare, large disasters, and it costs extra because you pay for the second copy.</figcaption>
+  </figure>
+
+  <div class="block def"><div class="bh">Definitions</div>
+    <p><strong>RPO, recovery point objective</strong>: the most data you can afford to lose, measured in time. “RPO of five minutes” means losing at most the last five minutes of orders.</p>
+    <p><strong>RTO, recovery time objective</strong>: the longest you can afford to be down. “RTO of one hour” means the tills must be taking orders again within an hour.</p>
+  </div>
+  <div class="try"><div class="bh">Try it now</div><p>Decide for Kettle &amp; Co.: the orders database, or the monthly marketing report database. Which needs the smaller RPO and RTO, and therefore which deserves geo-replication? <em>(The orders database: every lost minute is lost revenue. The report can be rebuilt.)</em></p></div>
+  <p><strong>So, in one line:</strong> backups fix human mistakes, high availability survives broken machines, and disaster recovery survives losing a whole region.</p>
+</section>
+
+<!-- 04.10 -->
+<section id="tools">
+  <h2><span class="sec-num">04.10</span>Connecting and tools</h2>
+  <p>Why should you care? Because “I can't connect!” is the most common message I get from learners in Lab 04, and it's almost always one of these four facts.</p>
+  <p>To talk to a cloud database, a tool or application needs four facts, just like a delivery driver needs an address: <strong>where</strong> the server is, <strong>which</strong> database, <strong>who</strong> you are, and <strong>how</strong> to connect securely. These are packed into a <strong>connection string</strong>.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 230" role="img" aria-label="An Azure SQL connection string split into labelled parts: the server name kettle-sql-rr1234.database.windows.net with port 1433, the database name kettledb, the authentication method and user, and encryption settings.">
+      <rect x="10" y="20" width="700" height="56" rx="10" style="fill:var(--code-bg)"/>
+      <text x="22" y="44" class="t-mono" font-size="11.5" style="fill:#eef0f6">Server=tcp:<tspan style="fill:#9ad8ee">kettle-sql-rr1234.database.windows.net</tspan>,<tspan style="fill:#f0b44c">1433</tspan>;</text>
+      <text x="22" y="64" class="t-mono" font-size="11.5" style="fill:#eef0f6">Database=<tspan style="fill:#77c77b">kettledb</tspan>;User ID=<tspan style="fill:#a993f0">kettleadmin</tspan>;Password=<tspan style="fill:#f08097">●●●●●●</tspan>;Encrypt=True;</text>
+      <g font-size="12">
+        <rect class="b-accent" x="10" y="100" width="170" height="110" rx="10"/><text x="24" y="122" class="t-mono t-accent" font-size="11">WHERE</text><text x="24" y="144" font-weight="600">Server name</text><text x="24" y="164" class="t-muted" font-size="11">your server + the fixed</text><text x="24" y="179" class="t-muted" font-size="11">.database.windows.net</text>
+        <rect class="b-amber" x="190" y="100" width="160" height="110" rx="10"/><text x="204" y="122" class="t-mono t-amber" font-size="11">PORT</text><text x="204" y="144" font-weight="600">1433</text><text x="204" y="164" class="t-muted" font-size="11">SQL Server's door.</text><text x="204" y="179" class="t-muted" font-size="11">Some office networks</text><text x="204" y="194" class="t-muted" font-size="11">block it.</text>
+        <rect class="b-green" x="360" y="100" width="160" height="110" rx="10"/><text x="374" y="122" class="t-mono t-green" font-size="11">WHICH</text><text x="374" y="144" font-weight="600">Database</text><text x="374" y="164" class="t-muted" font-size="11">one server can hold</text><text x="374" y="179" class="t-muted" font-size="11">several databases</text>
+        <rect class="b-violet" x="530" y="100" width="180" height="110" rx="10"/><text x="544" y="122" class="t-mono t-violet" font-size="11">WHO and HOW</text><text x="544" y="144" font-weight="600">Login + encryption</text><text x="544" y="164" class="t-muted" font-size="11">SQL login or Entra;</text><text x="544" y="179" class="t-muted" font-size="11">never paste passwords</text><text x="544" y="194" class="t-muted" font-size="11">into shared files</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 4.17 · Anatomy of a connection string.</b> The portal shows ready-made connection strings for many languages on the database's <em>Connection strings</em> page. Tools like VS Code ask for the same four facts as separate boxes. The server name, port and database are not secrets; the password is.</figcaption>
+  </figure>
+
+  <h3>Tools you can use</h3>
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 210" role="img" aria-label="Three tools connect to the same database: the Query editor inside the Azure portal in a browser, Visual Studio Code with the SQL Server mssql extension on Windows, macOS or Linux, and SQL Server Management Studio on Windows. Applications connect through drivers.">
+      <defs><marker id="f418a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12">
+        <rect class="b-teal" x="10" y="10" width="200" height="56" rx="10"/><text x="24" y="34" font-weight="600">Portal Query editor</text><text x="24" y="52" class="t-muted" font-size="11">in the browser · nothing to install</text>
+        <rect class="b-blue" x="10" y="76" width="200" height="56" rx="10"/><text x="24" y="100" font-weight="600">VS Code + mssql</text><text x="24" y="118" class="t-muted" font-size="11">Windows · macOS · Linux</text>
+        <rect class="b-violet" x="10" y="142" width="200" height="56" rx="10"/><text x="24" y="166" font-weight="600">SQL Server Mgmt Studio</text><text x="24" y="184" class="t-muted" font-size="11">Windows · full admin tool</text>
+        <rect class="b-amber" x="510" y="142" width="200" height="56" rx="10"/><text x="524" y="166" font-weight="600">Applications</text><text x="524" y="184" class="t-muted" font-size="11">via drivers (.NET, Java, Python…)</text>
+      </g>
+      <g transform="translate(320,50)"><path class="b-accent" d="M0 14v62c0 8 22 14 48 14s48-6 48-14V14"/><ellipse class="b-accent" cx="48" cy="14" rx="48" ry="14"/><text x="48" y="60" text-anchor="middle" class="t-mono" font-size="11">kettledb</text></g>
+      <path class="ln" d="M210 38 H316" marker-end="url(#f418a)"/>
+      <path class="ln" d="M210 104 H316" marker-end="url(#f418a)"/>
+      <path class="ln" d="M210 170 C 270 170, 290 140, 318 128" marker-end="url(#f418a)"/>
+      <path class="ln" d="M510 170 C 460 170, 440 140, 418 128" marker-end="url(#f418a)"/>
+    </svg>
+    <figcaption><b>Figure 4.18 · Many tools, one database.</b> They all send the same T-SQL to the same server. Pick the tool that suits the moment: the portal for a quick look, VS Code for everyday work, SSMS for deep administration.</figcaption>
+  </figure>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Runs on</th><th>Good for</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Query editor (preview)</strong> in the Azure portal</td><td>Any browser</td><td>Quick queries with nothing installed. Has limits (for example on long-running queries); fine for learning.</td></tr>
+      <tr><td><strong>Visual Studio Code</strong> with the <strong>SQL Server (mssql)</strong> extension</td><td>Windows, macOS, Linux</td><td>Everyday query writing, saving <code>.sql</code> files, viewing results. The tool used in Lab 04.</td></tr>
+      <tr><td><strong>SQL Server Management Studio (SSMS)</strong></td><td>Windows</td><td>Full administration: security, performance, jobs and everything else.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="block tip"><div class="bh">Azure Data Studio was retired</div><p>Older tutorials (and older exam material) use <strong>Azure Data Studio</strong>. Microsoft retired it on 28 February 2026 and recommends VS Code with the mssql extension instead. If a guide tells you to install Azure Data Studio, do the same steps in VS Code.</p></div>
+  <p>Applications connect through <strong>drivers</strong>, small libraries for each programming language (for example ADO.NET or Microsoft.Data.SqlClient for .NET, JDBC for Java, ODBC for many languages including Python) that know how to speak to SQL Server. Developers paste a connection string from the portal into their configuration, keeping the password out of the code.</p>
+</section>
+
+<!-- 04.11 -->
+<section id="cost">
+  <h2><span class="sec-num">04.11</span>Staying in control of cost</h2>
+  <p>Why should you care? Because I want you learning, not worrying about money.</p>
+  <p>Learning in the cloud should cost you nothing, or nearly nothing. Four simple habits make sure it does. And here's the nice bonus: they're exactly the same habits professionals use, so you're building job skills while saving money.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 720 240" role="img" aria-label="Four cost habits: one resource group per project like a box you can throw away; a budget with an email alert set before you create anything; tags that label who owns each resource; and deleting the resource group when you are finished, which stops all charges inside it.">
+      <g font-size="12.5">
+        <g transform="translate(10,20)"><rect class="b-teal" x="0" y="0" width="166" height="200" rx="14"/><text x="16" y="28" class="t-mono t-teal" font-size="11">1 · ONE BOX</text>
+          <rect class="ill-paper" x="38" y="46" width="90" height="62" rx="6"/><path class="ill-line" d="M38 62h90"/><rect class="b-accent" x="50" y="72" width="22" height="26" rx="3"/><rect class="b-amber" x="80" y="72" width="22" height="26" rx="3"/>
+          <text x="16" y="138">A resource group</text><text x="16" y="156">per project</text><text x="16" y="182" class="t-muted" font-size="11">rg-data-decoded</text></g>
+        <g transform="translate(186,20)"><rect class="b-amber" x="0" y="0" width="166" height="200" rx="14"/><text x="16" y="28" class="t-mono t-amber" font-size="11">2 · BUDGET FIRST</text>
+          <rect class="ill-paper" x="30" y="46" width="106" height="62" rx="6"/><rect class="solid-amber" x="42" y="84" width="60" height="10" rx="3"/><path class="ln-dash" d="M112 56v44"/><text x="118" y="70" font-size="10" class="t-rose">80%</text>
+          <text x="16" y="138">Email alert before</text><text x="16" y="156">you spend</text><text x="16" y="182" class="t-muted" font-size="11">Cost Management</text></g>
+        <g transform="translate(362,20)"><rect class="b-violet" x="0" y="0" width="166" height="200" rx="14"/><text x="16" y="28" class="t-mono t-violet" font-size="11">3 · LABEL IT</text>
+          <path class="b-surface" d="M40 56h60l20 22-20 22H40z"/><circle class="solid-accent" cx="52" cy="78" r="4"/><text x="64" y="82" font-size="10" class="t-mono">owner: rr</text>
+          <text x="16" y="138">Tags: name = value</text><text x="16" y="156">on each resource</text><text x="16" y="182" class="t-muted" font-size="11">filter costs by tag</text></g>
+        <g transform="translate(538,20)"><rect class="b-rose" x="0" y="0" width="172" height="200" rx="14"/><text x="16" y="28" class="t-mono t-rose" font-size="11">4 · THROW IT AWAY</text>
+          <path class="ill-paper" d="M56 56h60l-6 56H62z"/><path class="ln" d="M50 56h72M76 48h20"/>
+          <text x="16" y="138">Delete the group</text><text x="16" y="156">when finished</text><text x="16" y="182" class="t-muted" font-size="11">charges stop</text></g>
+      </g>
+    </svg>
+    <figcaption><b>Figure 4.19 · Four habits that keep cloud learning free.</b> A <em>budget</em> does not stop spending; it emails you when spending reaches a level you chose, so you notice in time. Deleting the resource group is what actually stops the charges.</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card t-amber"><h4>Budgets and alerts</h4><p>In <strong>Cost Management</strong> you create a <strong>budget</strong> for a subscription or resource group (for example a small monthly amount) and alerts at chosen percentages of it. Azure emails you when actual or forecast spending crosses them. Some subscription types, such as student offers with a fixed credit, stop services when the credit runs out instead, and may not offer budgets.</p></div>
+    <div class="card t-violet"><h4>Tags</h4><p>A <strong>tag</strong> is a name–value label on a resource, such as <code>project = data-decoded</code> or <code>owner = meera</code>. Organisations use tags to see who owns what and to split the bill between teams.</p></div>
+  </div>
+  <div class="block safe"><div class="bh">The clean-up rule</div><p>Every Azure lab in this handbook ends with a <strong>Clean up</strong> step and shows how to check that the resources have gone. Do it every time, even when you plan to come back tomorrow: recreating a lab database takes minutes; a forgotten one bills all month. Trust me on this one.</p></div>
+  <p><strong>So, in one line:</strong> budget first, resource group second, and delete the group when you're done.</p>
+</section>
+
+<!-- from the trainer -->
+<section id="from-the-trainer">
+  <h2>From the trainer</h2>
+  <div class="block voice"><div class="voice-head"><span class="avatar" aria-hidden="true">RR</span><div><b>From the trainer · Raushan Ranjan (MCT)</b><span>The two-minute cloud habit</span></div></div>
+    <p>The first time I taught Azure to a college batch, a student messaged me a month later with a screenshot of a bill. They had created a large database “just to see the options”, closed the browser and forgotten it. Nothing was hacked and nothing broke; it simply ran, every hour, for thirty days.</p>
+    <p>Since then I begin every cloud lab the same way, and I ask you to do the same: <strong>budget first, resource group second, everything else third</strong>. And I end every lab with the same two minutes: open <em>Resource groups</em>, delete the lab group, refresh, and see it gone. It feels like a chore for the first three labs. By the fourth, it is a professional habit that interviewers notice.</p>
+    <p>One more thing: notice how little of this chapter was about SQL. Your Chapter 03 skills move to the cloud unchanged. What is new is deciding <em>where</em> and <em>how</em> the database runs, and that is exactly the judgement DP-900 is testing.</p>
+  </div>
+</section>
+
+<!-- 04.12 -->
+<section id="selfcheck">
+  <h2><span class="sec-num">04.12</span>Self-check</h2>
+  <div class="quiz">
+    <p class="q">Tomás must move an on-premises SQL Server that runs nightly SQL Server Agent jobs and queries across two databases, with as few changes as possible. Which service fits best?</p>
+    <button class="quiz-option" data-correct="false" data-why="Azure SQL Database does not include SQL Server Agent or the usual cross-database queries, so the jobs and queries would need rewriting.">Azure SQL Database</button>
+    <button class="quiz-option" data-correct="true" data-why="Managed Instance keeps instance-level features such as SQL Agent and cross-database queries, while Microsoft runs the platform: built for lift-and-shift.">Azure SQL Managed Instance</button>
+    <button class="quiz-option" data-correct="false" data-why="A VM would work but leaves Tomás patching and backing up the server himself; nothing in the scenario needs operating system access.">SQL Server on Azure Virtual Machines</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">Which of these is Microsoft's job, not yours, when you use Azure SQL Database?</p>
+    <button class="quiz-option" data-correct="false" data-why="Deciding who may see the data is always the customer's responsibility, in every service model.">Deciding which users may read the orders table</button>
+    <button class="quiz-option" data-correct="true" data-why="In PaaS, Microsoft patches the operating system and the database engine.">Patching the database engine</button>
+    <button class="quiz-option" data-correct="false" data-why="Your schema, tables and queries are yours to design in PaaS.">Designing the tables and keys</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p class="q">Dev's test database is used for about an hour a day. Which option is designed to cut its cost?</p>
+    <button class="quiz-option" data-correct="false" data-why="Hyperscale is for very large databases; it does not pause when idle.">The Hyperscale service tier</button>
+    <button class="quiz-option" data-correct="false" data-why="An elastic pool shares resources among many databases; with one database it adds nothing.">An elastic pool</button>
+    <button class="quiz-option" data-correct="true" data-why="Serverless scales compute with the load, bills per second and can auto-pause when idle, so you pay mainly for storage the rest of the day.">The serverless compute tier</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+  <div class="selfcheck">
+    <details><summary>What is the difference between a subscription and a resource group?</summary><p>A subscription is the billing and access boundary: all charges land on it. A resource group is a container inside a subscription that groups resources sharing a lifecycle, so they can be managed and deleted together.</p></details>
+    <details><summary>A website already runs on MySQL. Which Azure service lets it move without changing database engine?</summary><p>Azure Database for MySQL flexible server, Azure's managed MySQL service.</p></details>
+    <details><summary>Name the security layer each of these belongs to: a firewall rule, a Microsoft Entra sign-in, a read-only role, TDE.</summary><p>Network; identity (authentication); permissions (authorisation, least privilege); encryption at rest.</p></details>
+    <details><summary>Dev deleted every order ten minutes ago. What feature helps, and what does it create?</summary><p>Point-in-time restore, from the automatic backups. It creates a new database as it was at the chosen moment; the missing rows are then copied back or the app switched over.</p></details>
+    <details><summary>Does a budget stop Azure charging you?</summary><p>No. A budget sends alerts at the levels you set. Deleting unused resources (or the resource group) is what stops charges. Some credit-based student subscriptions stop services when credit runs out, which is different from a budget.</p></details>
+  </div>
+
+  <div class="card t-accent"><h4>Maps to DP-900 · Relational data on Azure</h4>
+    <ul>
+      <li>Describe relational Azure data services: the Azure SQL family (SQL Server on Azure VMs, Azure SQL Managed Instance, Azure SQL Database) and when to use each: <a href="#azure-sql">04.4</a>, <a href="#choose">04.5</a>.</li>
+      <li>Identify Azure database services for open-source systems (PostgreSQL, MySQL): <a href="#open-source">04.6</a>.</li>
+      <li>Supporting knowledge the exam assumes: IaaS versus PaaS, security, backups, connecting: <a href="#service-models">04.3</a>, <a href="#security">04.8</a>–<a href="#tools">04.10</a>.</li>
+      <li>Relational concepts, normalisation, SQL statements and database objects are in <a href="03-relational-sql.html">Chapter 03</a>.</li>
+    </ul>
+    <p class="muted">Check the live <a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-900" rel="noopener">DP-900 study guide</a>: Microsoft revises skills lists.</p>
+  </div>
+
+  <div class="block takeaway"><div class="bh">Mindset takeaway</div>
+    <p>The cloud does not change your data or your SQL. It only changes who runs the machine. So choose the least you need to manage, protect the data in layers, lean on the automatic backups, and always, always clean up. Do these four and you're already thinking like a cloud professional.</p>
+  </div>
+
+  <div class="block next">
+    <div><strong>Now practise it.</strong> Lab 04 takes you from an empty Azure account to Kettle &amp; Co.'s data in a free Azure SQL Database, queried from the portal and VS Code, then cleaned up.</div>
+    <a class="btn primary" href="../labs/lab-04.html">Open Lab 04 →</a>
+  </div>
+</section>
+
+<nav class="page-nav">
+  <a href="../labs/lab-03.html"><small>Previous</small>← Lab 03 · Build Kettle &amp; Co.'s Database</a>
+  <a class="next" href="05-non-relational-azure.html"><small>Next</small>Chapter 05 · Non-Relational Data on Azure →</a>
+</nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>
