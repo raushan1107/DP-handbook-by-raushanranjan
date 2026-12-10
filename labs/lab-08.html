@@ -20,7 +20,7 @@
 <article class="content">
 
 <header class="chapter-head">
-  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Lab 08</div>
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../labs.html">Workbook</a> / Lab 08</div>
   <span class="eyebrow">Workbook · Lab 08</span>
   <h1>Kettle &amp; Co. Sales Report in Power BI</h1>
   <p class="lead">This is the hands-on side of <a href="../modules/08-visualising-data.html">Chapter 08</a>, and the lab where things finally become <em>visible</em>. Together we will build Kettle &amp; Co.'s November sales report from three CSV files: load and type the data, build a star model with a date table, write four DAX measures, design a report page, read what it is telling us, and make sure everyone can use it.</p>
@@ -35,7 +35,7 @@
   <figure class="fig scroll">
 <svg viewBox="0 0 720 140" role="img" aria-label="The lab in seven steps: install Power BI Desktop, get three CSV files, build the model, write four measures, add visuals, interact and explain, then save and check accessibility.">
 <defs><marker id="l7h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
-<g font-size="12"><rect class="b-soft" x="6" y="24" width="90" height="56" rx="10"/><text x="51" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.1</text><text x="51" y="66" text-anchor="middle" font-weight="600">Install</text><rect class="b-teal" x="108" y="24" width="90" height="56" rx="10"/><text x="153" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.2</text><text x="153" y="66" text-anchor="middle" font-weight="600">Get data</text><rect class="b-blue" x="210" y="24" width="90" height="56" rx="10"/><text x="255" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.3</text><text x="255" y="66" text-anchor="middle" font-weight="600">Model</text><rect class="b-violet" x="312" y="24" width="90" height="56" rx="10"/><text x="357" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.4</text><text x="357" y="66" text-anchor="middle" font-weight="600">Measures</text><rect class="b-accent" x="414" y="24" width="90" height="56" rx="10"/><text x="459" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.5</text><text x="459" y="66" text-anchor="middle" font-weight="600">Visuals</text><rect class="b-amber" x="516" y="24" width="90" height="56" rx="10"/><text x="561" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.6</text><text x="561" y="66" text-anchor="middle" font-weight="600">Explain</text><rect class="b-green" x="618" y="24" width="90" height="56" rx="10"/><text x="663" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">7.7</text><text x="663" y="66" text-anchor="middle" font-weight="600">Save &amp; check</text></g>
+<g font-size="12"><rect class="b-soft" x="6" y="24" width="90" height="56" rx="10"/><text x="51" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">8.1</text><text x="51" y="66" text-anchor="middle" font-weight="600">Install</text><rect class="b-teal" x="108" y="24" width="90" height="56" rx="10"/><text x="153" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">8.2</text><text x="153" y="66" text-anchor="middle" font-weight="600">Get data</text><rect class="b-blue" x="210" y="24" width="90" height="56" rx="10"/><text x="255" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">8.3</text><text x="255" y="66" text-anchor="middle" font-weight="600">Model</text><rect class="b-violet" x="312" y="24" width="90" height="56" rx="10"/><text x="357" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">8.4</text><text x="357" y="66" text-anchor="middle" font-weight="600">Measures</text><rect class="b-accent" x="414" y="24" width="90" height="56" rx="10"/><text x="459" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">8.5</text><text x="459" y="66" text-anchor="middle" font-weight="600">Visuals</text><rect class="b-amber" x="516" y="24" width="90" height="56" rx="10"/><text x="561" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">8.6</text><text x="561" y="66" text-anchor="middle" font-weight="600">Explain</text><rect class="b-green" x="618" y="24" width="90" height="56" rx="10"/><text x="663" y="47" text-anchor="middle" class="t-mono t-muted" font-size="10.5">8.7</text><text x="663" y="66" text-anchor="middle" font-weight="600">Save &amp; check</text></g>
 <path class="ln" d="M96 52 H106" marker-end="url(#l7h)"/><path class="ln" d="M198 52 H208" marker-end="url(#l7h)"/><path class="ln" d="M300 52 H310" marker-end="url(#l7h)"/><path class="ln" d="M402 52 H412" marker-end="url(#l7h)"/><path class="ln" d="M504 52 H514" marker-end="url(#l7h)"/><path class="ln" d="M606 52 H616" marker-end="url(#l7h)"/>
 <text x="360" y="112" text-anchor="middle" class="t-muted" font-size="12.5">Each exercise builds on the one before. Save your file after every exercise.</text>
 <text x="360" y="130" text-anchor="middle" class="t-muted" font-size="12.5">About 90 minutes in total.</text>
@@ -46,21 +46,34 @@
     <div role="tablist" aria-label="Your computer">
       <button role="tab" type="button">Windows: Power BI Desktop</button><button role="tab" type="button">macOS or no install</button>
     </div>
-    <div role="tabpanel"><p>Power BI Desktop is free and runs on Windows 10 and 11. I wrote every step of this lab for it. You don't even need to sign in for Exercises 7.1–7.6.</p></div>
+    <div role="tabpanel"><p>Power BI Desktop is free and runs on Windows 10 and 11. I wrote every step of this lab for it. You don't even need to sign in for Exercises 8.1–8.6.</p></div>
     <div role="tabpanel" hidden>
       <p>Mac users, I won't sugar-coat it: Power BI Desktop does not run on macOS. Here are your honest options, best first:</p>
       <ol>
         <li><strong>A Windows machine</strong> you can borrow, a university lab PC, or a Windows virtual machine or cloud PC (for example through Parallels on Apple-silicon Macs, or a Windows 365 / Azure Virtual Desktop machine from your organisation). Then follow the lab as written.</li>
         <li><strong>Power BI in the browser.</strong> With a work or school account and a Power BI or <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial" rel="noopener">Microsoft Fabric trial</a>, you can upload the CSV files (for example into a Fabric lakehouse, as in <a href="lab-06.html">Lab 06</a>), create a semantic model, edit relationships and measures, and build a report in the browser. The ideas and DAX are identical; the buttons and their positions are different, so treat the steps below as a guide to <em>what</em> to do rather than <em>where</em> to click.</li>
-        <li><strong>Last resort: Excel PivotCharts.</strong> A PivotTable on <code>orders-nov-2026.csv</code> with a calculated revenue column gives the same numbers for Exercises 7.4–7.6, but there is no model, no DAX and no filter context to learn. Use it only to check your answers.</li>
+        <li><strong>Last resort: Excel PivotCharts.</strong> A PivotTable on <code>orders-nov-2026.csv</code> with a calculated revenue column gives the same numbers for Exercises 8.4–8.6, but there is no model, no DAX and no filter context to learn. Use it only to check your answers.</li>
       </ol>
     </div>
   </div>
   <h3>Before you start</h3>
+  <p>Good news first: this lab stands on its own. You need three small CSV files and Power BI Desktop, nothing else. No SQL Server, no database from an earlier lab, no Azure account.</p>
+  <div class="files-box"><div class="bh">Files for this lab</div>
+    <div class="file-row"><div><code>orders-nov-2026.csv</code>
+      <p>A generated month of <strong>clean</strong> Kettle &amp; Co. orders: 3,466 rows, one line per order, 1–30 November 2026, nine columns (about 188 KB). No cleaning today, I promise. First used in <a href="lab-06.html#ex-6-1">Lab 06, Exercise 6.1</a>: if it is already in your working folder, you don't need it again. Used in Exercise 8.2.</p></div>
+      <a class="btn small" href="../practice-files/orders-nov-2026.csv" download>Download</a></div>
+    <div class="file-row"><div><code>stores.csv</code>
+      <p>The 12 cafés: id, name, city, opening date, seats, drive-thru. The same file you met in <a href="lab-01.html#before">Lab 01, Before you start</a>. Used in Exercise 8.2.</p></div>
+      <a class="btn small" href="../practice-files/stores.csv" download>Download</a></div>
+    <div class="file-row"><div><code>menu.csv</code>
+      <p>The 10 menu items: id, name, category, price, veg or not. Also first met in <a href="lab-01.html#before">Lab 01, Before you start</a>. Used in Exercise 8.2.</p></div>
+      <a class="btn small" href="../practice-files/menu.csv" download>Download</a></div>
+    <p class="where">Save all three into your working folder, <code>C:\kettle</code>, the one folder every lab in this handbook uses. Not made it yet? <a href="lab-01.html#before">Lab 01, Before you start</a> shows you how in one minute. Power BI doesn't mind where the files live, so if you already keep them in <code>Documents/data-decoded/practice-files</code>, that works too: just browse there in Exercise 8.2. Using a Windows virtual machine on a Mac? Save the files <em>inside</em> the virtual machine. All files are also listed on the <a href="../practice-files.html">Practice files</a> page.</p>
+  </div>
   <ul>
-    <li>Download <a href="../practice-files/orders-nov-2026.csv" download>orders-nov-2026.csv</a>, <a href="../practice-files/stores.csv" download>stores.csv</a> and <a href="../practice-files/menu.csv" download>menu.csv</a> into <code>Documents/data-decoded/practice-files</code> (see <a href="../practice-files.html">Practice files</a>).</li>
-    <li><code>orders-nov-2026.csv</code> is a generated month of <strong>clean</strong> orders: 3,466 rows, one line per order, 1–30 November 2026. No cleaning today, I promise.</li>
-    <li>Keep <a href="../modules/08-visualising-data.html#dax">Chapter 08.7</a> open for the DAX.</li>
+    <li><strong>The file you will create:</strong> <code>kettle-sales.pbix</code>, your Power BI report. You make it in Exercise 8.1 and save it after every exercise.</li>
+    <li><strong>From earlier labs:</strong> nothing is required. If you did <a href="lab-06.html#ex-6-3">Lab 06, Exercise 6.3</a> you will recognise the star schema, and the weekend numbers match <a href="lab-06.html#ex-6-4">Exercise 6.4</a>. That's a nice check, not a prerequisite.</li>
+    <li>Keep <a href="../modules/08-visualising-data.html#dax">Chapter 08.7</a> open for the DAX. Every formula on this page also has a “Read it like this” box right under it.</li>
   </ul>
   <div class="block safe"><div class="bh">All data is fictional</div><p>Kettle &amp; Co., its cafés and every number are invented for training. Experiment freely.</p></div>
 </section>
@@ -102,22 +115,24 @@
           <li>Press the <kbd>Windows</kbd> key, type <code>Microsoft Store</code> and press <kbd>Enter</kbd>.</li>
           <li>In the Store's search box type <code>Power BI Desktop</code> and choose the app published by Microsoft Corporation.</li>
           <li>Click <strong>Get</strong> (or <strong>Install</strong>). The Store version updates itself every month.</li>
-          <li>When it finishes, click <strong>Open</strong>.</li>
+          <li>When it finishes, click <strong>Open</strong>. Next time, find it by pressing <kbd>Windows</kbd> and typing <code>Power BI Desktop</code>.</li>
         </ol></div>
         <div role="tabpanel" hidden><ol>
           <li>Go to <a href="https://www.microsoft.com/power-platform/products/power-bi/desktop" rel="noopener">the Power BI Desktop page</a> and choose the download option.</li>
           <li>Run the installer and accept the defaults. You may need administrator rights on a work laptop: ask IT for “Power BI Desktop from the Microsoft Store”.</li>
+          <li>Open it from the <strong>Start</strong> menu: press <kbd>Windows</kbd>, type <code>Power BI Desktop</code> and press <kbd>Enter</kbd>.</li>
         </ol></div>
       </div>
       <ol start="5">
         <li>If a sign-in or welcome window appears, you may sign in with a work or school account, or close it with <strong>✕</strong>. Signing in is only needed to publish (Exercise 8.7).</li>
-        <li>Find the three view icons down the left edge: <strong>Report view</strong> (the canvas), <strong>Table view</strong> (the rows) and <strong>Model view</strong> (the tables and relationships). Hover over each to see its name.</li>
-        <li>Choose <strong>File → Save as</strong> and save the empty report as <code>kettle-sales.pbix</code> in your <code>data-decoded</code> folder.</li>
+        <li>If you land on a start screen with tiles instead of an empty canvas (newer versions open on a <strong>Home</strong> screen), click <strong>Blank report</strong>. Now you see the empty white canvas from the drawing.</li>
+        <li>Find the three view icons down the left edge: <strong>Report view</strong> (the canvas), <strong>Table view</strong> (the rows) and <strong>Model view</strong> (the tables and relationships). Hover over each to see its name. Report view is selected to start with.</li>
+        <li>Choose <strong>File → Save as</strong> (you may need to click <strong>Browse this device</strong> to get the normal Windows save window), go to your working folder <code>C:\kettle</code>, type the file name <code>kettle-sales</code> and click <strong>Save</strong>. Power BI adds <code>.pbix</code> for you, so the file is <code>kettle-sales.pbix</code>. (Keeping your files in a <code>data-decoded</code> folder instead? Save it there. Any folder you can find again is fine.)</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <p>None. Power BI is point-and-click, apart from the DAX formulas waiting for you in Exercises 7.3 and 7.4.</p>
+      <p>None. Power BI is point-and-click, apart from the DAX formulas waiting for you in Exercises 8.3 and 8.4.</p>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
@@ -167,15 +182,15 @@
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>orders-nov-2026.csv</code> (3,466 rows), <code>stores.csv</code> (12), <code>menu.csv</code> (10).</p>
+      <p><code>orders-nov-2026.csv</code> (3,466 rows), <code>stores.csv</code> (12), <code>menu.csv</code> (10), all three in your working folder (download buttons in <a href="#how">Before you start</a>). And the <code>kettle-sales.pbix</code> you saved in Exercise 8.1: if it isn't open, double-click it in File Explorer.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>On the <strong>Home</strong> ribbon click <strong>Get data</strong> (the word, not the icon, opens a list) and choose <strong>Text/CSV</strong>.</li>
-        <li>Browse to <code>practice-files</code>, select <code>orders-nov-2026.csv</code> and click <strong>Open</strong>.</li>
-        <li>A preview window opens. Check <strong>Delimiter</strong> shows <em>Comma</em>, then click <strong>Transform Data</strong> (not Load). The <strong>Power Query Editor</strong> opens.</li>
-        <li>In the <strong>Queries</strong> list on the left, right-click <code>orders-nov-2026</code> → <strong>Rename</strong> → type <code>orders</code> → <kbd>Enter</kbd>.</li>
+        <li>Make sure you are in <strong>Report view</strong>. On the <strong>Home</strong> ribbon click <strong>Get data</strong> (click the word with the small arrow under it, not the icon: the word opens a short list of common sources) and choose <strong>Text/CSV</strong>. A Windows <strong>Open</strong> window appears.</li>
+        <li>Browse to your working folder, <code>C:\kettle</code> (or <code>practice-files</code>, if that is where you saved them), select <code>orders-nov-2026.csv</code> and click <strong>Open</strong>.</li>
+        <li>A preview window opens, titled with the file name, showing the first rows as a grid. Above the grid, check <strong>Delimiter</strong> shows <em>Comma</em> (leave <strong>File Origin</strong> and <strong>Data Type Detection</strong> as they are), then click <strong>Transform Data</strong> at the bottom right (not Load). A second window, the <strong>Power Query Editor</strong>, opens with your data in a grid.</li>
+        <li>In the <strong>Queries</strong> list on the left, right-click <code>orders-nov-2026</code> → <strong>Rename</strong> → type <code>orders</code> → <kbd>Enter</kbd>. Every DAX formula later on uses the name <code>orders</code>, so this matters.</li>
         <li>Look at the small icon at the left of each column header: <code>123</code> = whole number, <code>1.2</code> = decimal, <code>ABC</code> = text, a calendar-and-clock = date/time. Make them match this table. To change one, click the icon and choose the type; if asked, choose <strong>Replace current</strong>.
           <div class="table-wrap"><table>
             <thead><tr><th>Column</th><th>Type</th></tr></thead>
@@ -187,9 +202,10 @@
               <tr><td><code>unit_price_inr</code></td><td>Whole number (or Fixed decimal number)</td></tr>
             </tbody>
           </table></div></li>
-        <li>Still in Power Query, choose <strong>Home → New Source → Text/CSV</strong> and add <code>stores.csv</code>, then do the same for <code>menu.csv</code>. Check <code>opened_on</code> is <em>Date</em>, <code>seats</code> and <code>price_inr</code> are numbers, <code>has_drive_thru</code> and <code>is_veg</code> are <em>True/False</em>.</li>
-        <li>Click <strong>Home → Close &amp; Apply</strong>. Power BI loads the three tables.</li>
-        <li>Switch to <strong>Table view</strong> (left edge), click each table in the <strong>Data</strong> pane and read the row count at the bottom of the screen.</li>
+        <li>Still in Power Query, choose <strong>Home → New Source → Text/CSV</strong> (New Source is near the left of the Power Query <strong>Home</strong> ribbon) and add <code>stores.csv</code>. The same preview appears; inside the editor its button is simply <strong>OK</strong>. Then do the same for <code>menu.csv</code>. The new queries are named <code>stores</code> and <code>menu</code> automatically. Click each one in the <strong>Queries</strong> list and check <code>opened_on</code> is <em>Date</em>, <code>seats</code> and <code>price_inr</code> are numbers, <code>has_drive_thru</code> and <code>is_veg</code> are <em>True/False</em> (the header icon shows a tick and a cross).</li>
+        <li>Click <strong>Home → Close &amp; Apply</strong> (far left of the Power Query <strong>Home</strong> ribbon). The editor closes and a small window shows each table loading. Power BI loads the three tables, and they appear in the <strong>Data</strong> pane on the right.</li>
+        <li>Switch to <strong>Table view</strong> (the second icon down the left edge), click each table name in the <strong>Data</strong> pane and read the row count in the status bar at the bottom left of the screen (something like <em>Table: orders (3,466 rows)</em>).</li>
+        <li>Save with <kbd>Ctrl</kbd> + <kbd>S</kbd>.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -256,8 +272,8 @@
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Click <strong>Model view</strong>. You may see lines already joining <code>orders</code> to <code>stores</code> and <code>menu</code>: Power BI guesses relationships between columns with the same name and matching values. Helpful, but check them anyway. Never trust a guess you didn't make.</li>
-        <li>On the <strong>Home</strong> ribbon click <strong>Manage relationships</strong>. You need these two (create any that are missing with <strong>New…</strong>):
+        <li>Click <strong>Model view</strong> (the third icon down the left edge). You see one box (a <em>card</em>) per table with its column names. You may see lines already joining <code>orders</code> to <code>stores</code> and <code>menu</code>: Power BI guesses relationships between columns with the same name and matching values. Helpful, but check them anyway. Never trust a guess you didn't make.</li>
+        <li>On the <strong>Home</strong> ribbon click <strong>Manage relationships</strong>. A window lists the relationships that already exist, one per line (<em>From</em> table and column, <em>To</em> table and column). You need these two. For any that is missing, click <strong>New…</strong> (newer versions: <strong>New relationship</strong>), pick <code>orders</code> in the first drop-down and click the <code>store_id</code> column header in its preview so it turns grey, pick <code>stores</code> in the second drop-down and click its <code>store_id</code>, set <strong>Cardinality</strong> and <strong>Cross filter direction</strong> as in the table, keep <strong>Make this relationship active</strong> ticked, and click <strong>OK</strong> (or <strong>Save</strong>). Then <strong>Close</strong> the list.
           <div class="table-wrap"><table>
             <thead><tr><th>From table · column</th><th>To table · column</th><th>Cardinality</th><th>Cross filter direction</th></tr></thead>
             <tbody>
@@ -265,10 +281,10 @@
               <tr><td><code>orders</code> · <code>item_id</code></td><td><code>menu</code> · <code>item_id</code></td><td>Many to one (*:1)</td><td>Single</td></tr>
             </tbody>
           </table></div></li>
-        <li>Create the date table. Go to <strong>Table view</strong>, then on the ribbon choose <strong>Table tools → New table</strong> (in Report view it is <strong>Modeling → New table</strong>). A formula bar appears. Paste formula A below and press <kbd>Enter</kbd>.</li>
-        <li>With the new <code>Date</code> table selected, choose <strong>Table tools → Mark as date table</strong>, pick the column <code>Date</code> and confirm. Power BI checks that every date is unique.</li>
-        <li>Select the <code>orders</code> table, choose <strong>Table tools → New column</strong>, paste formula B and press <kbd>Enter</kbd>. With the new column selected, set <strong>Column tools → Data type</strong> to <em>Date</em>.</li>
-        <li>Back in <strong>Model view</strong>, drag <code>Order Date</code> from <code>orders</code> onto <code>Date</code> in the <code>Date</code> table. Check the new line is many-to-one with single direction (double-click the line to see its settings).</li>
+        <li>Create the date table. Go to <strong>Table view</strong>, click any table in the <strong>Data</strong> pane so the <strong>Table tools</strong> tab appears on the ribbon, then choose <strong>Table tools → New table</strong> (in Report view it is <strong>Modeling → New table</strong>). A formula bar appears above the grid, already holding <code>Table = </code>. Select everything in it, paste formula A below (use its <strong>Copy</strong> button) and press <kbd>Enter</kbd>, or click the tick (✓) at the left of the formula bar. A new table called <code>Date</code> appears in the Data pane, and the grid shows its 30 rows.</li>
+        <li>With the new <code>Date</code> table selected, choose <strong>Table tools → Mark as date table</strong>. In the window that opens (newer versions show a switch to turn on first), pick the column <code>Date</code> in the drop-down and click <strong>OK</strong> (or <strong>Save</strong>). Power BI checks that every date is unique, and you should see a green tick saying the validation succeeded.</li>
+        <li>Click the <code>orders</code> table in the Data pane, choose <strong>Table tools → New column</strong>, select everything in the formula bar (it starts as <code>Column = </code>), paste formula B and press <kbd>Enter</kbd>. A new column <code>Order Date</code> appears at the right-hand end of the <code>orders</code> grid. With that column still selected, go to <strong>Column tools → Data type</strong> and choose <em>Date</em> (not Date/Time). The values now show a date with no time.</li>
+        <li>Back in <strong>Model view</strong>, find <code>Order Date</code> in the <code>orders</code> card (scroll inside the card if you can't see it), press and hold the mouse on it, drag it onto the <code>Date</code> column in the <code>Date</code> card, and let go. Newer versions open a <strong>New relationship</strong> window at this point: check it says <code>orders</code> · <code>Order Date</code> to <code>Date</code> · <code>Date</code>, <em>Many to one</em>, <em>Single</em>, then click <strong>Save</strong> (or <strong>OK</strong>). Check the new line is many-to-one with single direction (double-click the line to see its settings).</li>
         <li>Save (<kbd>Ctrl</kbd> + <kbd>S</kbd>).</li>
       </ol>
     </div></div>
@@ -281,9 +297,28 @@ ADDCOLUMNS (
     "Day Name", FORMAT ( [Date], "dddd" ),
     "Is Weekend", WEEKDAY ( [Date], 2 ) &gt; 5
 )</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>Date =</dt><dd>The name of the new table. Because <code>DATE</code> is also the name of a DAX function, formulas later write the table as <code>'Date'</code>, in single quotes, to make clear we mean the table.</dd>
+          <dt>DATE ( 2026, 11, 1 )</dt><dd>Builds one date from a year, a month and a day: 1 November 2026.</dd>
+          <dt>CALENDAR ( start, end )</dt><dd><code>CALENDAR</code> makes a one-column table, with the column called <code>Date</code>, holding one row for every day from the start date to the end date, both included: 30 rows, no gaps.</dd>
+          <dt>ADDCOLUMNS ( table, "name", expression, … )</dt><dd><code>ADDCOLUMNS</code> takes that table and adds extra columns. Each pair is a column name in double quotes, then the formula worked out for every row.</dd>
+          <dt>"Day Name", FORMAT ( [Date], "dddd" )</dt><dd><code>FORMAT</code> turns a date into text. The pattern <code>"dddd"</code> means the full day name, such as Sunday (in the language of your Windows settings).</dd>
+          <dt>"Is Weekend", WEEKDAY ( [Date], 2 ) &gt; 5</dt><dd><code>WEEKDAY(…, 2)</code> numbers Monday as 1 and Sunday as 7, so anything above 5 is Saturday or Sunday. The comparison gives True or False, a ready-made weekend flag.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “I want to slice sales by day and by weekend” → the orders only have timestamps, and a quiet day could have no orders at all → so build a separate table with exactly one row per day of the month → add the labels I want to slice by (day name, weekend) → one row per day means each order can find exactly one matching day.</p>
+      </div>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DAX · B · new column in orders</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>Order Date = DATE ( YEAR ( orders[order_ts] ), MONTH ( orders[order_ts] ), DAY ( orders[order_ts] ) )</pre></div>
-      <div class="block plain"><div class="bh">In plain words</div><p>Let me read it out to you. <code>CALENDAR</code> makes one row for every day from 1 to 30 November. <code>ADDCOLUMNS</code> adds the weekday name and a true/false weekend flag. <code>WEEKDAY(…, 2)</code> numbers Monday as 1 and Sunday as 7, so anything above 5 is Saturday or Sunday. Formula B strips the time from each order so it can match a day in the <code>Date</code> table.</p></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>Order Date =</dt><dd>The name of the new column. Because you add it with <strong>New column</strong> while <code>orders</code> is selected, it lives in the <code>orders</code> table and is worked out once for every row, then stored.</dd>
+          <dt>orders[order_ts]</dt><dd>How DAX names a column: table name, then the column in square brackets.</dd>
+          <dt>YEAR ( … ), MONTH ( … ), DAY ( … )</dt><dd>Pull the year (2026), the month (11) and the day (1 to 30) out of the order's timestamp. The time of day is simply left behind.</dd>
+          <dt>DATE ( year, month, day )</dt><dd>Glue the three parts back together as a plain date with no time.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> a relationship only joins <em>equal</em> values → <code>2026-11-01 07:18:54</code> never equals the date 1 November → so strip the time from each order → now every order matches one row in the <code>Date</code> table. It has to be a column, not a measure, because relationships join columns.</p>
+      </div>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
@@ -330,12 +365,13 @@ ADDCOLUMNS (
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In the <strong>Data</strong> pane click the <code>orders</code> table so new measures are stored there.</li>
-        <li>Choose <strong>Home → New measure</strong> (or <strong>Table tools → New measure</strong>). In the formula bar paste the first measure below and press <kbd>Enter</kbd>. A calculator icon appears next to <code>Total Revenue</code> in the Data pane.</li>
-        <li>Repeat for <code>Orders</code>, <code>Avg Order Value</code> and <code>Weekend Revenue</code>, one at a time.</li>
-        <li>Select <code>Avg Order Value</code> and, under <strong>Measure tools</strong>, set <strong>Decimal places</strong> to <code>2</code>.</li>
-        <li>Go to <strong>Report view</strong>. In the Visualizations pane click the <strong>Card</strong> icon, then tick <code>Total Revenue</code> in the Data pane. Repeat to make one card per measure.</li>
-        <li>If a card shows a shortened number like <code>591.02K</code>, select it, open <strong>Format visual → Callout value</strong> and set <strong>Display units</strong> to <em>None</em>.</li>
+        <li>Go to <strong>Report view</strong> (first icon on the left edge). In the <strong>Data</strong> pane on the right, click the name <code>orders</code> so new measures are stored in that table.</li>
+        <li>Choose <strong>Home → New measure</strong> (or <strong>Table tools → New measure</strong>). A formula bar appears above the canvas holding <code>Measure = </code>. Select everything in it and type or paste the <strong>first line only</strong> of the box below, <code>Total Revenue = …</code>, then press <kbd>Enter</kbd>. A calculator icon appears next to <code>Total Revenue</code> in the Data pane, under <code>orders</code>.</li>
+        <li>Repeat for <code>Orders</code>, <code>Avg Order Value</code> and <code>Weekend Revenue</code>, one at a time: click <code>orders</code>, <strong>New measure</strong>, paste one line, <kbd>Enter</kbd>. A word of warning: the box's <strong>Copy</strong> button copies all four lines at once, and a measure can only hold one formula. So either select a single line with the mouse and press <kbd>Ctrl</kbd> + <kbd>C</kbd>, or paste all four and delete the three you don't need before pressing <kbd>Enter</kbd>.</li>
+        <li>Click <code>Avg Order Value</code> in the Data pane. The <strong>Measure tools</strong> tab appears on the ribbon; in its <strong>Formatting</strong> group, find the decimal places box (it shows <em>Auto</em>), type <code>2</code> and press <kbd>Enter</kbd>.</li>
+        <li>Click an empty part of the canvas. In the <strong>Visualizations</strong> pane click the <strong>Card</strong> icon (a square with <em>123</em>; newer versions may also offer a <em>Card (new)</em>, either is fine). An empty card appears on the canvas. With it still selected, tick <code>Total Revenue</code> in the Data pane. Click empty canvas again and repeat to make one card per measure: four cards.</li>
+        <li>If a card shows a shortened number like <code>591.02K</code>, select it, click the paintbrush icon (<strong>Format visual</strong>) in the Visualizations pane, open <strong>Callout value</strong> and set <strong>Display units</strong> to <em>None</em>.</li>
+        <li>Save with <kbd>Ctrl</kbd> + <kbd>S</kbd>.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -348,6 +384,35 @@ Orders = COUNTROWS ( orders )
 Avg Order Value = DIVIDE ( [Total Revenue], [Orders] )
 
 Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</pre></div>
+      <p>Before you paste them, let me read each one to you. A measure is a formula that is <em>not</em> stored row by row: Power BI works it out fresh for whatever the visual is showing (all of November, one city, one day). That “whatever is showing” has a name, the <strong>filter context</strong>, and you will see it in action in Exercise 8.6.</p>
+      <div class="sql-why"><div class="bh">Read it like this · Total Revenue</div>
+        <dl>
+          <dt>Total Revenue =</dt><dd>The measure's name, as it will appear in the Data pane and on visuals.</dd>
+          <dt>SUMX ( orders, … )</dt><dd><code>SUMX</code> goes through the <code>orders</code> table one row at a time, works out the expression for that row, then adds up all the answers. Only the rows allowed by the current filter context take part.</dd>
+          <dt>orders[quantity] * orders[unit_price_inr]</dt><dd>The expression for each row: quantity times unit price, the money for that order.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “How much did we earn?” → the file has no revenue column, only quantity and price → revenue for one row is quantity × price → add those up. Why <code>SUMX</code> and not <code>SUM</code>? <code>SUM</code> can only add up one existing column. And <code>SUM(quantity) * SUM(price)</code> would multiply two grand totals together: a huge, meaningless number. <code>SUMX</code> multiplies first, row by row, then adds. (You could add a revenue column and <code>SUM</code> it; <code>SUMX</code> gives the same answer without storing an extra column.)</p>
+      </div>
+      <div class="sql-why"><div class="bh">Read it like this · Orders</div>
+        <dl>
+          <dt>COUNTROWS ( orders )</dt><dd>Counts the rows of <code>orders</code> that the current filter context lets through.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “How many orders?” → in this file every order is exactly one row → so counting rows counts orders. If a basket could have several lines (as real ones do), I would count distinct order ids instead with <code>DISTINCTCOUNT ( orders[order_id] )</code>.</p>
+      </div>
+      <div class="sql-why"><div class="bh">Read it like this · Avg Order Value</div>
+        <dl>
+          <dt>[Total Revenue], [Orders]</dt><dd>A measure is used by its name in square brackets. So we reuse the two measures we just wrote: one definition of revenue, everywhere.</dd>
+          <dt>DIVIDE ( a, b )</dt><dd>Works out a ÷ b. If b is zero or blank, it returns blank instead of an error.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “What does a typical order bring in?” → revenue ÷ number of orders. Why <code>DIVIDE</code> and not the <code>/</code> sign? Picture a slicer set to a day when one café had no orders: <code>/</code> would divide by zero and show an error on the card, while <code>DIVIDE</code> quietly shows nothing. Same maths, safer.</p>
+      </div>
+      <div class="sql-why"><div class="bh">Read it like this · Weekend Revenue</div>
+        <dl>
+          <dt>CALCULATE ( expression, filter )</dt><dd><code>CALCULATE</code> works out the expression, here <code>[Total Revenue]</code>, after changing the filter context with the filter you give it.</dd>
+          <dt>'Date'[Is Weekend] = TRUE ()</dt><dd>The filter: keep only days whose <code>Is Weekend</code> flag is True. <code>'Date'</code> is in single quotes because Date is also a function name; <code>TRUE ()</code> is how DAX writes the value True.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “How much of our revenue comes at weekends?” → same revenue maths as before → just only on weekend days → so reuse <code>[Total Revenue]</code> and change the filter. The filter lands on the <code>Date</code> table and flows along the relationship you built in Exercise 8.3 to <code>orders</code>. That is why the relationship must be there. And notice that <code>CALCULATE</code> only replaces the filter on <code>Is Weekend</code>: any other filter, such as a city slicer, still applies. So with Mumbai selected you get Mumbai's weekend revenue.</p>
+      </div>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
@@ -356,7 +421,7 @@ Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</p
           <thead><tr><th>Measure</th><th>Card shows</th><th>Check</th></tr></thead>
           <tbody>
             <tr><td><code>Total Revenue</code></td><td><strong>591020</strong> (₹5,91,020)</td><td>sum of quantity × price over 3,466 orders</td></tr>
-            <tr><td><code>Orders</code></td><td><strong>3466</strong></td><td>equals the row count from 7.2</td></tr>
+            <tr><td><code>Orders</code></td><td><strong>3466</strong></td><td>equals the row count from 8.2</td></tr>
             <tr><td><code>Avg Order Value</code></td><td><strong>170.52</strong></td><td>591020 ÷ 3466 = 170.519…</td></tr>
             <tr><td><code>Weekend Revenue</code></td><td><strong>208060</strong> (₹2,08,060)</td><td>35.2% of revenue from 9 of 30 days</td></tr>
           </tbody>
@@ -369,7 +434,7 @@ Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</p
       <ul>
         <li><strong>Weekend Revenue is blank or equals Total Revenue</strong>: the relationship <code>orders[Order Date]</code> → <code>Date[Date]</code> is missing or inactive (Exercise 8.3, step 6).</li>
         <li><strong>Total Revenue is far too large</strong>: <code>unit_price_inr</code> or <code>quantity</code> was loaded as text and something odd happened; re-check types in Power Query.</li>
-        <li><strong>“Cannot find table orders”</strong>: you did not rename the query in 7.2. Either rename it now (double-click the table in the Data pane) or use <code>'orders-nov-2026'</code> in the formulas.</li>
+        <li><strong>“Cannot find table orders”</strong>: you did not rename the query in Exercise 8.2. Either rename it now (double-click the table in the Data pane) or use <code>'orders-nov-2026'</code> in the formulas.</li>
       </ul>
     </div></div>
   </div>
@@ -380,7 +445,7 @@ Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</p
     <span class="ex-num">Exercise 8.5 · Visuals</span>
     <h2>Design the report page</h2>
     <p class="muted">The fun part. Add four visuals and a slicer, each picked with the chart chooser from Chapter 08.3, not because it looks cool.</p>
-    <div class="hero-meta"><span class="chip">Bar</span><span class="chip">Line</span><span class="chip">Donut</span><span class="chip">Slicer</span><span class="chip">20 minutes</span><span class="chip">Chapter 08.3, 07.8</span></div>
+    <div class="hero-meta"><span class="chip">Bar</span><span class="chip">Line</span><span class="chip">Donut</span><span class="chip">Slicer</span><span class="chip">20 minutes</span><span class="chip">Chapter 08.3, 08.8</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -408,6 +473,13 @@ Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</p
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <p>For each visual: click an empty part of the canvas, click the visual's icon in the <strong>Visualizations</strong> pane, then drag the fields into the wells (the boxes under the icons, such as <em>Y-axis</em> and <em>X-axis</em>). Resize by dragging the corners.</p>
+      <p>How to read the <em>Fields</em> column: <code>stores[city]</code> means “the <code>city</code> column of the <code>stores</code> table”. In the <strong>Data</strong> pane, click the small arrow next to <code>stores</code> to open its list of columns, then drag <code>city</code>. Measures such as <code>Total Revenue</code> live under <code>orders</code> (the ones with the calculator icon). Let me walk you through visual A once; the others work the same way.</p>
+      <ol>
+        <li>Click an empty part of the canvas. In the <strong>Visualizations</strong> pane, make sure the first tab, <strong>Build visual</strong> (a chart icon), is selected, and click <strong>Clustered bar chart</strong> (horizontal bars; hover over the icons to read their names). An empty chart frame appears on the canvas.</li>
+        <li>Under the icons you now see the wells: <em>Y-axis</em>, <em>X-axis</em>, <em>Legend</em> and so on. Open <code>stores</code> in the Data pane and drag <code>city</code> into the <strong>Y-axis</strong> well. Drag <code>Total Revenue</code> (under <code>orders</code>) into the <strong>X-axis</strong> well. Four bars appear.</li>
+        <li>Hover over the chart: a <strong>⋯</strong> (<em>More options</em>) button appears at its top right, above or below the frame. Click <strong>⋯ → Sort axis → Total Revenue</strong>, then <strong>⋯ → Sort axis → Sort descending</strong>. Mumbai's bar moves to the top.</li>
+        <li>For the slicer's style: select the slicer, click the paintbrush (<strong>Format visual</strong>), then <strong>Visual → Slicer settings → Options → Style</strong>. The exact names move a little between versions; look for <em>Style</em>.</li>
+      </ol>
       <div class="table-wrap"><table>
         <thead><tr><th>Visual</th><th>Type</th><th>Fields</th><th>Then</th></tr></thead>
         <tbody>
@@ -419,9 +491,9 @@ Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</p
         </tbody>
       </table></div>
       <ol>
-        <li>Give each visual a message title: select it → <strong>Format visual → General → Title</strong>, for example “Mumbai earns most” instead of “Total Revenue by city”. A title should tell the reader the answer, not the field names.</li>
-        <li>Optional: to see weekends at a glance, make a copy of visual B, change it to a <strong>Clustered column chart</strong> and drag <code>Date[Is Weekend]</code> into <strong>Legend</strong>.</li>
-        <li>Save.</li>
+        <li>Give each visual a message title: select it → <strong>Format visual → General → Title</strong>, make sure the Title switch is <em>On</em>, and replace the words in the <strong>Text</strong> box, for example “Mumbai earns most” instead of “Total Revenue by city”. A title should tell the reader the answer, not the field names.</li>
+        <li>Optional: to see weekends at a glance, make a copy of visual B (select it, <kbd>Ctrl</kbd> + <kbd>C</kbd>, then <kbd>Ctrl</kbd> + <kbd>V</kbd>), with the copy selected click the <strong>Clustered column chart</strong> icon in the Visualizations pane to change its type, and drag <code>Date[Is Weekend]</code> into <strong>Legend</strong>.</li>
+        <li>Save with <kbd>Ctrl</kbd> + <kbd>S</kbd>.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -460,7 +532,7 @@ Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</p
     <span class="ex-num">Exercise 8.6 · Interact</span>
     <h2>Interact and explain</h2>
     <p class="muted">Now be Anika for ten minutes: click, compare, and write down what the report is telling you.</p>
-    <div class="hero-meta"><span class="chip">Cross-filtering</span><span class="chip">10 minutes</span><span class="chip">Chapter 08.7, 07.8</span></div>
+    <div class="hero-meta"><span class="chip">Cross-filtering</span><span class="chip">10 minutes</span><span class="chip">Chapter 08.7, 08.8</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -478,7 +550,7 @@ Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</p
 <text x="472" y="124.88" text-anchor="end" font-size="10.5">Snacks</text><rect class="solid-accent" x="480" y="114.32" width="62.3" height="15.4" rx="3"/><text x="548.3" y="124.88" class="t-mono" font-size="9.5">81,040</text><text x="472" y="148.88" text-anchor="end" font-size="10.5">Tea</text><rect class="solid-accent" x="480" y="138.32" width="46.6" height="15.4" rx="3"/><text x="532.6" y="148.88" class="t-mono" font-size="9.5">60,640</text><text x="472" y="172.88" text-anchor="end" font-size="10.5">Cold drinks</text><rect class="solid-accent" x="480" y="162.32" width="46.0" height="15.4" rx="3"/><text x="532.0" y="172.88" class="t-mono" font-size="9.5">59,880</text><text x="472" y="196.88" text-anchor="end" font-size="10.5">Coffee</text><rect class="solid-accent" x="480" y="186.32" width="15.1" height="15.4" rx="3"/><text x="501.1" y="196.88" class="t-mono" font-size="9.5">19,680</text>
 <text x="550" y="222" text-anchor="middle" class="t-muted" font-size="11">same axis scale as before, so the bars visibly shrink</text>
 </svg></div>
-      <p>See <strong>filter context</strong> in action. This is the moment it clicks for most of my students: one click on Mumbai adds a filter, and every measure on the page recalculates for Mumbai only. Then turn what you see into three insight sentences.</p>
+      <p>See <strong>filter context</strong> in action. This is the moment it clicks for most people in my classes: one click on Mumbai adds a filter, and every measure on the page recalculates for Mumbai only. Then turn what you see into three insight sentences.</p>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
@@ -490,8 +562,8 @@ Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</p
         <li>In visual A, click the <strong>Mumbai</strong> bar. The other visuals and the cards update. (Click it again, or click an empty part of the visual, to clear the selection.)</li>
         <li>Note the new values on the four cards, the category bars and the donut.</li>
         <li>Clear the selection, then tick <strong>Mumbai</strong> in the slicer instead. The page should show the same numbers: a slicer adds the same filter, but it stays visible to the reader.</li>
-        <li>Open <strong>Format → Edit interactions</strong> (in newer versions: select visual A, then <strong>Format</strong> ribbon → <strong>Edit interactions</strong>). Small icons appear on the other visuals: <em>filter</em>, <em>highlight</em> or <em>none</em>. Try switching the donut to <em>none</em>, click Mumbai, and see that it no longer changes. Switch it back.</li>
-        <li>Write three insight sentences in your learning log. My rule: each one must contain a number and a “so what”.</li>
+        <li>Clear the slicer (hover over it and click the eraser icon, <em>Clear selections</em>). Select visual A, then open <strong>Format → Edit interactions</strong> (the <strong>Format</strong> ribbon tab only appears while a visual is selected). Small icons appear at the top of the other visuals: <em>filter</em> (a funnel), <em>highlight</em> (a small chart) or <em>none</em> (a circle with a line through it). Click the <em>none</em> icon on the donut, click the Mumbai bar, and see that the donut no longer changes. Click the donut's <em>filter</em> icon to switch it back, then click <strong>Edit interactions</strong> again to leave this mode.</li>
+        <li>Write three insight sentences in your learning log: a plain text file such as <code>learning-log.md</code> in your working folder, or a notebook, wherever you keep your notes from the labs. My rule: each one must contain a number and a “so what”.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -559,8 +631,8 @@ Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</p
       <ol>
         <li><strong>Save</strong>: <kbd>Ctrl</kbd> + <kbd>S</kbd>. The <code>.pbix</code> file holds the data, model, measures and report together.</li>
         <li><strong>Alt text</strong>: select each visual → <strong>Format visual → General → Alt text</strong>, and type one sentence with its message, for example “Mumbai earns most: ₹2.2 lakh, 37% of November revenue.”</li>
-        <li><strong>Colour and labels</strong>: for visuals A and C turn on <strong>Data labels</strong> in the Format pane, so no one needs colour or gridlines to read a value. On <strong>View → Themes</strong>, look for one of the accessible themes and compare.</li>
-        <li><strong>Reading order</strong>: on the <strong>View</strong> ribbon open <strong>Selection</strong> and use the <strong>Tab order</strong> list to put the cards first, then A, B, C, D. Keyboard and screen-reader users move through visuals in this order.</li>
+        <li><strong>Colour and labels</strong>: for visuals A and C, select the visual, open <strong>Format visual → Visual</strong> and switch <strong>Data labels</strong> to <em>On</em>, so no one needs colour or gridlines to read a value. On the <strong>View</strong> ribbon, open the <strong>Themes</strong> gallery (click its small down-arrow to see them all), look for a theme with <em>Accessible</em> in its name, click it and compare. Don't like it? <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes it.</li>
+        <li><strong>Reading order</strong>: on the <strong>View</strong> ribbon click <strong>Selection</strong>. A <strong>Selection</strong> pane opens with two tabs, <em>Layer order</em> and <em>Tab order</em>. Click <strong>Tab order</strong> and drag the visuals (or use the up and down arrows) so the cards come first, then A, B, C, D. Keyboard and screen-reader users move through visuals in this order.</li>
         <li><strong>Optional · Publish</strong>: <strong>Home → Publish</strong>, sign in, choose <em>My workspace</em>. Publishing to your own workspace may work with a free account; sharing with other people usually needs a Power BI Pro or Premium Per User licence, or a workspace on Fabric capacity. Check your organisation's setup and the <a href="https://learn.microsoft.com/power-bi/fundamentals/service-features-license-type" rel="noopener">licensing page</a> first. Never publish real company data to a personal account.</li>
       </ol>
     </div></div>
@@ -572,7 +644,7 @@ Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</p
       <h3>Expected result</h3>
       <details class="reveal expected"><summary>Expected result</summary><div class="rv">
         <ul>
-          <li>A <code>kettle-sales.pbix</code> file in your <code>data-decoded</code> folder (a few hundred kilobytes: the data is compressed inside it).</li>
+          <li>A <code>kettle-sales.pbix</code> file in your working folder, <code>C:\kettle</code>, or wherever you saved it in Exercise 8.1 (a few hundred kilobytes: the data is compressed inside it).</li>
           <li>Every visual has a message title and alt text, A and C show their values, and the tab order runs cards → A → B → C → D.</li>
           <li>If you published: the report opens in the browser at <code>app.powerbi.com</code> under <em>My workspace</em>, together with a semantic model of the same name.</li>
         </ul>
@@ -599,7 +671,7 @@ Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</p
   </div>
   <h3>Extend it in five steps</h3>
   <ol class="steps">
-    <li><strong>Load a whole year.</strong> Replace the November file with the Project Brewery data in <a href="../practice-files/datasets/README.md">practice-files/datasets</a>: <code>orders-2026.zip</code> plus <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code> and <code>customers.zip</code>. Double-click each <code>.zip</code> to extract its CSV first (or, even better, connect Power BI to the clean <code>gold</code> tables in your Lab 06 <code>KettleLakehouse</code> database with <strong>Get data → SQL Server</strong>). Clean the known issues in Power Query: duplicate orders, odd date formats, messy store ids.</li>
+    <li><strong>Load a whole year.</strong> Replace the November file with the Project Brewery data in <a href="../practice-files/datasets/README.md">practice-files/datasets</a>: <code>orders-2026.zip</code> plus <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code> and <code>customers.zip</code>. Double-click each <code>.zip</code> to extract its CSV first (or, even better, connect Power BI to the clean <code>gold</code> tables in your Lab 06 <code>KettleLakehouse</code> database with <strong>Get data → SQL Server</strong>: server <code>localhost</code>, or <code>localhost,1433</code> for the Docker container, database <code>KettleLakehouse</code>; the gold tables are built in <a href="lab-06.html#ex-6-3">Lab 06, Exercise 6.3</a>). Clean the known issues in Power Query: duplicate orders, odd date formats, messy store ids.</li>
     <li><strong>Grow the model.</strong> Build the date table for all of 2026 with a month column and a sort order. Add a customer dimension (tier, opt-in) and join prices by validity date, since prices change in July.</li>
     <li><strong>Write measures leaders actually ask for.</strong> Month-on-month change, running total, share of total, average revenue per open day (fair to the three cafés that opened mid-year), refund rate. Keep them in a display folder so the model stays tidy.</li>
     <li><strong>Design three pages.</strong> An executive overview (KPI cards plus the monthly trend), a store page (fifteen cafés, with new ones clearly marked), and a product page (seasonality: cold drinks in summer, chai in the monsoon, the Diwali spike). Every title states the message.</li>

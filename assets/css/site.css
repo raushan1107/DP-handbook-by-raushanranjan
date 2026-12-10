@@ -697,3 +697,64 @@ a.module-card.soon:hover { transform: none; box-shadow: none; border-color: var(
 .topbar nav a.gift-link:hover { opacity: 1; }
 .brewery-teaser { margin: 2.2rem auto 0; padding: .9rem 1.1rem; border: 1px dashed var(--line, #ccd); border-radius: 12px; font-size: .97rem; color: var(--muted, inherit); max-width: 60rem; }
 .brewery-teaser a { font-weight: 600; }
+
+/* ---------- Workbook clarity components (labs) ---------- */
+/* Files for this lab: every file named, explained and downloadable right here */
+.files-box { border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: var(--radius-sm); background: var(--surface); padding: 12px 16px; margin: 16px 0; }
+.files-box > .bh { font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin-bottom: 6px; }
+.files-box .file-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.files-box .file-row:first-of-type { border-top: 0; }
+.files-box .file-row code { font-weight: 600; }
+.files-box .file-row p { margin: 2px 0 0; font-size: 14.5px; color: var(--ink-2); }
+.files-box .file-row .btn { white-space: nowrap; }
+.files-box .where { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+@media (max-width: 560px) { .files-box .file-row { grid-template-columns: 1fr; } }
+
+/* Read it like this: a SQL statement explained clause by clause */
+.sql-why { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); padding: 10px 14px; margin: 10px 0 16px; font-size: 15px; }
+.sql-why > .bh { font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.sql-why dl { display: grid; grid-template-columns: minmax(110px, max-content) 1fr; gap: 6px 14px; margin: 6px 0; }
+.sql-why dt { font: 600 13.5px var(--font-mono); color: var(--accent-ink); }
+.sql-why dd { margin: 0; color: var(--ink-2); }
+.sql-why .think { margin: 8px 0 0; color: var(--ink-2); }
+.sql-why .think b { color: var(--ink); }
+@media (max-width: 560px) { .sql-why dl { grid-template-columns: 1fr; } .sql-why dd { margin-bottom: 6px; } }
+
+/* Cloud markers: which exercises need Azure, and optional "see it on Azure" walkthroughs */
+.chip.cloud { background: var(--blue-soft); border-color: transparent; color: var(--blue); }
+.block.cloud { background: var(--blue-soft); border-color: transparent; }
+.block.cloud .bh { color: var(--blue); }
+.block.cloud ol { margin-bottom: .4em; }
+
+/* Tick-off: added to every exercise by site.js */
+.done-toggle { display: flex; align-items: center; gap: 10px; margin: 18px 0 4px; padding: 10px 14px; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); font-weight: 600; cursor: pointer; background: var(--surface); }
+.done-toggle input { width: 18px; height: 18px; accent-color: var(--green); margin: 0; }
+.done-toggle.is-done { border-style: solid; border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.chip.lab-progress.is-complete { background: var(--green-soft); color: var(--green); border-color: transparent; }
+
+/* Labs hub */
+.lab-list { display: grid; gap: 12px; margin: 16px 0; }
+.lab-item { display: grid; grid-template-columns: 92px minmax(0, 1fr) 170px; gap: 16px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; text-decoration: none; color: inherit; }
+.lab-item:hover { border-color: var(--accent); }
+.lab-item h3 { margin: 0 0 4px; font-size: 1.12rem; }
+.lab-item p { margin: 0 0 8px; font-size: 15px; color: var(--ink-2); }
+.lab-item .lab-no { font: 600 13px var(--font-mono); color: var(--teal); }
+.lab-item .lab-no b { display: block; font: 600 1.9rem var(--font-head); color: var(--ink); }
+.lab-item .hero-meta { margin: 0; }
+.lab-item .hero-meta .chip { font-size: 12.5px; }
+.lab-meter { font-size: 13px; color: var(--muted); }
+.lab-meter .bar { height: 8px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; margin-top: 6px; }
+.lab-meter .bar i { display: block; height: 100%; width: 0; background: var(--green); transition: width .3s; }
+@media (max-width: 760px) { .lab-item { grid-template-columns: 1fr; gap: 8px; } }
+
+/* Glossary search */
+.gloss-tools { position: sticky; top: 57px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; background: var(--bg); }
+.gloss-tools .tree-search { flex: 1 1 320px; }
+.gloss-tools .tree-status { font-size: 14px; color: var(--muted); }
+.gloss dd .used-in { display: block; margin-top: 3px; font-size: 13.5px; color: var(--muted); }
+.gloss dd .used-in a { font-size: 13.5px; }
+.gloss-empty { color: var(--muted); }
+@media (max-width: 720px) { .gloss-tools { position: static; } }
+a.card { display: block; text-decoration: none; color: inherit; }
+a.card:hover { border-color: var(--accent); }
+a.card h4 { color: var(--accent-ink); }

@@ -20,11 +20,11 @@
 <article class="content">
 
 <header class="chapter-head">
-  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Lab 05</div>
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../labs.html">Workbook</a> / Lab 05</div>
   <span class="eyebrow">Workbook · Lab 05</span>
   <h1>Files, Lakes and Documents in Azure</h1>
   <p class="lead">This is the hands-on side of <a href="../modules/05-non-relational-azure.html">Chapter 05</a>, and we're leaving neat tables behind for a while. Together we'll build Kettle &amp; Co.'s very first data lake in Azure and upload the practice files into a dated folder structure. You'll see why a private file slams the door on a stranger's browser. You'll set an access tier and draft a lifecycle rule. Then we'll create an Azure Cosmos DB database, load the app events and query them with SQL you already know. And, as always, we finish by deleting everything so nothing keeps costing money.</p>
-  <div class="hero-meta"><span class="chip accent">8 exercises</span><span class="chip">Azure portal</span><span class="chip">Storage + Cosmos DB</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes</span></div>
+  <div class="hero-meta"><span class="chip accent">8 exercises</span><span class="chip">Azure portal</span><span class="chip">Storage + Cosmos DB</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes</span><span class="chip cloud">Needs Azure account</span></div>
   <hr class="rule">
 </header>
 
@@ -56,9 +56,11 @@
     <div class="card t-accent"><h4>You need</h4>
       <ul>
         <li>An <strong>Azure account</strong> you can sign in to at <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a>: a free account or Azure for Students (<a href="../modules/00-before-you-begin.html#step-azure">Before You Begin · Azure</a>). Exercises 5.5–5.7 can also be done with <em>Try Azure Cosmos DB free</em>, which needs no subscription.</li>
-        <li>The resource group <code>rg-data-decoded</code> and a <strong>budget alert</strong>, both created in <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a>.</li>
-        <li>From your <code>practice-files</code> folder: <code>orders.csv</code>, <code>app-events.json</code>, <code>fridge-readings.jsonl</code>, <code>customer-reviews.txt</code> and <code>app-events-cosmos.json</code>. Download any that are missing from the <a href="../practice-files.html">Practice files</a> page.</li>
+        <li>The resource group <code>rg-data-decoded</code> and a <strong>budget alert</strong>, both created in <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a>. If you followed the <em>Going on to Lab 05</em> route of <a href="lab-04.html#ex-4-7">Lab 04's clean-up</a>, the group is still there, empty, waiting for you.</li>
+        <li>From your <code>practice-files</code> folder: <code>orders.csv</code>, <code>app-events.json</code>, <code>fridge-readings.jsonl</code>, <code>customer-reviews.txt</code> and <code>app-events-cosmos.json</code>. Download any that are missing from the <a href="../practice-files.html">Practice files</a> page, or with the buttons in <em>Files for this lab</em> below.</li>
+        <li>The <strong>region</strong> you chose in Lab 04 (for example <em>Central India</em>). Every resource in this lab goes in that same region.</li>
       </ul>
+      <p><strong>How to check:</strong> in the portal search bar type <code>Resource groups</code>: <code>rg-data-decoded</code> should be listed, and its <em>Location</em> column shows your region. Then type <code>Budgets</code>: <code>budget-data-decoded</code> should be listed. Missing either? Use the card on the right.</p>
     </div>
     <div class="card t-amber"><h4>Skipped Lab 04? Create the resource group now</h4>
       <ol>
@@ -67,8 +69,32 @@
         <li>Select <strong>+ Create</strong>. <strong>Subscription</strong>: your subscription. <strong>Resource group</strong>: <code>rg-data-decoded</code>. <strong>Region</strong>: one near you, for example <em>Central India</em> or <em>UK South</em>.</li>
         <li>Select <strong>Review + create</strong>, then <strong>Create</strong>.</li>
       </ol>
-      <p class="muted">Then set a budget alert as in <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> before creating anything else.</p>
+      <p class="muted">Then set a budget alert as in <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> (step D, about five minutes) before creating anything else.</p>
     </div>
+  </div>
+  <div class="files-box"><div class="bh">Files for this lab</div>
+    <div class="file-row"><div><code>orders.csv</code>
+      <p>31 raw till and app orders, with their deliberate problems. Uploaded to the lake in Exercise 5.2. The same file you met in Lab 01: if it's already in your working folder, you don't need it again.</p></div>
+      <a class="btn small" href="../practice-files/orders.csv" download>Download</a></div>
+    <div class="file-row"><div><code>app-events.json</code>
+      <p>Eight mobile-app events as one JSON array. Uploaded to the lake in Exercise 5.2. First met in Lab 01.</p></div>
+      <a class="btn small" href="../practice-files/app-events.json" download>Download</a></div>
+    <div class="file-row"><div><code>fridge-readings.jsonl</code>
+      <p>20 fridge temperature readings, one JSON object per line. Uploaded to the lake in Exercise 5.2. First met in Lab 01.</p></div>
+      <a class="btn small" href="../practice-files/fridge-readings.jsonl" download>Download</a></div>
+    <div class="file-row"><div><code>customer-reviews.txt</code>
+      <p>Customer reviews as plain text. Uploaded in Exercise 5.2, moved to the Cool tier in Exercise 5.3. First met in Lab 01.</p></div>
+      <a class="btn small" href="../practice-files/customer-reviews.txt" download>Download</a></div>
+    <div class="file-row"><div><code>menu.csv</code>
+      <p>The 10 menu items and prices. Used only in the optional Exercise 5.4. First met in Lab 01.</p></div>
+      <a class="btn small" href="../practice-files/menu.csv" download>Download</a></div>
+    <div class="file-row"><div><code>app-events-cosmos.json</code>
+      <p>New in this lab: the same eight events as <code>app-events.json</code>, each with an added <code>"id"</code>, which Cosmos DB requires. Loaded into Cosmos DB in Exercise 5.6.</p></div>
+      <a class="btn small" href="../practice-files/app-events-cosmos.json" download>Download</a></div>
+    <div class="file-row"><div><code>app-events-2026-q4.zip</code>
+      <p>Only for the optional portfolio project at the end: about 270,000 app events (one JSON Lines file inside, about 67 MB unzipped) from the Project Brewery datasets. Skip it for Exercises 5.1 to 5.8.</p></div>
+      <a class="btn small" href="../practice-files/datasets/app-events-2026-q4.zip" download>Download</a></div>
+    <p class="where">Save every file into your working folder: <code>C:\kettle</code> on Windows or <code>~/kettle</code> on macOS. Wherever this page says “your <code>practice-files</code> folder”, that's the folder I mean. Not sure where it is? <a href="lab-01.html#before">Lab 01, Before you start</a> sets it up. (For uploading to Azure, any folder you can find again works too.)</p>
   </div>
   <div class="block tip"><div class="bh">The portal changes; the intent does not</div>
     <p>Microsoft updates the Azure portal often, so don't be surprised if a tab or button has a slightly different name from what you see here. Each step tells you its <em>intent</em>, so look for the thing that does that job on the same screen. Any field I don't mention can stay at its default.</p>
@@ -84,7 +110,7 @@
     <span class="ex-num">Exercise 5.1 · Azure portal</span>
     <h2>Create a storage account with Data Lake Storage Gen2</h2>
     <p class="muted">We create one storage account for Kettle &amp; Co.'s lake, and switch on the hierarchical namespace so it gets real folders.</p>
-    <div class="hero-meta"><span class="chip">rg-data-decoded</span><span class="chip">10 minutes</span><span class="chip">Chapter 05.4, 05.6</span></div>
+    <div class="hero-meta"><span class="chip">rg-data-decoded</span><span class="chip">10 minutes</span><span class="chip">Chapter 05.4, 05.6</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -108,13 +134,14 @@
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In the portal search bar type <code>Storage accounts</code> and choose <strong>Storage accounts</strong>. Select <strong>+ Create</strong>. <span class="muted">(Intent: start the “create storage account” wizard.)</span></li>
-        <li>On the <strong>Basics</strong> tab, fill in the values from step 4. If you see a <strong>Primary service</strong> list, choose <strong>Azure Blob Storage or Azure Data Lake Storage Gen2</strong>.</li>
+        <li>Sign in at <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a>. In the portal search bar type <code>Storage accounts</code> and choose <strong>Storage accounts</strong>. Select <strong>+ Create</strong>. <span class="muted">(Intent: start the “create storage account” wizard.)</span> You see the <strong>Create a storage account</strong> page with a row of tabs, as in the drawing below.</li>
+        <li>On the <strong>Basics</strong> tab, fill in the values from step 4 (subscription, <code>rg-data-decoded</code>, your account name, your Lab 04 region, Standard, LRS). If you see a <strong>Primary service</strong> list, choose <strong>Azure Blob Storage or Azure Data Lake Storage Gen2</strong>.</li>
         <li>Select <strong>Next</strong> until you reach the <strong>Advanced</strong> tab. Under <em>Hierarchical Namespace</em>, tick <strong>Enable hierarchical namespace</strong>. Leave <em>Allow enabling anonymous access on individual containers</em> unticked.</li>
         <li>Leave the <strong>Networking</strong>, <strong>Data protection</strong>, <strong>Encryption</strong> and <strong>Tags</strong> tabs at their defaults.</li>
         <li>Select <strong>Review + create</strong>. Wait for <em>Validation passed</em>, check that <em>Hierarchical namespace</em> shows <em>Enabled</em>, then select <strong>Create</strong>.</li>
-        <li>When the page says <em>Your deployment is complete</em> (usually under a minute), select <strong>Go to resource</strong>.</li>
+        <li>When the page says <em>Your deployment is complete</em> (usually under a minute), select <strong>Go to resource</strong>. You land on the storage account's <strong>Overview</strong> page: compare it with step 5.</li>
       </ol>
+      <p class="muted">Portal labels move between releases. If a tab or tick box has a slightly different name, look for the one that does the job the step describes.</p>
       <figure class="fig inline scroll">
         <svg viewBox="0 0 720 300" role="img" aria-label="Drawn Azure portal: Create a storage account, Basics tab. Fields: subscription, resource group rg-data-decoded, storage account name kettlelakerr2601, region, primary service Azure Blob Storage or Azure Data Lake Storage Gen2, performance Standard, redundancy Locally-redundant storage LRS. Tabs along the top include Advanced, where the hierarchical namespace tick box lives.">
           <rect class="ill-paper" x="6" y="6" width="708" height="288" rx="10"/>
@@ -187,7 +214,7 @@ Hierarchical namespace Enabled</pre></div>
     <span class="ex-num">Exercise 5.2 · Azure portal</span>
     <h2>Build the lake: a container, dated folders and uploads</h2>
     <p class="muted">We create the <code>raw</code> container, build the folder tree from Figure 5.15 and upload four practice files. Then we play stranger and see what happens when a browser asks for a private file.</p>
-    <div class="hero-meta"><span class="chip">4 practice files</span><span class="chip">15 minutes</span><span class="chip">Chapter 05.5, 05.6</span></div>
+    <div class="hero-meta"><span class="chip">4 practice files</span><span class="chip">15 minutes</span><span class="chip">Chapter 05.5, 05.6</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -212,11 +239,12 @@ Hierarchical namespace Enabled</pre></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>orders.csv</code>, <code>app-events.json</code>, <code>fridge-readings.jsonl</code>, <code>customer-reviews.txt</code> from your <code>practice-files</code> folder.</p>
+      <p><code>orders.csv</code>, <code>app-events.json</code>, <code>fridge-readings.jsonl</code>, <code>customer-reviews.txt</code> from your <code>practice-files</code> folder (your working folder, <code>C:\kettle</code> or <code>~/kettle</code>). All four are the files you first met in Lab 01; if any are missing, use the download buttons in <a href="#before">Files for this lab</a>.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
+      <p>Start on your storage account's page. If you've navigated away: portal search bar → <code>Resource groups</code> → <code>rg-data-decoded</code> → click your account (e.g. <code>kettlelakerr2601</code>, type <em>Storage account</em>).</p>
       <p><strong>A · Create the container</strong> <span class="muted">(intent: make a private top-level container called raw)</span></p>
       <ol>
         <li>In your storage account's left menu, select <strong>Storage browser</strong>, then <strong>Blob containers</strong>. (Alternatively: left menu <strong>Data storage → Containers</strong>.)</li>
@@ -230,15 +258,16 @@ Hierarchical namespace Enabled</pre></div>
       </ol>
       <p><strong>C · Upload</strong> <span class="muted">(intent: put each file into its folder)</span></p>
       <ol start="6">
-        <li>Open <code>raw / sales / 2026 / 11 / 02</code>. Select <strong>Upload</strong>, drag in <code>orders.csv</code> (or <strong>Browse for files</strong>), then select <strong>Upload</strong>.</li>
+        <li>Open <code>raw / sales / 2026 / 11 / 02</code>. Select <strong>Upload</strong>; an <em>Upload blob</em> panel opens on the right. Drag in <code>orders.csv</code> from your working folder (or <strong>Browse for files</strong> and pick it), then select <strong>Upload</strong>. The file appears in the list.</li>
         <li>Open <code>raw / events / 2026 / 11 / 02</code> and upload <code>app-events.json</code> and <code>fridge-readings.jsonl</code> together.</li>
         <li>Open <code>raw / reviews</code> and upload <code>customer-reviews.txt</code>.</li>
       </ol>
       <p><strong>D · Look at a blob, then try to open it</strong> <span class="muted">(intent: see the metadata and test private access)</span></p>
       <ol start="9">
         <li>Open <code>raw / sales / 2026 / 11 / 02</code> and select <code>orders.csv</code> (click its name, or <strong>…</strong> → <strong>View/edit</strong> or <strong>Properties</strong>). Note the <strong>URL</strong>, <strong>size</strong>, <strong>content type</strong> and <strong>access tier</strong>.</li>
-        <li>Copy the URL. Open a <strong>private/incognito</strong> browser window (so you are not signed in), paste the URL and press <kbd>Enter</kbd>.</li>
+        <li>Copy the URL. Open a <strong>private/incognito</strong> browser window (so you are not signed in: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> in Edge and Chrome, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> in Firefox, <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> in Safari and Chrome on a Mac), paste the URL and press <kbd>Enter</kbd>.</li>
       </ol>
+      <p class="muted">Portal labels move between releases: the Storage browser has been renamed and rearranged before. Look for the button that does the job the step describes.</p>
       <figure class="fig inline scroll">
         <svg viewBox="0 0 720 230" role="img" aria-label="Drawn storage browser: the path raw / events / 2026 / 11 / 02 at the top, buttons Upload and Add Directory, and two files listed: app-events.json at about 2.4 KiB and fridge-readings.jsonl at about 2 KiB, both block blobs in the Hot tier">
           <rect class="ill-paper" x="6" y="6" width="708" height="218" rx="10"/>
@@ -309,7 +338,7 @@ Blob type     Block blob</pre></div>
     <span class="ex-num">Exercise 5.3 · Azure portal</span>
     <h2>Access tiers and a lifecycle rule</h2>
     <p class="muted">First we move one file to the cool tier by hand. Then we draft a rule that does it automatically for the whole lake, because nobody wants to do that by hand a thousand times.</p>
-    <div class="hero-meta"><span class="chip">customer-reviews.txt</span><span class="chip">10 minutes</span><span class="chip">Chapter 05.5</span></div>
+    <div class="hero-meta"><span class="chip">customer-reviews.txt</span><span class="chip">10 minutes</span><span class="chip">Chapter 05.5</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -329,14 +358,14 @@ Blob type     Block blob</pre></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>raw/reviews/customer-reviews.txt</code>, uploaded in Exercise 5.2.</p>
+      <p><code>raw/reviews/customer-reviews.txt</code>, uploaded in <a href="#ex-5-2">Exercise 5.2</a>. Not there? Do Exercise 5.2, part C, step 8 first (one upload, one minute).</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <p><strong>A · Change one blob's tier</strong></p>
       <ol>
-        <li>In the Storage browser, open <code>raw / reviews</code>. Tick the box next to <code>customer-reviews.txt</code>.</li>
+        <li>In your storage account's left menu select <strong>Storage browser</strong> → <strong>Blob containers</strong> → <code>raw</code>, then open <code>reviews</code>. Tick the box next to <code>customer-reviews.txt</code>.</li>
         <li>Select <strong>Change tier</strong> (it may be under <strong>…</strong> on the row or toolbar). Choose <strong>Cool</strong>, then <strong>Save</strong>.</li>
         <li>Look at the <em>Access tier</em> column. Now open the tier list again <em>without saving</em> and read the options. Note that choosing <strong>Archive</strong> would make the file unreadable until rehydrated. Select <strong>Cancel</strong>.</li>
       </ol>
@@ -349,6 +378,7 @@ Blob type     Block blob</pre></div>
         <li><strong>Filter set</strong> tab: <strong>Blob prefix</strong> <code>raw/</code> (the container name followed by a slash).</li>
         <li>Read the rule back to yourself in plain words, like you're explaining it to Lin in finance. Then either select <strong>Add</strong> to save it (harmless: nothing is 30 days old, and you delete the account in Exercise 5.8) or <strong>Cancel</strong>.</li>
       </ol>
+      <p class="muted">The lifecycle wizard's tabs and wording change from time to time (for example <em>Base blobs</em> may be called <em>Conditions</em>). The values in step 4 are what matter.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
@@ -389,7 +419,7 @@ After 365 days without modification  → delete</pre></div>
     <span class="ex-num">Exercise 5.4 · Optional</span>
     <h2>The same lake from your desktop</h2>
     <p class="muted">Here's a little secret: professionals rarely upload one file at a time in the portal. Two free Microsoft tools do the bulk work. Skip this one if you can't install software on your machine.</p>
-    <div class="hero-meta"><span class="chip">Optional</span><span class="chip">10 minutes</span></div>
+    <div class="hero-meta"><span class="chip">Optional</span><span class="chip">10 minutes</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -407,7 +437,7 @@ After 365 days without modification  → delete</pre></div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Your <code>practice-files</code> folder.</p>
+      <p><code>menu.csv</code> from your <code>practice-files</code> folder (your working folder, <code>C:\kettle</code> or <code>~/kettle</code>). It's the menu file from Lab 01; if you don't have it, download it from <a href="#before">Files for this lab</a>. You also need the storage account and the <code>raw/sales/2026/11/02</code> folder from Exercises 5.1 and 5.2.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
@@ -419,12 +449,13 @@ After 365 days without modification  → delete</pre></div>
           <li>Download and install from <a href="https://azure.microsoft.com/products/storage/storage-explorer/" rel="noopener">Azure Storage Explorer</a>.</li>
           <li>Open it, select the <strong>person icon</strong> (Account Management) → <strong>Add an account</strong> → <strong>Subscription</strong> → <strong>Azure</strong>, and sign in.</li>
           <li>In the Explorer tree expand your subscription → <strong>Storage Accounts</strong> → your account → <strong>Blob Containers</strong> → <code>raw</code>. You see the same folders as in the portal.</li>
-          <li>Drag <code>menu.csv</code> from File Explorer or Finder into <code>raw / sales / 2026 / 11 / 02</code>.</li>
+          <li>Double-click your way into <code>raw / sales / 2026 / 11 / 02</code>, then drag <code>menu.csv</code> from File Explorer or Finder (your working folder) into the file list. The <em>Activities</em> pane at the bottom reports the transfer as complete.</li>
         </ol></div>
         <div role="tabpanel" hidden><ol>
           <li>Download AzCopy for your system from <a href="https://learn.microsoft.com/azure/storage/common/storage-use-azcopy-v10" rel="noopener">Get started with AzCopy</a> and unzip it. It is a single program; no installer.</li>
-          <li>In a terminal in the unzipped folder, sign in with <code>azcopy login</code> and follow the browser prompt. (You need the <em>Storage Blob Data Contributor</em> role from Exercise 5.2's troubleshooting table.)</li>
-          <li>Copy a file, replacing the path and account name with yours:</li>
+          <li>Open a terminal in the unzipped folder. Windows: open the folder in File Explorer, click the address bar, type <code>powershell</code> and press <kbd>Enter</kbd>. macOS: right-click the folder in Finder → <strong>New Terminal at Folder</strong>.</li>
+          <li>Sign in with <code>azcopy login</code> and follow the browser prompt. Inside the unzipped folder, PowerShell needs <code>.\azcopy</code> and macOS needs <code>./azcopy</code> instead of plain <code>azcopy</code>. (You need the <em>Storage Blob Data Contributor</em> role from Exercise 5.2's troubleshooting table.)</li>
+          <li>Copy a file, replacing the path and account name with yours. If you keep your files in the Lab 01 working folder, the first path is simply <code>C:\kettle\menu.csv</code> (macOS: <code>~/kettle/menu.csv</code>):</li>
         </ol>
         <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · AzCopy</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c"># Copy menu.csv into the dated sales folder (use your own path and account name)</span>
@@ -455,7 +486,7 @@ After 365 days without modification  → delete</pre></div>
     <span class="ex-num">Exercise 5.5 · Azure portal or Try free</span>
     <h2>Create an Azure Cosmos DB for NoSQL account</h2>
     <p class="muted">Now we switch from files to documents. We create the account that will hold Kettle &amp; Co.'s app events, and we stay within a free allowance.</p>
-    <div class="hero-meta"><span class="chip">No files</span><span class="chip">10 minutes + waiting</span><span class="chip">Chapter 05.8</span></div>
+    <div class="hero-meta"><span class="chip">No files</span><span class="chip">10 minutes + waiting</span><span class="chip">Chapter 05.8</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -471,6 +502,7 @@ After 365 days without modification  → delete</pre></div>
         <text x="396" y="90" class="t-muted" font-size="12">the way a real project starts</text>
       </svg></div>
       <p>An account is the top of the Cosmos DB hierarchy (<a href="../modules/05-non-relational-azure.html#cosmos">Figure 5.18</a>): the API, regions and default consistency are chosen here.</p>
+      <p><strong>Which route?</strong> If you have an Azure subscription with <code>rg-data-decoded</code> (Lab 04, or the card in <a href="#before">Before you start</a>), use <strong>Route B</strong>. If your subscription blocks Cosmos DB, or you have no subscription at all, use <strong>Route A</strong>: it needs only a Microsoft account sign-in, no subscription or card, and expires on its own.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
@@ -486,13 +518,14 @@ After 365 days without modification  → delete</pre></div>
         </div>
         <div role="tabpanel"><ol>
           <li>In the portal search bar type <code>Azure Cosmos DB</code> and open it. Select <strong>+ Create</strong>.</li>
-          <li>On <em>Which API best suits your workload?</em>, under <strong>Azure Cosmos DB for NoSQL</strong>, select <strong>Create</strong>.</li>
+          <li>A page titled <em>Which API best suits your workload?</em> shows a row of cards (NoSQL, MongoDB, Apache Cassandra, Apache Gremlin, Table, and maybe PostgreSQL). On the <strong>Azure Cosmos DB for NoSQL</strong> card, select <strong>Create</strong>.</li>
           <li>If asked for a <strong>Workload type</strong>, choose <strong>Learning</strong> (or <strong>Development</strong>): it pre-selects low-cost settings.</li>
           <li>Fill in the <strong>Basics</strong> tab with the values in step 4. The important two: <strong>Capacity mode</strong> = <em>Provisioned throughput</em>, and <strong>Apply Free Tier Discount</strong> = <em>Apply</em> if offered.</li>
           <li>On the <strong>Global Distribution</strong> tab, set <strong>Geo-Redundancy</strong> and <strong>Multi-region Writes</strong> to <em>Disable</em> (extra regions cost money).</li>
           <li>Leave other tabs at their defaults. Select <strong>Review + create</strong>, then <strong>Create</strong>.</li>
-          <li>Wait. Cosmos DB accounts can take <strong>5–15 minutes</strong> to deploy, so this is the perfect moment for a chai. When complete, select <strong>Go to resource</strong>.</li>
-        </ol></div>
+          <li>Wait. Cosmos DB accounts can take <strong>5–15 minutes</strong> to deploy, so this is the perfect moment for a chai. When complete, select <strong>Go to resource</strong>. You land on the account's <strong>Overview</strong> page (compare step 5).</li>
+        </ol>
+        <p class="muted">Portal labels move: the workload-type choice and the free-tier switch have both changed names before. Pick the closest match.</p></div>
         <div role="tabpanel" hidden><ol>
           <li>Go to <a href="https://learn.microsoft.com/azure/cosmos-db/try-free" rel="noopener">Try Azure Cosmos DB free</a> and follow its link to start a trial.</li>
           <li>Choose <strong>NoSQL</strong> as the API and sign in with a Microsoft account when asked.</li>
@@ -526,7 +559,7 @@ After 365 days without modification  → delete</pre></div>
         <tbody>
           <tr><td>Resource Group</td><td><code>rg-data-decoded</code></td><td>Deleted together at the end.</td></tr>
           <tr><td>Account Name</td><td>e.g. <code>kettle-cosmos-rr2601</code></td><td>Becomes <code>https://kettle-cosmos-rr2601.documents.azure.com</code>.</td></tr>
-          <tr><td>Location</td><td>same region as before</td><td>Keep resources together.</td></tr>
+          <tr><td>Location</td><td>same region as before (the resource group's and the storage account's)</td><td>Keep resources together.</td></tr>
           <tr><td>Capacity mode</td><td><strong>Provisioned throughput</strong></td><td>The free tier applies to provisioned throughput. (If the free tier is not available to you, <strong>Serverless</strong> is the cheapest choice for a tiny lab: you pay only per RU used.)</td></tr>
           <tr><td>Apply Free Tier Discount</td><td><strong>Apply</strong> (if offered)</td><td>One free-tier account per subscription. Check the current allowance on the <a href="https://learn.microsoft.com/azure/cosmos-db/free-tier" rel="noopener">free tier page</a>.</td></tr>
           <tr><td>Limit total account throughput</td><td><strong>ticked</strong></td><td>Prevents accidentally provisioning more than the free amount.</td></tr>
@@ -570,7 +603,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
     <span class="ex-num">Exercise 5.6 · Data Explorer</span>
     <h2>Create a database and container, then load the app events</h2>
     <p class="muted">We create the <code>kettle</code> database and the <code>appEvents</code> container with a well-chosen partition key, upload eight events and peek inside one.</p>
-    <div class="hero-meta"><span class="chip">app-events-cosmos.json</span><span class="chip">10 minutes</span><span class="chip">Chapter 05.8</span></div>
+    <div class="hero-meta"><span class="chip">app-events-cosmos.json</span><span class="chip">10 minutes</span><span class="chip">Chapter 05.8</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -592,7 +625,9 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>app-events-cosmos.json</code>. It is the same eight events as <code>app-events.json</code>, with one addition: each event has an <code>"id"</code> property (copied from <code>event_id</code>), because Cosmos DB requires every item to have an <code>id</code>.</p>
+      <p><code>app-events-cosmos.json</code>. It is the same eight events as <code>app-events.json</code>, with one addition: each event has an <code>"id"</code> property (copied from <code>event_id</code>), because Cosmos DB requires every item to have an <code>id</code>. It's new in this lab: save it into your working folder (<code>C:\kettle</code> or <code>~/kettle</code>) next to <code>app-events.json</code>, the file you first met in Lab 01.</p>
+      <p><a class="btn small" href="../practice-files/app-events-cosmos.json" download>Download app-events-cosmos.json</a></p>
+      <p>You also need the Cosmos DB account from <a href="#ex-5-5">Exercise 5.5</a>. To open it: portal search bar → <code>Resource groups</code> → <code>rg-data-decoded</code> → your account (e.g. <code>kettle-cosmos-rr2601</code>, type <em>Azure Cosmos DB account</em>). On Route A, open the trial account from the link on the Try-free page.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
@@ -602,7 +637,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
         <li>Select <strong>+ New Container</strong> (it may be under a drop-down next to <em>New Container</em>). A panel opens on the right.</li>
         <li>Fill in the panel with the values in step 4, then select <strong>OK</strong>. After a few seconds, the left tree shows <code>kettle</code> with <code>appEvents</code> inside.</li>
         <li>Expand <code>appEvents</code> and select <strong>Items</strong>. The list is empty.</li>
-        <li>On the toolbar select <strong>Upload Item</strong> (it may be under <strong>…</strong>). Choose <code>app-events-cosmos.json</code> from your <code>practice-files</code> folder, then select <strong>Upload</strong>. Close the panel when it reports success.</li>
+        <li>On the toolbar select <strong>Upload Item</strong> (it may be under <strong>…</strong>). An <em>Upload Items</em> panel opens: click the folder icon, choose <code>app-events-cosmos.json</code> from your <code>practice-files</code> folder (your working folder), then select <strong>Upload</strong>. Close the panel when it reports success.</li>
         <li>Refresh the Items list. Select the item <code>e-90006</code> to open it in the editor on the right.</li>
       </ol>
       <figure class="fig inline scroll">
@@ -688,7 +723,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
     <span class="ex-num">Exercise 5.7 · Data Explorer</span>
     <h2>Query JSON documents with SQL</h2>
     <p class="muted">Good news: your SQL works here too. We ask six questions of the app events in Cosmos DB's SQL-like query language, and read the request charge of each.</p>
-    <div class="hero-meta"><span class="chip">appEvents</span><span class="chip">15 minutes</span><span class="chip">Chapter 05.8</span></div>
+    <div class="hero-meta"><span class="chip">appEvents</span><span class="chip">15 minutes</span><span class="chip">Chapter 05.8</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -706,7 +741,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>The eight items loaded in Exercise 5.6.</p>
+      <p>The eight items loaded in <a href="#ex-5-6">Exercise 5.6</a> into the <code>appEvents</code> container of the <code>kettle</code> database. Check: in Data Explorer, expand <code>kettle</code> → <code>appEvents</code> → <strong>Items</strong>; you should see <code>e-90001</code> to <code>e-90008</code>.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
@@ -720,22 +755,75 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
       <div class="block plain"><div class="bh">Reading the syntax</div>
         <p><code>FROM c</code> gives each item the short name <code>c</code> (any name works). <code>c.user.city</code> reaches into the nested <code>user</code> object. <code>VALUE</code> returns bare values instead of objects. <code>IS_DEFINED(x)</code> asks “does this property exist in this item?”, which you need because items differ. <code>JOIN i IN c.cart.items</code> joins an item with <em>its own</em> list, producing one result per cart line; it never joins two different items.</p>
       </div>
+      <div class="block imagine"><div class="bh">Tables versus documents: what changes when you query JSON</div>
+        <p>In Lab 04, <code>FROM dbo.orders AS o</code> meant “walk through the rows of the orders table, and call the current row <code>o</code>”. Here, <code>FROM c</code> means “walk through the JSON documents in <em>this container</em>, and call the current document <code>c</code>”. There is no table name, because you already chose the container by clicking <code>appEvents</code> before opening the query tab. So <code>c</code> is simply the whole document you saw in Exercise 5.6, from <code>{</code> to <code>}</code>.</p>
+        <ul>
+          <li><strong>No fixed columns.</strong> A table promises every row has the same columns. Documents don't: <code>e-90001</code> has no <code>cart</code>. Ask for a property an item lacks and Cosmos DB simply leaves it out of that result, rather than showing NULL.</li>
+          <li><strong>Dots instead of joins.</strong> In Lab 04, a city lived in another table, so you joined. Here it lives <em>inside</em> the document, so you walk in with dots: <code>c.user.city</code>.</li>
+          <li><strong>Lists inside a document.</strong> A table would put cart lines in their own table. A document keeps them as a list, <code>c.cart.items</code>, and <code>JOIN … IN</code> unfolds that list.</li>
+          <li><strong>Case matters.</strong> Property names and text values are case-sensitive. I write strings in double quotes (<code>"Mumbai"</code>), the JSON habit; straight single quotes work too.</li>
+          <li><strong>Results are JSON</strong>, and every query reports what it cost in request units (RUs).</li>
+        </ul>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Queries</h3>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 1 · everything</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT * FROM c</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>SELECT *</dt><dd>Give me each whole document, every property it has.</dd>
+          <dt>FROM c</dt><dd>From every document in the container you clicked (<code>appEvents</code>), each one called <code>c</code>.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “What's in here?” → no filter, no picking → look at everything once, so the later queries make sense.</p>
+      </div>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 2 · filter on a nested property</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT c.event_type, c.ts FROM c WHERE c.user.city = "Mumbai"</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>SELECT c.event_type, c.ts</dt><dd>From each matching document, return only these two top-level properties.</dd>
+          <dt>FROM c</dt><dd>Each document in <code>appEvents</code>.</dd>
+          <dt>WHERE c.user.city = "Mumbai"</dt><dd>Open the <code>user</code> object inside the document, read its <code>city</code>, keep the document if it says Mumbai.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “What did Mumbai users do in the app, and when?” → city isn't a column, it sits inside <code>user</code> → reach in with a dot → return just the two fields I need.</p>
+      </div>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 3 · count</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT VALUE COUNT(1) FROM c</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>COUNT(1)</dt><dd>Count the documents (count a 1 for each).</dd>
+          <dt>SELECT VALUE</dt><dd>Return the bare number, <code>8</code>, instead of wrapping it in an object like <code>{ "$1": 8 }</code>.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Did all eight arrive?” → one number is the answer → ask for the value on its own.</p>
+      </div>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 4 · group and count</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT c.event_type, COUNT(1) AS events FROM c GROUP BY c.event_type</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>GROUP BY c.event_type</dt><dd>Make one pile per event type, exactly like <code>GROUP BY s.city</code> in Lab 04.</dd>
+          <dt>SELECT c.event_type, COUNT(1) AS events</dt><dd>For each pile, show its type and how many documents are in it, in a property called <code>events</code>.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “What do people do in the app most?” → group by the kind of event → count. Same idea as tables; the grouped expression in <code>SELECT</code> must match the <code>GROUP BY</code>.</p>
+      </div>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 5 · only items that have a payment</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT c.id, c.payment.amount_inr FROM c WHERE IS_DEFINED(c.payment)</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>SELECT c.id, c.payment.amount_inr</dt><dd>The document's id, and the amount from inside its <code>payment</code> object (it comes back named <code>amount_inr</code>).</dd>
+          <dt>WHERE IS_DEFINED(c.payment)</dt><dd>Keep only documents that <em>have</em> a <code>payment</code> property at all. Only checkouts do.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “How much was paid?” → only some documents carry a payment → in a table I'd test <code>IS NOT NULL</code>, but here the property may not exist at all → ask “is it defined?” first.</p>
+      </div>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 6 · unfold each cart's item list</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT c.id, i.item_id, i.qty FROM c JOIN i IN c.cart.items</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>FROM c JOIN i IN c.cart.items</dt><dd>For each document <code>c</code>, walk through its own <code>cart.items</code> list and call each entry <code>i</code>. One result per list entry; documents with no cart give no results.</dd>
+          <dt>SELECT c.id, i.item_id, i.qty</dt><dd>The document's id, plus the item and quantity from that list entry.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Which items went into carts?” → the items are a list <em>inside</em> each event → unfold the list into one row per item, the same flat shape an <code>order_lines</code> table would give you.</p>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -779,7 +867,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
 ]</pre></div>
         <h4>What the results teach</h4>
         <ul>
-          <li><strong>Query 2</strong> returned 3 of 8 items, but because it filters on <code>city</code>, not on the partition key, Cosmos DB had to look in every partition (a <em>cross-partition</em> query). Try <code>SELECT * FROM c WHERE c.user.customer_id = "C4188"</code>: same three items, but read from one partition. On 8 items the RU difference is tiny. On 8 million, it's the difference between a cheap app and a very expensive one. This is exactly why I keep going on about partition keys.</li>
+          <li><strong>Query 2</strong> returned 3 of 8 items, but because it filters on <code>city</code>, not on the partition key, Cosmos DB had to look in every partition (a <em>cross-partition</em> query). Try <code>SELECT * FROM c WHERE c.user.customer_id = "C4188"</code> (read it as “whole documents whose <code>user.customer_id</code> is C4188”; same pattern as query 2, but filtering on the partition key): same three items, but read from one partition. On 8 items the RU difference is tiny. On 8 million, it's the difference between a cheap app and a very expensive one. This is exactly why I keep going on about partition keys.</li>
           <li><strong>Query 5</strong>: the three checkouts total ₹460. They match orders 10006 (₹60), 10009 (₹240) and 10013 (₹160) in <code>orders.csv</code>: the same purchases seen from the app's side.</li>
           <li><strong>Query 6</strong>: <code>e-90004</code> appears twice because its cart had two lines. <code>app_open</code> events have no cart, so they produce no rows at all.</li>
           <li><strong>Request charges</strong>: expect small numbers, roughly 2–3 RUs for these queries. A point read (opening one item from the list) costs about 1 RU. Exact charges vary.</li>
@@ -808,7 +896,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
     <span class="ex-num">Exercise 5.8 · Azure portal · Do not skip</span>
     <h2>Clean up: delete the resource group</h2>
     <p class="muted">Our ritual. We delete everything from Labs 04 and 05 in one action, then prove it's gone.</p>
-    <div class="hero-meta"><span class="chip">rg-data-decoded</span><span class="chip">5 minutes + waiting</span></div>
+    <div class="hero-meta"><span class="chip">rg-data-decoded</span><span class="chip">5 minutes + waiting</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -833,13 +921,14 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In the portal search bar type <code>Resource groups</code> and open <code>rg-data-decoded</code>. Read the list of resources: everything here will be deleted.</li>
+        <li>In the portal search bar type <code>Resource groups</code> and open <code>rg-data-decoded</code>. Read the list of resources: everything here will be deleted. You should see your storage account (type <em>Storage account</em>) and your Cosmos DB account (type <em>Azure Cosmos DB account</em>), plus any SQL server or database left over from Lab 04.</li>
         <li>Select <strong>Delete resource group</strong> on the toolbar.</li>
         <li>In the panel, type the name <code>rg-data-decoded</code> to confirm. If there is an option to <em>apply force delete</em>, you can leave it unticked. Select <strong>Delete</strong>, then confirm again if asked.</li>
         <li>Watch the <strong>Notifications</strong> bell (top right). Deleting a Cosmos DB account can take several minutes.</li>
         <li><strong>Check:</strong> open <strong>Resource groups</strong> again and select <strong>Refresh</strong>: <code>rg-data-decoded</code> is no longer listed. Then search <code>All resources</code>: nothing from these labs should remain.</li>
         <li>If you used <strong>Route A · Try free</strong> for Cosmos DB, there is nothing to delete in your subscription; the trial account expires on its own. You can delete its database in Data Explorer if you prefer.</li>
       </ol>
+      <p class="muted">Portal labels move between releases; if <em>Delete resource group</em> sits under a <strong>…</strong> menu, it's the same button.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Values</h3>
@@ -853,7 +942,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
           <li><strong>Resource groups</strong> no longer lists it, and <strong>All resources</strong> shows nothing from Labs 04–05 (other default items, such as a <em>NetworkWatcherRG</em>, may exist and are not from this lab).</li>
           <li>Your budget alert from Lab 04 is a subscription setting and remains: that is fine and useful.</li>
         </ul>
-        <p>Don't feel sad about deleting it. Phase 3 will ask you to create a fresh resource group anyway, so you lose nothing.</p>
+        <p>Don't feel sad about deleting it. <a href="lab-07.html">Lab 07</a> creates its own fresh resource group (<code>rg-kettle-lab07</code>) anyway, so you lose nothing. And your budget alert is still on guard for it.</p>
       </div></details>
     </div></div>
     <div class="ex-step"><span class="n">6</span><div>
@@ -881,7 +970,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
   <h3>Steps to extend it (one to two weeks)</h3>
   <ol>
     <li><strong>Land the data like a pro.</strong> Use the dated-folder layout from Exercise 5.2 for <code>practice-files/datasets/app-events-2026-q4.zip</code> (one JSON Lines file inside, about 67 MB once unzipped), either in your storage account or in a local <code>lake/raw/events/</code> folder that mirrors it. Write down your layout rule in the README.</li>
-    <li><strong>Flatten the JSON in SQL Server.</strong> Unzip the file into your working folder (<code>C:kettle</code> or <code>~/kettle</code>) and load every line, as plain text, into a one-column staging table in a database such as <code>KettleBrewery</code>. Then use <code>OPENJSON … WITH (…)</code> to pull the nested fields (<code>device.os</code>, <code>device.app_version</code>, <code>user.city</code>, <code>error_code</code>, <code>amount_inr</code>) into a flat <code>app_events</code> table. The starter below does the hard part. Hint: about 270,000 events, so check your row count matches before you go further, and use <code>ISJSON(line) = 1</code> to catch any broken line.</li>
+    <li><strong>Flatten the JSON in SQL Server.</strong> Unzip the file into your working folder (<code>C:\kettle</code> or <code>~/kettle</code>) and load every line, as plain text, into a one-column staging table in a database such as <code>KettleBrewery</code>. Then use <code>OPENJSON … WITH (…)</code> to pull the nested fields (<code>device.os</code>, <code>device.app_version</code>, <code>user.city</code>, <code>error_code</code>, <code>amount_inr</code>) into a flat <code>app_events</code> table. The starter below does the hard part. Hint: about 270,000 events, so check your row count matches before you go further, and use <code>ISJSON(line) = 1</code> to catch any broken line.</li>
     <li><strong>Build the funnel.</strong> Count sessions at each step: <code>app_open</code> → <code>view_menu</code> → <code>add_to_cart</code> → <code>checkout_started</code> → <code>checkout_completed</code>. Show the drop-off at each step, by week. Hint: you'll find more sessions adding to cart than viewing the menu (think of a “reorder” button). Real data is like that. Decide whether a session must pass every step in order or simply reach it, and explain your choice in the README. Interviewers love that kind of thinking.</li>
     <li><strong>Find the bad release.</strong> Calculate the checkout failure rate (<code>checkout_failed</code> ÷ <code>checkout_started</code>) by OS, app version and day. One combination will stand out a lot. Find the dates it started and stopped, and which <code>error_code</code> dominates. I won't spoil the answer!</li>
     <li><strong>Bring Cosmos DB back in (optional, small).</strong> Load a sample of a few hundred events into your Cosmos DB container and compare the request charge of a query on the partition key with a cross-partition one. Put the RU numbers in a small table. It shows you understand <em>why</em> partition keys matter, not just the definition.</li>
@@ -892,7 +981,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
 <span class="c">-- 1. One line of JSON per row. FIELDTERMINATOR 0x0b (a character that never appears)</span>
 <span class="c">--    tells SQL Server "there are no columns here, keep the whole line together".</span>
 CREATE TABLE stg.app_events_raw (line NVARCHAR(MAX));
-BULK INSERT stg.app_events_raw FROM 'C:kettleapp-events-2026-q4.jsonl'
+BULK INSERT stg.app_events_raw FROM 'C:\kettle\app-events-2026-q4.jsonl'
 WITH (FIELDTERMINATOR = '0x0b', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');
 
 <span class="c">-- 2. Flatten: one column per field, nested fields reached with a JSON path</span>
@@ -916,6 +1005,18 @@ WHERE ISJSON(r.line) = 1;
 <span class="c">-- 3. Store it column by column (the same idea as Parquet) so the funnel queries fly</span>
 CREATE CLUSTERED COLUMNSTORE INDEX cci_app_events ON dbo.app_events;
 SELECT COUNT(*) AS events FROM dbo.app_events;</pre></div>
+  <div class="sql-why"><div class="bh">Read it like this</div>
+    <dl>
+      <dt>CREATE TABLE stg.app_events_raw (line NVARCHAR(MAX));</dt><dd>A staging table with just one wide text column: each JSON line lands here untouched.</dd>
+      <dt>BULK INSERT … WITH (FIELDTERMINATOR = '0x0b', ROWTERMINATOR = '0x0a', CODEPAGE = '65001')</dt><dd>Read the file from disk into that table: a new row at every line break (<code>0x0a</code>), never split a line into columns, read it as UTF-8.</dd>
+      <dt>SELECT j.* INTO dbo.app_events</dt><dd>Create a new table <code>dbo.app_events</code> from the result of this query, in one go.</dd>
+      <dt>CROSS APPLY OPENJSON(r.line) WITH ( event_id VARCHAR(20) '$.event_id', … )</dt><dd>For each raw line, parse the JSON and pull out the named fields as typed columns. <code>'$.user.city'</code> is a path: start at the top (<code>$</code>), go into <code>user</code>, take <code>city</code>. The same dot idea as <code>c.user.city</code> in Cosmos DB.</dd>
+      <dt>WHERE ISJSON(r.line) = 1</dt><dd>Skip any line that isn't valid JSON, so one broken line can't stop the load.</dd>
+      <dt>CREATE CLUSTERED COLUMNSTORE INDEX cci_app_events ON dbo.app_events;</dt><dd>Store the table column by column and compressed, which makes big counts and sums much faster.</dd>
+      <dt>SELECT COUNT(*) AS events FROM dbo.app_events;</dt><dd>Count the rows: it should be about 270,000.</dd>
+    </dl>
+    <p class="think"><b>The thinking:</b> land the raw text first (nothing can go wrong there) → turn JSON into columns once, so every later query is plain SQL → make it fast → count to prove nothing was lost.</p>
+  </div>
   <p class="muted">On a Mac (SQL Server on Linux in Docker), leave out <code>CODEPAGE = '65001'</code>; the file is plain ASCII. Load and flatten times vary a lot between laptops: expect anything from a few seconds to a couple of minutes.</p>
   <div class="block trap"><div class="bh">Cost and secrets</div><p>If you use Azure, keep the budget alert on and delete the resource group at the end of each session (Exercise 5.8). Never commit storage account keys, SAS links or Cosmos DB keys: keep them in a <code>.env</code> file listed in <code>.gitignore</code>.</p></div>
   <h3>Suggested repo layout</h3>
@@ -986,7 +1087,7 @@ SELECT COUNT(*) AS events FROM dbo.app_events;</pre></div>
     <p>If you remember one thing from today, make it this: choosing a store is choosing how data will be read. Files went where files are cheap and organised. Events went where they can be queried in their own shape, split by the field the app asks about most. And every cloud lab ends the same way: delete the resource group.</p>
   </div>
   <div class="block tip"><div class="bh">Storing data: done · Next: using it</div>
-    <p>Look how far you've come. You now know where every kind of data lives. The last part of the handbook is about <em>using</em> it: Chapter 06 turns the raw lake into a lakehouse and warehouse with Microsoft Fabric and processes the fridge stream in real time; Chapter 08 builds a Power BI report on the cleaned orders; Chapter 09 maps the career and certification paths after DP-900.</p>
+    <p>Look how far you've come. You now know where every kind of data lives. The last part of the handbook is about <em>using</em> it: Chapter 06 turns the raw lake into a lakehouse and warehouse with Microsoft Fabric and processes the fridge stream in real time; Chapter 07 shows how all the Azure data services connect; Chapter 08 builds a Power BI report on the cleaned orders; Chapter 09 maps the career and certification paths after DP-900.</p>
   </div>
   <div class="block next">
     <div><strong>Keep the SQL handy.</strong> The <a href="../sql-cheat-sheet.html">SQL cheat sheet</a> collects every SQL statement from Labs 01–05 on one page. Next comes Chapter 06.</div>

@@ -18,7 +18,7 @@
   /* ---- header ---- */
   const links = [
     ['Chapters', `${base}/index.html#read`, 'read'],
-    ['Workbook', `${base}/index.html#practise`, 'practise'],
+    ['Workbook', `${base}/labs.html`, 'practise'],
     ['Career paths', `${base}/index.html#paths`, 'paths'],
     ['Glossary', `${base}/glossary.html`, 'glossary'],
     ['<span aria-hidden="true">🎁</span> Projects', `${base}/projects.html`, 'projects', 'gift-link']
@@ -238,4 +238,60 @@
     box.checked = store.get(key) === '1';
     box.addEventListener('change', () => store.set(key, box.checked ? '1' : '0'));
   });
+  /* ---- workbook: tick off each exercise, see progress per lab (saved in this browser only) ---- */
+  const labSlug = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+  const doneKey = (lab, id) => `dd-done:${lab}:${id}`;
+  const exercises = current === 'practise' ? [...document.querySelectorAll('section.ex[id]')] : [];
+  if (exercises.length) {
+    const meta = document.querySelector('.chapter-head .hero-meta');
+    const chip = document.createElement('span');
+    chip.className = 'chip lab-progress';
+    chip.setAttribute('aria-live', 'polite');
+    meta?.appendChild(chip);
+    const refresh = () => {
+      const n = exercises.filter(ex => store.get(doneKey(labSlug, ex.id)) === '1').length;
+      chip.textContent = n === exercises.length ? `All ${n} exercises done ✓` : `${n} of ${exercises.length} exercises done`;
+      chip.classList.toggle('is-complete', n === exercises.length);
+    };
+    exercises.forEach(ex => {
+      const name = ex.querySelector('.ex-num')?.textContent.split('·')[0].trim() || 'this exercise';
+      const label = document.createElement('label');
+      label.className = 'done-toggle';
+      label.innerHTML = `<input type="checkbox"> <span>I have finished ${name} and my result matches the expected one</span>`;
+      const box = label.querySelector('input');
+      box.checked = store.get(doneKey(labSlug, ex.id)) === '1';
+      label.classList.toggle('is-done', box.checked);
+      box.addEventListener('change', () => { store.set(doneKey(labSlug, ex.id), box.checked ? '1' : '0'); label.classList.toggle('is-done', box.checked); refresh(); });
+      (ex.querySelector('.ex-body') || ex).appendChild(label);
+    });
+    refresh();
+  }
+  /* labs hub: <div class="lab-meter" data-lab="lab-03" data-exercises="ex-3-1 ex-3-2 …"> */
+  document.querySelectorAll('.lab-meter[data-lab]').forEach(m => {
+    const ids = (m.dataset.exercises || '').split(/\s+/).filter(Boolean);
+    const n = ids.filter(id => store.get(doneKey(m.dataset.lab, id)) === '1').length;
+    m.innerHTML = `<span>${n ? (n === ids.length ? 'Finished ✓' : `${n} of ${ids.length} exercises done`) : `${ids.length} exercises · not started`}</span><div class="bar"><i style="width:${ids.length ? Math.round(100 * n / ids.length) : 0}%"></i></div>`;
+  });
+
+  /* ---- glossary: live search ---- */
+  const glossInput = document.querySelector('[data-gloss-filter]');
+  if (glossInput) {
+    const status = document.querySelector('[data-gloss-status]');
+    const terms = [...document.querySelectorAll('.gloss dt')];
+    const total = terms.length;
+    const run = () => {
+      const q = glossInput.value.trim().toLowerCase();
+      let hits = 0;
+      terms.forEach(dt => {
+        const dd = dt.nextElementSibling;
+        const hit = !q || (dt.textContent + ' ' + (dd?.textContent || '')).toLowerCase().includes(q);
+        dt.hidden = !hit; if (dd) dd.hidden = !hit; if (hit) hits++;
+      });
+      document.querySelectorAll('.gloss').forEach(dl => { const sec = dl.closest('section'); if (sec) sec.hidden = ![...dl.querySelectorAll('dt')].some(d => !d.hidden); });
+      if (status) status.textContent = q ? (hits ? `${hits} of ${total} terms match` : 'No terms match. Try a shorter word.') : `${total} terms`;
+    };
+    glossInput.addEventListener('input', run);
+    run();
+  }
+
 })();

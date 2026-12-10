@@ -20,7 +20,7 @@
 <article class="content">
 
 <header class="chapter-head">
-  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Lab 06</div>
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../labs.html">Workbook</a> / Lab 06</div>
   <span class="eyebrow">Workbook · Lab 06</span>
   <h1>Build a Mini Lakehouse</h1>
   <p class="lead">This is the hands-on side of <a href="../modules/06-analytics.html">Chapter 06</a>, and honestly, it is one of my favourite labs to teach. Together we will take a whole month of Kettle &amp; Co. orders (3,466 rows) through bronze, silver and gold layers on your own laptop, shape them into a star schema in a free SQL Server database, and answer eight head-office questions with T-SQL. No cloud bill, no waiting. If you have a work or school account, Part B shows you the very same thing in a Microsoft Fabric lakehouse.</p>
@@ -78,7 +78,7 @@
   <div class="grid g2">
     <div class="card t-accent"><h4>You need (Part A)</h4>
       <ul>
-        <li><strong>SQL Server Developer edition</strong> running on your laptop, plus <strong>VS Code with the SQL Server (mssql) extension</strong>, both set up in <a href="lab-01.html">Lab 01</a>. On macOS that means the <code>kettle-sql</code> Docker container is started (<code>docker start kettle-sql</code>).</li>
+        <li><strong>SQL Server Developer edition</strong> running on your laptop, plus <strong>VS Code with the SQL Server (mssql) extension</strong>, both set up in <a href="lab-01.html">Lab 01</a> (step by step in <a href="lab-01.html#ex-1-4">Exercise 1.4</a>). On macOS that means the <code>kettle-sql</code> Docker container is started (<code>docker start kettle-sql</code>). The box “Bring these from earlier labs” below shows how to check.</li>
         <li>Your working folder: <code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS (the container sees it as <code>/kettle</code>). In it: <code>orders.csv</code>, <code>stores.csv</code>, <code>menu.csv</code> and the new <strong><code>orders-nov-2026.csv</code></strong> (about 188 KB). Download any that are missing from the <a href="../practice-files.html#pf-orders-nov-2026-csv">Practice files</a> page.</li>
         <li>A terminal opened <strong>in that working folder</strong> (<a href="../modules/00-before-you-begin.html#terminal">Chapter 00 · The terminal</a>) for Exercise 6.1, and a VS Code query window connected to your server for everything after it.</li>
       </ul>
@@ -88,14 +88,41 @@
         <li>A <strong>work or school account</strong> that can start a Microsoft Fabric trial (or an organisation that already has Fabric capacity and gives you a workspace).</li>
         <li>The same three CSV files: <code>orders-nov-2026.csv</code>, <code>stores.csv</code>, <code>menu.csv</code>.</li>
         <li>No credit card. Nothing in Part B uses your Azure subscription.</li>
+        <li>Check current trial eligibility and length on Microsoft Learn: <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial" rel="noopener">Fabric trial capacity</a>. It changes, so I don't quote it here.</li>
       </ul>
     </div>
+  </div>
+
+  <div class="files-box"><div class="bh">Files for this lab</div>
+    <div class="file-row"><div><code>orders-nov-2026.csv</code>
+      <p>The star of today: 3,466 clean orders for 1–30 November 2026, about 188 KB (187,528 bytes). New in this lab. Used in Exercises 6.1–6.4 and, optionally, 6.6–6.7.</p></div>
+      <a class="btn small" href="../practice-files/orders-nov-2026.csv" download>Download</a></div>
+    <div class="file-row"><div><code>stores.csv</code>
+      <p>The 12 cafés (S01–S12), with city, opening date, seats and drive-thru. The same file you met in Lab 01: if it is already in your working folder, you don't need it again.</p></div>
+      <a class="btn small" href="../practice-files/stores.csv" download>Download</a></div>
+    <div class="file-row"><div><code>menu.csv</code>
+      <p>The 10 menu items (M01–M10) with category and price. First used in Lab 01; same file.</p></div>
+      <a class="btn small" href="../practice-files/menu.csv" download>Download</a></div>
+    <div class="file-row"><div><code>orders.csv</code>
+      <p>The messy morning of 2 November (31 rows, six deliberate problems) from Lab 01. Today it is only copied into the lake as evidence, never loaded, so if you don't have it, download it just to keep the copy step happy.</p></div>
+      <a class="btn small" href="../practice-files/orders.csv" download>Download</a></div>
+    <p class="where">Save every file into your working folder: <code>C:\kettle</code> on Windows, <code>~/kettle</code> (the <code>kettle</code> folder in your home folder) on macOS and Linux. Keep the names exactly as they are. Not sure where that is? <a href="lab-01.html#before">Lab 01, Before you start, step 1</a> sets it up in two minutes.</p>
+  </div>
+
+  <div class="block plain"><div class="bh">Bring these from earlier labs (and how to check)</div>
+    <ul>
+      <li><strong>The working folder</strong> <code>C:\kettle</code> or <code>~/kettle</code>, made in <a href="lab-01.html#before">Lab 01, Before you start</a>. Check: open it in File Explorer or Finder and look for the four files above.</li>
+      <li><strong>SQL Server and a VS Code connection</strong>, made in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>. On Windows it is the default instance; you connect to <code>localhost</code> with Windows authentication. On macOS and Linux it is the Docker container <code>kettle-sql</code>; you connect to <code>localhost,1433</code> as <code>sa</code> with the practice password from that exercise, <strong>Trust server certificate</strong> ticked. Check: in VS Code open a new query on that connection, type <code>SELECT @@VERSION;</code> and run it. One row starting “Microsoft SQL Server” and a year (2022, 2025…) means you are ready. (Read it like this: <code>@@VERSION</code> is a built-in value that holds the server's version; <code>SELECT</code> just shows it. If it answers, the connection works.)</li>
+      <li><strong>Windows only: read permission on the folder.</strong> If you ran the <code>icacls</code> fix in Lab 01, it still applies. If not, Exercise 6.1 tells you what to do if you see “Access is denied”.</li>
+      <li><strong>Databases from earlier labs are not needed.</strong> <code>KettleLab</code> (Labs 01–02) and <code>KettleModel</code> (Lab 03) can stay or go: this lab creates its own, brand-new database, <code>KettleLakehouse</code>, from scratch in Exercise 6.1.</li>
+      <li><strong>Never did Lab 01?</strong> Do <a href="lab-01.html#before">its Before you start</a> and <a href="lab-01.html#ex-1-4">Exercise 1.4</a> first (about 45 minutes), then come straight back here. You don't need any of the other early labs.</li>
+    </ul>
   </div>
   <div class="block plain"><div class="bh">The month in one line</div>
     <p><code>orders-nov-2026.csv</code> has the same nine columns as <code>orders-clean.csv</code>: one row per order line, 1 to 30 November 2026, order ids 20001 to 23466 in time order. Good news: it is already clean. You did your detective work on errors in Labs 01 and 02, so today we focus on <em>structure</em>: layers, types and the star schema.</p>
   </div>
   <div class="block tip"><div class="bh">How to run the SQL boxes</div>
-    <p>Open VS Code, press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd> (or <strong>New Query</strong> from the SQL Server view), connect to <code>localhost</code> (Windows) or <code>localhost,1433</code> as <code>sa</code> (Docker), paste a box and press <strong>Execute</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>). The <code>GO</code> lines split a script into batches; VS Code and <code>sqlcmd</code> both understand them. VS Code shows results as a grid. I show them as plain text here, so column widths will look different. The values are what matter.</p>
+    <p>Open VS Code, press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd> (or <strong>New Query</strong> from the SQL Server view), connect to <code>localhost</code> (Windows) or <code>localhost,1433</code> as <code>sa</code> (Docker), paste a box and press <strong>Execute</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>; <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> on a Mac). Use the <strong>Copy</strong> button on each box rather than selecting by hand, so no line goes missing. Results and messages appear in a panel below the editor: the <strong>Messages</strong> tab shows lines such as <code>(3466 rows affected)</code>, the <strong>Results</strong> tab shows the grid (tab names can shift a little between extension versions). The <code>GO</code> lines split a script into batches; VS Code and <code>sqlcmd</code> both understand them. VS Code shows results as a grid. I show them as plain text here, so column widths will look different. The values are what matter.</p>
   </div>
 </section>
 
@@ -138,16 +165,17 @@
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>orders.csv</code> (the messy morning from Lab 01, kept as evidence; we don't load it today), <code>stores.csv</code>, <code>menu.csv</code>, <code>orders-nov-2026.csv</code>.</p>
+      <p><code>orders.csv</code> (the messy morning from Lab 01, kept as evidence; we don't load it today), <code>stores.csv</code>, <code>menu.csv</code>, <code>orders-nov-2026.csv</code>. All four must already sit in your working folder (<code>C:\kettle</code> or <code>~/kettle</code>); download any that are missing from the <a href="#before">Files for this lab</a> box.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Open a terminal in your working folder and run box A for your system: create the folders, copy the four files, then list bronze.</li>
-        <li>Open the <code>lake</code> folder in File Explorer or Finder too. It is the "landing zone" every real pipeline has.</li>
-        <li>In VS Code, open a new query connected to your server and run box B once. It creates the database, the three schemas and the empty bronze tables.</li>
-        <li>Run box C for your system to load the three files, then box D to count what arrived.</li>
+        <li>Open a terminal. <strong>Windows</strong>: press <kbd>Windows</kbd>, type <code>PowerShell</code> and open <strong>Windows PowerShell</strong> (not as administrator). <strong>macOS</strong>: press <kbd>Cmd</kbd>+<kbd>Space</kbd>, type <code>Terminal</code> and press <kbd>Enter</kbd>. Box A starts with a <code>cd</code> line, so it doesn't matter where the terminal opens.</li>
+        <li>Under <strong>4 · Commands</strong>, click the tab for your system (Windows or macOS / Linux) above box A, copy box A and paste it into the terminal, then press <kbd>Enter</kbd>. It creates the folders, copies the four files and lists what is in <code>lake/bronze</code>. Compare the list with “Box A” in the expected result.</li>
+        <li>Open the <code>lake</code> folder in File Explorer or Finder too (inside <code>C:\kettle</code> or <code>~/kettle</code>). It is the "landing zone" every real pipeline has.</li>
+        <li>Switch to VS Code. Open a new query connected to your server (see “How to run the SQL boxes” in <a href="#before">Before you start</a>), paste box B and run it once. It creates the database, the three schemas and the empty bronze tables. The Messages tab says “Commands completed successfully”.</li>
+        <li>Box C also has two tabs. Click the one for your system, copy it into the same query window (replace box B's text), and run it to load the three files. Then replace it with box D and run that to count what arrived.</li>
       </ol>
       <div class="block plain"><div class="bh">Why is every bronze column text?</div>
         <p>Because bronze must accept whatever arrives, even a date written the wrong way or a price with a typo. If a column were <code>INT</code>, one bad value would make the whole load fail and you would lose the evidence. Text accepts everything. Judging the values is silver's job.</p>
@@ -208,6 +236,16 @@ CREATE TABLE bronze.menu (
     item_id NVARCHAR(50), item_name NVARCHAR(200), category NVARCHAR(100),
     price_inr NVARCHAR(50), is_veg NVARCHAR(50)
 );</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>CREATE DATABASE KettleLakehouse;</dt><dd>Make a brand-new, empty database just for this lab, so nothing here can clash with the databases from earlier labs.</dd>
+          <dt>GO</dt><dd>Not SQL at all: an instruction to VS Code (and <code>sqlcmd</code>) to send everything above it as one batch before carrying on.</dd>
+          <dt>USE KettleLakehouse;</dt><dd>From now on, work inside this database rather than the default one (<code>master</code>).</dd>
+          <dt>CREATE SCHEMA bronze; (and silver, gold)</dt><dd>A schema is a named drawer inside the database. One drawer per layer, so a table's full name, such as <code>bronze.menu</code>, tells you which layer it belongs to.</dd>
+          <dt>CREATE TABLE bronze.orders_nov ( order_id NVARCHAR(50), … )</dt><dd>An empty table with one column per CSV column, in the same order as the file. <code>NVARCHAR(50)</code> means “text, up to 50 characters, any alphabet”. Every column is text, even the numbers and dates.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Store whatever arrives, exactly as it arrived” → don't let the database judge anything yet → give every column the most forgiving type there is: text. Typing is silver's job, in Exercise 6.2.</p>
+      </div>
 
       <div class="routes">
         <div role="tablist" aria-label="Operating system"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (Docker)</button></div>
@@ -234,11 +272,29 @@ BULK INSERT bronze.menu FROM '/kettle/lake/bronze/menu.csv'
 WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');</pre></div>
         </div>
       </div>
+      <div class="sql-why"><div class="bh">Read it like this (both tabs of box C)</div>
+        <dl>
+          <dt>BULK INSERT bronze.orders_nov</dt><dd>Pour a whole file into this existing table in one go, row by row, without typing any <code>INSERT</code> statements.</dd>
+          <dt>FROM 'C:\kettle\lake\bronze\orders-nov-2026.csv'</dt><dd>The file to read, as the <em>SQL Server</em> sees it. On Windows that is your normal path; in Docker it is <code>/kettle/…</code>, because the container sees your <code>~/kettle</code> folder under that name. That is the only difference between the two tabs.</dd>
+          <dt>FORMAT = 'CSV', FIELDQUOTE = '"'</dt><dd>Treat it as a proper CSV: commas separate the values, and a value in double quotes may contain a comma of its own.</dd>
+          <dt>FIRSTROW = 2</dt><dd>Skip line 1, the header with the column names. Data starts on line 2.</dd>
+          <dt>ROWTERMINATOR = '0x0a'</dt><dd>Each row ends with a line-feed character (hex <code>0x0a</code>), the usual line ending in these files.</dd>
+          <dt>CODEPAGE = '65001'</dt><dd>Read the file as UTF-8, the encoding these files are saved in, so any non-English character (an accented name, a ₹ sign in some future file) arrives intact.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Get three files into three tables, untouched” → one <code>BULK INSERT</code> per file, same options each time → read from <code>lake/bronze</code>, the landing copy, not the originals, so the table and the landed file always match.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · D · what arrived?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT 'orders_nov' AS bronze_table, COUNT(*) AS row_count FROM bronze.orders_nov
 UNION ALL SELECT 'stores', COUNT(*) FROM bronze.stores
 UNION ALL SELECT 'menu',   COUNT(*) FROM bronze.menu;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>SELECT 'orders_nov' AS bronze_table, COUNT(*) AS row_count FROM bronze.orders_nov</dt><dd>Count the rows in one table, and put a label next to the number so you know which table it belongs to. <code>AS</code> names each output column.</dd>
+          <dt>UNION ALL SELECT 'stores', COUNT(*) FROM bronze.stores …</dt><dd>Do the same for the next table and stack its row underneath. <code>UNION ALL</code> glues the answers of several <code>SELECT</code>s into one result; the column names come from the first one.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Did everything arrive?” → one count per table → stack them into one small table so you can compare all three with the expected result at a glance.</p>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -278,7 +334,7 @@ menu          10</pre></div>
         <li><strong>“CREATE SCHEMA must be the first statement in a query batch”</strong>: a <code>GO</code> line went missing when you pasted. Copy box B again with the copy button.</li>
         <li><strong>Windows: “Operating system error 5 (Access is denied)”</strong>: SQL Server reads the file using its own service account, not yours. Give it read access once, in a PowerShell window opened as administrator: <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R</code>, then run box C again.</li>
         <li><strong>Docker: “Cannot bulk load because the file could not be opened… (No such file or directory)”</strong>: the container only sees files under <code>~/kettle</code>, as <code>/kettle</code>. Check the file is in <code>~/kettle/lake/bronze</code> and that you used the macOS tab of box C.</li>
-        <li><strong>Counts are double (6932, 24, 20)</strong>: you ran box C twice. Empty the tables with <code>TRUNCATE TABLE bronze.orders_nov;</code> (and the same for <code>bronze.stores</code> and <code>bronze.menu</code>), then load once.</li>
+        <li><strong>Counts are double (6932, 24, 20)</strong>: you ran box C twice. Empty the tables with <code>TRUNCATE TABLE bronze.orders_nov;</code> (and the same for <code>bronze.stores</code> and <code>bronze.menu</code>), then load once. <code>TRUNCATE TABLE</code> deletes every row but keeps the table and its columns, so box C can fill it again straight away.</li>
       </ul>
     </div></div>
   </div>
@@ -323,8 +379,9 @@ menu          10</pre></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In your VS Code query window (still connected to <code>KettleLakehouse</code>), run box A. It builds the three silver tables. You can run it again at any time: <code>DROP TABLE IF EXISTS</code> clears the old version first.</li>
-        <li>Run box B to check the types SQL Server stored, and box C to run the quality checks.</li>
+        <li>In your VS Code query window (still connected to <code>KettleLakehouse</code>), run box A. It builds the three silver tables, and the Messages tab shows three “rows affected” lines. You can run it again at any time: <code>DROP TABLE IF EXISTS</code> clears the old version first.</li>
+        <li>Replace the text with box B and run it to check the types SQL Server stored; then replace it with box C and run the quality checks. Compare each with the expected result.</li>
+        <li>Coming back on another day, or in a new query window? Box A starts with <code>USE KettleLakehouse;</code>, but boxes B and C don't, so check the database picker in the VS Code status bar (bottom) says <code>KettleLakehouse</code> before you run them, or run <code>USE KettleLakehouse;</code> first.</li>
       </ol>
       <div class="block plain"><div class="bh">Two T-SQL tools worth knowing by name</div>
         <p><strong><code>TRY_CONVERT(type, value)</code></strong> converts text to a real type and returns <code>NULL</code> instead of an error when it can't. That way one bad value doesn't stop the load; it shows up in your checks instead. <strong><code>ROW_NUMBER() OVER (PARTITION BY order_id …)</code></strong> numbers the copies of each order; keeping copy 1 removes duplicates. This month has none, but the code is ready for the day it does (and with the full-year data, that day comes).</p>
@@ -378,12 +435,35 @@ SELECT CAST(TRIM(item_id) AS VARCHAR(10))        AS item_id,
        CAST(CASE WHEN TRIM(REPLACE(is_veg, CHAR(13), '')) = 'true' THEN 1 ELSE 0 END AS BIT) AS is_veg
 INTO silver.menu
 FROM bronze.menu;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>DROP TABLE IF EXISTS silver.orders;</dt><dd>Throw away the old silver table if there is one. That is what makes the whole box safe to re-run: silver is always rebuilt from bronze, never patched.</dd>
+          <dt>WITH typed AS ( SELECT … FROM bronze.orders_nov )</dt><dd>A named, temporary result (a <em>common table expression</em>) that lives only for this one statement. I use it to do the typing first, then filter it below.</dd>
+          <dt>TRY_CONVERT(INT, order_id)</dt><dd>Turn the text into a whole number. If a value can't be converted, you get <code>NULL</code> instead of an error, and the box C checks catch it.</dd>
+          <dt>TRY_CONVERT(DATETIME2(0), order_ts, 120)</dt><dd>Turn the text into a real date and time, to the whole second. Style <code>120</code> means the text looks like <code>yyyy-mm-dd hh:mi:ss</code>, which is exactly this file's format.</dd>
+          <dt>CAST(TRIM(store_id) AS VARCHAR(10))</dt><dd><code>TRIM</code> removes stray spaces at either end; <code>CAST</code> stores the result as short text. Ids are codes, not numbers you do maths with, so they stay text.</dd>
+          <dt>NULLIF(TRIM(REPLACE(customer_id, CHAR(13), '')), '')</dt><dd>Read it inside out: remove any hidden carriage return (<code>CHAR(13)</code>), trim spaces, and if nothing is left, store <code>NULL</code> (“no customer”) rather than an empty string.</dd>
+          <dt>ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_ts) AS copy_no</dt><dd>Number the rows 1, 2, 3… separately for each <code>order_id</code>. A unique order gets 1; a duplicate's extra copies get 2, 3 and so on.</dd>
+          <dt>SELECT … INTO silver.orders FROM typed WHERE copy_no = 1;</dt><dd><code>SELECT … INTO</code> creates the new table and fills it in one move, with column types taken from the expressions above. <code>WHERE copy_no = 1</code> keeps one row per order.</dd>
+          <dt>TRY_CONVERT(DATE, opened_on, 23)</dt><dd>Same idea for <code>stores</code>: style <code>23</code> means <code>yyyy-mm-dd</code>.</dd>
+          <dt>CAST(CASE WHEN … = 'true' THEN 1 ELSE 0 END AS BIT)</dt><dd>Turn the words <code>true</code>/<code>false</code> into a real yes/no column: <code>BIT</code> holds 1 or 0. The <code>REPLACE</code> and <code>TRIM</code> inside clean the value first, because it is the last column on the line, where a stray carriage return would hide.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Make the data trustworthy and easy to use” → give every column its real type (numbers as numbers, times as times, yes/no as bits) → tidy the text so joins match → remove duplicates → do it with <code>TRY_</code> functions so a bad value becomes a visible <code>NULL</code>, not a crashed load. The <code>menu</code> part repeats the <code>stores</code> pattern.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · B · check the types</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT COLUMN_NAME, DATA_TYPE
 FROM INFORMATION_SCHEMA.COLUMNS
 WHERE TABLE_SCHEMA = 'silver' AND TABLE_NAME = 'orders'
 ORDER BY ORDINAL_POSITION;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS</dt><dd><code>INFORMATION_SCHEMA.COLUMNS</code> is a built-in view that describes every column of every table in the database. I want just each column's name and type.</dd>
+          <dt>WHERE TABLE_SCHEMA = 'silver' AND TABLE_NAME = 'orders'</dt><dd>Only the columns of <code>silver.orders</code>.</dd>
+          <dt>ORDER BY ORDINAL_POSITION</dt><dd>List them in the order they appear in the table.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Did the typing really happen?” → ask the database to describe the table it built, instead of trusting the script.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · C · quality checks silver must pass</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT COUNT(*)                                                     AS order_lines,
@@ -395,6 +475,16 @@ ORDER BY ORDINAL_POSITION;</pre></div>
        SUM(CASE WHEN s.store_id IS NULL THEN 1 ELSE 0 END)          AS unknown_store
 FROM silver.orders AS o
 LEFT JOIN silver.stores AS s ON o.store_id = s.store_id;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>COUNT(*) AS order_lines, COUNT(DISTINCT o.order_id) AS distinct_ids</dt><dd>How many rows, and how many different order ids. If the two match, there are no duplicates.</dd>
+          <dt>MIN(o.order_ts), MAX(o.order_ts)</dt><dd>The first and last timestamp: does the data cover the whole month, and nothing outside it?</dd>
+          <dt>SUM(CASE WHEN o.order_ts IS NULL THEN 1 ELSE 0 END) AS bad_timestamp</dt><dd>Count the rows where a condition is true: each bad row scores 1, each good row 0, and the sum is the number of bad rows. <code>bad_quantity</code> uses the same trick for missing, zero or negative quantities (<code>&lt;=</code> is “less than or equal to”).</dd>
+          <dt>FROM silver.orders AS o LEFT JOIN silver.stores AS s ON o.store_id = s.store_id</dt><dd>Match each order to its café, but keep every order even when no café matches (that is what <code>LEFT</code> means). <code>o</code> and <code>s</code> are short nicknames for the two tables.</dd>
+          <dt>SUM(CASE WHEN s.store_id IS NULL THEN 1 ELSE 0 END) AS unknown_store</dt><dd>After a left join, an order with no matching café has <code>NULL</code> on the café side, so this counts orders from unknown stores.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Can I trust silver?” → list the quality dimensions from Chapter 01 (uniqueness, completeness, validity, integrity) → turn each into one number that should be 0 or should match → put them all in one row so a single glance tells you pass or fail.</p>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -476,7 +566,7 @@ customer_id     varchar</pre></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In your VS Code query window, connected to <code>KettleLakehouse</code>, run box A (the two simple dimensions), box B (the date dimension) and box C (the fact table).</li>
+        <li>In your VS Code query window, connected to <code>KettleLakehouse</code>, run box A (the two simple dimensions), box B (the date dimension) and box C (the fact table), one at a time, replacing the text each time. Only box A has the <code>USE</code> line, so run it first; each box reports “rows affected” in the Messages tab.</li>
         <li>Run box D to count the rows in every gold table, and box E to look at the first week of <code>dim_date</code>.</li>
         <li>Close VS Code whenever you like: unlike files you forget to save, these tables stay in the database until you drop them.</li>
       </ol>
@@ -499,6 +589,14 @@ DROP TABLE IF EXISTS gold.dim_item;
 SELECT item_id, item_name, category, price_inr, is_veg
 INTO gold.dim_item
 FROM silver.menu;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>DROP TABLE IF EXISTS gold.dim_store;</dt><dd>Same safety habit as silver: clear the old copy so the box can be re-run.</dd>
+          <dt>SELECT store_id, store_name, city, seats, has_drive_thru INTO gold.dim_store FROM silver.stores;</dt><dd>Copy the café columns people will want to slice by into a new gold table. <code>opened_on</code> is left out because none of today's questions need it.</dd>
+          <dt>… INTO gold.dim_item FROM silver.menu;</dt><dd>Same pattern for the menu: one row per item, with the descriptive columns.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “How will people describe a sale?” → by café (city, name) and by item (category, name) → each of those becomes a <em>dimension</em>: a small table of descriptions, one row per thing, keyed by its id.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · B · date dimension, one row per day</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- DATENAME gives English day names on a default (us_english) login.</span>
@@ -512,6 +610,16 @@ SELECT DISTINCT
        (DAY(order_ts) - 1) / 7 + 1                            AS week_of_month
 INTO gold.dim_date
 FROM silver.orders;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>SELECT DISTINCT … FROM silver.orders</dt><dd>Look at every order, but keep each different combination only once. Since every column below depends only on the day, that gives one row per day that had orders.</dd>
+          <dt>CAST(order_ts AS DATE) AS order_date</dt><dd>Chop the time off: <code>2026-11-01 07:18:54</code> becomes <code>2026-11-01</code>. This is the key the fact table will join on.</dd>
+          <dt>DATENAME(weekday, order_ts) AS day_name</dt><dd>The day's name, such as <code>Sunday</code>.</dd>
+          <dt>CASE WHEN DATENAME(…) IN ('Saturday', 'Sunday') THEN 1 ELSE 0 END</dt><dd>1 for a weekend day, 0 otherwise, stored as a <code>BIT</code>. <code>IN (…)</code> means “is any of these”.</dd>
+          <dt>(DAY(order_ts) - 1) / 7 + 1 AS week_of_month</dt><dd><code>DAY</code> gives the day number (1–30). Days 1–7 become week 1, 8–14 week 2, and so on, because dividing two whole numbers drops the remainder.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “People ask about weekdays, weekends and weeks” → work those labels out once, in one small table, instead of in every query → then every question about time is just a join to <code>dim_date</code>.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · C · the fact table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Grain: one row per order line. Measures: quantity, revenue_inr.</span>
@@ -524,15 +632,30 @@ SELECT order_id,
        quantity * unit_price_inr     AS revenue_inr
 INTO gold.fact_sales
 FROM silver.orders;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>SELECT order_id, CAST(order_ts AS DATE) AS order_date, DATEPART(hour, order_ts) AS order_hour</dt><dd>Keep the order number, the date (to join to <code>dim_date</code>) and the hour of the day (0–23), so “busiest hour” needs no date maths later.</dd>
+          <dt>store_id, item_id, channel</dt><dd>The keys to <code>dim_store</code> and <code>dim_item</code>, plus <code>channel</code>, kept right here because it has only three values.</dd>
+          <dt>quantity, quantity * unit_price_inr AS revenue_inr</dt><dd>The <em>measures</em>, the numbers you add up. Revenue is worked out once, here, so every report uses the same sum.</dd>
+          <dt>INTO gold.fact_sales FROM silver.orders</dt><dd>Create the fact table from silver: one row in, one row out, so the grain stays “one row per order line”.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “What happened, and how much?” → one row per sale (the grain) → keep keys that point to the dimensions and the numbers you will sum → leave the descriptions (city, category) in the dimensions. That is a star schema: a fact in the middle, dimensions around it.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · D · count every gold table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT 'fact_sales' AS gold_table, COUNT(*) AS row_count FROM gold.fact_sales
 UNION ALL SELECT 'dim_date',  COUNT(*) FROM gold.dim_date
 UNION ALL SELECT 'dim_store', COUNT(*) FROM gold.dim_store
 UNION ALL SELECT 'dim_item',  COUNT(*) FROM gold.dim_item;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <p>Same as box D in Exercise 6.1, but for the four gold tables: one labelled count per table, stacked with <code>UNION ALL</code>.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · E · the first week of dim_date</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT TOP 8 * FROM gold.dim_date ORDER BY order_date;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <p><code>SELECT *</code> means every column; <code>ORDER BY order_date</code> sorts the days from the 1st; <code>TOP 8</code> keeps only the first eight rows of that sorted list. In plain words: “show me the first eight days”.</p>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -612,6 +735,7 @@ dim_item    10</pre></div>
       <h3>Steps</h3>
       <ol>
         <li>In VS Code, connected to <code>KettleLakehouse</code>, run the grand-total check in box A, then Q1 to Q8 one at a time. Before each one, make a guess. Seriously, say it out loud. Being surprised is how it sticks.</li>
+        <li>Most boxes hold two or three questions. To run just one, paste the whole box, then highlight one question with the mouse (from its <code>-- Q…</code> comment line down to its semicolon) and press Execute: VS Code runs only the highlighted text. If you run the whole box, you get one result grid per question, in order; scroll the results panel to see them all.</li>
         <li>For Q1, Q2 and Q3, add the revenue figures in your head or on paper: each set should total 591,020.</li>
       </ol>
       <div class="block plain"><div class="bh">Two T-SQL habits you will see below</div>
@@ -629,6 +753,13 @@ SELECT COUNT(*) AS order_lines, SUM(quantity) AS items_sold,
        SUM(revenue_inr) AS revenue_inr,
        CAST(SUM(revenue_inr) * 1.0 / COUNT(*) AS DECIMAL(10,2)) AS avg_order_value
 FROM gold.fact_sales;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>COUNT(*) AS order_lines, SUM(quantity) AS items_sold, SUM(revenue_inr) AS revenue_inr</dt><dd>Over the whole fact table: how many rows, how many items, how much money. No <code>GROUP BY</code>, so the answer is one row for everything.</dd>
+          <dt>CAST(SUM(revenue_inr) * 1.0 / COUNT(*) AS DECIMAL(10,2))</dt><dd>Revenue divided by number of orders = average order value. <code>* 1.0</code> forces decimal maths; <code>DECIMAL(10,2)</code> rounds to two places.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Before I slice anything, what is the whole?” → one total that every breakdown below must add back up to. If a breakdown doesn't, a join is wrong.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Q1–Q3 · city, category, channel</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Q1 Which city earned most this month?</span>
@@ -650,6 +781,18 @@ SELECT channel, COUNT(*) AS order_lines, SUM(revenue_inr) AS revenue_inr,
 FROM gold.fact_sales
 GROUP BY channel
 ORDER BY revenue_inr DESC;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>SELECT s.city, COUNT(*) AS order_lines, SUM(f.revenue_inr) AS revenue_inr</dt><dd>Q1: for each city, the number of order lines and the revenue.</dd>
+          <dt>FROM gold.fact_sales AS f JOIN gold.dim_store AS s ON f.store_id = s.store_id</dt><dd>The fact table knows the <code>store_id</code>; the store dimension knows the city. The join matches them, so every sale gets its city. <code>f</code> and <code>s</code> are nicknames.</dd>
+          <dt>GROUP BY s.city</dt><dd>Make one pile per city; <code>COUNT</code> and <code>SUM</code> then work pile by pile.</dd>
+          <dt>ORDER BY revenue_inr DESC</dt><dd>Biggest earner first. <code>DESC</code> means descending.</dd>
+          <dt>Q2 · JOIN gold.dim_item AS i … GROUP BY i.category</dt><dd>Exactly the same shape, but the dimension is the menu and the pile is the category.</dd>
+          <dt>Q3 · GROUP BY channel (no join)</dt><dd><code>channel</code> lives in the fact table itself, so no join is needed.</dd>
+          <dt>100.0 * SUM(revenue_inr) / (SELECT SUM(revenue_inr) FROM gold.fact_sales)</dt><dd>The part in brackets is a small query of its own (a <em>subquery</em>) that returns the grand total. Each channel's revenue divided by it, times 100, is its share in per cent; <code>DECIMAL(5,1)</code> keeps one decimal place.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Which city / category / channel earns most?” → the money is in the fact, the label is in a dimension → join them, group by the label, sum the money, sort. Learn this shape once and you can answer most head-office questions.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Q4 · are weekends really busier?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT CASE WHEN d.is_weekend = 1 THEN 'weekend' ELSE 'weekday' END AS day_type,
@@ -660,6 +803,15 @@ FROM gold.fact_sales AS f
 JOIN gold.dim_date AS d ON f.order_date = d.order_date
 GROUP BY d.is_weekend
 ORDER BY d.is_weekend;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>CASE WHEN d.is_weekend = 1 THEN 'weekend' ELSE 'weekday' END AS day_type</dt><dd>Turn the 1/0 flag into a readable label for the answer.</dd>
+          <dt>COUNT(DISTINCT f.order_date) AS days</dt><dd>How many different dates fall in each group: the number of days, not the number of orders.</dd>
+          <dt>SUM(f.revenue_inr) * 1.0 / COUNT(DISTINCT f.order_date)</dt><dd>Revenue per day: the fair comparison when one group has more days than the other.</dd>
+          <dt>JOIN gold.dim_date AS d ON f.order_date = d.order_date … GROUP BY d.is_weekend</dt><dd>Bring in the weekend flag from the date dimension, then make two piles: weekend and weekday. We group by the real column, not the <code>day_type</code> label.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Are weekends busier?” → busier means <em>per day</em>, and there are 21 weekdays but only 9 weekend days → count the days in each pile and divide.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Q5–Q6 · top items, busiest hours</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Q5 Top five items by revenue</span>
@@ -674,6 +826,13 @@ SELECT TOP 3 order_hour, COUNT(*) AS order_lines, SUM(revenue_inr) AS revenue_in
 FROM gold.fact_sales
 GROUP BY order_hour
 ORDER BY order_lines DESC;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>Q5 · SELECT TOP 5 i.item_name, … GROUP BY i.item_name ORDER BY revenue_inr DESC</dt><dd>Same join-group-sum shape as Q2, grouped by item instead of category, sorted by revenue, and <code>TOP 5</code> keeps only the first five rows of the sorted answer.</dd>
+          <dt>Q6 · SELECT TOP 3 order_hour, COUNT(*) … GROUP BY order_hour ORDER BY order_lines DESC</dt><dd>No join: the hour is already in the fact. One pile per hour, sorted by number of orders (not revenue, because staff serve orders, not rupees), top three only.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Best sellers?” and “busiest hours?” are both “rank the piles and keep the top few” → pick the right measure to sort by first, because the ranking changes with it.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Q7–Q8 · weeks, and the new café</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Q7 Revenue by week of the month, with a per-day rate</span>
@@ -697,6 +856,14 @@ JOIN gold.dim_date AS d ON f.order_date = d.order_date
 WHERE f.store_id = 'S12'
 GROUP BY d.week_of_month
 ORDER BY d.week_of_month;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>Q7 · JOIN gold.dim_date … GROUP BY d.week_of_month ORDER BY d.week_of_month</dt><dd>Same as Q4, but the piles are weeks 1–5 instead of weekday/weekend, sorted by week number. It shows the day count, the totals and revenue per day side by side.</dd>
+          <dt>Q8 · WHERE f.store_id = 'S12'</dt><dd>The only new idea: keep just the rows for café S12 <em>before</em> grouping. Text values go in single quotes.</dd>
+          <dt>COUNT(*) * 1.0 / COUNT(DISTINCT f.order_date) AS orders_per_day</dt><dd>Orders per day, so the two-day week 5 can be compared fairly with the seven-day weeks.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Is the new café growing?” → growing means more customers per day, week after week → filter to the one café, group by week, and use a per-day rate so short weeks don't fool you.</p>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -743,7 +910,7 @@ Chicken Sandwich  275          588         88200
 Masala Chai       680          1387        83220
 Iced Peach Tea    270          555         66600
 Filter Coffee     358          724         57920</pre></div>
-        <p>Masala Chai is by far the most <em>popular</em> (1,387 cups, twice any other item), which won't surprise anyone who has met me. But it is only third by <em>revenue</em>, because it costs ₹60 against ₹140 for Cold Coffee. So “best seller” needs a definition before it goes in any report.</p>
+        <p>Masala Chai is by far the most <em>popular</em> (1,387 cups, about twice any other item in this top five), which won't surprise anyone who has met me. But it is only third by <em>revenue</em>, because it costs ₹60 against ₹140 for Cold Coffee. So “best seller” needs a definition before it goes in any report.</p>
         <div class="output"><div class="out-bar">Q6 · the three busiest hours</div>
 <pre>order_hour  order_lines  revenue_inr
 ----------  -----------  -----------
@@ -795,7 +962,10 @@ Filter Coffee     358          724         57920</pre></div>
   <h2>Part B · The same lakehouse in Microsoft Fabric (optional)</h2>
   <p>Part B repeats the heart of Part A in a real cloud lakehouse. You need a <strong>work or school account</strong> that can start a Fabric trial (<a href="../modules/06-analytics.html#fabric">Chapter 06.7</a>). Can't get one? No problem at all. Read through the steps and pictures: you have already done the same work locally, and that is the part that counts.</p>
   <div class="block tip"><div class="bh">The portal changes; the intent does not</div>
-    <p>Fabric's menus, button names and layouts change often, sometimes between one batch of my students and the next. So each step below tells you what you are trying to achieve. If a label looks different, look for the option that does the same job. The drawn screens are simplified and labelled “layout may differ”.</p>
+    <p>Fabric's menus, button names and layouts change often, sometimes between one batch of my learners and the next. So each step below tells you what you are trying to achieve. If a label looks different, look for the option that does the same job. The drawn screens are simplified and labelled “layout may differ”.</p>
+  </div>
+  <div class="block plain"><div class="bh">What Part B needs from Part A</div>
+    <p>Nothing from your SQL Server. Part B starts again from the three CSV files in your working folder (<code>orders-nov-2026.csv</code>, <code>stores.csv</code>, <code>menu.csv</code>; download them from <a href="#before">Files for this lab</a> if you skipped Part A). The only link is the answers: Exercise 6.7 checks its results against Q1 and Q2 of <a href="#ex-6-4">Exercise 6.4</a>, and the expected results are printed there too, so you can compare even without Part A. Every Part B exercise is marked <span class="chip cloud">Needs Fabric trial</span>.</p>
   </div>
 </section>
 
@@ -805,7 +975,7 @@ Filter Coffee     358          724         57920</pre></div>
     <span class="ex-num">Exercise 6.5 · Fabric</span>
     <h2>Start a trial and create a workspace</h2>
     <p class="muted">First we borrow some Fabric capacity for free (for a limited time), and create a workspace to keep our things in.</p>
-    <div class="hero-meta"><span class="chip">app.fabric.microsoft.com</span><span class="chip">10 minutes</span><span class="chip">Chapter 06.7</span></div>
+    <div class="hero-meta"><span class="chip">app.fabric.microsoft.com</span><span class="chip">10 minutes</span><span class="chip">Chapter 06.7</span><span class="chip cloud">Needs Fabric trial</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-illus"><svg viewBox="0 0 720 210" role="img" aria-label="Drawn Fabric home page, layout may differ: the account menu at top right offers Start trial; the Workspaces pane on the left has a New workspace button; the new workspace panel asks for a name and, under Advanced, a licence mode such as Trial">
@@ -838,12 +1008,13 @@ Filter Coffee     358          724         57920</pre></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Go to <a href="https://app.fabric.microsoft.com" rel="noopener">app.fabric.microsoft.com</a> and sign in with your <strong>work or school</strong> account.</li>
+        <li>Go to <a href="https://app.fabric.microsoft.com" rel="noopener">app.fabric.microsoft.com</a> and sign in with your <strong>work or school</strong> account (the one ending in your employer's or university's domain, not <code>@outlook.com</code> or <code>@gmail.com</code>). You land on the Fabric home page.</li>
         <li><strong>Start the trial.</strong> Select your profile picture or initials at the top right to open the <strong>Account manager</strong>, then choose <strong>Start trial</strong> (or <strong>Free trial</strong>). Accept the prompt and, if asked, choose a capacity region near you. <em>Intent: give your account free trial capacity.</em> If there is no trial option, your organisation may have disabled trials or you may already have Fabric: ask your administrator.</li>
         <li><strong>Create the workspace.</strong> In the left navigation choose <strong>Workspaces</strong>, then <strong>+ New workspace</strong>.</li>
         <li>Name it <code>ws-data-decoded</code>. Workspace names must be unique in your organisation, so add your initials if it is taken.</li>
         <li>Open <strong>Advanced</strong> and set the licence mode to <strong>Trial</strong> (or the Fabric capacity your organisation gives you). <em>Intent: the workspace must run on Fabric capacity, not just a Power BI licence, or you cannot create a lakehouse.</em></li>
         <li>Select <strong>Apply</strong>. The empty workspace opens.</li>
+        <li>Check: open the Account manager again (your initials, top right). It should show your trial status, usually with the days remaining. Then look at the workspace name at the top: a small diamond or capacity icon next to it, or <strong>Trial</strong> under <strong>Workspace settings → License info</strong>, confirms it runs on trial capacity.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -873,7 +1044,7 @@ Filter Coffee     358          724         57920</pre></div>
     <span class="ex-num">Exercise 6.6 · Fabric</span>
     <h2>Create a lakehouse, upload, load to tables</h2>
     <p class="muted">Same moves as Part A, different kitchen: land the CSV files in the lakehouse's Files area (bronze), then turn each one into a Delta table.</p>
-    <div class="hero-meta"><span class="chip">lh_kettle</span><span class="chip">3 CSV files</span><span class="chip">15 minutes</span><span class="chip">Chapter 06.4</span></div>
+    <div class="hero-meta"><span class="chip">lh_kettle</span><span class="chip">3 CSV files</span><span class="chip">15 minutes</span><span class="chip">Chapter 06.4</span><span class="chip cloud">Needs Fabric trial</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-illus"><svg viewBox="0 0 720 220" role="img" aria-label="Drawn lakehouse explorer, layout may differ: Files contains the three uploaded CSV files; the more-options menu on a file offers Load to Tables, New table; Tables then shows orders_nov_2026, stores and menu as Delta tables">
@@ -903,15 +1074,15 @@ Filter Coffee     358          724         57920</pre></div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>orders-nov-2026.csv</code>, <code>stores.csv</code>, <code>menu.csv</code> from your working folder (<code>C:\kettle</code> or <code>~/kettle</code>).</p>
+      <p><code>orders-nov-2026.csv</code>, <code>stores.csv</code>, <code>menu.csv</code> from your working folder (<code>C:\kettle</code> or <code>~/kettle</code>). Don't have them? Download them from <a href="#before">Files for this lab</a>. Upload the original files, never a copy you opened and saved in Excel.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
         <li>In <code>ws-data-decoded</code>, select <strong>+ New item</strong>, search for <strong>Lakehouse</strong> and choose it. Name it <code>lh_kettle</code> (letters, numbers and underscores only) and select <strong>Create</strong>. If you are offered “lakehouse schemas”, either choice works for this lab.</li>
         <li>The lakehouse explorer opens with two folders: <strong>Tables</strong> (managed Delta tables) and <strong>Files</strong> (any files, like bronze).</li>
-        <li>Select the <strong>⋯</strong> (more options) next to <strong>Files</strong>, choose <strong>Upload → Upload files</strong>, pick the three CSV files and select <strong>Upload</strong>. Refresh Files if they do not appear.</li>
-        <li>Select the <strong>⋯</strong> next to <code>orders-nov-2026.csv</code> and choose <strong>Load to Tables → New table</strong>. Keep <em>use header for column names</em> ticked and the separator as a comma. Fabric suggests a table name; table names cannot contain hyphens, so expect something like <code>orders_nov_2026</code>. Select <strong>Load</strong>.</li>
+        <li>Select the <strong>⋯</strong> (more options) next to <strong>Files</strong>, choose <strong>Upload → Upload files</strong>. A panel opens on the right: select the folder icon, go to <code>C:\kettle</code> or <code>~/kettle</code>, hold <kbd>Ctrl</kbd> (<kbd>Cmd</kbd> on a Mac) and click the three CSV files, choose <strong>Open</strong>, then select <strong>Upload</strong>. Close the panel. If the files don't appear under Files, select <strong>⋯ → Refresh</strong> next to Files.</li>
+        <li>Select the <strong>⋯</strong> next to <code>orders-nov-2026.csv</code> and choose <strong>Load to Tables → New table</strong>. Keep <em>use header for column names</em> ticked and the separator as a comma. Fabric suggests a table name; table names cannot contain hyphens, so expect something like <code>orders_nov_2026</code>. Select <strong>Load</strong>. A notification at the top right says the load is running, then that it succeeded (usually within a minute).</li>
         <li>Repeat for <code>stores.csv</code> and <code>menu.csv</code> (tables <code>stores</code> and <code>menu</code>).</li>
         <li>Expand <strong>Tables</strong> and select each table to preview its rows. <strong>Note the exact table names shown</strong>: you will use them in 6.7.</li>
       </ol>
@@ -947,7 +1118,7 @@ Filter Coffee     358          724         57920</pre></div>
     <span class="ex-num">Exercise 6.7 · Fabric</span>
     <h2>Query with the SQL analytics endpoint (and a notebook)</h2>
     <p class="muted">Ask the same questions in T-SQL over the Delta tables, and watch the same answers come back as on your laptop.</p>
-    <div class="hero-meta"><span class="chip">T-SQL</span><span class="chip">PySpark (optional)</span><span class="chip">15 minutes</span><span class="chip">Chapter 06.5, 06.7</span></div>
+    <div class="hero-meta"><span class="chip">T-SQL</span><span class="chip">PySpark (optional)</span><span class="chip">15 minutes</span><span class="chip">Chapter 06.5, 06.7</span><span class="chip cloud">Needs Fabric trial</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-illus"><svg viewBox="0 0 720 170" role="img" aria-label="One copy of the Delta tables in OneLake read by two engines: the SQL analytics endpoint with T-SQL and a Spark notebook with PySpark, both returning Mumbai 221,240 at the top">
@@ -973,9 +1144,10 @@ Filter Coffee     358          724         57920</pre></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In <code>lh_kettle</code>, use the switcher at the top right (it says <strong>Lakehouse</strong>) to change to <strong>SQL analytics endpoint</strong>. Or, in the workspace list, open the item of type <em>SQL analytics endpoint</em> named <code>lh_kettle</code>.</li>
-        <li>Select <strong>New SQL query</strong>. Paste box A and select <strong>Run</strong>. Then replace it with box B and run again.</li>
-        <li>Optional: back in the workspace, choose <strong>+ New item → Notebook</strong>. In the notebook's explorer, add the lakehouse <code>lh_kettle</code> if it is not attached. Paste box C into the first cell and run it with the ▷ button. The first run takes a little longer while a Spark session starts.</li>
+        <li>In <code>lh_kettle</code>, use the switcher at the top right (it says <strong>Lakehouse</strong>) to change to <strong>SQL analytics endpoint</strong>. Or, in the workspace list, open the item of type <em>SQL analytics endpoint</em> named <code>lh_kettle</code>. The left explorer now shows <strong>Schemas → dbo → Tables</strong> with your three tables.</li>
+        <li>Check the table names in that explorer. Boxes A and B use <code>dbo.orders_nov_2026</code>, <code>dbo.stores</code> and <code>dbo.menu</code>; if yours differ, change the names in the box after you paste it.</li>
+        <li>Select <strong>New SQL query</strong> in the ribbon at the top. An empty query editor opens. Paste box A and select <strong>Run</strong>; the answer appears in a results grid below the editor. Then replace it with box B and run again.</li>
+        <li>Optional: back in the workspace, choose <strong>+ New item → Notebook</strong>. In the notebook's explorer on the left, if <code>lh_kettle</code> is not listed, select <strong>Add data items</strong> (or <strong>+ Lakehouses</strong>) → <strong>Existing lakehouse</strong> (or <em>From OneLake catalog</em>), pick <code>lh_kettle</code> and select <strong>Add</strong>. Paste box C into the first cell and run it with the ▷ button to the left of the cell. The first run takes a little longer while a Spark session starts.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -988,6 +1160,14 @@ FROM dbo.orders_nov_2026 AS o
 JOIN dbo.stores AS s ON o.store_id = s.store_id
 GROUP BY s.city
 ORDER BY revenue_inr DESC;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>SUM(o.quantity * o.unit_price_inr) AS revenue_inr</dt><dd>Here there is no gold <code>revenue_inr</code> column, so we multiply quantity by price row by row and then add it up. Same number, worked out on the fly.</dd>
+          <dt>FROM dbo.orders_nov_2026 AS o JOIN dbo.stores AS s ON o.store_id = s.store_id</dt><dd>The Delta tables from 6.6 live in the <code>dbo</code> schema of the endpoint. Join each order to its café to get the city.</dd>
+          <dt>GROUP BY s.city ORDER BY revenue_inr DESC</dt><dd>One pile per city, biggest first: exactly Q1 from Exercise 6.4.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> same question as Q1, but the data is now “silver-level” Delta tables with no fact table → do the revenue maths inside the <code>SUM</code> → if the answer matches your laptop, the lakehouse is telling the same truth.</p>
+      </div>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · revenue by category</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT m.category,
        COUNT(*) AS order_lines,
@@ -996,6 +1176,9 @@ FROM dbo.orders_nov_2026 AS o
 JOIN dbo.menu AS m ON o.item_id = m.item_id
 GROUP BY m.category
 ORDER BY revenue_inr DESC;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <p>Same as box A, but joined to <code>dbo.menu</code> on <code>item_id</code> and grouped by <code>category</code>: Q2 from Exercise 6.4.</p>
+      </div>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PySpark · C · the same question in a notebook (optional)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>from pyspark.sql import functions as F
 
@@ -1008,6 +1191,15 @@ stores = spark.read.table("stores")
             F.sum(F.col("quantity") * F.col("unit_price_inr")).alias("revenue_inr"))
        .orderBy(F.desc("revenue_inr"))
        .show())</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this (PySpark, not SQL)</div>
+        <dl>
+          <dt>spark.read.table("orders_nov_2026")</dt><dd>Open a lakehouse table as a Spark DataFrame (Spark's word for a table in memory). Change the name if yours differs.</dd>
+          <dt>orders.join(stores, "store_id")</dt><dd>The <code>JOIN … ON o.store_id = s.store_id</code> of box A.</dd>
+          <dt>.groupBy("city").agg(F.count("*")…, F.sum(quantity * unit_price_inr)…)</dt><dd>The <code>GROUP BY</code>, <code>COUNT(*)</code> and <code>SUM</code> of box A. <code>.alias</code> is <code>AS</code>.</dd>
+          <dt>.orderBy(F.desc("revenue_inr")).show()</dt><dd><code>ORDER BY … DESC</code>, then print the result as a text table.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> the same question, written in Python instead of SQL, run by a different engine on the same files. Read it line by line next to box A and you will see every SQL clause has a twin.</p>
+      </div>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
@@ -1054,7 +1246,7 @@ Coffee        358           57920</pre></div>
     <span class="ex-num">Exercise 6.8 · Fabric</span>
     <h2>Clean up</h2>
     <p class="muted">Good guests clean up. Let's remove what we created, so nothing lingers in your organisation's tenant.</p>
-    <div class="hero-meta"><span class="chip">5 minutes</span></div>
+    <div class="hero-meta"><span class="chip">5 minutes</span><span class="chip cloud">Needs Fabric trial</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-illus"><svg viewBox="0 0 720 120" role="img" aria-label="Deleting the workspace removes everything inside it: the lakehouse, its tables and files, the SQL analytics endpoint and the notebook">

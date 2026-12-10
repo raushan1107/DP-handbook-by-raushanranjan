@@ -87,7 +87,7 @@
     <div class="card t-teal"><h4>You will not need</h4>
       <ul>
         <li>Programming experience.</li>
-        <li>A credit card or a paid account for Phase 1. Everything runs on your own computer.</li>
+        <li>A credit card or a paid account to get started. Chapters 01–03 and their labs run entirely on your own computer.</li>
         <li>Maths beyond adding, multiplying and averages.</li>
         <li>To be preparing for an exam. The exam mapping is there if you want it.</li>
       </ul>
@@ -103,7 +103,7 @@
 <!-- 00.2 -->
 <section id="outcomes">
   <h2><span class="sec-num">00.2</span>What you will be able to do</h2>
-  <p>Why should you care about outcomes before we even start? Because I want you to know where we are going. By the end of the whole handbook (all three phases), you will be able to <em>do</em> these things, not just define them in an interview:</p>
+  <p>Why should you care about outcomes before we even start? Because I want you to know where we are going. By the end of the whole handbook, you will be able to <em>do</em> these things, not just define them in an interview:</p>
   <div class="grid g2">
     <div class="card"><h4>Understand</h4>
       <ul>
@@ -116,7 +116,7 @@
       <ul>
         <li>Load CSV and JSON files into SQL Server on your own laptop and question them with SQL, the same T-SQL you will use on Azure SQL at work.</li>
         <li>Spot and fix the common data-quality problems before they produce a wrong number.</li>
-        <li>Create and query a database in Azure and choose the right Azure data service for a job (Phase 2–3).</li>
+        <li>Create and query a database in Azure and choose the right Azure data service for a job (Chapters 04–07).</li>
         <li>Draw how a real app uses many Azure data services together, from a customer logging in to a dashboard updating (<a href="07-azure-data-services.html">Chapter 07</a>).</li>
       </ul>
     </div>
@@ -257,7 +257,7 @@
 <!-- 00.5 -->
 <section id="setup">
   <h2><span class="sec-num">00.5</span>Set up your toolkit, step by step</h2>
-  <p>Now let's get your kitchen ready before we cook. Phase 1 needs four free things on your computer. Do them in order with me. For each step I tell you exactly what to click and what you should see when it has worked, so you never have to guess.</p>
+  <p>Now let's get your kitchen ready before we cook. To begin, you need four free things on your computer. Do them in order with me. For each step I tell you exactly what to click and what you should see when it has worked, so you never have to guess.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 150" role="img" aria-label="Setup in four steps: make a folder, download the practice files into it, install a text editor, check you have a spreadsheet app. SQL Server, the database for the labs, is installed later in Lab 01.">
@@ -271,7 +271,7 @@
       <path class="ln" d="M160 62 H186" marker-end="url(#f05a)"/><path class="ln" d="M340 62 H366" marker-end="url(#f05a)"/><path class="ln" d="M520 62 H546" marker-end="url(#f05a)"/>
       <text x="360" y="136" text-anchor="middle" class="t-muted" font-size="12.5">SQL Server (the database for the labs) is installed in Lab 01, Exercise 1.4, when you first need it.</text>
     </svg>
-    <figcaption><b>Figure 0.4 · Four setup steps.</b> Phase 2 adds a free Azure account. Relax, you do not need it yet.</figcaption>
+    <figcaption><b>Figure 0.4 · Four setup steps.</b> Chapter 04 adds a free Azure account. Relax, you do not need it yet.</figcaption>
   </figure>
 
   <h3 id="step-folder">Step 1 · Make a working folder</h3>
@@ -353,7 +353,7 @@
     </svg>
     <figcaption><b>Figure 0.6 · What you should see in VS Code.</b> The left panel lists your files; the right shows <code>orders.csv</code> as plain text. Line 1 holds the column names, and every line after that is one order. Don't worry if it looks like alphabet soup right now; I will teach you to read it properly in Chapter 01.</figcaption>
   </figure>
-  <div class="block tip"><div class="bh">Can't install software?</div><p>Notepad (Windows) or TextEdit (macOS, choose <strong>Format → Make Plain Text</strong>) will do for Phase 1. Ask IT for VS Code before Phase 2; it is a standard, free Microsoft tool most companies already approve.</p></div>
+  <div class="block tip"><div class="bh">Can't install software?</div><p>Notepad (Windows) or TextEdit (macOS, choose <strong>Format → Make Plain Text</strong>) will do for opening files in the first exercises. Ask IT for VS Code before <a href="../labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>, where you connect to SQL Server with it; it is a standard, free Microsoft tool most companies already approve.</p></div>
 
   <h3 id="step-sheet">Step 4 · Check you have a spreadsheet app</h3>
   <p>You probably have one already. Any one of these works for the labs:</p>
@@ -373,15 +373,15 @@
   <div class="block tip"><div class="bh">Why a second folder for SQL Server?</div><p>SQL Server runs as its own background service, a bit like a chef who isn't allowed into your bedroom. It often cannot read files inside your personal <strong>Documents</strong> folder. So in Lab 01 we will make a short, simple folder just for files the database loads: <code>C:\kettle</code> on Windows and <code>~/kettle</code> on macOS (which Docker shows to SQL Server as <code>/kettle</code>). Your <code>data-decoded</code> folder stays your main home; <code>kettle</code> is the database's pantry.</p></div>
   <p class="muted">Nothing to do yet. <a href="../labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> walks you through the install click by click when you first need it.</p>
 
-  <h3 id="step-azure">Later · A free Azure account (Phase 2)</h3>
-  <p>From Phase 2 you will create real databases in Microsoft Azure, which is a fun moment. But you do <em>not</em> need an account now, so don't sign up early and let a free trial tick away unused. When the time comes:</p>
+  <h3 id="step-azure">Later · A free Azure account (from Chapter 04)</h3>
+  <p>From Chapter 04 (and Lab 04) you will create real databases in Microsoft Azure, which is a fun moment. But you do <em>not</em> need an account now, so don't sign up early and let a free trial tick away unused. When the time comes:</p>
   <ul>
     <li><strong>Students</strong> can usually sign up for <a href="https://azure.microsoft.com/free/students/" rel="noopener">Azure for Students</a> with a university email address. It normally needs no credit card.</li>
     <li><strong>Everyone else</strong> can use the <a href="https://azure.microsoft.com/free/" rel="noopener">Azure free account</a>, which gives a time-limited credit and some always-free services. It asks for a card to verify identity.</li>
     <li>Some Microsoft Learn modules provide a free temporary <strong>sandbox</strong> where you can try a service with no account of your own.</li>
   </ul>
   <p class="muted">Offers, amounts and eligibility change. Read the current terms on the linked pages before signing up, and <a href="../labs/lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> shows you how to set a budget alert so you are never charged by surprise.</p>
-  <p><strong>So, in one line:</strong> one folder, eight files, one editor, one spreadsheet, and you are ready for Phase 1.</p>
+  <p><strong>So, in one line:</strong> one folder, eight files, one editor, one spreadsheet, and you are ready for Chapter 01.</p>
 </section>
 
 <!-- 00.6 -->
@@ -499,7 +499,7 @@ M10,Bun Maska,Snacks,45,true</pre></div>
         <rect class="b-green" x="10" y="166" width="700" height="44" rx="10"/><text x="360" y="193" text-anchor="middle" font-weight="600">Ch 09 · Beyond DP-900: choosing your next path</text>
       </g>
     </svg>
-    <figcaption><b>Figure 0.7 · Chapters mapped to the exam.</b> Phase 1 covers the first skill area completely and gives you a taste of the rest. At the end of each chapter I tell you exactly which exam skills you just covered, so you always know where you stand.</figcaption>
+    <figcaption><b>Figure 0.7 · Chapters mapped to the exam.</b> Every skill area has its own chapters, and Labs 01–08 let you practise each one. At the end of each chapter I tell you exactly which exam skills you just covered, so you always know where you stand.</figcaption>
   </figure>
 
   <div class="grid g2">
@@ -525,13 +525,20 @@ M10,Bun Maska,Snacks,45,true</pre></div>
 <!-- 00.8 -->
 <section id="plan">
   <h2><span class="sec-num">00.8</span>A study plan that works</h2>
-  <p>Here's something I have noticed over many batches. The people who finish are not the ones who do one heroic weekend. They are the ones who show up for short, regular sessions, like a daily cup of chai. So here is a gentle plan for Phase 1, at about four hours a week.</p>
+  <p>Here's something I have noticed over many batches. The people who finish are not the ones who do one heroic weekend. They are the ones who show up for short, regular sessions, like a daily cup of chai. So here is a gentle plan for the whole book, at about four hours a week. Go faster or slower as life allows: it is a guide, not a deadline.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Week</th><th>Read</th><th>Practise</th><th>Done when you can…</th></tr></thead>
     <tbody>
       <tr><td><strong>1</strong></td><td>Before You Begin · Chapter 01, sections 01.1–01.6</td><td>Setup steps 1–4 · Lab 01 Exercises 1.1–1.3</td><td>Classify any file as structured, semi-structured or unstructured and say why.</td></tr>
       <tr><td><strong>2</strong></td><td>Chapter 01, sections 01.7–end</td><td>Lab 01 Exercises 1.4–1.5 (install SQL Server)</td><td>Find all six problems in <code>orders.csv</code> with SQL.</td></tr>
       <tr><td><strong>3</strong></td><td>Chapter 02</td><td>Lab 02</td><td>Explain OLTP versus OLAP and batch versus streaming with a Kettle &amp; Co. example of each.</td></tr>
+      <tr><td><strong>4</strong></td><td>Chapter 03</td><td>Lab 03</td><td>Design related tables with keys and answer a business question with a join and GROUP BY.</td></tr>
+      <tr><td><strong>5</strong></td><td>Chapter 04</td><td>Lab 04 (first Azure lab: set the budget alert first)</td><td>Create, load, query and delete an Azure SQL database without spending money.</td></tr>
+      <tr><td><strong>6</strong></td><td>Chapter 05</td><td>Lab 05</td><td>Say when to use Blob storage, Data Lake Storage or Cosmos DB, and query a JSON document.</td></tr>
+      <tr><td><strong>7</strong></td><td>Chapter 06</td><td>Lab 06 Part A (Part B optional)</td><td>Explain bronze, silver and gold and build a small star schema.</td></tr>
+      <tr><td><strong>8</strong></td><td>Chapter 07</td><td>Lab 07</td><td>Choose the right data service for each step of a real app and say why.</td></tr>
+      <tr><td><strong>9</strong></td><td>Chapter 08</td><td>Lab 08</td><td>Build an interactive report with a model and DAX measures.</td></tr>
+      <tr><td><strong>10–11</strong></td><td>Chapter 09</td><td>Capstone</td><td>Present a complete data platform design and pick your next step.</td></tr>
     </tbody>
   </table></div>
   <ul class="checklist">
@@ -549,12 +556,12 @@ M10,Bun Maska,Snacks,45,true</pre></div>
   <h2>From the trainer</h2>
   <div class="block voice"><div class="voice-head"><span class="avatar" aria-hidden="true">RR</span><div><b>From the trainer · Raushan Ranjan (MCT)</b><span>The one habit I ask every group to build</span></div></div>
     <p>In every data class I run, the first half hour is the same: we open a file and just look at it. Not a slide about data, an actual file. People are always surprised how much a plain CSV tells you: who made it, what they cared about, where they were careless.</p>
-    <p>So my one request before Chapter 01: keep a <strong>learning log</strong>. A plain text file called <code>log.txt</code> in your <code>data-decoded</code> folder is enough. After each lab, write three lines: <em>what I did</em>, <em>what surprised me</em>, <em>what I still don't get</em>. By the end of Phase 1 that file will be the best revision notes you own, and the third line of each entry tells you exactly what to re-read.</p>
+    <p>So my one request before Chapter 01: keep a <strong>learning log</strong>. A plain text file called <code>log.txt</code> in your <code>data-decoded</code> folder is enough. After each lab, write three lines: <em>what I did</em>, <em>what surprised me</em>, <em>what I still don't get</em>. By the end of the book that file will be the best revision notes you own, and the third line of each entry tells you exactly what to re-read.</p>
   </div>
 
   <div class="block takeaway"><div class="bh">Ready?</div>
     <p>One more thing I want you to know now: <a href="07-azure-data-services.html">Chapter 07 · Azure Data Services, Connected</a> is the chapter where everything clicks. It takes one Kettle &amp; Co. order from login to delivered chai and shows every Azure data service working behind the scenes. Keep going; it is worth the walk.</p>
-    <p>Look at you! A folder, the files, an editor, a spreadsheet and a working terminal. That is everything Phase 1 needs, except SQL Server, which we will install together the moment we need it.</p>
+    <p>Look at you! A folder, the files, an editor, a spreadsheet and a working terminal. That is everything you need for the first chapters, except SQL Server, which we will install together the moment we need it.</p>
   </div>
   <div class="block next">
     <div><strong>Next: Chapter 01 · What Is Data?</strong> We start from the very ground together: what data is, where it comes from and the shapes it takes.</div>

@@ -20,7 +20,7 @@
 <article class="content">
 
 <header class="chapter-head">
-  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Lab 07</div>
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../labs.html">Workbook</a> / Lab 07</div>
   <span class="eyebrow">Workbook · Lab 07</span>
   <h1>The Architect’s Desk</h1>
   <p class="lead">This is the hands-on side of <a href="../modules/07-azure-data-services.html">Chapter 07</a>, and it is a different kind of lab. First we build a small piece of Azure for real, so the words subscription, resource group and App Service plan turn into things you have clicked. Then we put the keyboard down and think like architects: trace one chai order through every service, solve twelve real-looking scenarios, and design an app of your own. In my classes, this is the lab where people suddenly say, “Oh! <em>Now</em> I see how it all connects.”</p>
@@ -81,8 +81,8 @@
   <div class="grid g2">
     <div class="card t-accent"><h4>You need (Part A)</h4>
       <ul>
-        <li>An <strong>Azure free or student account</strong> with a <strong>budget alert</strong> already set. If you skipped it, do <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> first. Five minutes, and it protects you for life.</li>
-        <li>The two fictional menu photos. Right-click each link, choose <strong>Save link as…</strong> and keep the file names: <a href="../practice-files/lab07/masala-chai.svg" download><code>masala-chai.svg</code></a> and <a href="../practice-files/lab07/samosa.svg" download><code>samosa.svg</code></a>.</li>
+        <li>An <strong>Azure account</strong> (a free account, a student offer, or a learning subscription from your employer) with a <strong>budget alert</strong> already set. If you skipped it, do <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> first. Five minutes, and it protects you for life.</li>
+        <li>The two fictional menu photos. Right-click each link, choose <strong>Save link as…</strong> and keep the file names: <a href="../practice-files/lab07/masala-chai.svg" download><code>masala-chai.svg</code></a> and <a href="../practice-files/lab07/samosa.svg" download><code>samosa.svg</code></a>. (They are also in the Files for this lab box below.)</li>
         <li>Optional: the <strong>Azure CLI</strong>, or simply <strong>Cloud Shell</strong> (the <code>&gt;_</code> icon at the top of the Azure portal), if you want to try the command-line route.</li>
       </ul>
     </div>
@@ -91,8 +91,39 @@
         <li><a href="../modules/07-azure-data-services.html">Chapter 07</a> open in another tab, especially <a href="../modules/07-azure-data-services.html#workflow-order">the order workflow</a>, <a href="../modules/07-azure-data-services.html#confusing-pairs">the confusing pairs</a> and <a href="../modules/07-azure-data-services.html#choose">the decision guide</a>.</li>
         <li>Paper and a pencil, or <a href="https://app.diagrams.net/" rel="noopener">diagrams.net (draw.io)</a>, which is free and runs in the browser.</li>
         <li>No Azure needed. No bill possible. Just your brain and a cup of chai.</li>
+        <li>A text editor (Notepad, TextEdit or VS Code) or a spreadsheet for your answers. Part C also asks for Markdown files, which any text editor can write.</li>
       </ul>
     </div>
+  </div>
+
+  <div class="files-box"><div class="bh">Files for this lab</div>
+    <div class="file-row"><div><code>masala-chai.svg</code>
+      <p>A small fictional drawing of a cup of masala chai, used as a “menu photo”. New in this lab; you upload it to Blob Storage in Exercise 7.1.</p></div>
+      <a class="btn small" href="../practice-files/lab07/masala-chai.svg" download>Download</a></div>
+    <div class="file-row"><div><code>samosa.svg</code>
+      <p>Its partner, a drawing of a samosa. New in this lab; Exercise 7.1 too.</p></div>
+      <a class="btn small" href="../practice-files/lab07/samosa.svg" download>Download</a></div>
+    <div class="file-row"><div><code>decision-card.txt</code>
+      <p>The blank decision card for Exercises 7.5–7.8. Nothing to download: it is printed in <a href="#part-b">Part B</a>; select its <strong>Copy text</strong> button and paste it into a new text file.</p></div>
+      <a class="btn small" href="#part-b">Go to it</a></div>
+    <p class="where">Save the two photos anywhere easy to find, for example your working folder <code>C:\kettle</code> (Windows) or <code>~/kettle</code> (macOS) from <a href="lab-01.html#before">Lab 01</a>, or simply <em>Downloads</em>. The portal lets you browse to them. If the browser opens a drawing instead of saving it, right-click the button and choose <strong>Save link as…</strong>.</p>
+  </div>
+
+  <div class="block plain"><div class="bh">Bring these from earlier labs (and how to check)</div>
+    <ul>
+      <li><strong>Your Azure subscription and budget alert</strong>, from <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a>. There we made a monthly budget called <code>budget-data-decoded</code> on the whole subscription, with email alerts at 50% (actual) and 100% (forecast). Because it covers the subscription, it also watches everything we create today. Check: in the portal search bar type <code>Budgets</code>, open <strong>Budgets</strong>, and look for <code>budget-data-decoded</code>. No budget there? Do steps B and D of Exercise 4.1 now; your budget can have any name.</li>
+      <li><strong>Resource group naming.</strong> Labs 04 and 05 used one group, <code>rg-data-decoded</code>. Today we deliberately make a <em>separate</em> group, <code>rg-kettle-lab07</code>, so that deleting it in Exercise 7.3 cannot touch anything else. If <code>rg-data-decoded</code> still exists from Lab 04 or 05, leave it alone; you don't need it here.</li>
+      <li><strong>Nothing local.</strong> No SQL Server, database or practice CSV from earlier labs is needed in this lab.</li>
+      <li><strong>The Kettle &amp; Co. people</strong> who send the memos in Part B (all fictional): <strong>Anika</strong> (operations manager), <strong>Dev</strong> (data engineer), <strong>Meera</strong> (data analyst), <strong>Tomás</strong> (database administrator), <strong>Lin</strong> (finance lead) and <strong>Sam</strong> (store manager of the Pune café). Kettle &amp; Co. is a chain of 12 tea-and-snack cafés (store ids S01–S12) in Pune, Bengaluru, Delhi and Mumbai, with a mobile ordering app.</li>
+    </ul>
+  </div>
+
+  <div class="block plain"><div class="bh">How to work through Parts B and C</div>
+    <ol>
+      <li><strong>What to produce.</strong> One answer per scenario, in writing. For Exercise 7.4, a filled-in table (12 rows). For Exercises 7.5–7.7, one filled decision card per scenario (12 cards in all), each saved in one text file per pack, for example <code>pack-a.txt</code>, with the scenario id (A1, A2…) on the card's <em>Scenario</em> line. For Exercise 7.8, one picture and three Markdown files.</li>
+      <li><strong>Answer first, then open the model answer.</strong> Each scenario's model answer is in a closed box under <strong>5 · Expected result</strong>. Open it only after your card is complete.</li>
+      <li><strong>Mark yourself in three checks.</strong> (1) <em>Service</em>: your choice matches my answer or is listed under “Other good answers”. (2) <em>Reason</em>: your reasoning names the same requirement or data shape that mine does (for example “exact”, “temporary”, “files”, “within two minutes”). (3) <em>Why not</em>: at least one of your rejected alternatives appears in my “Why not” line. Write the score (0–3) on each card. Two or three out of three is a good answer, even if the service differs; one or zero means re-read the linked Chapter 07 section and redo the card.</li>
+    </ol>
   </div>
   <div class="block plain"><div class="bh">In plain words: why build before we think?</div>
     <p>Because diagrams lie a little. On a slide, a resource group is a neat box. In the portal, it is a page with a Delete button that removes everything inside it in one go. Once you have felt that, you never forget what a resource group <em>is</em>. So: twenty minutes of clicking, then a lot of thinking.</p>
@@ -105,6 +136,13 @@
   <div class="block trap"><div class="bh">Portal screens change</div>
     <p>Microsoft updates the Azure portal often. Buttons move, tabs get new names. At the time of writing the steps below match what I see; if yours looks different, look for the same <em>idea</em> (a Create button, a Name box, a Region list). The Azure CLI commands in each exercise change far less often, so they are your backup.</p>
   </div>
+  <div class="block safe"><div class="bh">Before your first click</div>
+    <ul>
+      <li>Every exercise in Part A is marked <span class="chip cloud">Needs Azure account</span>. Do 7.1, 7.2 and 7.3 in <strong>one sitting</strong> (about 45 minutes), so nothing is left running overnight. The free tiers we pick should cost nothing, but your budget alert from Lab 04 is the safety net if something does.</li>
+      <li>Use the <strong>portal steps</strong> <em>or</em> the <strong>Azure CLI commands</strong> under “4 · Commands”, not both, or you will try to create everything twice. The portal route is the main one.</li>
+      <li>Three names you choose yourself: your <strong>initials</strong> (I use <code>rr</code>), a <strong>storage account name</strong> such as <code>stkettle07rr482</code>, and a <strong>web app name</strong> such as <code>app-kettle-lab07-rr</code>. Write them down now; you will type them several times.</li>
+    </ul>
+  </div>
 </section>
 
 <!-- ===================== 7.1 ===================== -->
@@ -113,7 +151,7 @@
     <span class="ex-num">Exercise 7.1 · Azure portal</span>
     <h2>A resource group, a storage account and two menu photos</h2>
     <p class="muted">We make the “tiffin box” first, then put Kettle &amp; Co.'s photo cupboard inside it, and find out who is allowed to open the cupboard.</p>
-    <div class="hero-meta"><span class="chip">portal.azure.com</span><span class="chip">20 minutes</span><span class="chip">Chapter 07 · Hierarchy</span><span class="chip">Chapter 07 · How they talk</span></div>
+    <div class="hero-meta"><span class="chip">portal.azure.com</span><span class="chip">20 minutes</span><span class="chip">Chapter 07 · Hierarchy</span><span class="chip">Chapter 07 · How they talk</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-illus"><svg viewBox="0 0 720 250" role="img" aria-label="What you build in Exercise 7.1: inside your subscription, a resource group rg-kettle-lab07 with tags holds a storage account; the storage account holds a container menu-photos with two image blobs; the same storage account has a management address (its resource ID) and a data address (the blob URL)">
@@ -157,37 +195,38 @@
       <h3>Steps</h3>
       <h4>A · The resource group (the tiffin box)</h4>
       <ol>
-        <li>Sign in at <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a>. In the search bar at the top, type <strong>Resource groups</strong> and open it.</li>
-        <li>Select <strong>+ Create</strong>. Choose your subscription. In <strong>Resource group</strong> type <code>rg-kettle-lab07</code>. In <strong>Region</strong> pick <strong>(Asia Pacific) Central India</strong>, or the region nearest you. <em>Intent: the group's region only stores the group's own information; resources inside can live elsewhere, but keep them together for this lab.</em></li>
-        <li>Select <strong>Next: Tags</strong> (or the <strong>Tags</strong> tab) and add four tags, one per row: <code>project</code> = <code>data-decoded</code>, <code>lab</code> = <code>07</code>, <code>owner</code> = your initials, <code>env</code> = <code>learning</code>.</li>
-        <li>Select <strong>Review + create</strong>, wait for “Validation passed”, then <strong>Create</strong>. It takes a few seconds.</li>
+        <li>Sign in at <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a> with the account you used in Lab 04. In the search bar at the top, type <strong>Resource groups</strong> and open it (under <em>Services</em>). You see a list of your groups; it may be empty, or show <code>rg-data-decoded</code> from Lab 04.</li>
+        <li>Select <strong>+ Create</strong>. The <strong>Create a resource group</strong> page opens on its <strong>Basics</strong> tab. In <strong>Subscription</strong>, choose your subscription (the one your budget watches). In <strong>Resource group</strong> type <code>rg-kettle-lab07</code>. In <strong>Region</strong> pick <strong>(Asia Pacific) Central India</strong>, or the region nearest you. <em>Intent: the group's region only stores the group's own information; resources inside can live elsewhere, but keep them together for this lab.</em></li>
+        <li>Select <strong>Next: Tags</strong> (or the <strong>Tags</strong> tab) and add four tags, one per row: <code>project</code> = <code>data-decoded</code>, <code>lab</code> = <code>07</code>, <code>owner</code> = your initials, <code>env</code> = <code>learning</code>. Each row has a <strong>Name</strong> box and a <strong>Value</strong> box; type the left-hand word in Name and the right-hand one in Value, and a new empty row appears after each.</li>
+        <li>Select <strong>Review + create</strong>, wait for “Validation passed”, then <strong>Create</strong>. It takes a few seconds; a notification (bell icon, top right) says the resource group was created, and it now appears in the Resource groups list.</li>
       </ol>
       <h4>B · The storage account (the cupboard)</h4>
       <ol start="5">
-        <li>Search for <strong>Storage accounts</strong> and select <strong>+ Create</strong>.</li>
-        <li><strong>Basics</strong> tab: subscription as before; <strong>Resource group</strong> <code>rg-kettle-lab07</code>.</li>
+        <li>In the top search bar, type <strong>Storage accounts</strong>, open it and select <strong>+ Create</strong>. The <strong>Create a storage account</strong> page opens, with tabs across the top (Basics, Advanced, Networking, Data protection, Encryption, Tags, Review + create).</li>
+        <li><strong>Basics</strong> tab: subscription as before; <strong>Resource group</strong>: pick <code>rg-kettle-lab07</code> from the drop-down (don't select <em>Create new</em>).</li>
         <li><strong>Storage account name</strong>: here's the rule that catches everyone. It must be <strong>3 to 24 characters, lowercase letters and numbers only</strong> (no dashes, no capitals), and <strong>unique across all of Azure</strong>, because it becomes part of a public web address. I use <code>stkettle07</code> + my initials + three random digits, for example <code>stkettle07rr482</code>. A green tick means the name is free.</li>
         <li><strong>Region</strong>: the same as your resource group. <strong>Performance</strong>: <strong>Standard</strong>. <strong>Redundancy</strong>: <strong>Locally-redundant storage (LRS)</strong>, the cheapest, which is perfect for practice. If the portal asks for a <strong>primary service</strong>, choose <strong>Azure Blob Storage</strong>.</li>
         <li>Open the <strong>Advanced</strong> tab and check that <strong>Allow enabling anonymous access on individual containers</strong> is <strong>off</strong> (it is off by default for new accounts at the time of writing). Leave everything else as it is.</li>
-        <li>Select <strong>Review + create</strong>, then <strong>Create</strong>. When the deployment finishes (about a minute), select <strong>Go to resource</strong>.</li>
+        <li>Select <strong>Review + create</strong> (at the bottom of the page), wait for the summary, then <strong>Create</strong>. A page saying “Deployment is in progress” appears; when it changes to “Your deployment is complete” (about a minute), select <strong>Go to resource</strong>. You land on the storage account's <strong>Overview</strong> page.</li>
       </ol>
       <h4>C · The container and the photos (the shelf)</h4>
       <ol start="11">
         <li>In the storage account's left menu, open <strong>Data storage › Containers</strong>. Select <strong>+ Container</strong> (it may say <strong>+ Add container</strong>).</li>
         <li><strong>Name</strong>: <code>menu-photos</code> (container names are lowercase too). <strong>Anonymous access level</strong>: <strong>Private (no anonymous access)</strong>. Select <strong>Create</strong>.</li>
-        <li>Open <code>menu-photos</code>, select <strong>Upload</strong>, browse to your two <code>.svg</code> files, select both and choose <strong>Upload</strong>. Both appear in the list after a moment.</li>
+        <li>Select <code>menu-photos</code> in the list to open it, then select <strong>Upload</strong> in the bar at the top. An <strong>Upload blob</strong> panel opens on the right. Select <strong>Browse for files</strong> (or drag the files onto the panel), go to the folder where you saved the two <code>.svg</code> files, select both (hold <kbd>Ctrl</kbd>, or <kbd>Cmd</kbd> on a Mac) and choose <strong>Open</strong>, then select <strong>Upload</strong> at the bottom of the panel. Close the panel: both files appear in the list after a moment, with type <em>Block blob</em>.</li>
       </ol>
       <h4>D · Three proofs</h4>
       <ol start="14">
-        <li><strong>Proof 1 · The address of a resource.</strong> Go back to the storage account's <strong>Overview</strong> and select <strong>JSON View</strong> (top right). Copy the <strong>Resource ID</strong> into a note. Read it slowly: subscription, resource group, provider, account. That is the hierarchy from Chapter 07, written as a path.</li>
-        <li><strong>Proof 2 · A stranger gets refused.</strong> In the container, select <code>masala-chai.svg</code>. On its <strong>Overview</strong> copy the <strong>URL</strong>. Open a <strong>private / incognito</strong> browser window and paste it. You should <em>not</em> see the photo.</li>
-        <li><strong>Proof 3 · A time-limited key.</strong> Back in the portal, on the same blob, open <strong>Generate SAS</strong> (a tab on the blob, or in the <strong>…</strong> menu). Keep <strong>Permissions</strong> = <strong>Read</strong>, set <strong>Expiry</strong> to one hour from now, and select <strong>Generate SAS token and URL</strong>. Copy the <strong>Blob SAS URL</strong> and paste it into the private window. Now the chai appears.</li>
+        <li><strong>Proof 1 · The address of a resource.</strong> Go back to the storage account's <strong>Overview</strong> (click the account name in the breadcrumb at the top, then <strong>Overview</strong> in the left menu) and select <strong>JSON View</strong> (a small link at the top right of the <em>Essentials</em> section). A panel opens with the <strong>Resource ID</strong> at the top and a copy icon next to it. Copy it into a note (a text file called <code>lab07-notes.txt</code> is perfect). Read it slowly: subscription, resource group, provider, account. That is the hierarchy from Chapter 07, written as a path.</li>
+        <li><strong>Proof 2 · A stranger gets refused.</strong> Open <strong>Data storage › Containers › menu-photos</strong> again and select <code>masala-chai.svg</code>. A blob panel opens; on its <strong>Overview</strong> tab, copy the <strong>URL</strong> with the copy icon next to it. Open a <strong>private / incognito</strong> browser window (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> in Chrome, Edge and Safari, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> in Firefox; on a Mac use <kbd>Cmd</kbd> instead of <kbd>Ctrl</kbd>), where you are not signed in to Azure, and paste it into the address bar. You should <em>not</em> see the photo.</li>
+        <li><strong>Proof 3 · A time-limited key.</strong> Back in the portal, on the same blob, open <strong>Generate SAS</strong> (a tab on the blob panel, or in the <strong>…</strong> menu next to the blob in the list). Leave <strong>Signing method</strong> as <strong>Account key</strong> and <strong>Allowed protocols</strong> as <strong>HTTPS only</strong>. Keep <strong>Permissions</strong> = <strong>Read</strong>, set the <strong>Expiry</strong> date and time to one hour from now (check the time zone shown next to it), and select <strong>Generate SAS token and URL</strong>. Two boxes appear underneath. Copy the second one, <strong>Blob SAS URL</strong>, and paste it into the private window. Now the chai appears.</li>
       </ol>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <p>Prefer typing to clicking, or want to see the same thing a second way? Here is the command-line route. Open <strong>Cloud Shell</strong> (the <code>&gt;_</code> icon at the top of the portal, choose <strong>Bash</strong>), or a terminal where the Azure CLI is installed. Replace <code>stkettle07rr482</code> with your own unique name everywhere, and <code>rr</code> with your initials.</p>
+      <p>Prefer typing to clicking, or want to see the same thing a second way? Here is the command-line route. Use it <em>instead of</em> steps 1–16, not as well. Open <strong>Cloud Shell</strong> (the <code>&gt;_</code> icon at the top of the portal, choose <strong>Bash</strong>), or a terminal where the Azure CLI is installed. Replace <code>stkettle07rr482</code> with your own unique name everywhere, <code>rr</code> with your initials, and the date after <code>--expiry</code> with tomorrow's date. Run the lines one at a time: paste a line, press <kbd>Enter</kbd>, wait for the JSON reply, then the next. Lines starting with <code>#</code> are comments.</p>
+      <p class="muted">First time in Cloud Shell? It asks how to store your files. If it offers <strong>No storage account required</strong>, choose that (with your subscription) and select <strong>Apply</strong>. If it insists on creating storage, know that it makes a small storage account in its <em>own</em> resource group (named like <code>cloud-shell-storage-…</code>), which deleting <code>rg-kettle-lab07</code> will not remove; delete that group too when you finish, or use the portal route instead. Wording may differ at the time you read this.</p>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Azure CLI · Cloud Shell, PowerShell or Terminal</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c"># 0. Sign in (not needed in Cloud Shell)</span>
 <span class="p">$ </span>az login
@@ -243,8 +282,8 @@
   <div class="ex-head">
     <span class="ex-num">Exercise 7.2 · Azure portal</span>
     <h2>An App Service plan, a web app, and the whole picture</h2>
-    <p class="muted">Now the part that confuses almost every student: why do I need a “plan” <em>and</em> an “app”? Let's create both and the penny will drop.</p>
-    <div class="hero-meta"><span class="chip">portal.azure.com</span><span class="chip">15 minutes</span><span class="chip">Chapter 07 · Hierarchy</span></div>
+    <p class="muted">Now the part that confuses almost everyone: why do I need a “plan” <em>and</em> an “app”? Let's create both and the penny will drop.</p>
+    <div class="hero-meta"><span class="chip">portal.azure.com</span><span class="chip">15 minutes</span><span class="chip">Chapter 07 · Hierarchy</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-illus"><svg viewBox="0 0 720 230" role="img" aria-label="An App Service plan is like a rented kitchen with a size and a price; web apps are cooks working inside it and share its capacity; the plan and the storage account both sit in resource group rg-kettle-lab07, which the Resource visualizer draws as connected boxes">
@@ -283,15 +322,15 @@
       <h3>Steps</h3>
       <h4>A · The plan (the kitchen)</h4>
       <ol>
-        <li>Search for <strong>App Service plans</strong> and select <strong>+ Create</strong>.</li>
-        <li><strong>Resource group</strong>: <code>rg-kettle-lab07</code>. <strong>Name</strong>: <code>asp-kettle-lab07</code>. <strong>Operating System</strong>: <strong>Linux</strong>. <strong>Region</strong>: the same as before.</li>
+        <li>In the top search bar, type <strong>App Service plans</strong>, open it and select <strong>+ Create</strong>. The <strong>Create App Service Plan</strong> page opens on its <strong>Basics</strong> tab.</li>
+        <li><strong>Subscription</strong>: as before. <strong>Resource group</strong>: <code>rg-kettle-lab07</code>. <strong>Name</strong>: <code>asp-kettle-lab07</code>. <strong>Operating System</strong>: <strong>Linux</strong>. <strong>Region</strong>: the same as your resource group and storage account (for example Central India).</li>
         <li>Under <strong>Pricing plan</strong> (or <strong>Pricing tier</strong>), open the list or <strong>Explore pricing plans</strong> and pick <strong>Free F1</strong> (often under <strong>Dev / Test</strong>). <em>Intent: the smallest, free kitchen.</em> Tier names and availability change and differ by region, so check the label says <em>Free</em>.</li>
-        <li>Select <strong>Review + create</strong>, then <strong>Create</strong>.</li>
+        <li>Select <strong>Review + create</strong>, then <strong>Create</strong>. Wait for “Your deployment is complete” (under a minute). You don't need to open the plan.</li>
       </ol>
       <h4>B · The web app (the cook)</h4>
       <ol start="5">
-        <li>Search for <strong>App Services</strong>, select <strong>+ Create</strong> and choose <strong>Web App</strong>.</li>
-        <li><strong>Resource group</strong>: <code>rg-kettle-lab07</code>. <strong>Name</strong>: <code>app-kettle-lab07-</code> + your initials. Like the storage account, the name becomes part of a web address, so it must be unique.</li>
+        <li>In the top search bar, type <strong>App Services</strong>, open it, select <strong>+ Create</strong> and choose <strong>Web App</strong> from the small menu. The <strong>Create Web App</strong> page opens on its <strong>Basics</strong> tab.</li>
+        <li><strong>Subscription</strong>: as before. <strong>Resource group</strong>: <code>rg-kettle-lab07</code>. <strong>Name</strong>: <code>app-kettle-lab07-</code> + your initials. Like the storage account, the name becomes part of a web address, so it must be unique; a green tick means it is free. If you see a <strong>Secure unique default hostname</strong> option, leave it as it is: it only adds a random part to the address (see the expected result).</li>
         <li><strong>Publish</strong>: <strong>Code</strong>. <strong>Runtime stack</strong>: any LTS option offered, for example <strong>Node 22 LTS</strong>. We will not write code, so the choice doesn't matter today. <strong>Operating System</strong>: <strong>Linux</strong>. <strong>Region</strong>: the same as your plan (if regions differ, your plan will not appear in the list).</li>
         <li>Under <strong>Linux Plan</strong>, choose <code>asp-kettle-lab07</code>. The pricing box should now show <strong>Free F1</strong>. That is the moment the cook joins the kitchen.</li>
         <li>If there is a <strong>Monitoring</strong> tab, you may switch <strong>Application Insights</strong> off to keep the group small. Leave everything else. Select <strong>Review + create</strong>, then <strong>Create</strong>, then <strong>Go to resource</strong>.</li>
@@ -299,10 +338,10 @@
       </ol>
       <h4>C · See the whole picture</h4>
       <ol start="11">
-        <li>Open <strong>Resource groups › rg-kettle-lab07</strong>. You should see three resources: the storage account, the App Service plan and the App Service.</li>
+        <li>Open <strong>Resource groups › rg-kettle-lab07</strong> (search <strong>Resource groups</strong>, then click the name). You should see three resources: the storage account, the App Service plan and the App Service. (If you left Application Insights switched on, you will see one or two extra monitoring resources too; that is fine.)</li>
         <li>In the group's left menu, open <strong>Resource visualizer</strong> (at the time of writing it sits near the top of the menu). Azure draws your group as a diagram, with a line between the plan and the web app.</li>
-        <li>Now play detective. Write down, for each box in the visualizer, which level of the Chapter 07 hierarchy it belongs to. Then answer: where are the container and the two photos? Why are they not in the picture?</li>
-        <li>Finally, open <strong>Tags</strong> on the resource group and confirm your four tags are there. Then go to <strong>All resources</strong>, add a filter <strong>Tag</strong> <code>lab</code> = <code>07</code>. This is how a big company finds “everything that belongs to project X”.</li>
+        <li>Now play detective. In your <code>lab07-notes.txt</code>, write one line per box in the visualizer: <em>box name → hierarchy level</em> (tenant, subscription, resource group or resource; see <a href="../modules/07-azure-data-services.html#hierarchy">Chapter 07</a>). Then answer in one or two sentences: where are the container and the two photos? Why are they not in the picture? Check yourself against the table and the paragraph in the expected result.</li>
+        <li>Finally, open <strong>Tags</strong> in the resource group's left menu and confirm your four tags are there. Then search for <strong>All resources</strong>, open it, select <strong>Add filter</strong> (or <strong>+ Add filter</strong>), choose <strong>Tag</strong>, pick the tag <code>lab</code> and the value <code>07</code>, and apply. This is how a big company finds “everything that belongs to project X”. (Tags set on a group are not copied to the resources inside, so this filter may show nothing, or only resources you tagged yourself. If the list is empty, filter by <strong>Resource group</strong> = <code>rg-kettle-lab07</code> instead; that's a useful lesson in itself.)</li>
       </ol>
     </div></div>
 
@@ -361,7 +400,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
     <span class="ex-num">Exercise 7.3 · Always do this</span>
     <h2>Throw away the whole tiffin box</h2>
     <p class="muted">One delete, and the resource group takes everything inside it along. This is the real superpower of resource groups.</p>
-    <div class="hero-meta"><span class="chip">portal.azure.com</span><span class="chip">5 minutes</span><span class="chip">Chapter 07 · Hierarchy</span></div>
+    <div class="hero-meta"><span class="chip">portal.azure.com</span><span class="chip">5 minutes</span><span class="chip">Chapter 07 · Hierarchy</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-illus"><svg viewBox="0 0 720 130" role="img" aria-label="Deleting resource group rg-kettle-lab07 deletes the storage account with its photos, the App Service plan and the web app together; the subscription and your budget alert stay">
@@ -392,11 +431,13 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Open <strong>Resource groups › rg-kettle-lab07</strong>.</li>
-        <li>Select <strong>Delete resource group</strong> at the top.</li>
-        <li>Azure lists everything that will be deleted. Read the list: it is your last chance. Type <code>rg-kettle-lab07</code> in the confirmation box (and select <strong>Delete</strong> again if asked to confirm). Do not tick anything about “force delete”: that is for virtual machines.</li>
+        <li>Open <strong>Resource groups › rg-kettle-lab07</strong>. Check the name at the top of the page twice: it must say <code>rg-kettle-lab07</code>, not <code>rg-data-decoded</code> or anything else.</li>
+        <li>Select <strong>Delete resource group</strong> in the bar at the top.</li>
+        <li>A <strong>Delete a resource group</strong> panel opens on the right and lists everything that will be deleted. Read the list: it is your last chance. Type <code>rg-kettle-lab07</code> in the box asking you to enter the resource group name to confirm, select <strong>Delete</strong>, and select <strong>Delete</strong> again if a second confirmation appears. Do not tick anything about “force delete”: that is for virtual machines.</li>
         <li>Watch the <strong>Notifications</strong> bell at the top right. After a minute or two you will see a message that the resource group was deleted.</li>
         <li>Refresh <strong>Resource groups</strong>. <code>rg-kettle-lab07</code> should be gone. Try your SAS link from Exercise 7.1 one last time: it fails, because the cupboard itself no longer exists.</li>
+        <li>Used Cloud Shell and it created a <code>cloud-shell-storage-…</code> group? Delete that group the same way now, unless you want to keep Cloud Shell's saved files.</li>
+        <li>Leave the budget <code>budget-data-decoded</code> (from Lab 04) in place: it costs nothing and keeps watching for later labs.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -430,6 +471,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
   <h2>Part B · Think like an architect</h2>
   <p>Now the keyboard goes away. Why should you care? Because in a real job nobody asks you “please define Cosmos DB”. They ask, “we are building X, where should the data go?”. That is a <em>decision</em> question, and decisions are a skill you practise, exactly like SQL.</p>
   <p>Every scenario in Exercises 7.5 to 7.7 uses the same decision card. Copy it into a notebook or a file once, and fill one in for each scenario. The card is the habit I want you to leave with: requirements first, service last.</p>
+  <p>How, exactly: select <strong>Copy text</strong> on the <code>decision-card.txt</code> box below, open a new file in your text editor, paste the card four times (one per scenario in a pack), and save it as <code>pack-a.txt</code> (then <code>pack-b.txt</code>, <code>pack-c.txt</code> for the next packs). Write the scenario id, such as <code>A1</code>, on each card's <em>Scenario</em> line, and write your answers after each label in a few words. Paper works just as well: copy the seven headings by hand. How to mark your cards is in <a href="#before">Before you start</a>, “How to work through Parts B and C”.</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 150" role="img" aria-label="The decision card: start from requirements, then the shape of the data, how fast it must be, how much of it there is, and only then choose a service and say why not the alternatives">
       <defs><marker id="l7d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
@@ -500,15 +542,16 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>The worksheet below. Print it (<kbd>Ctrl</kbd>+<kbd>P</kbd> or <kbd>⌘</kbd>+<kbd>P</kbd>, then print only this page range) or copy it into a spreadsheet.</p>
+      <p>The worksheet below. Either copy it into a spreadsheet (select the table from the <strong>#</strong> header to row 12 with the mouse, copy, and paste into Excel, LibreOffice Calc or Google Sheets; you get five columns and 12 rows), or print it (<kbd>Ctrl</kbd>+<kbd>P</kbd> or <kbd>⌘</kbd>+<kbd>P</kbd>, then print only the pages that show the table) and write on it. Or simply draw the five columns on paper.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
         <li>Read each moment. Picture what the app has to <em>remember</em> or <em>look up</em> at that second.</li>
         <li>Ask the decision-card questions in your head: what shape is that data, how fast, how long must it live?</li>
-        <li>Fill the three empty columns. Don't peek at Chapter 07 on the first pass: guess, then check. Wrong guesses teach more than copied answers, I promise.</li>
-        <li>Second pass: open the chapter and correct your sheet in a different colour.</li>
+        <li>Fill the three empty columns for every row: <strong>Service(s)</strong> (the Azure service names), <strong>Data read or written</strong> (a few words, such as “reads one menu document”) and <strong>Why this service?</strong> (one sentence naming the data's shape, speed or lifetime). Don't peek at Chapter 07 on the first pass: guess, then check. Wrong guesses teach more than copied answers, I promise.</li>
+        <li>Second pass: open <a href="../modules/07-azure-data-services.html#workflow-order">the order workflow in Chapter 07</a> and correct your sheet in a different colour.</li>
+        <li>Finally, open <strong>My answer key</strong> under “5 · Expected result” and mark each row: a tick if your service appears in my row (or in the “Other good answers” box) <em>and</em> your “why” gives a similar reason. Count your ticks out of 12. Eight or more is a strong first attempt.</li>
       </ol>
       <div class="table-wrap"><table>
         <thead><tr><th>#</th><th>Moment in the app</th><th>Service(s)</th><th>Data read or written</th><th>Why this service?</th></tr></thead>
@@ -582,10 +625,16 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Four blank decision cards (copy <code>decision-card.txt</code> from <a href="#part-b">Part B</a>).</p>
+      <p>Four blank decision cards (copy <code>decision-card.txt</code> from <a href="#part-b">Part B</a>) in a file called <code>pack-a.txt</code>, labelled A1 to A4.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps: the scenarios</h3>
+      <ol>
+        <li>Read each memo below. Underline (or copy onto the card's <em>Requirements</em> line) the words that are really requirements, such as “exact”, “millions of times a day”, “five minutes”.</li>
+        <li>Fill lines 1–7 of that scenario's card. Line 5 is one service name; line 6 is two rejected services with a reason each.</li>
+        <li>Under line 7, answer the scenario's <strong>Answer:</strong> questions in one to three sentences.</li>
+        <li>When all four cards are done, open the four model answers under “5 · Expected result” and score each card 0–3 (service, reason, why not), as described in <a href="#before">Before you start</a>.</li>
+      </ol>
       <div class="card t-accent"><h4>A1 · The loyalty points ledger</h4>
         <p><em>Memo from Lin (finance):</em> “Customers earn points on every order and burn them on free chai. Every earn and burn must be exact and traceable. I reconcile points against orders every month, and auditors will ask why a customer has 340 points.”</p>
         <p><strong>Answer:</strong> which service? What tables would you create? What happens if two orders try to update the same customer's points at the same second?</p>
@@ -673,7 +722,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
   <div class="ex-head">
     <span class="ex-num">Exercise 7.6 · Activity pack B</span>
     <h2>Move it right</h2>
-    <p class="muted">Storing data is half the story. Getting it to the right place, at the right speed, is the other half. These are the services students mix up most.</p>
+    <p class="muted">Storing data is half the story. Getting it to the right place, at the right speed, is the other half. These are the services people mix up most.</p>
     <div class="hero-meta"><span class="chip">4 scenarios</span><span class="chip">30 minutes</span><span class="chip">Chapter 07 · Confusing pairs</span></div>
   </div>
   <div class="ex-body">
@@ -703,10 +752,16 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Four blank decision cards.</p>
+      <p>Four blank decision cards (from <a href="#part-b">Part B</a>) in a file called <code>pack-b.txt</code>, labelled B1 to B4.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps: the scenarios</h3>
+      <ol>
+        <li>For each memo, first write one word at the top of the card: <strong>batch</strong>, <strong>mirror</strong> or <strong>stream</strong> (the three patterns in the picture above). Find the clock in the memo (“by 8 am”, “within two minutes”, “every Monday”) to decide.</li>
+        <li>Then fill lines 1–7. On line 5, name the services in order of the data's journey, for example “X → Y → Z”.</li>
+        <li>Under line 7, answer the scenario's <strong>Answer:</strong> questions in one to three sentences.</li>
+        <li>Open the model answers and score each card: the pattern word counts as part of the “service” check, so you need the right pattern <em>and</em> a matching service for that point.</li>
+      </ol>
       <div class="card t-amber"><h4>B1 · Yesterday's sales by 8 am</h4>
         <p><em>Memo from Lin:</em> “Every morning by 8 am I need yesterday's sales by café, channel and category in Power BI. The tills and the app write orders into our Azure SQL database. Last month Meera ran a heavy report on that database at 1 pm and the app slowed down for everyone.”</p>
         <p><strong>Answer:</strong> how does the data get from Azure SQL to the report? Give two options and say which you prefer.</p>
@@ -776,10 +831,16 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Four blank decision cards. For these, the “data shape” line can become “what is at risk?”.</p>
+      <p>Four blank decision cards (from <a href="#part-b">Part B</a>) in a file called <code>pack-c.txt</code>, labelled C1 to C4. For these, the “data shape” line can become “what is at risk?”.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps: the scenarios</h3>
+      <ol>
+        <li>For each memo, write on line 2 what is at risk (a password, personal data, money, a forgotten resource).</li>
+        <li>On line 5, name the Azure <em>features</em> you would use (for example a role, a policy, a tier), not just a service. Several features are fine here.</li>
+        <li>Under line 7, answer the <strong>Answer:</strong> questions, splitting C1 into “today” and “next time”.</li>
+        <li>Open the model answers and score each card. For this pack the “service” point means: at least one of my named features appears on your card.</li>
+      </ol>
       <div class="card t-rose"><h4>C1 · The password in GitHub</h4>
         <p><em>Memo from Tomás:</em> “I found our Azure SQL connection string, with the password, in a settings file in our GitHub repository. The web app on App Service uses it to reach the database. It has been there for three months.”</p>
         <p><strong>Answer:</strong> what do you do today, and how do you design it so there is no password to leak next time?</p>
@@ -887,6 +948,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
       <p>Produce two things: <strong>one page</strong> showing your app's people, apps, data stores, data movement, analytics and the security layer; and <strong>three Architecture Decision Records</strong> (ADRs) explaining your biggest choices. The picture above is my example for a campus canteen. Yours should be for a different app.</p>
+      <p><strong>What you hand in, exactly:</strong> (1) <code>architecture.png</code> (exported from diagrams.net) or a clear photo of your paper drawing; (2) <code>requirements.txt</code> with your ten numbered requirements R1–R10; (3) three Markdown files, <code>adr-001-transactional-database.md</code>, <code>adr-002-files-and-images.md</code> and <code>adr-003-analytics-path.md</code>, each filled in from the template in step 4. Put them all in one folder called <code>lab07-design</code>.</p>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
@@ -895,12 +957,12 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li><strong>Write ten requirements</strong> in plain words: what users do (“a student pre-orders lunch before 11 am”) and how well it must work (“the menu loads in under a second”, “payments are never lost”).</li>
-        <li><strong>List the data</strong>: for each kind of data, write its shape (rows, documents, files, key–value, events) and how long it lives.</li>
-        <li><strong>Fill a decision card</strong> for each kind of data. Yes, the same card. It is boring and it works.</li>
-        <li><strong>Draw the page.</strong> Use the six columns from my example: people · apps · data stores · movement · analytics · across everything. In <a href="https://app.diagrams.net/" rel="noopener">diagrams.net</a>, choose <strong>Device</strong> (or your own storage) when it asks where to save, start a blank diagram, and use <strong>+ More Shapes</strong> to switch on the Azure icon library if you like icons (at the time of writing it is listed under Networking). Boxes with clear words beat pretty icons.</li>
+        <li><strong>Write ten requirements</strong> in plain words, numbered R1 to R10, in <code>requirements.txt</code>: what users do (“a student pre-orders lunch before 11 am”) and how well it must work (“the menu loads in under a second”, “payments are never lost”).</li>
+        <li><strong>List the data</strong> underneath: one line per kind of data, with its shape (rows, documents, files, key–value, events) and how long it lives. For example: <em>OTP codes · key–value · 5 minutes</em>.</li>
+        <li><strong>Fill a decision card</strong> for each kind of data. Yes, the same card from <a href="#part-b">Part B</a>. It is boring and it works.</li>
+        <li><strong>Draw the page.</strong> Use the six columns from my example: people · apps · data stores · movement · analytics · across everything. In <a href="https://app.diagrams.net/" rel="noopener">diagrams.net</a>, choose <strong>Device</strong> (or your own storage) when it asks where to save, select <strong>Create New Diagram</strong>, pick <strong>Blank Diagram</strong> and select <strong>Create</strong>. Drag rectangles from the shape panel on the left, double-click a shape to type in it, and drag from a shape's edge to draw an arrow. Use <strong>+ More Shapes</strong> to switch on the Azure icon library if you like icons (at the time of writing it is listed under Networking). Boxes with clear words beat pretty icons. Save it (<strong>File › Save</strong>, as <code>architecture.drawio</code>), then <strong>File › Export as › PNG</strong> to make <code>architecture.png</code>.</li>
         <li><strong>Check it</strong> against the checklist below, and fix anything that fails.</li>
-        <li><strong>Write three ADRs</strong> using the template: ADR-001 your main transactional database; ADR-002 where files and images live; ADR-003 how data reaches analytics. One page each, maximum.</li>
+        <li><strong>Write three ADRs</strong> using the template: ADR-001 your main transactional database; ADR-002 where files and images live; ADR-003 how data reaches analytics. One page each, maximum. In VS Code (or any text editor), create a new file, select <strong>Copy</strong> on the template in step 4, paste it, replace every <code>[bracket]</code> with your own words, and save it with the file name above. Repeat for the other two.</li>
         <li><strong>Explain it out loud</strong> to a friend in two minutes. If they get lost, your picture has too much on it.</li>
       </ol>
       <h4>The one-page checklist</h4>
@@ -978,6 +1040,7 @@ per photo, and it keeps the database small and fast to back up.
 ## How we will know it was right
 Menu screen loads in under 1 s at 12:30 on a weekday.</pre></div>
         <p>Notice what makes it strong: it points back to numbered requirements, it compares three real options, and it admits a downside. Interviewers notice that honesty more than any service name.</p>
+        <p><strong>Check your own work:</strong> every box on the checklist is ticked; each of your ADRs has every section of the template filled in (Context, Options considered, Decision, Consequences, How we will know it was right) (no <code>[bracket]</code> left), names at least one R-number in <em>Context</em>, lists at least two options, and has at least one “Bad” consequence. Your design can be completely different from my canteen and still be excellent.</p>
       </div></details>
     </div></div>
     <div class="ex-step"><span class="n">6</span><div>

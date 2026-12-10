@@ -20,11 +20,11 @@
 <article class="content">
 
 <header class="chapter-head">
-  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Lab 04</div>
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../labs.html">Workbook</a> / Lab 04</div>
   <span class="eyebrow">Workbook · Lab 04</span>
   <h1>Kettle &amp; Co. in Azure SQL Database</h1>
   <p class="lead">This is the hands-on side of <a href="../modules/04-relational-azure.html">Chapter 04</a>, and today we go to the cloud! First I'll help you set up your Azure account safely, with a budget alert. Then you'll create a free Azure SQL Database and load Kettle &amp; Co.'s tables with one script. You'll ask the same questions you asked on your laptop, now in the cloud and in T-SQL. You'll connect from VS Code, peek at the database's safety net, and finally clean up so nothing keeps billing. Don't worry, I'll be with you at every click.</p>
-  <div class="hero-meta"><span class="chip accent">7 exercises</span><span class="chip">Azure portal</span><span class="chip">T-SQL</span><span class="chip">Free offer</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes</span></div>
+  <div class="hero-meta"><span class="chip accent">7 exercises</span><span class="chip">Azure portal</span><span class="chip">T-SQL</span><span class="chip">Free offer</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes</span><span class="chip cloud">Needs Azure account</span></div>
   <hr class="rule">
 </header>
 
@@ -57,9 +57,9 @@
       <ul>
         <li>A computer with a modern web browser (Edge, Chrome, Firefox or Safari).</li>
         <li>An email address you can receive mail at, and a phone for sign-in verification.</li>
-        <li>The file <a href="../practice-files/sql/kettle-azure-sql.sql" download>kettle-azure-sql.sql</a> saved in your <code>practice-files/sql</code> folder (right-click → <strong>Save link as…</strong> if your browser opens it instead of downloading).</li>
+        <li>The file <a href="../practice-files/sql/kettle-azure-sql.sql" download>kettle-azure-sql.sql</a> saved on your computer (see <em>Files for this lab</em> below; on this site it lives in the <code>practice-files/sql</code> folder). Right-click → <strong>Save link as…</strong> if your browser opens it instead of downloading.</li>
         <li>A text editor to open that file: VS Code (from <a href="../modules/00-before-you-begin.html#step-editor">setup step 3</a>), Notepad or TextEdit.</li>
-        <li>Optional for Exercise 4.5: VS Code.</li>
+        <li>Optional for Exercise 4.5: VS Code with the <strong>SQL Server (mssql)</strong> extension, which you installed in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>.</li>
       </ul>
     </div>
     <div class="card t-amber"><h4>Know before you click</h4>
@@ -71,13 +71,27 @@
       </ul>
     </div>
   </div>
+  <div class="files-box"><div class="bh">Files for this lab</div>
+    <div class="file-row"><div><code>kettle-azure-sql.sql</code>
+      <p>The T-SQL script you run in Exercise 4.3. It creates the four Kettle &amp; Co. tables (<code>stores</code>, <code>menu_items</code>, <code>orders</code>, <code>order_lines</code>) and inserts 12 stores, 10 menu items and the 27 clean orders, the same 27 rows as <code>orders-clean.csv</code>. It is new in this lab. You only ever open it in a text editor and copy its text, so the cloud database never needs to see your disk.</p></div>
+      <a class="btn small" href="../practice-files/sql/kettle-azure-sql.sql" download>Download</a></div>
+    <p class="where">Save it into your working folder from Lab 01: <code>C:\kettle</code> on Windows or <code>~/kettle</code> on macOS. Not sure where that is? <a href="lab-01.html#before">Lab 01, Before you start</a> sets it up. (Any folder you can find again is fine for this lab, because you copy and paste the script.)</p>
+    <p class="where">Only for the optional portfolio project at the end: <a href="../practice-files/datasets/orders-2026.zip" download>orders-2026.zip</a>, <a href="../practice-files/datasets/order-lines-2026.zip" download>order-lines-2026.zip</a>, <a href="../practice-files/datasets/customers.zip" download>customers.zip</a> and <a href="../practice-files/datasets/stores-2026.csv" download>stores-2026.csv</a> from the Project Brewery datasets. You don't need them for Exercises 4.1 to 4.7.</p>
+  </div>
+  <div class="block tip"><div class="bh">What you need from earlier labs, and how to check</div>
+    <ul>
+      <li><strong>Nothing in Azure yet.</strong> This is the first Azure lab: Exercise 4.1 creates your account, the resource group <code>rg-data-decoded</code> and the budget alert that <a href="lab-05.html">Lab 05</a> reuses.</li>
+      <li><strong>VS Code with the mssql extension</strong> (only for the optional Exercise 4.5), from <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>. Check: open VS Code and look for the <strong>SQL Server</strong> icon (a database cylinder) in the left bar. No icon? Exercise 4.5 tells you how to install it in one minute.</li>
+      <li><strong>The Kettle &amp; Co. design from Lab 03</strong> (the <code>KettleModel</code> database on your laptop) is <em>not</em> needed: the script rebuilds the same four tables in the cloud. If you skipped Lab 03, you'll still follow every step; I explain the script below.</li>
+    </ul>
+  </div>
   <p>Open the T-SQL script in your editor now and give it a quick skim. You'll recognise an old friend, the design from <a href="lab-03.html">Lab 03</a>: the four tables <code>stores</code>, <code>menu_items</code>, <code>orders</code> and <code>order_lines</code>, with primary keys, foreign keys and checks, followed by the 27 clean orders. And it's the same language too: you already wrote T-SQL in Lab 03 (<code>NVARCHAR</code>, <code>BIT</code>, <code>DATETIME2</code>, the <code>dbo.</code> schema), so nothing here should look foreign. One small difference: this script lets SQL Server name the rules itself, so its error messages show generated names like <code>CK__order_lin__quant__…</code>. In Lab 03 you named yours, which is why your errors there read so nicely.</p>
   <div class="block plain"><div class="bh">Same engine, different home</div>
     <p>Here's the thing I want you to really feel today. <strong>Azure SQL Database is the SQL Server engine</strong>, the same one on your laptop, run for you by Microsoft. So most of what you learnt in Labs 01 to 03 travels with you unchanged. A few things change because the server now lives in a Microsoft datacentre instead of on your desk:</p>
     <div class="table-wrap"><table>
       <thead><tr><th>Same as your local SQL Server</th><th>Different in Azure SQL Database</th></tr></thead>
       <tbody>
-        <tr><td>T-SQL: <code>SELECT</code>, <code>JOIN</code>, <code>TOP (n)</code>, <code>GROUP BY</code>, views, indexes</td><td><strong>No <code>BULK INSERT</code> from your own disk.</strong> The cloud server can't see <code>C:kettle</code>. You push data up from your laptop with a tool such as <code>bcp</code>, or load it from Azure Blob Storage.</td></tr>
+        <tr><td>T-SQL: <code>SELECT</code>, <code>JOIN</code>, <code>TOP (n)</code>, <code>GROUP BY</code>, views, indexes</td><td><strong>No <code>BULK INSERT</code> from your own disk.</strong> The cloud server can't see <code>C:\kettle</code>. You push data up from your laptop with a tool such as <code>bcp</code>, or load it from Azure Blob Storage.</td></tr>
         <tr><td>Data types, keys, CHECK rules, NOT NULL</td><td><strong>A firewall decides who may even knock.</strong> Your laptop's public IP address must be allowed (Exercise 4.2), or nobody connects at all.</td></tr>
         <tr><td>Transactions: <code>BEGIN</code>, <code>COMMIT</code>, <code>ROLLBACK</code></td><td><strong>No Windows authentication.</strong> You sign in with a SQL login or a Microsoft Entra ID account, and you usually create <em>contained database users</em> that live inside the database, instead of server-wide logins.</td></tr>
         <tr><td>System views like <code>sys.objects</code> and <code>INFORMATION_SCHEMA</code></td><td><strong>One database per connection.</strong> <code>USE otherdb;</code> doesn't switch databases here: you choose the database when you connect.</td></tr>
@@ -94,7 +108,7 @@
     <span class="ex-num">Exercise 4.1 · Account and safety first</span>
     <h2>Get an Azure account ready</h2>
     <p class="muted">Safety first, always. Before we create anything, we sign in, find your subscription, create the project's resource group and set a budget alert.</p>
-    <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">20 minutes</span><span class="chip">Chapter 04.2, 04.11</span></div>
+    <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">20 minutes</span><span class="chip">Chapter 04.2, 04.11</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -155,8 +169,9 @@
         <li>In the search box type <code>Resource groups</code> and open it. Click <strong>+ Create</strong>.</li>
         <li><strong>Subscription</strong>: your subscription from step B.</li>
         <li><strong>Resource group</strong>: type <code>rg-data-decoded</code>.</li>
-        <li><strong>Region</strong>: the region nearest to you that you noted in Chapter 04 (for example <em>Central India</em>). This is where the group's information is kept; you will use the same region for the database.</li>
+        <li><strong>Region</strong>: the region nearest to you (for example <em>(Asia Pacific) Central India</em> if you are in India, <em>(Europe) UK South</em> in the UK, <em>(US) East US</em> in the United States). This is where the group's information is kept. Write the region down: you will pick the same one for every resource in Labs 04 and 05.</li>
         <li>Click <strong>Review + create</strong>, wait for “Validation passed”, then click <strong>Create</strong>. A notification (bell icon, top right) says the resource group was created.</li>
+        <li>Check: open <strong>Resource groups</strong> again (click <strong>Refresh</strong> if needed). <code>rg-data-decoded</code> is in the list with your region in the <em>Location</em> column.</li>
       </ol>
 
       <h4>D · Set a budget with an alert</h4>
@@ -166,7 +181,9 @@
         <li>Click <strong>+ Add</strong>. Fill in the budget details: <strong>Name</strong> <code>budget-data-decoded</code>; <strong>Reset period</strong> <em>Monthly</em>; leave the dates as offered; <strong>Amount</strong> a small figure in your currency that you would be unhappy to exceed (for example the price of a meal).</li>
         <li>Click <strong>Next</strong> to <em>Set alerts</em>. Add an alert condition: <strong>Type</strong> <em>Actual</em>, <strong>% of budget</strong> <code>50</code>. Add a second: <em>Forecasted</em>, <code>100</code>.</li>
         <li>In <strong>Alert recipients (email)</strong> type your email address. Click <strong>Create</strong>.</li>
+        <li>You land back on the <strong>Budgets</strong> page, and <code>budget-data-decoded</code> is now listed with the amount you chose. That's your smoke alarm installed.</li>
       </ol>
+      <p class="muted">Portal labels move between releases: if a button or tab has a slightly different name, look for the closest match that does the same job.</p>
       <div class="block plain"><div class="bh">Why a budget if the database is free?</div><p>Great question, and students ask me this every batch. Because mistakes happen: a wrong option, a forgotten resource, an offer that quietly ended. The budget does not stop spending. It tells you early, while the amount is still small enough to laugh about.</p></div>
     </div></div>
 
@@ -206,7 +223,7 @@
     <span class="ex-num">Exercise 4.2 · Create</span>
     <h2>Create Azure SQL Database with the free offer</h2>
     <p class="muted">Now the exciting bit. We create a logical server and a database called <code>kettledb</code>, using the free offer, and open it only to your own computer.</p>
-    <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">20 minutes</span><span class="chip">Chapter 04.4, 04.7, 04.8</span></div>
+    <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">20 minutes</span><span class="chip">Chapter 04.4, 04.7, 04.8</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -228,7 +245,7 @@
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>None yet. Keep a private note open for the server name, admin login and password.</p>
+      <p>None yet. Keep a private note open for the server name, admin login and password. You also need the resource group <code>rg-data-decoded</code> and the region you wrote down in <a href="#ex-4-1">Exercise 4.1</a>.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
@@ -270,7 +287,7 @@
         <li><strong>Server</strong>: click <strong>Create new</strong>. A side pane opens (see the drawing below).
           <ul>
             <li><strong>Server name</strong>: <code>kettle-sql-</code> followed by your initials and four digits, for example <code>kettle-sql-rr1234</code>. It must be unique across all of Azure, lowercase, letters, digits and hyphens. A green tick means it is available. The full address will be <code>kettle-sql-rr1234.database.windows.net</code>.</li>
-            <li><strong>Location</strong>: the same region as your resource group.</li>
+            <li><strong>Location</strong>: the same region as your resource group (the one you wrote down in Exercise 4.1).</li>
             <li><strong>Authentication method</strong>: choose <strong>Use both SQL and Microsoft Entra authentication</strong>. Then:
               <ul>
                 <li>Under <em>Set Microsoft Entra admin</em> click <strong>Set admin</strong> and select your own account.</li>
@@ -346,8 +363,9 @@
         <li><strong>Additional settings</strong> tab: <strong>Use existing data</strong> = <strong>None</strong> (you will load Kettle &amp; Co.'s data yourself; the <em>Sample</em> option would load a different demo database).</li>
         <li><strong>Tags</strong> tab: add <code>project</code> = <code>data-decoded</code>.</li>
         <li>Click <strong>Review + create</strong>. Check the cost summary says the free offer is applied (or shows the small cost you expected). Click <strong>Create</strong>.</li>
-        <li>Wait for <em>“Your deployment is complete”</em> (usually a few minutes). Click <strong>Go to resource</strong>.</li>
+        <li>Wait for <em>“Your deployment is complete”</em> (usually a few minutes). Click <strong>Go to resource</strong>. You land on the <code>kettledb</code> <strong>Overview</strong> page: compare it with the drawing in step 5.</li>
       </ol>
+      <p class="muted">Portal labels move between releases. If a tab, toggle or banner reads a little differently, choose the option that does the job described in the step.</p>
 
       <div class="block tip"><div class="bh">No free offer?</div><p>If no banner appears, your subscription may not be eligible or may already have used its free databases. Two choices: (1) in <strong>Compute + storage</strong> click <strong>Configure database</strong> and choose the smallest option (for example the <em>Basic</em> tier in the DTU model, or <em>General Purpose · Serverless</em> with the lowest maximum vCores and auto-pause on), relying on your budget alert and on deleting it at the end of the lab; or (2) run the script from Exercise 4.3 and the queries from 4.4 against your local SQL Server (Lab 03) in a new database, and read the rest. Because it is the same engine, the results are identical. Check the <a href="https://learn.microsoft.com/azure/azure-sql/database/free-offer" rel="noopener">free offer page</a> for current eligibility.</p></div>
     </div></div>
@@ -400,7 +418,7 @@
     <span class="ex-num">Exercise 4.3 · Load</span>
     <h2>Load Kettle &amp; Co.'s data with the Query editor</h2>
     <p class="muted">You'll sign in to the database right from your browser, run one script that creates the four tables and inserts the clean data, and check the totals.</p>
-    <div class="hero-meta"><span class="chip">kettle-azure-sql.sql</span><span class="chip">Query editor</span><span class="chip">15 minutes</span><span class="chip">Chapter 04.10</span></div>
+    <div class="hero-meta"><span class="chip">kettle-azure-sql.sql</span><span class="chip">Query editor</span><span class="chip">15 minutes</span><span class="chip">Chapter 04.10</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -420,12 +438,27 @@
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>practice-files/sql/kettle-azure-sql.sql</code>. It is safe to run more than once: it begins by dropping the four tables if they exist.</p>
+      <p><code>practice-files/sql/kettle-azure-sql.sql</code>. It is safe to run more than once: it begins by dropping the four tables if they exist. You should already have saved it in your working folder (<code>C:\kettle</code> or <code>~/kettle</code>) from <a href="#before">Before you start</a>; if not, download it now.</p>
+      <p><a class="btn small" href="../practice-files/sql/kettle-azure-sql.sql" download>Download kettle-azure-sql.sql</a></p>
+      <div class="sql-why"><div class="bh">Read the script like this</div>
+        <p>You don't type this script, you paste it. But please don't run code you can't read! It has only five kinds of statement, so here they are once each:</p>
+        <dl>
+          <dt>DROP TABLE IF EXISTS dbo.order_lines;</dt><dd>Throw the table away if it is already there, so a second run starts clean. The order matters: <code>order_lines</code> goes first because it points at <code>orders</code> and <code>menu_items</code>, and SQL won't drop a table that others still point at.</dd>
+          <dt>CREATE TABLE dbo.stores ( … );</dt><dd>Make an empty table and list its columns, each with a data type (<code>CHAR(3)</code>, <code>NVARCHAR(100)</code>, <code>DATE</code>, <code>INT</code>, <code>BIT</code>, <code>DECIMAL(8,2)</code>). <code>NOT NULL</code> means the column must always have a value; <code>customer_id … NULL</code> is allowed to be empty, because walk-in cash customers have no id.</dd>
+          <dt>PRIMARY KEY</dt><dd>This column (or pair of columns) identifies each row, and no two rows may share it. <code>order_lines</code> uses a pair, <code>(order_id, line_no)</code>, because one order can have several lines.</dd>
+          <dt>REFERENCES dbo.stores (store_id)</dt><dd>A foreign key: every <code>store_id</code> in <code>orders</code> must already exist in <code>stores</code>. This is the rule that refuses store S13 in Exercise 4.4.</dd>
+          <dt>CHECK (quantity &gt; 0)</dt><dd>A rule each row must pass. Others in the script: <code>seats &gt; 0</code>, <code>channel IN ('till', 'app', 'delivery')</code>, <code>payment_method IN ('UPI', 'card', 'cash')</code>.</dd>
+          <dt>INSERT INTO dbo.stores (…) VALUES (…), (…);</dt><dd>Add rows: the column list first, then one bracket of values per row, in the same order. The <code>N</code> in <code>N'Pune'</code> marks Unicode text for <code>NVARCHAR</code> columns.</dd>
+          <dt>SELECT (SELECT COUNT(*) …) AS stores, …;</dt><dd>The final check, explained under step 4.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> clear the ground → build the parent tables (<code>stores</code>, <code>menu_items</code>) before the child tables that point at them → load the rows in the same parent-first order → count everything to prove it all arrived.</p>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol class="steps">
+        <li>Open the database page if you are not already on it: search box → <code>Resource groups</code> → <code>rg-data-decoded</code> → click <code>kettledb</code> (type <em>SQL database</em>, not <em>SQL server</em>).</li>
         <li>On the <code>kettledb</code> page, in the left menu, click <strong>Query editor (preview)</strong>.</li>
         <li>Sign in:
           <ul>
@@ -435,7 +468,7 @@
         </li>
         <li>If you see an error saying your client IP address is not allowed, click the link in the message that offers to <strong>allowlist</strong> your IP (it adds a firewall rule), then sign in again. This happens if your internet address changed since Exercise 4.2.</li>
         <li>If the database had auto-paused, the first sign-in may take up to a minute while it resumes. Wait and retry once.</li>
-        <li>Open <code>kettle-azure-sql.sql</code> in your text editor. Select everything (<kbd>Ctrl</kbd>+<kbd>A</kbd> or <kbd>⌘</kbd>+<kbd>A</kbd>) and copy it (<kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>⌘</kbd>+<kbd>C</kbd>).</li>
+        <li>Open <code>kettle-azure-sql.sql</code> from your working folder in your text editor (VS Code: <strong>File → Open File…</strong>; Notepad or TextEdit: <strong>File → Open</strong>). Select everything (<kbd>Ctrl</kbd>+<kbd>A</kbd> or <kbd>⌘</kbd>+<kbd>A</kbd>) and copy it (<kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>⌘</kbd>+<kbd>C</kbd>).</li>
         <li>Click in the Query editor's query pane (the <em>Query 1</em> tab), paste, and click <strong>▶ Run</strong>.</li>
         <li>When it finishes, look at the <strong>Results</strong> tab under the query (the last statement's check row) and the <strong>Messages</strong> tab.</li>
         <li>In the left object explorer, expand <strong>Tables</strong> (click the refresh icon if it looks empty). You should see the four tables, each with the <code>dbo.</code> prefix.</li>
@@ -471,6 +504,15 @@ SELECT (SELECT COUNT(*) FROM dbo.stores)      AS stores,
        (SELECT COUNT(*) FROM dbo.orders)      AS orders,
        (SELECT COUNT(*) FROM dbo.order_lines) AS order_lines,
        (SELECT SUM(quantity * unit_price_inr) FROM dbo.order_lines) AS revenue_inr;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>(SELECT COUNT(*) FROM dbo.stores) AS stores</dt><dd>A small query inside the big one (a <em>subquery</em>): count the rows in <code>stores</code> and show the answer in a column called <code>stores</code>.</dd>
+          <dt>… menu_items, orders, order_lines</dt><dd>The same again for each of the other three tables.</dd>
+          <dt>SUM(quantity * unit_price_inr)</dt><dd>For every order line, multiply quantity by price, then add all those up: total revenue.</dd>
+          <dt>SELECT … ;  (no FROM)</dt><dd>The outer <code>SELECT</code> has no table of its own: it just puts the five answers side by side in one row.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Did everything arrive?” → I know the right numbers in advance (12, 10, 27, 27, ₹4,410) → count each table and total the money → one row I can compare at a glance.</p>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -503,7 +545,7 @@ SELECT (SELECT COUNT(*) FROM dbo.stores)      AS stores,
     <span class="ex-num">Exercise 4.4 · Query</span>
     <h2>Ask Kettle &amp; Co.'s questions in the cloud</h2>
     <p class="muted">We run head office's questions in T-SQL, prove that the queries from your laptop run unchanged in the cloud, and once again watch the database refuse bad data.</p>
-    <div class="hero-meta"><span class="chip">Query editor</span><span class="chip">T-SQL</span><span class="chip">20 minutes</span><span class="chip">Chapter 03 · SELECT and JOIN</span></div>
+    <div class="hero-meta"><span class="chip">Query editor</span><span class="chip">T-SQL</span><span class="chip">20 minutes</span><span class="chip">Chapter 03 · SELECT and JOIN</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -522,12 +564,13 @@ SELECT (SELECT COUNT(*) FROM dbo.stores)      AS stores,
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>None: the data is already in <code>kettledb</code>.</p>
+      <p>None: the data is already in <code>kettledb</code>, loaded in <a href="#ex-4-3">Exercise 4.3</a>. Not sure it's there? Run the check query from Exercise 4.3 step 4 first: it must show 12, 10, 27, 27 and 4410.00.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol class="steps">
+        <li>If you closed the Query editor: <code>Resource groups</code> → <code>rg-data-decoded</code> → <code>kettledb</code> → left menu <strong>Query editor (preview)</strong>, and sign in as in Exercise 4.3.</li>
         <li>In the Query editor, open a fresh query tab (<strong>+ New query</strong>, or select and delete the old text).</li>
         <li>Run each query below <strong>on its own</strong>: paste it, click <strong>▶ Run</strong>, read the Results, then replace it with the next. (To run just part of a longer text, select it first, then Run.)</li>
         <li>Before running each one, predict the answer from what you know about the data. Then compare. This little guessing game is how you build real data instinct.</li>
@@ -544,6 +587,16 @@ SELECT TOP (5)
 FROM dbo.orders AS o
 JOIN dbo.order_lines AS ol ON ol.order_id = o.order_id
 ORDER BY order_value_inr DESC, o.order_id;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>SELECT TOP (5)</dt><dd>Keep only the first five rows of the answer, after sorting. (Other databases write <code>LIMIT 5</code> at the end; T-SQL puts <code>TOP (5)</code> here.)</dd>
+          <dt>o.order_id, o.store_id, o.order_ts</dt><dd>Which order, which café, and when. The <code>o.</code> says “from the orders table”.</dd>
+          <dt>ol.quantity * ol.unit_price_inr AS order_value_inr</dt><dd>Work out the value of each line and give that new column a name.</dd>
+          <dt>FROM dbo.orders AS o JOIN dbo.order_lines AS ol ON ol.order_id = o.order_id</dt><dd>Put each order next to its lines, matched on the order number. <code>o</code> and <code>ol</code> are short nicknames (aliases).</dd>
+          <dt>ORDER BY order_value_inr DESC, o.order_id</dt><dd>Biggest value first; if two orders tie (two are worth 360), the smaller order number comes first, so the answer is the same every time.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Which orders were worth the most?” → the time and store are in <code>orders</code>, the money is in <code>order_lines</code> → join them → calculate value → sort high to low → keep five.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q2 · revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.city,
@@ -554,6 +607,16 @@ JOIN dbo.orders      AS o ON o.order_id = ol.order_id
 JOIN dbo.stores      AS s ON s.store_id = o.store_id
 GROUP BY s.city
 ORDER BY revenue_inr DESC;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>FROM dbo.order_lines AS ol JOIN dbo.orders AS o … JOIN dbo.stores AS s …</dt><dd>A chain of two joins: each line finds its order (to learn the store), and each order finds its store (to learn the city). Money lives in one table, city two tables away.</dd>
+          <dt>GROUP BY s.city</dt><dd>Make one pile of rows per city.</dd>
+          <dt>COUNT(*) AS order_lines</dt><dd>How many rows landed in each pile.</dd>
+          <dt>SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr</dt><dd>Add up the value of every line in the pile.</dd>
+          <dt>ORDER BY revenue_inr DESC</dt><dd>Best-earning city first.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “How much did each city earn?” → money is in <code>order_lines</code>, city is in <code>stores</code> → walk the keys from one to the other → group by city → total → sort.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q3 · revenue by menu category</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT m.category,
@@ -563,6 +626,10 @@ FROM dbo.order_lines AS ol
 JOIN dbo.menu_items  AS m ON m.item_id = ol.item_id
 GROUP BY m.category
 ORDER BY revenue_inr DESC;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <p>Same shape as Q2, but the join goes the other way: each line finds its menu item (<code>ON m.item_id = ol.item_id</code>) to learn the <code>category</code>, and we group by category instead of city. <code>SUM(ol.quantity) AS items_sold</code> adds up how many cups and plates went out, not how many lines.</p>
+        <p class="think"><b>The thinking:</b> “Which part of the menu makes the money?” → category lives in <code>menu_items</code> → join it to the lines → group by category → count items and total revenue.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q4 · orders with no customer id</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- NULL is never "= NULL": use IS NULL</span>
@@ -570,16 +637,36 @@ SELECT payment_method, COUNT(*) AS orders_without_customer
 FROM dbo.orders
 WHERE customer_id IS NULL
 GROUP BY payment_method;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>FROM dbo.orders</dt><dd>Just one table this time: the order headers.</dd>
+          <dt>WHERE customer_id IS NULL</dt><dd>Keep only orders with no customer id. <code>= NULL</code> never matches anything, because NULL means “unknown”; you must say <code>IS NULL</code>.</dd>
+          <dt>GROUP BY payment_method</dt><dd>Split those orders by how they were paid.</dd>
+          <dt>COUNT(*) AS orders_without_customer</dt><dd>Count each group.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Are the missing customer ids a mistake?” → if they are all cash orders, they're missing for a reason → filter the blanks → group by payment → see if only one payment method appears.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q5 · try to break the rules (this should fail)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Store S13 does not exist. The foreign key should refuse this order.</span>
 INSERT INTO dbo.orders (order_id, order_ts, store_id, channel, payment_method, customer_id)
 VALUES (10099, '2026-11-02 11:30:00', 'S13', 'till', 'cash', NULL);</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>INSERT INTO dbo.orders (order_id, …, customer_id)</dt><dd>Add one row to <code>orders</code>, filling these six columns.</dd>
+          <dt>VALUES (10099, '2026-11-02 11:30:00', 'S13', 'till', 'cash', NULL)</dt><dd>The values, in the same order as the column list. Text and dates go in single quotes; <code>NULL</code> means “no customer id”.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> I <em>want</em> this to fail. S13 is not in <code>stores</code>, so the foreign key from the script should block it. If the database refuses, my rule works.</p>
+      </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q6 · and the check constraint (this should fail too)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- A quantity of -2 was in the raw file. The CHECK (quantity &gt; 0) refuses it.</span>
 INSERT INTO dbo.order_lines (order_id, line_no, item_id, quantity, unit_price_inr)
 VALUES (10001, 2, 'M08', -2, 65);</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <p>Same pattern as Q5, but into <code>order_lines</code>: a second line (<code>line_no</code> 2) for order 10001, item M08, quantity <code>-2</code>, price 65. Every key is valid, so only the <code>CHECK (quantity &gt; 0)</code> rule can stop it.</p>
+        <p class="think"><b>The thinking:</b> test one rule at a time. Make everything else correct, break only the quantity, and watch which rule complains.</p>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -646,7 +733,7 @@ The conflict occurred in database "kettledb", table "dbo.order_lines", column 'q
     <span class="ex-num">Exercise 4.5 · Optional</span>
     <h2>Connect from VS Code</h2>
     <p class="muted">Now let's connect a desktop tool to the cloud database using the server name, database and login, exactly the way an application would.</p>
-    <div class="hero-meta"><span class="chip">VS Code</span><span class="chip">SQL Server (mssql) extension</span><span class="chip">15 minutes</span><span class="chip">Chapter 04.10</span></div>
+    <div class="hero-meta"><span class="chip">VS Code</span><span class="chip">SQL Server (mssql) extension</span><span class="chip">15 minutes</span><span class="chip">Chapter 04.10</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -666,14 +753,15 @@ The conflict occurred in database "kettledb", table "dbo.order_lines", column 'q
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>None. You need the server name from the database's Overview page (for example <code>kettle-sql-rr1234.database.windows.net</code>), the login <code>kettleadmin</code> and your password.</p>
+      <p>None. You need the server name from the database's Overview page (for example <code>kettle-sql-rr1234.database.windows.net</code>), the login <code>kettleadmin</code> and your password. To copy the server name: <code>Resource groups</code> → <code>rg-data-decoded</code> → <code>kettledb</code> → <strong>Overview</strong> → hover over <em>Server name</em> and click the copy icon next to it.</p>
+      <p>You also need VS Code with the <strong>SQL Server (mssql)</strong> extension, set up in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>. Skipped that lab? Step 1 below installs the extension; that's all you need here, because the database is in the cloud, not on your laptop.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol class="steps">
         <li>Open VS Code. You installed the <strong>SQL Server (mssql)</strong> extension in Lab 01, so you already have the <strong>SQL Server</strong> icon (a database cylinder) in the left bar, with your <code>localhost</code> connection in it. (No icon? Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>, or <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> on macOS, search <code>mssql</code> and install <strong>SQL Server (mssql)</strong> published by <strong>Microsoft</strong>.)</li>
-        <li>Click that icon, then <strong>Add Connection</strong> (a <strong>+</strong> button). A connection form opens. You're about to have two connections side by side: your laptop and the cloud. Same tool, same language.</li>
+        <li>Click that icon, then <strong>Add Connection</strong> (a <strong>+</strong> button). A connection form opens. You're about to have two connections side by side: your laptop and the cloud. Same tool, same language. (If the form has tabs such as <em>Parameters</em>, <em>Connection String</em> and <em>Browse Azure</em>, stay on <strong>Parameters</strong>: the fields below work everywhere.)</li>
         <li>Fill in (field names vary slightly between versions):
           <ul>
             <li><strong>Server name</strong>: your full server name, e.g. <code>kettle-sql-rr1234.database.windows.net</code></li>
@@ -686,8 +774,9 @@ The conflict occurred in database "kettledb", table "dbo.order_lines", column 'q
           Click <strong>Connect</strong>.
         </li>
         <li>When the connection appears with a green dot, right-click it and choose <strong>New Query</strong>.</li>
-        <li>Paste Q2 from Exercise 4.4 and run it with the <strong>▶ Run</strong> (Execute Query) button at the top right of the editor, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>). Results open in a panel beside the query.</li>
-        <li>Save the query as <code>kettle-queries.sql</code> in your <code>data-decoded</code> folder. From now on your queries live in a file you can reuse, and that file is the seed of your portfolio (more on that at the end).</li>
+        <li>In the new query window, paste the connection check from step 4 below and run it with the <strong>▶ Run</strong> button (details in the next line). It should name <code>kettledb</code>: if it doesn't, you're on the wrong connection.</li>
+        <li>Now replace it with Q2 from <a href="#ex-4-4">Exercise 4.4</a> (the <em>revenue by city</em> query) and run it with the <strong>▶ Run</strong> (Execute Query) button at the top right of the editor, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>). Results open in a panel beside the query.</li>
+        <li>Save the query (<strong>File → Save As…</strong>) as <code>kettle-queries.sql</code> in a folder you keep: your working folder <code>C:\kettle</code> / <code>~/kettle</code>, or a <code>data-decoded</code> folder in your Documents. From now on your queries live in a file you can reuse, and that file is the seed of your portfolio (more on that at the end).</li>
       </ol>
     </div></div>
 
@@ -698,6 +787,14 @@ The conflict occurred in database "kettledb", table "dbo.order_lines", column 'q
 <pre>SELECT DB_NAME()      AS database_name,
        SUSER_SNAME()  AS signed_in_as,
        @@SERVERNAME   AS server_name;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>DB_NAME() AS database_name</dt><dd>A built-in function: the name of the database this connection is using.</dd>
+          <dt>SUSER_SNAME() AS signed_in_as</dt><dd>The login you signed in with.</dd>
+          <dt>@@SERVERNAME AS server_name</dt><dd>A built-in value (the <code>@@</code> marks a system variable): the name of the server.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> with two connections in one tool, the classic mistake is running a query against the wrong one. So before anything else, ask the database “who and where am I?”. No <code>FROM</code> needed: nothing here comes from a table.</p>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -729,7 +826,7 @@ kettledb       kettleadmin   kettle-sql-rr1234</pre></div>
     <span class="ex-num">Exercise 4.6 · Observe</span>
     <h2>Look at the safety net</h2>
     <p class="muted">A little sightseeing tour. We find, without changing, the pages that control backups, compute, auditing and threat protection.</p>
-    <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">10 minutes</span><span class="chip">Chapter 04.7–04.9</span></div>
+    <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">10 minutes</span><span class="chip">Chapter 04.7–04.9</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -754,12 +851,14 @@ kettledb       kettleadmin   kettle-sql-rr1234</pre></div>
       <h3>Steps</h3>
       <ol class="steps">
         <li><strong>Restore</strong>: on the <code>kettledb</code> Overview page, click <strong>Restore</strong> in the command bar. Read the form: it asks for a <em>restore point</em> (date and time) and a <strong>new database name</strong>. Note the earliest restore point offered. Then click <strong>Cancel</strong> or close the pane without creating.</li>
-        <li><strong>Backup retention</strong>: open the <strong>SQL server</strong> resource (<code>kettle-sql-rr1234</code>) and in its left menu find <strong>Backups</strong> (under <em>Data management</em>). Open the <strong>Retention policies</strong> tab and note the point-in-time restore retention days for <code>kettledb</code>.</li>
+        <li><strong>Backup retention</strong>: open the <strong>SQL server</strong> resource (<code>kettle-sql-rr1234</code>, or your own name). Two ways in: click the <em>Server name</em> link on the <code>kettledb</code> Overview page, or <code>Resource groups</code> → <code>rg-data-decoded</code> → the row whose type is <em>SQL server</em>. In its left menu find <strong>Backups</strong> (under <em>Data management</em>). Open the <strong>Retention policies</strong> tab and note the point-in-time restore retention days for <code>kettledb</code>.</li>
         <li><strong>Compute + storage</strong>: back on <code>kettledb</code>, in the left menu under <em>Settings</em>, open <strong>Compute + storage</strong>. Note the <em>service tier</em>, <em>compute tier</em> (provisioned or serverless), max vCores and the <em>auto-pause delay</em>. Close it <strong>without saving</strong>.</li>
         <li><strong>Auditing</strong>: on <code>kettledb</code>, under <em>Security</em>, open <strong>Auditing</strong>. Note whether it is on and where logs would be sent (storage, Log Analytics or Event Hub). Do not enable it.</li>
         <li><strong>Defender</strong>: under <em>Security</em>, open <strong>Microsoft Defender for Cloud</strong>. Note whether Defender for SQL is enabled and what it would add. Do not enable it.</li>
         <li><strong>Connection strings</strong>: under <em>Settings</em>, open <strong>Connection strings</strong>. Compare the ADO.NET string with Figure 4.17 in Chapter 04: find the server, port, database and the placeholder where the password would go.</li>
+        <li>Optional: run the encryption query from step 4 in the <strong>Query editor (preview)</strong> on <code>kettledb</code>, signed in as in Exercise 4.3.</li>
       </ol>
+      <p class="muted">Portal menus are regrouped from time to time. If a page isn't under the heading I name, type its name into the search box at the top of the resource's left menu.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
@@ -770,6 +869,14 @@ kettledb       kettleadmin   kettle-sql-rr1234</pre></div>
 SELECT name, is_encrypted
 FROM sys.databases
 WHERE name = DB_NAME();</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>SELECT name, is_encrypted</dt><dd>The database's name and a 1/0 flag for encryption at rest.</dd>
+          <dt>FROM sys.databases</dt><dd>A system view: a table SQL Server keeps about its own databases.</dd>
+          <dt>WHERE name = DB_NAME()</dt><dd>Keep only the row for the database I'm connected to, whatever it is called.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Is my data encrypted on disk?” → the server records that about itself → ask its catalogue, filtered to my own database.</p>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -810,7 +917,7 @@ kettledb  1</pre></div>
     <span class="ex-num">Exercise 4.7 · Always do this</span>
     <h2>Clean up</h2>
     <p class="muted">My favourite habit to teach. We remove what you created so nothing can bill you, and prove it has gone.</p>
-    <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">5 minutes</span><span class="chip">Chapter 04.11</span></div>
+    <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">5 minutes</span><span class="chip">Chapter 04.11</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -843,15 +950,17 @@ kettledb  1</pre></div>
         </div>
         <div role="tabpanel"><ol>
           <li>Open <strong>Resource groups</strong> → <code>rg-data-decoded</code>.</li>
-          <li>Click the <strong>SQL server</strong> resource (<code>kettle-sql-rr1234</code>, type <em>SQL server</em>), not the database.</li>
+          <li>Click the <strong>SQL server</strong> resource (<code>kettle-sql-rr1234</code> or your own name, type <em>SQL server</em>), not the database.</li>
           <li>On its Overview page click <strong>Delete</strong>. Type the server name to confirm, tick the acknowledgement if asked, and click <strong>Delete</strong>. Deleting a logical server deletes all its databases.</li>
           <li>Wait for the notification that the deletion succeeded.</li>
+          <li>Leave the now-empty <code>rg-data-decoded</code> and your budget in place: <a href="lab-05.html">Lab 05</a> puts its storage account and Cosmos DB account in this same group and relies on the same budget alert.</li>
         </ol></div>
         <div role="tabpanel" hidden><ol>
           <li>Open <strong>Resource groups</strong> → <code>rg-data-decoded</code>.</li>
           <li>Click <strong>Delete resource group</strong> in the command bar.</li>
           <li>Type <code>rg-data-decoded</code> in the confirmation box and click <strong>Delete</strong> (confirm again if asked).</li>
           <li>Wait for the notification that the resource group was deleted. It can take several minutes.</li>
+          <li>Doing Lab 05 later after all? No problem: its <em>Before you start</em> shows you how to recreate <code>rg-data-decoded</code> in one minute.</li>
         </ol></div>
       </div>
       <h4>Prove it has gone</h4>

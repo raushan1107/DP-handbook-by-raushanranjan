@@ -20,7 +20,7 @@
 <article class="content">
 
 <header class="chapter-head">
-  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#practise">Part II · Practise</a> / Capstone</div>
+  <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../labs.html">Workbook</a> / Capstone</div>
   <span class="eyebrow">Workbook · Capstone</span>
   <h1>Design Kettle &amp; Co.'s Data Platform</h1>
   <p class="lead">This is it, the big one. Kettle &amp; Co. is growing from 12 cafés to 30, and its data needs are growing with it. In this capstone I am handing you the keys: you are the data team's lead. You will read the operations manager's brief, classify every data source, choose where each kind of data lives, design the pipelines and the analytics model, plan security, privacy and cost, build a working slice, and present your design. It pulls together every chapter of the handbook, and when you are done, it becomes the first project in your portfolio.</p>
@@ -62,21 +62,69 @@
   <div class="grid g2">
     <div class="card t-accent"><h4>You need</h4>
       <ul>
-        <li>All earlier chapters, at least read. Don't worry if some details are fuzzy: each part links back to the chapter it draws on.</li>
+        <li>All earlier chapters, at least read. Don't worry if some details are fuzzy: each part links back to the chapter it draws on. You don't need to have done every lab: where a part reuses lab work, it links to the exact exercise.</li>
+        <li>A text editor for your written answers: Notepad, TextEdit or <a href="https://code.visualstudio.com/" rel="noopener">VS Code</a> (free).</li>
         <li>A drawing tool: paper, a whiteboard photo, PowerPoint, draw.io (free, in the browser) or Excalidraw. Honestly, I still start every design on paper.</li>
-        <li>For C.8 only: SQL Server Developer edition and VS Code with the mssql extension (set up in <a href="lab-01.html">Lab 01</a>), with <code>orders-nov-2026.csv</code> and <code>stores.csv</code> loaded into <code>KettleLakehouse</code> as in <a href="lab-06.html#ex-6-1">Lab 06</a>, or Power BI Desktop from <a href="lab-08.html">Lab 08</a>.</li>
+        <li>For C.8 only: SQL Server Developer edition and VS Code with the mssql extension (set up in <a href="lab-01.html">Lab 01</a>, <a href="lab-01.html#ex-1-4">Exercise 1.4</a>), with <code>orders-nov-2026.csv</code> and <code>stores.csv</code> loaded into <code>KettleLakehouse</code> as in <a href="lab-06.html#ex-6-1">Lab 06</a>, or Power BI Desktop from <a href="lab-08.html">Lab 08</a>.</li>
       </ul>
     </div>
     <div class="card t-teal"><h4>Set up your capstone folder</h4>
-      <p>Create a folder called <code>kettle-data-platform</code> next to your <code>practice-files</code> folder, with this layout (Figure 9.15 in <a href="../modules/09-beyond-dp900.html#portfolio">Chapter 09</a>):</p>
+      <p>Create a folder called <code>kettle-data-platform</code> inside your working folder, so it sits next to the practice files: <code>C:\kettle\kettle-data-platform</code> on Windows, <code>~/kettle/kettle-data-platform</code> on macOS. (Keep your files in a <code>practice-files</code> folder instead? Put it next to that. Anywhere you can find again is fine.) Give it this layout (Figure 9.15 in <a href="../modules/09-beyond-dp900.html#portfolio">Chapter 09</a>):</p>
       <ul>
         <li><code>README.md</code> (fill it in at the end)</li>
         <li><code>docs/</code> for your answers to C.1–C.7 and diagrams</li>
         <li><code>sql/</code> for the C.8 queries</li>
         <li><code>reports/</code> for screenshots</li>
       </ul>
+      <p>Create the three sub-folders the normal way (File Explorer: right-click › <strong>New</strong> › <strong>Folder</strong>; Finder: <strong>File</strong> › <strong>New Folder</strong>).</p>
     </div>
   </div>
+
+  <div class="files-box"><div class="bh">Files for this capstone</div>
+    <div class="file-row"><div><code>orders-nov-2026.csv</code>
+      <p>3,466 clean orders for 1–30 November 2026, 12 cafés. Used for the volume estimate in C.1, the columns in C.5 and the hands-on slice in C.8. First used in <a href="lab-06.html#ex-6-1">Lab 06, Exercise 6.1</a>; if it is already in your working folder, you don't need it again.</p></div>
+      <a class="btn small" href="../practice-files/orders-nov-2026.csv" download>Download</a></div>
+    <div class="file-row"><div><code>stores.csv</code>
+      <p>The 12 cafés. Needed for C.8 (city names). First met in <a href="lab-01.html#before">Lab 01, Before you start</a>.</p></div>
+      <a class="btn small" href="../practice-files/stores.csv" download>Download</a></div>
+    <div class="file-row"><div><code>menu.csv</code>
+      <p>The 10 menu items. Only needed if you rebuild Lab 06's bronze and silver layers for C.8 (Lab 06 loads it alongside the other two). First met in Lab 01.</p></div>
+      <a class="btn small" href="../practice-files/menu.csv" download>Download</a></div>
+    <div class="file-row"><div><code>orders.csv</code>
+      <p>The messy morning of 31 orders with six deliberate problems. In C.2 it is your sample of till and app orders, and in C.4 a reminder of the quality checks silver must run. First used in <a href="lab-01.html#ex-1-2">Lab 01, Exercise 1.2</a>.</p></div>
+      <a class="btn small" href="../practice-files/orders.csv" download>Download</a></div>
+    <div class="file-row"><div><code>app-events.json</code>
+      <p>8 app events with fields that change from event to event. Your sample of app events in C.2. First taken apart in <a href="lab-01.html#ex-1-3">Lab 01, Exercise 1.3</a>.</p></div>
+      <a class="btn small" href="../practice-files/app-events.json" download>Download</a></div>
+    <div class="file-row"><div><code>fridge-readings.jsonl</code>
+      <p>20 fridge readings, one JSON object per line. C.1 uses its size to estimate fridge data volume; C.2 uses it as the sensor sample. Met in Lab 01 and used as a stream in <a href="lab-02.html#ex-2-4">Lab 02, Exercise 2.4</a>.</p></div>
+      <a class="btn small" href="../practice-files/fridge-readings.jsonl" download>Download</a></div>
+    <div class="file-row"><div><code>supplier-prices.xml</code>
+      <p>A tea supplier's price list. Your sample of supplier data in C.2. First met in Lab 01, <a href="lab-01.html#before">Before you start</a>.</p></div>
+      <a class="btn small" href="../practice-files/supplier-prices.xml" download>Download</a></div>
+    <div class="file-row"><div><code>customer-reviews.txt</code>
+      <p>6 customer reviews in plain text. Your sample of reviews in C.2. First met in Lab 01.</p></div>
+      <a class="btn small" href="../practice-files/customer-reviews.txt" download>Download</a></div>
+    <div class="file-row"><div><code>web-access.log</code>
+      <p>7 lines from the website's server log. Your sample of web logs in C.2. First met in Lab 01.</p></div>
+      <a class="btn small" href="../practice-files/web-access.log" download>Download</a></div>
+    <p class="where">Save every file into your working folder, <code>C:\kettle</code> (Windows) or <code>~/kettle</code> (macOS). Not sure where that is? <a href="lab-01.html#before">Lab 01, Before you start</a> sets it up. The brief itself (C.1) is on this page: no download needed.</p>
+  </div>
+
+  <h3>What you hand in, and how it is scored</h3>
+  <p>Here is the whole capstone on one list, so nothing is a surprise. Everything is a file in your <code>kettle-data-platform</code> folder. Written answers are <strong>Markdown</strong> files (<code>.md</code>): plain text you can write in Notepad or VS Code, which GitHub displays nicely. If you prefer Word, that is fine too; just keep the same file names. Diagrams can be a clean drawing tool export or a clear phone photo of paper, saved as <code>.png</code> or <code>.jpg</code>. Each item ends with the row of the <a href="#ex-c-9">C.9 rubric</a> that scores it.</p>
+  <ol>
+    <li><strong>C.1</strong> · <code>docs/01-requirements.md</code> · numbered functional (F1…) and non-functional (N1…) requirements, about 5–8 of each, a three-line volume estimate and 3–5 questions for Anika. About one page. <em>Rubric row: Requirements.</em></li>
+    <li><strong>C.2</strong> · <code>docs/02-sources.md</code> · one table with one row per source (the ten listed in C.2, step 1; grouping close relatives such as menu and stores is fine) and the columns shape, velocity, volume, sensitivity, who needs it; the sensitive column named. <em>Not scored on its own: it feeds the Storage choices and Security rows.</em></li>
+    <li><strong>C.3</strong> · <code>docs/03-storage.md</code> · one table: each source (or group of sources), its operational store, its analytical home, a one-sentence “because” citing an F or N number, and one alternative. Six to ten rows. <em>Rubric row: Storage choices.</em></li>
+    <li><strong>C.4</strong> · <code>docs/architecture.png</code> (one diagram showing the batch path with times, the stream path, and bronze, silver and gold) plus <code>docs/04-pipeline.md</code> (a three-row table: what happens in each layer). <em>Rubric row: Architecture.</em></li>
+    <li><strong>C.5</strong> · <code>docs/star-schema.png</code> (fact table and dimensions), <code>docs/wireframe.png</code> (one report page sketch) and <code>docs/05-model.md</code> (the grain in one sentence, the keys and measures, four KPIs each defined in one line). <em>Rubric row: Model and report.</em></li>
+    <li><strong>C.6</strong> · <code>docs/security-governance.md</code> · a table of groups and their access (five or six groups), a decision for each sensitive column, retention periods, and a checklist of 8–10 items a reviewer could tick. <em>Rubric row: Security and privacy.</em></li>
+    <li><strong>C.7</strong> · <code>docs/cost-operations.md</code> · how environments are separated, budgets and who gets the alerts, what is monitored, the three-line runbook for “the 02:00 pipeline failed”, and three cost levers. <em>Rubric row: Cost and operations.</em></li>
+    <li><strong>C.8 (optional)</strong> · <code>sql/03_gold.sql</code> (the queries you ran) and a screenshot of each result in <code>reports/</code>; or, on the Power BI route, your <code>.pbix</code> and a screenshot of the page. <em>Rubric row: Model and report (it is how you earn the 3: “checked against data”).</em></li>
+    <li><strong>C.9</strong> · <code>docs/summary.md</code> (one page, from the template), a five-minute talk with at most four slides or just your architecture picture, your reviewer's rubric scores in <code>docs/review.md</code>, and the finished <code>README.md</code>. <em>Rubric row: Communication.</em></li>
+  </ol>
+  <p>The rubric has seven rows, each scored 1, 2 or 3, so the total is out of 21. Ask your reviewer to open the files named above for each row. Score yourself first, then compare: the gaps between the two scores are the most useful feedback you will get.</p>
 </section>
 
 <!-- ===================== C.1 ===================== -->
@@ -104,10 +152,12 @@
         <g font-size="12"><text x="506" y="68">N1 privacy of customer ids</text><text x="506" y="88">N2 within a monthly budget</text><text x="506" y="108">N3 … </text></g>
       </svg></div>
       <p>Separate <strong>functional</strong> requirements (what the platform must do) from <strong>non-functional</strong> ones (how fast, how safe, how cheap, how reliable). Number each one so later parts can point back to it: F1, F2… and N1, N2… Trust me, this numbering will save you in C.9.</p>
+      <div class="block tip"><div class="bh">What you hand in</div><p><code>docs/01-requirements.md</code>, about one page: a heading <em>Functional</em> with F1, F2… (about 5–8 lines), a heading <em>Non-functional</em> with N1, N2… (about 5–8 lines, each with a number, a time or a rule), a <em>Volume estimate</em> of three lines (orders a month, fridge readings a month, fridge data size), and 3–5 <em>Questions for Anika</em>. Scored by the <strong>Requirements</strong> row of the rubric.</p></div>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
+      <p>The brief below (copy it into your <code>docs/</code> folder as <code>brief-from-anika.txt</code> with the <strong>Copy text</strong> button, so your repo keeps it), plus <code>orders-nov-2026.csv</code> and <code>fridge-readings.jsonl</code> for the estimates in step 4 (download buttons in <a href="#before">Before you start</a>).</p>
       <div class="doc">
         <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>brief-from-anika.txt</span><button class="doc-copy" type="button">Copy text</button></div>
 <pre>TO: Data team (Dev, Meera, Tomás)
@@ -146,10 +196,10 @@ Anika</pre>
       <h3>Steps</h3>
       <ol>
         <li>Read the memo twice. The second time, underline every number, deadline and “must”.</li>
-        <li>In <code>docs/01-requirements.md</code>, write each functional requirement as one line starting with a verb (“Show…”, “Alert…”, “Report…”).</li>
-        <li>Write each non-functional requirement with something measurable: a time, a size, a rule.</li>
-        <li>Estimate the data volume at 30 cafés. The November file (<code>orders-nov-2026.csv</code>) has 3,466 orders for 12 cafés in 30 days. Each café has two fridges reporting once a minute.</li>
-        <li>Write down any questions you would ask Anika before designing. Real projects always have them, and asking good questions is a skill interviewers notice.</li>
+        <li>Create the file <code>docs/01-requirements.md</code>: in VS Code choose <strong>File → New Text File</strong>, then <strong>File → Save As</strong>, go into your <code>kettle-data-platform\docs</code> folder and type the name <code>01-requirements.md</code>. Under a heading <code># Functional</code>, write each functional requirement as one line starting with its number and a verb (“F1 Show…”, “F2 Alert…”, “F3 Report…”).</li>
+        <li>Under a heading <code># Non-functional</code>, write each non-functional requirement (N1, N2…) with something measurable: a time, a size, a rule.</li>
+        <li>Estimate the data volume at 30 cafés. The November file (<code>orders-nov-2026.csv</code>) has 3,466 orders for 12 cafés in 30 days. Each café has two fridges reporting once a minute. For the size of one fridge reading, look at <code>fridge-readings.jsonl</code>: its size in bytes (File Explorer: right-click › <strong>Properties</strong>; Finder: <strong>Get Info</strong>) divided by its 20 lines. Write each estimate with its working.</li>
+        <li>Under a heading <code># Questions for Anika</code>, write the questions you would ask her before designing. Real projects always have them, and asking good questions is a skill interviewers notice.</li>
       </ol>
     </div></div>
 
@@ -230,16 +280,17 @@ Anika</pre>
         </g>
       </svg></div>
       <p>For each source, record shape, velocity, rough volume and sensitivity class (public, internal, confidential, restricted, from <a href="../modules/01-what-is-data.html#sensitive">Chapter 01.9</a>).</p>
+      <div class="block tip"><div class="bh">What you hand in</div><p><code>docs/02-sources.md</code>: one table, one row per source, with the columns shape, velocity, volume, sensitivity and who needs it, and the sensitive column named where there is one. Not scored on its own row: the reviewer uses it when scoring <strong>Storage choices</strong> and <strong>Security and privacy</strong>.</p></div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Your requirements from C.1 and the eight raw practice files, which are small examples of each source.</p>
+      <p>Your requirements from C.1 and the eight raw practice files from <a href="lab-01.html#before">Lab 01</a>, which are small examples of each source: <code>orders.csv</code>, <code>stores.csv</code>, <code>menu.csv</code>, <code>app-events.json</code>, <code>fridge-readings.jsonl</code>, <code>supplier-prices.xml</code>, <code>customer-reviews.txt</code> and <code>web-access.log</code>. Download buttons are in <a href="#before">Before you start</a>. If you did <a href="lab-02.html#ex-2-1">Lab 02, Exercise 2.1</a> (naming workloads) and <a href="lab-02.html#ex-2-4">Exercise 2.4</a> (batch versus stream), your notes from those help here.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
         <li>List the sources: till orders, app orders, app events, fridge readings, customer accounts (id, phone), menu and stores, supplier price lists, reviews, web logs, receipt photos.</li>
-        <li>For each, fill in a table with the columns <strong>shape · velocity · volume · sensitivity · who needs it</strong> in <code>docs/02-sources.md</code>.</li>
+        <li>For each, fill in a table with the columns <strong>shape · velocity · volume · sensitivity · who needs it</strong> in <code>docs/02-sources.md</code>. In Markdown a table is just lines with <code>|</code> between the cells; the template in C.9 shows one. A spreadsheet saved next to it is fine too.</li>
         <li>Mark the column in each source that makes it sensitive, if any.</li>
       </ol>
     </div></div>
@@ -296,6 +347,7 @@ Anika</pre>
         <text x="458" y="138" text-anchor="middle" class="t-muted" font-size="11.5">pipeline (C.4)</text>
       </svg></div>
       <p>This split is how you satisfy <strong>N2</strong>: reports never run against the databases the tills and app depend on. Nobody wants the till to freeze because someone opened a dashboard.</p>
+      <div class="block tip"><div class="bh">What you hand in</div><p><code>docs/03-storage.md</code>: one table with the columns <em>data · operational store · analytical home · why (requirement) · alternative considered</em>, six to ten rows, every “why” citing at least one F or N number from C.1. Scored by the <strong>Storage choices</strong> row of the rubric.</p></div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
@@ -304,9 +356,11 @@ Anika</pre>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
+        <li>Create <code>docs/03-storage.md</code> with a table whose columns are <em>data · operational store · analytical home · why · alternative</em>. Copy the sources from your C.2 table into the first column (you may group sources that go to the same place).</li>
         <li>For each source, pick an operational store (or “none: arrives as files/stream”).</li>
         <li>Pick its analytical home.</li>
         <li>Write one sentence of justification that cites a requirement number (F or N) and one alternative you considered. “Because I like it” doesn't count.</li>
+        <li>Seen these services for real? Azure SQL Database is built in <a href="lab-04.html#ex-4-2">Lab 04, Exercise 4.2</a>, Data Lake Storage and Cosmos DB in <a href="lab-05.html#ex-5-1">Lab 05, Exercises 5.1</a> and <a href="lab-05.html#ex-5-5">5.5</a>, a Fabric lakehouse in <a href="lab-06.html#ex-6-6">Lab 06, Exercise 6.6</a>, and <a href="lab-07.html#ex-7a-5">Lab 07, Exercise 7.5 (Store it right)</a> is a warm-up for exactly this decision. You don't need to have done them; they just make the choices feel less abstract.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -349,10 +403,11 @@ Anika</pre>
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
       <p>Produce one architecture diagram (<code>docs/architecture.png</code>) and a short table describing each layer. Here's a trainer's tip: work <em>backwards</em> from the deadline. If the dashboard must be ready by 08:00, when must each step finish?</p>
+      <div class="block tip"><div class="bh">What you hand in</div><p>Two files. <code>docs/architecture.png</code>: one picture, readable on a laptop screen without zooming, showing sources, operational stores, the analytical platform with bronze, silver and gold, the consumers, the batch path with a time on each arrow, and the stream path in a second colour. <code>docs/04-pipeline.md</code>: a three-row table (bronze, silver, gold) saying what happens in each layer, with a Kettle example and the time it must be ready by. Scored by the <strong>Architecture</strong> row of the rubric.</p></div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Your C.3 decisions; the medallion idea in <a href="../modules/02-core-concepts.html#pipelines">Chapter 02.6</a> and <a href="../modules/06-analytics.html">Chapter 06</a>.</p>
+      <p>Your C.3 decisions; the medallion idea in <a href="../modules/02-core-concepts.html#pipelines">Chapter 02.6</a> and <a href="../modules/06-analytics.html">Chapter 06</a>. If you did Lab 06, you have already built these three layers by hand: bronze in <a href="lab-06.html#ex-6-1">Exercise 6.1</a>, silver in <a href="lab-06.html#ex-6-2">Exercise 6.2</a>, gold in <a href="lab-06.html#ex-6-3">Exercise 6.3</a>. Your first platform sketch from <a href="lab-02.html#ex-2-5">Lab 02, Exercise 2.5</a> and <a href="lab-07.html#ex-7a-6">Lab 07, Exercise 7.6 (Move it right)</a> are good starting points too.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
@@ -361,7 +416,9 @@ Anika</pre>
         <li>Draw the <strong>batch path</strong> (orders, events, files) and write its schedule on the arrows.</li>
         <li>Draw the <strong>stream path</strong> (fridge readings → real-time store → alert) in a different colour.</li>
         <li>Inside the analytical platform draw three boxes: bronze, silver, gold. Under each, write what is done there.</li>
-        <li>Add the quality checks from <a href="../modules/01-what-is-data.html#quality">Chapter 01.8</a> between bronze and silver.</li>
+        <li>Add the quality checks from <a href="../modules/01-what-is-data.html#quality">Chapter 01.8</a> between bronze and silver. These are the six problems you hunted in <code>orders.csv</code> in <a href="lab-01.html#ex-1-2">Lab 01, Exercise 1.2</a>: duplicates, impossible values, odd formats, blanks, unknown codes, inconsistent spelling.</li>
+        <li>Export or photograph the drawing and save it as <code>docs/architecture.png</code> (draw.io: <strong>File → Export as → PNG</strong>; PowerPoint: <strong>File → Export → Change File Type → PNG</strong>; paper: a straight-on phone photo in good light).</li>
+        <li>Create <code>docs/04-pipeline.md</code> with a three-row table: layer, what happens there, Kettle example, ready by.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -462,25 +519,26 @@ Anika</pre>
     <span class="ex-num">Part C.5 · Design</span>
     <h2>Design the gold star schema and the report</h2>
     <p class="muted">Decide the grain of the sales fact table, its dimensions and measures, then sketch the dashboard Anika opens with her morning chai at 08:00.</p>
-    <div class="hero-meta"><span class="chip">60 minutes</span><span class="chip">Chapters 02.4 · 03.4 · 06 · 07</span></div>
+    <div class="hero-meta"><span class="chip">60 minutes</span><span class="chip">Chapters 02.4 · 03.4 · 06 · 08</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
       <p>A star schema that answers F1, F2 and F4, and a one-page wireframe of the report. And we start where I always start: by stating the <strong>grain</strong>, what one row of the fact table represents.</p>
+      <div class="block tip"><div class="bh">What you hand in</div><p>Three files. <code>docs/05-model.md</code>: the grain in one sentence, the fact table's keys and measures, and four KPIs each defined in one line. <code>docs/star-schema.png</code>: the fact table in the middle, one box per dimension with its attributes, lines between them. <code>docs/wireframe.png</code>: one report page sketch (boxes and labels are enough). Scored by the <strong>Model and report</strong> row of the rubric; to reach a 3 there, your KPIs must also be checked against data, which is what C.8 does.</p></div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Your C.1 requirements; <code>orders-nov-2026.csv</code> to see which columns exist.</p>
+      <p>Your C.1 requirements; <code>orders-nov-2026.csv</code> to see which columns exist (open it in a text editor or spreadsheet and read the header line). You have built this kind of model twice already, if you did those labs: in SQL in <a href="lab-06.html#ex-6-3">Lab 06, Exercise 6.3</a> (<code>fact_sales</code>, <code>dim_store</code>, <code>dim_item</code>, <code>dim_date</code>) and in Power BI in <a href="lab-08.html#ex-7-3">Lab 08, Exercise 8.3</a>, with its measures in <a href="lab-08.html#ex-7-4">Exercise 8.4</a>. Reuse them: they are your evidence.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Write the grain of <code>fact_sales</code> in one sentence.</li>
+        <li>Create <code>docs/05-model.md</code>. Write the grain of <code>fact_sales</code> in one sentence.</li>
         <li>List its keys (to dimensions) and its numeric measures.</li>
-        <li>Draw each dimension with its useful attributes (for slicing and filtering).</li>
-        <li>Name four KPIs and define each in one line (e.g. “Revenue = sum of quantity × unit price”).</li>
-        <li>Sketch the report page: KPI cards across the top, two or three visuals below, slicers on the side.</li>
+        <li>Draw each dimension with its useful attributes (for slicing and filtering), and save the drawing as <code>docs/star-schema.png</code>.</li>
+        <li>Name four KPIs and define each in one line in <code>docs/05-model.md</code> (e.g. “Revenue = sum of quantity × unit price”).</li>
+        <li>Sketch the report page: KPI cards across the top, two or three visuals below, slicers on the side. Save it as <code>docs/wireframe.png</code>.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -581,15 +639,16 @@ Anika</pre>
         </g>
       </svg></div>
       <p>Write a checklist that a reviewer could tick, mapped to N1 and F5.</p>
+      <div class="block tip"><div class="bh">What you hand in</div><p><code>docs/security-governance.md</code>, one to two pages: a table of five or six groups and what each may see and do; for every sensitive column from C.2, one decision (remove, pseudonymise, mask or restrict); retention periods for raw, silver and gold data; and a checklist of 8–10 items a reviewer could tick. Scored by the <strong>Security and privacy</strong> row of the rubric.</p></div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>docs/02-sources.md</code> (the sensitivity column).</p>
+      <p><code>docs/02-sources.md</code> (the sensitivity column). From the labs: the firewall rule you set on Azure SQL Database in <a href="lab-04.html#ex-4-2">Lab 04, Exercise 4.2</a>, the backup, auditing and threat-protection pages you toured in <a href="lab-04.html#ex-4-6">Exercise 4.6</a>, and <a href="lab-07.html#ex-7a-7">Lab 07, Exercise 7.7 (Secure it and pay for it right)</a>, which practises this exact kind of decision.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>List the groups of people (store managers, analysts, finance, engineers, DBA, auditors) and what each needs.</li>
+        <li>Create <code>docs/security-governance.md</code>. List the groups of people (store managers, analysts, finance, engineers, DBA, auditors) and what each needs.</li>
         <li>For each sensitive column, decide: remove, pseudonymise, mask, or restrict.</li>
         <li>Decide retention: how long raw data, silver and gold are kept, and when they are deleted.</li>
         <li>Decide how you will prove it later: auditing, catalogue, labels.</li>
@@ -655,15 +714,16 @@ Anika</pre>
         <path class="ln" d="M200 64 H266" marker-end="url(#cp7a)"/><path class="ln" d="M450 64 H516" marker-end="url(#cp7a)"/>
         <text x="360" y="130" text-anchor="middle" class="t-muted" font-size="12">Changes move left to right; nobody edits production directly.</text>
       </svg></div>
+      <div class="block tip"><div class="bh">What you hand in</div><p><code>docs/cost-operations.md</code>, about one page, with five short headings that match the five steps below: environments, budgets and alerts (who receives them), monitoring (what failure wakes whom), the three-line runbook for “the 02:00 pipeline failed”, and three cost levers that break no requirement. Scored by the <strong>Cost and operations</strong> row of the rubric.</p></div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Your architecture from C.4.</p>
+      <p>Your architecture from C.4. From the labs: the budget and alerts you set in <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a>, the lifecycle rule in <a href="lab-05.html#ex-5-3">Lab 05, Exercise 5.3</a>, and the “delete the whole resource group” habit from <a href="lab-07.html#ex-7a-3">Lab 07, Exercise 7.3</a>.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Decide how environments are separated and how changes reach production.</li>
+        <li>Create <code>docs/cost-operations.md</code>. Decide how environments are separated and how changes reach production.</li>
         <li>Set budgets and who receives the alerts.</li>
         <li>List what is monitored and who is woken up for which failure.</li>
         <li>Write the three-line runbook for “the 02:00 pipeline failed”.</li>
@@ -729,18 +789,22 @@ Anika</pre>
         <path class="ln" d="M190 40 C 225 40, 225 60, 256 60" marker-end="url(#cp8a)"/><path class="ln" d="M190 92 C 225 92, 225 74, 256 74" marker-end="url(#cp8a)"/>
         <path class="ln" d="M420 60 C 455 60, 455 40, 486 40" marker-end="url(#cp8a)"/><path class="ln" d="M420 74 C 455 74, 455 92, 486 92" marker-end="url(#cp8a)"/>
       </svg></div>
-      <p>If you prefer Power BI, build the C.5 wireframe as a real page instead, following <a href="lab-08.html">Lab 08</a>, and check the KPI cards against the values in step 5.</p>
+      <p>If you prefer Power BI, build the C.5 wireframe as a real page instead, following <a href="lab-08.html">Lab 08</a> (the model in <a href="lab-08.html#ex-7-3">Exercise 8.3</a>, the measures in <a href="lab-08.html#ex-7-4">Exercise 8.4</a>, the visuals in <a href="lab-08.html#ex-7-5">Exercise 8.5</a>), and check the KPI cards and the revenue-by-city bars against the values in step 5.</p>
+      <div class="block tip"><div class="bh">What you hand in (optional part)</div><p>SQL route: <code>sql/03_gold.sql</code> holding boxes A, B and at least one of C1 or C2, plus one screenshot per result in <code>reports/</code> (for example <code>reports/c8-revenue-by-city.png</code>), and a line in <code>docs/05-model.md</code> saying the three checks in step 5 passed. Power BI route: your <code>.pbix</code> file in <code>reports/</code> and a screenshot of the page. Either way, this is the evidence that earns a 3 on the <strong>Model and report</strong> row (“KPIs … checked against data”).</p></div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
       <p><code>orders-nov-2026.csv</code> (3,466 orders, 1–30 November 2026) and <code>stores.csv</code>, already typed and cleaned in the <code>silver</code> schema of your <code>KettleLakehouse</code> database from <a href="lab-06.html#ex-6-2">Lab 06</a>. Save the SQL below as <code>sql/03_gold.sql</code> in your capstone folder too.</p>
+      <p><strong>What is <code>KettleLakehouse</code>?</strong> It is the local SQL Server database you build in Lab 06, with three schemas, <code>bronze</code>, <code>silver</code> and <code>gold</code>, one per medallion layer. <a href="lab-06.html#ex-6-1">Exercise 6.1</a> creates it and loads the raw files as text; <a href="lab-06.html#ex-6-2">Exercise 6.2</a> builds the clean, typed <code>silver.orders</code> and <code>silver.stores</code> this part reads. To check you have it: in VS Code, open the <strong>SQL Server</strong> view (the database icon on the left), expand your connection, then <strong>Databases</strong>: <code>KettleLakehouse</code> should be listed, and under it <strong>Tables</strong> should include <code>silver.orders</code> and <code>silver.stores</code>.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Start SQL Server if it isn't running (on macOS: <code>docker start kettle-sql</code>), open VS Code and connect a new query to your server, as in <a href="lab-01.html">Lab 01</a>.</li>
-        <li>Skipped Lab 06? No problem. Run Lab 06's <a href="lab-06.html#ex-6-1">Exercise 6.1</a> (boxes A to C) and <a href="lab-06.html#ex-6-2">Exercise 6.2</a> (box A) first. That takes about ten minutes and gives you <code>silver.orders</code> and <code>silver.stores</code>.</li>
-        <li>Run boxes A, B and C below, one at a time, and compare with step 5.</li>
+        <li>Start SQL Server if it isn't running (on macOS: <code>docker start kettle-sql</code> in Terminal), open VS Code and connect a new query to your server, as in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>: on Windows the server is <code>localhost</code> with Windows authentication; on macOS it is <code>localhost,1433</code>, user <code>sa</code>.</li>
+        <li>Skipped Lab 06? No problem. Run Lab 06's <a href="lab-06.html#ex-6-1">Exercise 6.1</a> (boxes A to C, then box D to check the counts) and <a href="lab-06.html#ex-6-2">Exercise 6.2</a> (box A) first. That takes about ten minutes and gives you <code>silver.orders</code> and <code>silver.stores</code>. It needs <code>orders-nov-2026.csv</code>, <code>stores.csv</code> and <code>menu.csv</code> in your working folder (download buttons in <a href="#before">Before you start</a>).</li>
+        <li>In VS Code, open the <strong>SQL Server</strong> view on the far left, right-click your connection (<strong>Kettle local</strong>, if you named it as in Lab 01) › <strong>New Query</strong>. An empty query tab opens, already connected. Then choose <strong>File → Save As</strong> and save it as <code>sql/03_gold.sql</code> in your capstone folder.</li>
+        <li>Paste box A into the file, select just those lines, and run them: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> (<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> on a Mac), or click the <strong>Run</strong> button (▷) at the top right of the editor. The result grid opens beside your code. Compare with step 5.</li>
+        <li>Paste box B below box A in the same file, select only box B's lines, run, and compare. Then do the same with box C1 and/or box C2. Running one box at a time keeps each result in its own grid. Take a screenshot of each grid into <code>reports/</code>.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -755,6 +819,16 @@ SELECT COUNT(*)                          AS orders,
        MIN(order_ts)                     AS first_order,
        MAX(order_ts)                     AS last_order
 FROM silver.orders;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>USE KettleLakehouse; GO</dt><dd>Switch this query window to the Lab 06 database. <code>GO</code> tells VS Code “send everything above as one batch now”, so the switch happens before the query runs.</dd>
+          <dt>SELECT COUNT(*) AS orders</dt><dd>Count the rows. In this file one row is one order, so this is the number of orders. <code>AS</code> gives the answer column a friendly name.</dd>
+          <dt>SUM(quantity * unit_price_inr) AS revenue_inr</dt><dd>For every row multiply quantity by unit price, then add up all the results: total revenue.</dd>
+          <dt>MIN(order_ts), MAX(order_ts)</dt><dd>The earliest and the latest order time. Together they show whether the whole month is there.</dd>
+          <dt>FROM silver.orders</dt><dd>The cleaned, typed orders table in the <code>silver</code> schema (schema, dot, table).</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Can I trust what I am about to build on?” → three quick facts prove it: the right number of rows, the right total, the right date range → if any of them is off, stop and fix the input before writing a single gold query.</p>
+      </div>
       <p><strong>B · Gold KPI 1: revenue by city.</strong></p>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · box B</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.city,
@@ -765,6 +839,17 @@ FROM silver.orders AS o
 JOIN silver.stores AS s ON o.store_id = s.store_id
 GROUP BY s.city
 ORDER BY revenue_inr DESC;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>FROM silver.orders AS o JOIN silver.stores AS s</dt><dd>Use two tables. <code>o</code> and <code>s</code> are short nicknames (aliases), so <code>o.store_id</code> means “store_id from orders”.</dd>
+          <dt>ON o.store_id = s.store_id</dt><dd>How to match them: each order goes with the café that has the same store id. That is where the order picks up its <code>city</code>. An order whose store id has no match is dropped, which is why step 5 checks that the cities still add up to the total.</dd>
+          <dt>SELECT s.city, SUM(…) AS revenue_inr, COUNT(*) AS orders</dt><dd>For each city: its revenue (quantity × price, added up) and its number of orders.</dd>
+          <dt>CAST(SUM(…) * 1.0 / COUNT(*) AS DECIMAL(10,2)) AS avg_order_inr</dt><dd>Revenue ÷ orders, the average order value. Both numbers are whole numbers, and T-SQL divides whole numbers by throwing away the fraction, so <code>* 1.0</code> turns the sum into a decimal first. <code>CAST(… AS DECIMAL(10,2))</code> then rounds the answer to two decimal places, like rupees and paise.</dd>
+          <dt>GROUP BY s.city</dt><dd>Make one result row per city; <code>SUM</code> and <code>COUNT</code> are worked out separately inside each city.</dd>
+          <dt>ORDER BY revenue_inr DESC</dt><dd>Biggest revenue first (<code>DESC</code> = descending).</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Which city earns most, and is it more orders or bigger orders?” → revenue lives in orders, city lives in stores → join them on store id → one row per city → show revenue, orders and the average together, so the reader can see <em>why</em> a city is on top.</p>
+      </div>
       <p><strong>C · Gold KPI 2 (choose one or both).</strong> Option 1: revenue <em>per day</em> by weekday. November 2026 has five Sundays and five Mondays but only four of every other weekday, so raw weekday totals would mislead.</p>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · box C1</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Normalise by the number of such days in the month</span>
@@ -776,6 +861,17 @@ SELECT DATENAME(weekday, order_ts)                       AS weekday,
 FROM silver.orders
 GROUP BY DATENAME(weekday, order_ts)
 ORDER BY revenue_per_day DESC;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>DATENAME(weekday, order_ts) AS weekday</dt><dd>Turn each order's timestamp into the name of its day, such as Sunday. (The language follows your SQL Server login's language.)</dd>
+          <dt>COUNT(DISTINCT CAST(order_ts AS DATE)) AS days</dt><dd><code>CAST(… AS DATE)</code> drops the time, leaving the calendar date. <code>COUNT(DISTINCT …)</code> counts how many <em>different</em> dates there are: how many Sundays, how many Mondays, and so on.</dd>
+          <dt>SUM(quantity * unit_price_inr) AS revenue_inr</dt><dd>Total revenue for that weekday, the same sum as in box A.</dd>
+          <dt>CAST(SUM(…) * 1.0 / COUNT(DISTINCT …) AS DECIMAL(12,2)) AS revenue_per_day</dt><dd>Revenue ÷ number of such days: the average revenue of one Sunday, one Monday… Same <code>* 1.0</code> and <code>CAST</code> trick as box B.</dd>
+          <dt>GROUP BY DATENAME(weekday, order_ts)</dt><dd>One result row per weekday. T-SQL makes you repeat the expression here; it won't accept the nickname <code>weekday</code> in <code>GROUP BY</code>.</dd>
+          <dt>ORDER BY revenue_per_day DESC</dt><dd>Best day first. <code>ORDER BY</code> <em>can</em> use the nickname, because it runs last.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Which day of the week is busiest?” → raw totals are unfair, because November has five Sundays and five Mondays but four of everything else → so divide each total by how many of that day the month had → now every weekday is compared like for like.</p>
+      </div>
       <p>Option 2: the app's share of orders by week of the month (week 1 = days 1–7, … week 5 = days 29–30).</p>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · box C2</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- (DAY - 1) / 7 + 1 is whole-number division: days 1–7 give week 1</span>
@@ -791,6 +887,17 @@ SELECT week_no,
 FROM o
 GROUP BY week_no
 ORDER BY week_no;</pre></div>
+      <div class="sql-why"><div class="bh">Read it like this</div>
+        <dl>
+          <dt>WITH o AS ( … )</dt><dd>A common table expression: a named, temporary result that exists only for the query right after it. Here it adds a week number to every order, so the main query can simply group by it.</dd>
+          <dt>(DAY(order_ts) - 1) / 7 + 1 AS week_no</dt><dd><code>DAY</code> gives the day of the month, 1 to 30. Dividing whole numbers in T-SQL throws away the fraction, so days 1–7 give 0 + 1 = week 1, days 8–14 give week 2, and days 29–30 give week 5.</dd>
+          <dt>COUNT(*) AS orders</dt><dd>Orders in that week.</dd>
+          <dt>SUM(CASE WHEN channel = 'app' THEN 1 ELSE 0 END)</dt><dd>Counts app orders only: each app order adds 1, every other order adds 0.</dd>
+          <dt>CAST(100.0 * … / COUNT(*) AS DECIMAL(5,1)) AS app_share_pct</dt><dd>App orders ÷ all orders × 100, a percentage. <code>100.0</code> (with the decimal point) keeps the division from dropping the fraction; <code>DECIMAL(5,1)</code> shows one decimal place.</dd>
+          <dt>FROM o GROUP BY week_no ORDER BY week_no</dt><dd>Read from the temporary result, make one row per week, and list the weeks in order.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Is the app growing?” → a share, not a count, because weeks have different numbers of days → label every order with its week → for each week, app orders ÷ all orders → read the trend from week 1 to week 4 (week 5 is only two days, so treat it with care).</p>
+      </div>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
@@ -875,18 +982,21 @@ Tuesday    4     70195        17548.75</pre></div>
         </g>
         <text x="360" y="124" text-anchor="middle" class="t-muted" font-size="12.5">Most of the time goes on the design; the ask is one clear decision you want.</text>
       </svg></div>
+      <p>The drawing above is your talk outline: five blocks, five minutes, with the time each block should end.</p>
+      <div class="block tip"><div class="bh">What you hand in</div><p>Four things. <code>docs/summary.md</code>: the template below, filled in, no longer than one printed page. A five-minute talk: at most four slides (or just <code>docs/architecture.png</code> on screen), delivered live or recorded. Your reviewer's scores: one line per rubric row with the score and one sentence of why, saved as <code>docs/review.md</code>. And the finished <code>README.md</code> at the top of the folder. The talk is scored by the <strong>Communication</strong> row; the reviewer scores the other six rows from the files listed in <a href="#before">Before you start</a>.</p></div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Everything in your capstone folder.</p>
+      <p>Everything in your capstone folder: <code>docs/</code> from C.1–C.7, <code>sql/</code> and <code>reports/</code> from C.8.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Fill in the one-page summary template below as <code>docs/summary.md</code>.</li>
+        <li>Fill in the one-page summary template below as <code>docs/summary.md</code> (use the box's <strong>Copy</strong> button, paste into a new file, replace every <code>...</code> with your own words and numbers).</li>
         <li>Prepare the five-minute talk using the outline; use at most four slides or just your architecture diagram.</li>
-        <li>Present to a friend, classmate or colleague, with a timer running. Ask them to score you with the rubric. Yes, it feels awkward. Do it anyway: it is the best interview practice you will get.</li>
-        <li>Finish your <code>README.md</code> using the template in <a href="../modules/09-beyond-dp900.html#portfolio">Chapter 09.7</a> and publish the folder as a GitHub repository.</li>
+        <li>Present to a friend, classmate or colleague, with a timer running. Before you start, show them the rubric in step 5 so they know what to listen for. Ask them to score you with the rubric. Yes, it feels awkward. Do it anyway: it is the best interview practice you will get. No one available? Record yourself on your phone, wait a day, and score the recording honestly.</li>
+        <li>Write their scores into <code>docs/review.md</code>, and fix anything that scored 1 before you publish.</li>
+        <li>Finish your <code>README.md</code> using the template in <a href="../modules/09-beyond-dp900.html#portfolio">Chapter 09.7</a> and publish the folder as a GitHub repository. The simplest way: sign in at github.com, click <strong>New</strong> (repository), give it the name <code>kettle-data-platform</code>, choose <em>Public</em>, click <strong>Create repository</strong>, then on the new page click <strong>uploading an existing file</strong> and drag in your folder's contents. Never upload passwords or connection strings.</li>
       </ol>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">summary.md · template</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre># Kettle &amp; Co. data platform: one-page summary
@@ -933,6 +1043,7 @@ One sentence: what you are asking Anika to approve.</pre></div>
             <tr><td><strong>Communication</strong></td><td>Over time, tool names</td><td>On time, clear structure</td><td>A non-technical listener could repeat the design and the decision</td></tr>
           </tbody>
         </table></div>
+        <p><strong>How to score:</strong> for each row, the reviewer opens the matching file (Requirements → <code>docs/01-requirements.md</code>; Storage choices → <code>docs/03-storage.md</code>, with <code>docs/02-sources.md</code>; Architecture → <code>docs/architecture.png</code> and <code>docs/04-pipeline.md</code>; Model and report → <code>docs/05-model.md</code>, the two pictures and the C.8 evidence; Security and privacy → <code>docs/security-governance.md</code>; Cost and operations → <code>docs/cost-operations.md</code>; Communication → the live talk and <code>docs/summary.md</code>) and picks the column that best describes it: 1, 2 or 3. A row only gets a 3 if <em>everything</em> in that cell is true. Seven rows, so the total is out of 21.</p>
         <p>Scores of 2 or more on every row mean the design is ready to discuss with a real stakeholder. Got some 1s? Great, that's your improvement list before publishing. Nobody gets all 3s the first time.</p>
       </div></details>
     </div></div>
@@ -945,7 +1056,7 @@ One sentence: what you are asking Anika to approve.</pre></div>
 
 <section id="portfolio">
   <h2><span class="sec-num">★</span>Turn your capstone into your flagship project</h2>
-  <p>If a recruiter opens only one repo on your GitHub, I want it to be this one. Your capstone already has what most student projects lack: a real business brief, written requirements, design decisions with reasons, and a working slice. Now we turn the design into a platform that actually runs on a year of messy, realistic data. This is the project you lead with on your resume and talk about in every interview.</p>
+  <p>If a recruiter opens only one repo on your GitHub, I want it to be this one. Your capstone already has what most portfolio projects lack: a real business brief, written requirements, design decisions with reasons, and a working slice. Now we turn the design into a platform that actually runs on a year of messy, realistic data. This is the project you lead with on your resume and talk about in every interview.</p>
   <div class="block def"><div class="bh">Project name</div>
     <p><strong>Kettle &amp; Co. Data Platform, End to End</strong>: a batch lakehouse for sales, a near-real-time path for fridge sensors, an app funnel, supplier and review analytics, and the governance around them, built and documented from one business brief.</p>
   </div>
@@ -956,7 +1067,7 @@ One sentence: what you are asking Anika to approve.</pre></div>
   <ol class="steps">
     <li><strong>Start from your design.</strong> Copy <code>docs/</code> from your capstone folder unchanged: requirements, sources, architecture, star schema, security and cost plans. Every build step below should point back to a requirement number (F1, N2…). That traceability is what makes it look enterprise-grade.</li>
     <li><strong>Batch path: a year of sales.</strong> Using the Project Brewery files in <a href="../practice-files/datasets/README.md">practice-files/datasets</a> (<code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>customers.zip</code>; double-click a <code>.zip</code> to extract its file, because SQL Server can't read compressed files), build bronze, silver and gold in SQL Server locally or in Azure SQL Database with real quality rules and a type 2 price dimension. Hash <code>customer_id</code> in silver, just as your C.6 plan says.</li>
-    <li><strong>Stream path: the fridges (F3).</strong> Unzip <code>fridge-telemetry-2026-11.zip</code>, load the JSON Lines into a one-column table and read it with <code>JSON_VALUE</code> (the same trick you used on the fridge readings in Lab 02), or replay it in time order with a small script and flag any fridge above 5 °C for more than two minutes. Then go further: can you spot a fridge drifting <em>before</em> it fails, one that goes silent, and one whose sensor is stuck? I won't tell you which ones. Find them.</li>
+    <li><strong>Stream path: the fridges (F3).</strong> Unzip <code>fridge-telemetry-2026-11.zip</code>, load the JSON Lines into a one-column table and read it with <code>JSON_VALUE</code> (the same trick you used on the fridge readings in <a href="lab-02.html#ex-2-4">Lab 02, Exercise 2.4</a>), or replay it in time order with a small script and flag any fridge above 5 °C for more than two minutes. Then go further: can you spot a fridge drifting <em>before</em> it fails, one that goes silent, and one whose sensor is stuck? I won't tell you which ones. Find them.</li>
     <li><strong>App funnel (F4).</strong> From <code>app-events-2026-q4.zip</code> (JSON Lines inside), build the open → cart → checkout funnel by platform and app version. If one release behaves very differently from the others, show when it started and when it stopped.</li>
     <li><strong>Suppliers and customers.</strong> Score on-time and in-full delivery by supplier and quarter from <code>supplier-deliveries-2026.zip</code>. Join <code>reviews-2026.zip</code> with <code>staff-shifts-2026-q4.zip</code> and ask why one café's weekend ratings are low. Answer with evidence, not guesses.</li>
     <li><strong>Make it operable.</strong> One command rebuilds everything; quality checks stop the run when they fail; a short runbook and a data-quality report live in <code>docs/</code>. Add a Power BI or simple HTML report on top of gold. Optionally, repeat the batch path in a Fabric lakehouse and record the matching totals.</li>
@@ -987,7 +1098,7 @@ run.py                    rebuilds everything, stops on a failed check</pre></di
   </ul>
   <p>Replace every [bracket] with what your repo actually shows. If you didn't build a part, leave it out of the bullet; an honest smaller claim beats a big one you can't defend.</p>
   <h3>How to present it in an interview</h3>
-  <p>When an interviewer says “tell me about a project”, here is the two-minute shape I coach my students to use:</p>
+  <p>When an interviewer says “tell me about a project”, here is the two-minute shape I coach everyone in my classes to use:</p>
   <ol class="steps">
     <li><strong>The problem, in business words (20 seconds).</strong> “A café chain growing from 12 to 30 stores couldn't trust its numbers and found out about broken fridges too late.”</li>
     <li><strong>Your design and one trade-off (40 seconds).</strong> Show the architecture picture. Explain one choice and what you rejected, for example why only the fridge data gets a real-time path.</li>
@@ -1004,19 +1115,20 @@ run.py                    rebuilds everything, stops on a failed check</pre></di
 <section id="achieved">
   <h2>What you have achieved</h2>
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 250" role="img" aria-label="A path through the whole handbook: what data is, core concepts, relational data and SQL, relational data on Azure, non-relational data on Azure, analytics, visualisation and your path beyond DP-900, all leading to the capstone where you designed a complete data platform">
+    <svg viewBox="0 0 720 250" role="img" aria-label="A path through the whole handbook: what data is, core concepts, relational data and SQL, relational data on Azure, non-relational data on Azure, analytics, Azure data services connected, visualisation and your path beyond DP-900, all leading to the capstone where you designed a complete data platform">
       <defs><marker id="cpra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
       <g font-size="11.5">
-        <g transform="translate(20,30)"><circle class="b-accent" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">01</text><text x="30" y="80" text-anchor="middle">What is data</text></g>
-        <g transform="translate(105,30)"><circle class="b-accent" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">02</text><text x="30" y="80" text-anchor="middle">Workloads</text></g>
-        <g transform="translate(190,30)"><circle class="b-teal" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">03</text><text x="30" y="80" text-anchor="middle">SQL</text></g>
-        <g transform="translate(275,30)"><circle class="b-teal" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">04</text><text x="30" y="80" text-anchor="middle">Azure SQL</text></g>
-        <g transform="translate(360,30)"><circle class="b-teal" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">05</text><text x="30" y="80" text-anchor="middle">NoSQL</text></g>
-        <g transform="translate(445,30)"><circle class="b-amber" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">06</text><text x="30" y="80" text-anchor="middle">Analytics</text></g>
-        <g transform="translate(530,30)"><circle class="b-amber" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">07</text><text x="30" y="80" text-anchor="middle">Power BI</text></g>
-        <g transform="translate(615,30)"><circle class="b-amber" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">08</text><text x="30" y="80" text-anchor="middle">Your path</text></g>
+        <g transform="translate(12,30)"><circle class="b-accent" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">01</text><text x="30" y="80" text-anchor="middle">What is data</text></g>
+        <g transform="translate(90,30)"><circle class="b-accent" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">02</text><text x="30" y="80" text-anchor="middle">Workloads</text></g>
+        <g transform="translate(168,30)"><circle class="b-teal" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">03</text><text x="30" y="80" text-anchor="middle">SQL</text></g>
+        <g transform="translate(246,30)"><circle class="b-teal" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">04</text><text x="30" y="80" text-anchor="middle">Azure SQL</text></g>
+        <g transform="translate(324,30)"><circle class="b-teal" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">05</text><text x="30" y="80" text-anchor="middle">NoSQL</text></g>
+        <g transform="translate(402,30)"><circle class="b-amber" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">06</text><text x="30" y="80" text-anchor="middle">Analytics</text></g>
+        <g transform="translate(480,30)"><circle class="b-amber" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">07</text><text x="30" y="80" text-anchor="middle">Azure services</text></g>
+        <g transform="translate(558,30)"><circle class="b-amber" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">08</text><text x="30" y="80" text-anchor="middle">Power BI</text></g>
+        <g transform="translate(636,30)"><circle class="b-amber" cx="30" cy="30" r="28"/><text x="30" y="35" text-anchor="middle" class="t-mono" font-weight="700">09</text><text x="30" y="80" text-anchor="middle">Your path</text></g>
       </g>
-      <path class="ln-accent" d="M80 60 H123M165 60 H208M250 60 H293M335 60 H378M420 60 H463M505 60 H548M590 60 H633"/>
+      <path class="ln-accent" d="M72 60 H90M150 60 H168M228 60 H246M306 60 H324M384 60 H402M462 60 H480M540 60 H558M618 60 H636"/>
       <path class="ln-accent" d="M360 128 V150" marker-end="url(#cpra)"/>
       <rect class="b-green" x="150" y="156" width="420" height="74" rx="14"/>
       <text x="360" y="186" text-anchor="middle" class="t-head" font-size="17">Capstone: a complete data platform design</text>

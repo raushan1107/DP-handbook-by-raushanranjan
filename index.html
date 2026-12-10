@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Free, practical data fundamentals handbook. Learn what data is, its types, sources and formats, how data workloads work and how Azure stores and analyses data, with hands-on labs. Covers DP-900 and shows the paths beyond it.">
+<meta name="description" content="A free, practical handbook for anyone who wants to understand data: what it is, where it lives, how organisations store, move and analyse it, and how to turn it into decisions. No prior knowledge needed. Hands-on labs with expected results, Microsoft Azure as the worked example, and full DP-900 coverage if you want the certificate.">
 <meta name="author" content="Raushan Ranjan">
 <meta name="keywords" content="data fundamentals, DP-900, Azure Data Fundamentals, what is data, structured data, semi-structured data, unstructured data, data sources, OLTP, OLAP, ETL, data engineering, data analyst, SQL Server, T-SQL, Azure architecture, Raushan Ranjan">
 <meta name="theme-color" content="#0b6a8f">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="book">
 <meta property="og:site_name" content="Data, Decoded">
 <meta property="og:title" content="Data, Decoded: The Practical Data Fundamentals Handbook by Raushan Ranjan">
-<meta property="og:description" content="From “what is data?” to DP-900 and beyond. Plain-language chapters, diagrams for every idea and hands-on labs with expected results.">
+<meta property="og:description" content="For anyone curious about data. From “what is data?” to designing a real data platform: plain-language chapters, a diagram for every idea and hands-on labs with expected results. Free, no sign-up.">
 <meta property="og:url" content="https://raushan1107.github.io/DP-handbook-by-raushanranjan/">
 <script type="application/ld+json">
 {
@@ -43,23 +43,23 @@
 <section class="home-hero">
  <div class="hero-grid">
  <div>
-  <span class="eyebrow">Data fundamentals handbook · by <a href="https://www.linkedin.com/in/raushanranjan/" rel="author me noopener" style="color:inherit">Raushan Ranjan (MCT)</a></span>
-  <h1>Data, Decoded<span class="h1-sub">The Practical Data Fundamentals Handbook: from “what is data?” to DP-900 and beyond</span></h1>
+  <span class="eyebrow">A free, open handbook · by <a href="https://www.linkedin.com/in/raushanranjan/" rel="author me noopener" style="color:inherit">Raushan Ranjan (MCT)</a></span>
+  <h1>Data, Decoded<span class="h1-sub">The Practical Data Fundamentals Handbook: what data is, where it lives, and how to turn it into decisions</span></h1>
   <p class="tagline">Every app tap, till receipt and sensor beep is data. Learn to read it, store it and ask it questions.</p>
-  <p class="lead">A free handbook for college students, fresh graduates and working professionals who want to understand data properly, not just memorise terms for an exam. It starts from the very ground (what data is, what shapes it comes in and where it comes from), builds up to how real organisations store, move and analyse it, and uses Microsoft Azure as the worked example so it lines up with the DP-900 Azure Data Fundamentals exam. Every idea has a diagram. Every lab gives you the files, the exact steps and the result you should see.</p>
+  <p class="lead">Whatever brought you here (plain curiosity, a new role, an exam, an app to build or a team to lead), this handbook gives you the same thing: a real, working understanding of data. We start from “what is data?” and build, one idea at a time, to designing a data platform for a whole business. You will read short chapters with a picture for every idea, then do it yourself in labs that show you exactly what you should see. I use Microsoft Azure as the worked example, so it also covers the DP-900 exam if you want the certificate, but the ideas work anywhere.</p>
   <div class="hero-meta">
-    <span class="chip accent">Zero assumed knowledge</span>
-    <span class="chip">Diagrams for every idea</span>
-    <span class="chip">Hands-on labs with expected results</span>
-    <span class="chip">One story: Kettle &amp; Co.</span>
-    <span class="chip">Free tools only</span>
-    <span class="chip">Covers DP-900, points beyond</span>
+    <span class="chip accent">Free · no sign-up</span>
+    <span class="chip">No prior knowledge needed</span>
+    <span class="chip">No coding background needed</span>
+    <span class="chip">Windows, macOS or Linux</span>
+    <span class="chip">Labs with expected results</span>
+    <span class="chip">Covers DP-900 (optional)</span>
   </div>
   <div class="actions">
     <a class="btn primary" href="modules/00-before-you-begin.html">Start reading →</a>
-    <a class="btn" href="#practise">Open the workbook</a>
-    <a class="btn" href="#paths">Where it leads</a>
-    <a class="btn" href="glossary.html">Glossary</a>
+    <a class="btn" href="#start">Find your starting point</a>
+    <a class="btn" href="#inside">What you will learn</a>
+    <a class="btn" href="#faq">Questions</a>
   </div>
  </div>
  <div class="hero-art">
@@ -136,33 +136,102 @@
 
 <div class="section-wrap">
 
+  <!-- WHAT YOU GET -->
+  <div class="section-head" id="inside">
+    <h2>What you will be able to do</h2>
+    <p>This is my promise to you. Work through the chapters and labs and, by the end, you will be able to:</p>
+  </div>
+  <div class="facts">
+    <div><b>10</b>short chapters, from zero</div>
+    <div><b>8 + 1</b>hands-on labs plus a capstone</div>
+    <div><b>≈ 14 h</b>of guided practice</div>
+    <div><b>157</b>terms in plain words</div>
+    <div><b>Free</b>every chapter, tool and file</div>
+  </div>
+  <div class="how-grid">
+    <div class="how-item"><b>Read any data file with confidence</b><span>Tell structured, semi-structured and unstructured data apart, open CSV, JSON and XML, and spot quality problems before they bite. <a href="modules/01-what-is-data.html">Ch 01</a></span></div>
+    <div class="how-item"><b>Speak the language of data teams</b><span>Transactional or analytical, batch or streaming, ETL, and who does what in a data team. <a href="modules/02-core-concepts.html">Ch 02</a></span></div>
+    <div class="how-item"><b>Design tables and query them with SQL</b><span>Keys, relationships and normalisation, then SQL from your first SELECT to joins and aggregates. <a href="modules/03-relational-sql.html">Ch 03</a></span></div>
+    <div class="how-item"><b>Use real cloud databases and storage</b><span>Create databases, data lakes and document stores on Azure, safely, with a budget alert and a clean-up. <a href="modules/04-relational-azure.html">Ch 04</a>–<a href="modules/05-non-relational-azure.html">05</a></span></div>
+    <div class="how-item"><b>Explain warehouses, lakes and lakehouses</b><span>And build a small one yourself, with bronze, silver and gold layers and a star schema. <a href="modules/06-analytics.html">Ch 06</a></span></div>
+    <div class="how-item"><b>Pick the right service and defend it</b><span>Follow one real app from login to delivered order and choose the store for every step. <a href="modules/07-azure-data-services.html">Ch 07</a></span></div>
+    <div class="how-item"><b>Turn raw orders into a report</b><span>Model data and build an interactive, accessible Power BI report that answers real questions. <a href="modules/08-visualising-data.html">Ch 08</a></span></div>
+    <div class="how-item"><b>Choose your next step</b><span>See the data roles side by side and know which skill or certification to go for next, if any. <a href="modules/09-beyond-dp900.html">Ch 09</a></span></div>
+  </div>
+  <p class="muted">And you leave with proof: every lab ends with a way to turn it into a portfolio project, and the <a href="labs/capstone.html">capstone</a> has you design a complete data platform from a real-looking brief.</p>
+
+  <!-- START WHERE YOU ARE -->
+  <div class="section-head" id="start">
+    <h2>Start where you are</h2>
+    <p>People land here for very different reasons, and that is exactly how it should be. Pick the line that sounds most like you and I will suggest a route. Reading straight through from Chapter 00 works for everyone.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card t-accent"><h4>“I'm new to data and curious”</h4><p>Perfect, this is where the book was born. Start at <a href="modules/00-before-you-begin.html">Chapter 00</a> and read in order. Labs 01–03 run on your own computer, with no cloud account and no cost.</p></div>
+    <div class="card t-teal"><h4>“I want to pass DP-900”</h4><p>Read Chapters 01–08 and do every lab, then tick off the <a href="exam-readiness.html">readiness checklist</a>: each exam skill links to where it is taught. You will understand the answers, not memorise them.</p></div>
+    <div class="card t-amber"><h4>“I already use Excel or SQL at work”</h4><p>Skim <a href="modules/01-what-is-data.html">01</a>–<a href="modules/02-core-concepts.html">02</a> for vocabulary, then go deeper on <a href="modules/03-relational-sql.html">SQL</a>, <a href="modules/06-analytics.html">analytics</a> and <a href="modules/08-visualising-data.html">Power BI</a>. The <a href="concept-map.html">concept map</a> shows your gaps quickly.</p></div>
+    <div class="card t-blue"><h4>“I build software and must pick a database”</h4><p>Go to <a href="modules/03-relational-sql.html">Ch 03</a>, <a href="modules/05-non-relational-azure.html">Ch 05</a> and <a href="modules/07-azure-data-services.html">Ch 07</a>, then sit at <a href="labs/lab-07.html">The Architect's Desk</a> and design your own app's data layer.</p></div>
+    <div class="card t-violet"><h4>“I want a career in data”</h4><p>Read <a href="modules/09-beyond-dp900.html">Chapter 09</a> first to see the roles, then the whole book. Finish each lab's portfolio step, do the <a href="labs/capstone.html">capstone</a>, and pick a brief from <a href="projects.html">Project Brewery</a>.</p></div>
+    <div class="card t-rose"><h4>“I teach, mentor or lead a team”</h4><p>Every lab has expected results and every chapter a self-check, so learners can check themselves. The <a href="labs/capstone.html">capstone</a> has a rubric, and the <a href="glossary.html">glossary</a> gives everyone the same words.</p></div>
+  </div>
+
+  <!-- EXPECTATIONS -->
+  <div class="section-head" id="expect">
+    <h2>Before you start: what to expect</h2>
+    <p>No surprises halfway through. Here is what this book is, what it is not, and what you need.</p>
+  </div>
+  <div class="compare">
+    <div class="strong"><h4>What this handbook is</h4>
+      <ul>
+        <li>Free to read, with no sign-up, no ads and nothing to buy.</li>
+        <li>Plain language from the very first idea, written the way I teach in class.</li>
+        <li>Hands-on: real files, exact steps and the result you should see.</li>
+        <li>One story all the way through: Kettle &amp; Co., a fictional café chain.</li>
+        <li>Azure as the worked example, with ideas that carry over to any cloud or database.</li>
+      </ul>
+    </div>
+    <div class="weak"><h4>What it is not</h4>
+      <ul>
+        <li>Not an exam dump or a bank of practice questions.</li>
+        <li>Not a course advert or the free half of something paid.</li>
+        <li>Not an expert's reference: it builds a solid foundation, then shows you where to go deeper.</li>
+        <li>Not tied to one job title: analysts, engineers, developers and managers all start here.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid g4">
+    <div class="card"><h4>A computer</h4><p>Windows, macOS or Linux, with about 500 MB free and permission to install software. A phone is fine for reading.</p></div>
+    <div class="card"><h4>No background</h4><p>No programming, no SQL, no cloud experience. If you can add up a till receipt, you have the maths.</p></div>
+    <div class="card"><h4>Time, at your pace</h4><p>About 14 hours of labs plus 6–10 for the capstone. Chapter 00 takes 20–40 minutes. There is no deadline.</p></div>
+    <div class="card"><h4>Money: none</h4><p>Labs 01–03, 06 and 08 run on your computer. The Azure labs use free offers, a budget alert and a clean-up step.</p></div>
+  </div>
+
   <div class="section-head" id="why">
-    <h2>Why this handbook is different</h2>
-    <p>It is not a course advert and not an exam dump. It is the understanding underneath both.</p>
+    <h2>How this handbook teaches</h2>
+    <p>Four promises I keep in every chapter and every lab.</p>
   </div>
   <div class="principles">
     <div class="principle"><svg viewBox="0 0 220 84" role="img" aria-label="Steps rising from the ground up" style="width:100%;height:auto;display:block;margin-bottom:8px"><rect class="b-soft" x="10" y="60" width="50" height="18" rx="4"/><rect class="b-teal" x="64" y="44" width="50" height="34" rx="4"/><rect class="b-blue" x="118" y="28" width="50" height="50" rx="4"/><rect class="b-accent" x="172" y="10" width="40" height="68" rx="4"/><text x="35" y="73" text-anchor="middle" class="t-mono" font-size="8">DATA</text><text x="89" y="64" text-anchor="middle" class="t-mono" font-size="8">STORE</text><text x="143" y="56" text-anchor="middle" class="t-mono" font-size="8">MOVE</text><text x="192" y="44" text-anchor="middle" class="t-mono" font-size="8">ANALYSE</text></svg><span class="num">01</span><h3>From the very ground up</h3><p>We start with “what is data?” and add one idea at a time. Nothing is used before it is explained, so a first-year student and an experienced professional can both follow.</p></div>
     <div class="principle"><svg viewBox="0 0 220 84" role="img" aria-label="A diagram beside a paragraph" style="width:100%;height:auto;display:block;margin-bottom:8px"><rect class="b-accent" x="10" y="10" width="96" height="64" rx="10"/><circle class="solid-accent" cx="34" cy="42" r="10"/><path class="ln-accent" d="M44 42h20"/><rect class="b-teal" x="66" y="32" width="28" height="20" rx="4"/><path class="ill-line" d="M120 22h86M120 36h70M120 50h86M120 64h54"/></svg><span class="num">02</span><h3>See it before you read it</h3><p>Every concept has a diagram, a drawn screen or a table. Words explain the picture, not the other way round.</p></div>
     <div class="principle"><svg viewBox="0 0 220 84" role="img" aria-label="A terminal window with a command and a checked result" style="width:100%;height:auto;display:block;margin-bottom:8px"><rect x="10" y="10" width="140" height="64" rx="8" style="fill:var(--code-bg)"/><circle cx="22" cy="20" r="3" style="fill:#f08097"/><circle cx="32" cy="20" r="3" style="fill:#f0b44c"/><circle cx="42" cy="20" r="3" style="fill:#77c77b"/><text x="20" y="44" class="t-mono" font-size="10" style="fill:#6fd08c">D&gt;</text><text x="40" y="44" class="t-mono" font-size="10" style="fill:#eef0f6">SELECT …</text><text x="20" y="62" class="t-mono" font-size="10" style="fill:#b7c0d4">4410</text><circle class="solid-green" cx="182" cy="42" r="20"/><path d="M172 42l7 7 13-14" fill="none" stroke="var(--surface)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="num">03</span><h3>Hands-on, with no guessing</h3><p>Labs give you the file, the exact click or command, what you should see, and what to do when it goes wrong. Your answer can be checked against ours.</p></div>
-    <div class="principle"><svg viewBox="0 0 220 84" role="img" aria-label="A path splitting into several certification routes" style="width:100%;height:auto;display:block;margin-bottom:8px"><circle class="solid-accent" cx="24" cy="42" r="10"/><path class="ln" d="M34 42h40"/><path class="ln" d="M74 42 C100 42,100 14,128 14M74 42 C100 42,100 30,128 30M74 42h54M74 42 C100 42,100 56,128 56M74 42 C100 42,100 72,128 72"/><g font-size="8.5" class="t-mono"><rect class="b-teal" x="130" y="6" width="44" height="14" rx="4"/><text x="152" y="16" text-anchor="middle">DP-300</text><rect class="b-amber" x="130" y="23" width="44" height="14" rx="4"/><text x="152" y="33" text-anchor="middle">DP-600</text><rect class="b-violet" x="130" y="35" width="44" height="14" rx="4"/><text x="152" y="45" text-anchor="middle">DP-700</text><rect class="b-rose" x="130" y="49" width="44" height="14" rx="4"/><text x="152" y="59" text-anchor="middle">PL-300</text><rect class="b-green" x="130" y="65" width="44" height="14" rx="4"/><text x="152" y="75" text-anchor="middle">DP-100</text></g><text x="24" y="70" text-anchor="middle" class="t-mono t-muted" font-size="8">DP-900</text></svg><span class="num">04</span><h3>A foundation that leads somewhere</h3><p>DP-900 is the map of the whole data territory. The last chapter shows which road to take next, whether you want to run databases, build pipelines, model data or analyse it.</p></div>
+    <div class="principle"><svg viewBox="0 0 220 84" role="img" aria-label="A path splitting into several certification routes" style="width:100%;height:auto;display:block;margin-bottom:8px"><circle class="solid-accent" cx="24" cy="42" r="10"/><path class="ln" d="M34 42h40"/><path class="ln" d="M74 42 C100 42,100 14,128 14M74 42 C100 42,100 30,128 30M74 42h54M74 42 C100 42,100 56,128 56M74 42 C100 42,100 72,128 72"/><g font-size="8.5" class="t-mono"><rect class="b-teal" x="130" y="6" width="44" height="14" rx="4"/><text x="152" y="16" text-anchor="middle">DP-300</text><rect class="b-amber" x="130" y="23" width="44" height="14" rx="4"/><text x="152" y="33" text-anchor="middle">DP-600</text><rect class="b-violet" x="130" y="35" width="44" height="14" rx="4"/><text x="152" y="45" text-anchor="middle">DP-700</text><rect class="b-rose" x="130" y="49" width="44" height="14" rx="4"/><text x="152" y="59" text-anchor="middle">PL-300</text><rect class="b-green" x="130" y="65" width="44" height="14" rx="4"/><text x="152" y="75" text-anchor="middle">DP-100</text></g><text x="24" y="70" text-anchor="middle" class="t-mono t-muted" font-size="8">DP-900</text></svg><span class="num">04</span><h3>A foundation that leads somewhere</h3><p>The fundamentals here are the map of the whole data territory. Stop when you have what you came for, or use the last chapter to pick your next road: running databases, building pipelines, modelling data or analysing it.</p></div>
   </div>
 
   <div class="section-head" id="map">
     <h2>The map of the handbook</h2>
-    <p>Three parts, written and released in three phases. Read a chapter, then practise it in the matching lab.</p>
+    <p>Three stages, each building on the last. Read a chapter, then practise it in the matching lab.</p>
   </div>
   <figure class="big-figure" style="overflow-x:auto">
-    <svg viewBox="0 0 1000 360" role="img" aria-label="Journey map: Phase 1 covers what data is and core concepts; Phase 2 covers relational SQL and non-relational data on Azure; Phase 3 covers analytics, visualisation and the career paths after DP-900" style="min-width:760px;width:100%;height:auto;display:block">
+    <svg viewBox="0 0 1000 360" role="img" aria-label="Journey map: Stage 1 covers what data is and core concepts; Stage 2 covers relational SQL and non-relational data on Azure; Stage 3 covers analytics, visualisation and the career paths after DP-900" style="min-width:760px;width:100%;height:auto;display:block">
       <defs><marker id="mapA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
-      <!-- phase bands -->
+      <!-- stage bands -->
       <rect class="b-accent" x="8" y="30" width="318" height="300" rx="16"/>
       <rect class="b-teal" x="341" y="30" width="318" height="300" rx="16"/>
       <rect class="b-amber" x="674" y="30" width="318" height="300" rx="16"/>
-      <text x="24" y="22" class="t-mono t-accent" font-size="12">PHASE 1 · THE GROUND</text>
-      <text x="357" y="22" class="t-mono t-teal" font-size="12">PHASE 2 · STORING DATA</text>
-      <text x="690" y="22" class="t-mono t-amber" font-size="12">PHASE 3 · USING DATA</text>
+      <text x="24" y="22" class="t-mono t-accent" font-size="12">STAGE 1 · THE GROUND</text>
+      <text x="357" y="22" class="t-mono t-teal" font-size="12">STAGE 2 · STORING DATA</text>
+      <text x="690" y="22" class="t-mono t-amber" font-size="12">STAGE 3 · USING DATA</text>
       <g font-size="14">
-        <!-- phase 1 -->
+        <!-- stage 1 -->
         <rect class="b-surface" x="26" y="50" width="282" height="62" rx="10"/>
         <text x="42" y="74" class="t-mono t-muted" font-size="11">00</text><text x="70" y="74" font-weight="600">Before You Begin</text>
         <text x="70" y="96" class="t-muted" font-size="12">setup · how to use this book</text>
@@ -172,8 +241,8 @@
         <rect class="b-surface" x="26" y="198" width="282" height="62" rx="10"/>
         <text x="42" y="222" class="t-mono t-muted" font-size="11">02</text><text x="70" y="222" font-weight="600">Core Concepts &amp; Workloads</text>
         <text x="70" y="244" class="t-muted" font-size="12">OLTP · OLAP · batch · stream · roles</text>
-        <text x="42" y="314" class="t-accent" font-size="12.5" font-weight="600">Labs 01–02 · available now</text>
-        <!-- phase 2 -->
+        <text x="42" y="314" class="t-accent" font-size="12.5" font-weight="600">Labs 01–02 · on your computer</text>
+        <!-- stage 2 -->
         <rect class="b-surface" x="359" y="50" width="282" height="62" rx="10"/>
         <text x="375" y="74" class="t-mono t-muted" font-size="11">03</text><text x="403" y="74" font-weight="600">Relational Data &amp; SQL</text>
         <text x="403" y="96" class="t-muted" font-size="12">tables · keys · normalisation · SQL</text>
@@ -183,8 +252,8 @@
         <rect class="b-surface" x="359" y="198" width="282" height="62" rx="10"/>
         <text x="375" y="222" class="t-mono t-muted" font-size="11">05</text><text x="403" y="222" font-weight="600">Non-Relational Data on Azure</text>
         <text x="403" y="244" class="t-muted" font-size="12">Blob · Data Lake · Files · Cosmos DB</text>
-        <text x="375" y="314" class="t-teal" font-size="12.5" font-weight="600">Labs 03–05 · available now</text>
-        <!-- phase 3 -->
+        <text x="375" y="314" class="t-teal" font-size="12.5" font-weight="600">Labs 03–05 · laptop, then the cloud</text>
+        <!-- stage 3 -->
         <rect class="b-surface" x="692" y="46" width="282" height="56" rx="10"/>
         <text x="708" y="68" class="t-mono t-muted" font-size="11">06</text><text x="736" y="68" font-weight="600">Analytics Workloads</text>
         <text x="736" y="88" class="t-muted" font-size="12">warehouse · lakehouse · Fabric · stream</text>
@@ -197,12 +266,12 @@
         <rect class="b-surface" x="692" y="232" width="282" height="56" rx="10"/>
         <text x="708" y="254" class="t-mono t-muted" font-size="11">09</text><text x="736" y="254" font-weight="600">Beyond DP-900</text>
         <text x="736" y="274" class="t-muted" font-size="12">roles · DP-300 · DP-600 · DP-700 …</text>
-        <text x="708" y="314" class="t-amber" font-size="12.5" font-weight="600">Labs 06–08 + capstone · available now</text>
+        <text x="708" y="314" class="t-amber" font-size="12.5" font-weight="600">Labs 06–08 + capstone</text>
       </g>
       <path class="ln" d="M308 155 H355" marker-end="url(#mapA)"/>
       <path class="ln" d="M641 155 H688" marker-end="url(#mapA)"/>
     </svg>
-    <figcaption><b>The journey.</b> Phase 1 gives you the vocabulary and the mental model. Phase 2 shows where data is stored and how to query it. Phase 3 shows how the Azure services fit together inside a real app, how organisations turn data into decisions, and which specialist path to take after DP-900.</figcaption>
+    <figcaption><b>The journey.</b> Stage 1 gives you the vocabulary and the mental model. Stage 2 shows where data is stored and how to query it. Stage 3 shows how the Azure services fit together inside a real app, how organisations turn data into decisions, and which specialist path to take after DP-900.</figcaption>
   </figure>
 
   <!-- PART I -->
@@ -276,7 +345,7 @@
   <!-- PART II -->
   <div class="section-head" id="practise">
     <h2>Part II · Practise</h2>
-    <p>The workbook. Each exercise gives the goal, the files, the exact steps and the result to compare with.</p>
+    <p>The workbook. Each exercise gives the goal, the files, the exact steps and the result to compare with. <a href="labs.html">Open the workbook page</a> to see what each lab needs and track your progress.</p>
   </div>
   <div class="module-grid">
     <a class="module-card" href="labs/lab-01.html">
@@ -353,7 +422,7 @@
     <a class="module-card" href="glossary.html">
       <div class="mc-top"><span class="badge keep">Reference</span></div>
       <h4>Glossary</h4>
-      <p>Every term in plain words, linked to the section that teaches it. Grows with each phase.</p>
+      <p>All 157 terms in plain words, each linked to the section that teaches it.</p>
     </a>
     <a class="module-card" href="sql-cheat-sheet.html">
       <div class="mc-top"><span class="badge keep">Card</span></div>
@@ -381,11 +450,11 @@
 
   <!-- PATHS -->
   <div class="section-head" id="paths">
-    <h2>Where this leads</h2>
-    <p>DP-900 is the shared foundation. Each role below builds on it. <a href="modules/09-beyond-dp900.html">Chapter 09</a> covers each path properly.</p>
+    <h2>Where this can lead</h2>
+    <p>You do not need any exam to get value from this book. But if you want to go further, what you learn here is the shared foundation for every data role below. <a href="modules/09-beyond-dp900.html">Chapter 09</a> covers each path properly.</p>
   </div>
   <div class="path-grid">
-    <div class="path-card"><span class="code">DP-900</span><h4>Azure Data Fundamentals</h4><p>The whole data map: concepts, relational, non-relational and analytics. This handbook.</p><span class="who">Anyone starting in data</span></div>
+    <div class="path-card"><span class="code">DP-900</span><h4>Azure Data Fundamentals</h4><p>The whole data map: concepts, relational, non-relational and analytics. Everything this handbook teaches.</p><span class="who">Anyone starting in data</span></div>
     <div class="path-card t-teal"><span class="code">DP-300</span><h4>Database administrator</h4><p>Run, secure, tune and back up relational databases on Azure.</p><span class="who">Like Tomás at Kettle &amp; Co.</span></div>
     <div class="path-card t-violet"><span class="code">DP-700</span><h4>Data engineer</h4><p>Build pipelines that ingest, transform and serve data, batch and real time, in Microsoft Fabric.</p><span class="who">Like Dev at Kettle &amp; Co.</span></div>
     <div class="path-card t-amber"><span class="code">DP-600</span><h4>Analytics engineer</h4><p>Model and prepare data for analysis at scale in Microsoft Fabric: lakehouses, warehouses, semantic models.</p><span class="who">Between engineer and analyst</span></div>
@@ -393,6 +462,18 @@
     <div class="path-card t-green"><span class="code">DP-100</span><h4>Data scientist</h4><p>Train and deploy machine-learning models on Azure.</p><span class="who">For those who want to predict</span></div>
   </div>
   <div class="block tip"><div class="bh">Check before you book</div><p>Microsoft updates, renames and retires exams regularly. Before you plan around any exam code, check its current page and study guide on <a href="https://learn.microsoft.com/credentials/" rel="noopener">Microsoft Learn Credentials</a>. This handbook teaches the ideas, which outlast any exam code.</p></div>
+
+  <!-- FAQ -->
+  <div class="section-head" id="faq">
+    <h2>Questions people ask me first</h2>
+    <p>The short, honest answers.</p>
+  </div>
+  <details class="reveal"><summary>Do I have to take the DP-900 exam?</summary><div class="rv"><p>Not at all. The book teaches data fundamentals for their own sake. It simply happens to cover everything DP-900 asks, so if you do want the certificate, you are ready for it with no extra book. The <a href="exam-readiness.html">readiness checklist</a> is there if you need it.</p></div></details>
+  <details class="reveal"><summary>I have never written code. Can I still do this?</summary><div class="rv"><p>Yes. No programming is assumed. You learn SQL from your very first <code>SELECT</code> in <a href="modules/03-relational-sql.html">Chapter 03</a>, and <a href="modules/00-before-you-begin.html">Chapter 00</a> teaches the only five terminal commands you need. Every command is shown in full, with a Copy button and the output you should see.</p></div></details>
+  <details class="reveal"><summary>Will the cloud labs cost me money?</summary><div class="rv"><p>They are designed to cost nothing. Labs 04, 05 and part of 07 use a free Azure account and free offers; we set a budget alert before creating anything, and every Azure lab ends with a clean-up step. Students can usually use Azure for Students with no card; the standard free account asks for a card to verify you. Microsoft sets and changes these offers, so the labs link to the current terms.</p></div></details>
+  <details class="reveal"><summary>I use a Mac or Linux. Will everything work?</summary><div class="rv"><p>Almost everything. SQL Server runs in Docker on macOS and Linux, and the labs walk you through it. The one exception is Power BI Desktop in <a href="labs/lab-08.html">Lab 08</a>, which runs only on Windows; that lab gives you the alternatives.</p></div></details>
+  <details class="reveal"><summary>Do I have to read it in order?</summary><div class="rv"><p>I recommend it, because nothing is used before it is explained. But if you already know a topic, use the routes in <a href="#start">Start where you are</a>, the <a href="concept-map.html">concept map</a> and the <a href="glossary.html">glossary</a> to find exactly where each idea is taught and jump ahead.</p></div></details>
+  <details class="reveal"><summary>Is the data real?</summary><div class="rv"><p>No. Kettle &amp; Co. and every number in it are invented, but shaped like real business data, messy bits included. So you can break it, delete it and start again as often as you like.</p></div></details>
 
   <div class="section-head" id="author">
     <h2>About the author</h2>

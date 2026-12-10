@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="The Data, Decoded workbook: eight hands-on data labs and a capstone, from opening your first CSV to SQL Server, Azure SQL, data lakes, Cosmos DB, a mini lakehouse and a Power BI report. Exact steps, expected results, free tools, progress saved in your browser.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="canonical" href="https://raushan1107.github.io/DP-handbook-by-raushanranjan/labs.html">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<title>Workbook: Hands-on Data Labs | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-base="." data-page="practise">
+<div id="site-header"></div>
+<main id="main">
+
+<section class="home-hero">
+  <div class="crumbs"><a href="index.html">Handbook</a> / Workbook</div>
+  <span class="eyebrow">Part II · Practise</span>
+  <h1>The Workbook<span class="h1-sub">Eight hands-on labs and a capstone: you do it, you see it, you check it</span></h1>
+  <p class="lead">Reading about data is one thing. Opening a real file, typing a real query and watching the answer appear is where it actually clicks. So every chapter has a lab, and every lab is written the way I run them in class: I tell you exactly what to open, what to click, what to type and what you should see, and I show you what to do when it goes wrong. You never have to guess, and you can check every answer against mine.</p>
+  <div class="hero-meta">
+    <span class="chip accent">8 labs + capstone</span>
+    <span class="chip">≈ 14 h of guided practice</span>
+    <span class="chip">Expected result for every exercise</span>
+    <span class="chip">Free tools</span>
+    <span class="chip">Progress saved in your browser</span>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="labs/lab-01.html">Start with Lab 01 →</a>
+    <a class="btn" href="#route">Pick your route</a>
+    <a class="btn" href="#all">See all labs</a>
+    <a class="btn" href="practice-files.html">Practice files</a>
+  </div>
+</section>
+
+<div class="section-wrap">
+
+  <div class="section-head" id="how">
+    <h2>How every exercise works</h2>
+    <p>Same six steps, every time, so you always know where you are.</p>
+  </div>
+  <div class="how-grid">
+    <div class="how-item"><b>1 · Goal</b><span>What you will do, and why it matters in a real job.</span></div>
+    <div class="how-item"><b>2 · Files</b><span>Every file you need, with a download button right there, even if you met it in an earlier lab.</span></div>
+    <div class="how-item"><b>3 · Steps</b><span>Numbered clicks and keystrokes, with separate tabs for Windows and macOS where they differ.</span></div>
+    <div class="how-item"><b>4 · Commands</b><span>Copy-ready, and every SQL query comes with a “Read it like this” box: each part in plain words, and the thinking behind it.</span></div>
+    <div class="how-item"><b>5 · Expected result</b><span>Hidden until you click, so you try first and then compare.</span></div>
+    <div class="how-item"><b>6 · If stuck</b><span>The mistakes I see most in class, and how to fix each one.</span></div>
+  </div>
+  <div class="block tip"><div class="bh">Tick it off as you go</div><p>At the end of every exercise there is a box: <em>“I have finished this exercise and my result matches the expected one.”</em> Tick it and the lab's header, and this page, show your progress. It is saved only in this browser on this device: no account, nothing sent anywhere. Clearing your browser data clears it too.</p></div>
+
+  <div class="section-head" id="need">
+    <h2>What you need</h2>
+    <p>Most labs run on your own computer. Three use the cloud, and I tell you up front which ones.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card t-accent"><h4>For every lab</h4><p>A Windows, macOS or Linux computer with about 500 MB free and permission to install software, plus VS Code. <a href="modules/00-before-you-begin.html#setup">Chapter 00</a> sets it up step by step, and <a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs SQL Server (on macOS, inside Docker).</p></div>
+    <div class="card t-blue"><h4>An Azure account: Labs 04, 05 and 07 (Part A)</h4><p>A free Azure account is enough. Students can usually use Azure for Students with no card; the standard free account asks for a card to verify you. <a href="labs/lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> sets a budget alert before anything is created, and every Azure lab ends by deleting what it made.</p></div>
+    <div class="card t-amber"><h4>Windows for Lab 08</h4><p>Power BI Desktop is free but runs only on Windows. On a Mac, <a href="labs/lab-08.html">Lab 08</a> gives you the alternatives: a borrowed or virtual Windows PC, or the browser route. Lab 06 Part B (Microsoft Fabric) is optional and needs a work or school account.</p></div>
+  </div>
+
+  <div class="section-head" id="route">
+    <h2>Pick your route</h2>
+    <p>Doing all of them in order is the best route. But if you have a reason to go another way, here is what I would suggest.</p>
+  </div>
+  <div class="grid g2">
+    <div class="card t-green"><h4>“No cloud account for now”</h4><p>Labs <a href="labs/lab-01.html">01</a>, <a href="labs/lab-02.html">02</a>, <a href="labs/lab-03.html">03</a>, <a href="labs/lab-06.html#part-a">06 Part A</a>, <a href="labs/lab-07.html#part-b">07 Parts B and C</a> and <a href="labs/lab-08.html">08</a> all run on your own computer or on paper. Come back to 04 and 05 when you are ready.</p></div>
+    <div class="card t-teal"><h4>“I'm preparing for DP-900”</h4><p>Do every lab in order. Labs 04 and 05 are the ones that make the Azure exam questions feel familiar, so don't skip them. Then tick off the <a href="exam-readiness.html">readiness checklist</a>.</p></div>
+    <div class="card t-violet"><h4>“I want something for my portfolio”</h4><p>Every lab ends with a “Turn this lab into a portfolio project” section. Do Labs 03, 06 and 08 properly, then the <a href="labs/capstone.html">capstone</a>, and pick a brief from <a href="projects.html">Project Brewery</a>.</p></div>
+    <div class="card t-rose"><h4>“I'm running these for a group”</h4><p>Each exercise has a time estimate, an expected result and common fixes, so learners can work at their own pace. The <a href="labs/capstone.html">capstone</a> has a rubric for marking.</p></div>
+  </div>
+
+  <div class="section-head" id="all">
+    <h2>All the labs</h2>
+    <p>Each lab matches one chapter. Read the chapter first, then come here.</p>
+  </div>
+  <div class="lab-list">
+    <a class="lab-item" href="labs/lab-01.html">
+      <span class="lab-no">LAB<b>01</b></span>
+      <div><h3>Meet Kettle &amp; Co.'s Data</h3><p>Sort eight files by type, open a CSV two ways, take apart a JSON event, install SQL Server and find six data-quality problems with SQL.</p>
+        <div class="hero-meta"><span class="chip">Chapter 01</span><span class="chip">About 2 hours</span><span class="chip">Your computer</span><span class="chip">VS Code · SQL Server</span></div></div>
+      <div class="lab-meter" data-lab="lab-01" data-exercises="ex-1-1 ex-1-2 ex-1-3 ex-1-4 ex-1-5"></div>
+    </a>
+    <a class="lab-item" href="labs/lab-02.html">
+      <span class="lab-no">LAB<b>02</b></span>
+      <div><h3>Workloads in Practice</h3><p>Name the workload, feel a transaction commit and roll back, answer an analytical question, and compare batch with streaming on fridge sensors.</p>
+        <div class="hero-meta"><span class="chip">Chapter 02</span><span class="chip">About 75 minutes</span><span class="chip">Your computer</span><span class="chip">SQL Server</span></div></div>
+      <div class="lab-meter" data-lab="lab-02" data-exercises="ex-2-1 ex-2-2 ex-2-3 ex-2-4 ex-2-5"></div>
+    </a>
+    <a class="lab-item" href="labs/lab-03.html">
+      <span class="lab-no">LAB<b>03</b></span>
+      <div><h3>Build Kettle &amp; Co.'s Database</h3><p>Design four related tables, create them with keys and constraints, watch the constraints reject bad rows, then query, change and summarise the data with SQL.</p>
+        <div class="hero-meta"><span class="chip">Chapter 03</span><span class="chip">About 2 hours</span><span class="chip">Your computer</span><span class="chip">SQL Server</span></div></div>
+      <div class="lab-meter" data-lab="lab-03" data-exercises="ex-3-1 ex-3-2 ex-3-3 ex-3-4 ex-3-5 ex-3-6"></div>
+    </a>
+    <a class="lab-item" href="labs/lab-04.html">
+      <span class="lab-no">LAB<b>04</b></span>
+      <div><h3>Kettle &amp; Co. in Azure SQL Database</h3><p>Set a budget, create a free-offer Azure SQL database, load it in the portal's query editor, query it from VS Code, explore backups and security, then clean up.</p>
+        <div class="hero-meta"><span class="chip">Chapter 04</span><span class="chip">About 90 minutes</span><span class="chip cloud">Needs Azure account</span><span class="chip">Azure portal · VS Code</span></div></div>
+      <div class="lab-meter" data-lab="lab-04" data-exercises="ex-4-1 ex-4-2 ex-4-3 ex-4-4 ex-4-5 ex-4-6 ex-4-7"></div>
+    </a>
+    <a class="lab-item" href="labs/lab-05.html">
+      <span class="lab-no">LAB<b>05</b></span>
+      <div><h3>Files, Lakes and Documents in Azure</h3><p>Build a small data lake in Azure Storage, move a file to a cooler tier, then load app events into Azure Cosmos DB and query the JSON documents.</p>
+        <div class="hero-meta"><span class="chip">Chapter 05</span><span class="chip">About 90 minutes</span><span class="chip cloud">Needs Azure account</span><span class="chip">Storage · Cosmos DB</span></div></div>
+      <div class="lab-meter" data-lab="lab-05" data-exercises="ex-5-1 ex-5-2 ex-5-3 ex-5-4 ex-5-5 ex-5-6 ex-5-7 ex-5-8"></div>
+    </a>
+    <a class="lab-item" href="labs/lab-06.html">
+      <span class="lab-no">LAB<b>06</b></span>
+      <div><h3>Build a Mini Lakehouse</h3><p>Bronze, silver and gold layers in your local SQL Server, a star schema for a month of orders, and an optional Microsoft Fabric lakehouse.</p>
+        <div class="hero-meta"><span class="chip">Chapter 06</span><span class="chip">About 90 minutes + 45 optional</span><span class="chip">Your computer</span><span class="chip cloud">Part B: Fabric trial (optional)</span></div></div>
+      <div class="lab-meter" data-lab="lab-06" data-exercises="ex-6-1 ex-6-2 ex-6-3 ex-6-4 ex-6-5 ex-6-6 ex-6-7 ex-6-8"></div>
+    </a>
+    <a class="lab-item" href="labs/lab-07.html">
+      <span class="lab-no">LAB<b>07</b></span>
+      <div><h3>The Architect's Desk</h3><p>Build a subscription-to-resource hierarchy in Azure, trace an order through every service, solve three activity packs and design your own app's data architecture.</p>
+        <div class="hero-meta"><span class="chip">Chapter 07</span><span class="chip">About 2¼ hours</span><span class="chip cloud">Part A: Azure account</span><span class="chip">Parts B–C: pen and paper</span></div></div>
+      <div class="lab-meter" data-lab="lab-07" data-exercises="ex-7a-1 ex-7a-2 ex-7a-3 ex-7a-4 ex-7a-5 ex-7a-6 ex-7a-7 ex-7a-8"></div>
+    </a>
+    <a class="lab-item" href="labs/lab-08.html">
+      <span class="lab-no">LAB<b>08</b></span>
+      <div><h3>Kettle &amp; Co. Sales Report in Power BI</h3><p>Load a month of orders, build the model and a date table, write four DAX measures and design an interactive, accessible report.</p>
+        <div class="hero-meta"><span class="chip">Chapter 08</span><span class="chip">About 90 minutes</span><span class="chip">Power BI Desktop (Windows)</span></div></div>
+      <div class="lab-meter" data-lab="lab-08" data-exercises="ex-7-1 ex-7-2 ex-7-3 ex-7-4 ex-7-5 ex-7-6 ex-7-7"></div>
+    </a>
+    <a class="lab-item" href="labs/capstone.html">
+      <span class="lab-no">THE<b>END</b></span>
+      <div><h3>Capstone: Design Kettle &amp; Co.'s Data Platform</h3><p>Turn a real-looking brief into requirements, storage choices, an architecture, a star schema, a security plan and a five-minute presentation.</p>
+        <div class="hero-meta"><span class="chip">Whole book</span><span class="chip">About 6–10 hours</span><span class="chip">Paper · SQL Server</span><span class="chip">Rubric included</span></div></div>
+      <div class="lab-meter" data-lab="capstone" data-exercises="ex-c-1 ex-c-2 ex-c-3 ex-c-4 ex-c-5 ex-c-6 ex-c-7 ex-c-8 ex-c-9"></div>
+    </a>
+  </div>
+
+  <p class="brewery-teaser">🎁 <strong>Finished a lab?</strong> Every lab ends with a way to turn it into a portfolio project, and <a href="projects.html">Project Brewery</a> has bigger briefs and datasets waiting for you.</p>
+
+  <div class="section-head" id="keep-open">
+    <h2>Keep these open while you work</h2>
+  </div>
+  <div class="grid g4">
+    <a class="card" href="practice-files.html"><h4>Practice files</h4><p>Every Kettle &amp; Co. file, what it holds and which lab uses it.</p></a>
+    <a class="card" href="sql-cheat-sheet.html"><h4>SQL cheat sheet</h4><p>Every SQL pattern from the labs on one printable page.</p></a>
+    <a class="card" href="glossary.html"><h4>Glossary</h4><p>Search any term and see where it is taught.</p></a>
+    <a class="card" href="concept-map.html"><h4>Concept map</h4><p>Every idea on one tree, with a Kettle &amp; Co. example.</p></a>
+  </div>
+
+  <nav class="page-nav">
+    <a href="index.html"><small>Back</small>← Handbook home</a>
+    <a class="next" href="labs/lab-01.html"><small>Start</small>Lab 01 · Meet Kettle &amp; Co.'s Data →</a>
+  </nav>
+
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

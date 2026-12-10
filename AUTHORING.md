@@ -9,11 +9,11 @@ Brand mark: `DD`. Author line: "Written by Raushan Ranjan (MCT)".
 
 ## Who it is for
 
-1. College students and fresh graduates who have never worked with data professionally.
-2. Working professionals (any role) moving towards data, analytics or cloud.
-3. Developers and IT staff who want the data vocabulary and the Azure data map.
+Anyone who wants to understand data, whatever brought them here: curiosity, a new role, an exam, an app to build or a team to lead. Write for goals, not demographics: never frame a page as "for students" or "for professionals" (except a student-only offer such as Azure for Students). DP-900 is one benefit, never the frame. The home page has a "Start where you are" section that routes readers by goal.
 
 Assume **nothing**: no prior SQL, no Azure account, no command line. Every command says *where* to type it, *what* you should see, and *what to do if you don't*.
+
+The book is complete: in reader-facing text, never say "Phase 1/2/3" (that is planning history below). Say "Chapter NN" or "Lab NN".
 
 ## Phases (maximum three)
 
@@ -253,3 +253,13 @@ New lab `labs/lab-07.html` · **The Architect's Desk**: exercises ids `ex-7a-1`�
 
 ### Project Brewery is a gift, not a headline
 Home page: only a one- or two-line teaser. Top nav: a small gift-style link. `projects.html` is the hub: how to use this book to build projects and a résumé, then the briefs. In chapters/labs: short pointers only (the existing "Turn this lab into a portfolio project" sections stay).
+
+## Lab clarity rules (December 2026)
+
+Every lab and Project Brewery brief must work for a reader who lands on it directly, with no other page read.
+
+- **Files for this lab** box in `#before` (`.files-box > .file-row`): every file the lab uses, what it is, where it was first used, and a `download` button, even if an earlier lab already gave it. Say what is reused from earlier labs (databases, Docker container, `C:\kettle`, resource groups), how to check you have it, and how to get it back.
+- **Read it like this** (`.sql-why` with a `dl` of clause → plain words, plus `p.think` "The thinking: question → table → filter → group → sort") after every SQL, Cosmos SQL, KQL or DAX statement a learner runs. Long scripts: explain each statement kind once.
+- **Azure**: labs 04, 05 and 07 Part A stay full Azure labs; every exercise that needs the cloud carries `<span class="chip cloud">Needs Azure account</span>` (or `Needs Fabric trial`). Optional cloud asides in local labs use `.block.cloud` ("Optional · see it on Azure", 4–6 steps).
+- **Tick-off and progress** are automatic: `site.js` appends "I have finished Exercise N" to every `section.ex` on `data-page="practise"` pages and a progress chip to the header (localStorage key `dd-done:<lab-file>:<exercise-id>`). `labs.html` (the Workbook hub) reads the same keys: when you add or rename an exercise id, update that lab's `data-exercises` list there.
+- **Glossary**: `node tools/build-glossary.js` rebuilds it with a live search box and "Used in: Lab NN" links found by scanning the labs' text. Re-run it after editing labs.
