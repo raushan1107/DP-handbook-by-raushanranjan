@@ -46,7 +46,7 @@
 
 <section id="order">
   <h2><span class="sec-num">1</span>The shape of a query</h2>
-  <p>You <em>write</em> the clauses in the order on the left. The database <em>runs</em> them in the order on the right. That is why you cannot use a column alias from <code>SELECT</code> inside <code>WHERE</code>: <code>WHERE</code> runs first, before the alias is even born.</p>
+  <p>You <em>write</em> the clauses in the order on the left. The database <em>runs</em> them in the order on the right. That is why you cannot use a column alias from <code>SELECT</code> inside <code>WHERE</code>: <code>WHERE</code> runs first, before the alias is even born. Step 7, <code>OFFSET … FETCH</code>, means “skip <em>n</em> rows, then take <em>m</em>”: it is how an app shows page 2 of the results. You won't need it in the labs.</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 270" role="img" aria-label="Written order of T-SQL clauses, SELECT TOP n, FROM, WHERE, GROUP BY, HAVING, ORDER BY, then optional OFFSET and FETCH for paging, compared with the order the database runs them: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, then TOP or OFFSET-FETCH">
       <defs><marker id="cs1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
@@ -141,14 +141,14 @@ FROM order_lines;</pre></div>
 FROM orders
 GROUP BY channel
 ORDER BY orders DESC;</pre></div>
-      <p>Every column in <code>SELECT</code> must be in <code>GROUP BY</code> or inside an aggregate.</p></div>
+      <p>Every column in <code>SELECT</code> must be in <code>GROUP BY</code> or inside an aggregate. Expected on <code>KettleModel</code>: till 15 · app 8 · delivery 4.</p></div>
     <div class="card"><h4>Filter piles: HAVING</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT store_id, COUNT(*) AS orders
 FROM orders
 GROUP BY store_id
 HAVING COUNT(*) &gt;= 3;</pre></div>
-      <p><code>WHERE</code> filters rows before grouping; <code>HAVING</code> filters groups after.</p></div>
+      <p><code>WHERE</code> filters rows before grouping; <code>HAVING</code> filters groups after. Expected on <code>KettleModel</code>: S01, S03, S06 and S09, with 3 orders each.</p></div>
     <div class="card"><h4>Calculated columns</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT order_id,
@@ -165,14 +165,21 @@ FROM order_lines;</pre></div>
 FROM orders
 GROUP BY DATETRUNC(month, order_ts),
          DATEPART(hour, order_ts);</pre></div>
-      <p><code>DATETRUNC</code> needs SQL Server 2022 or later (Azure SQL has it). On older versions use <code>DATEFROMPARTS(YEAR(order_ts), MONTH(order_ts), 1)</code>. Day name: <code>DATENAME(weekday, order_ts)</code>.</p></div>
+      <p><em>Not used in the labs; handy for the Project Brewery datasets.</em> <code>DATETRUNC</code> needs SQL Server 2022 or later (Azure SQL has it). On older versions use <code>DATEFROMPARTS(YEAR(order_ts), MONTH(order_ts), 1)</code>. Day name: <code>DATENAME(weekday, order_ts)</code>.</p></div>
     <div class="card"><h4>Rank within a group</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre>SELECT store_id, item_id, revenue_inr,
+<pre>WITH store_item_revenue AS (
+  SELECT o.store_id, ol.item_id,
+         SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
+  FROM order_lines AS ol
+  JOIN orders AS o ON ol.order_id = o.order_id
+  GROUP BY o.store_id, ol.item_id
+)
+SELECT store_id, item_id, revenue_inr,
        RANK() OVER (PARTITION BY store_id
                     ORDER BY revenue_inr DESC) AS rnk
 FROM store_item_revenue;</pre></div>
-      <p>A <em>window function</em> calculates across related rows without squashing them into one. Wrap it in a <code>WITH</code> and keep <code>rnk = 1</code> for each café's best-seller.</p></div>
+      <p><em>Beyond Chapter 03.</em> The <code>WITH</code> part (see “Query a query” below) first builds revenue per café and item. Then a <em>window function</em> ranks the items inside each café without squashing the rows. Expected on <code>KettleModel</code>: 26 rows; S03's rank 1 is M01 (360.00). Keep <code>rnk = 1</code> for each café's best-seller.</p></div>
   </div>
 </section>
 
@@ -207,9 +214,9 @@ JOIN stores AS s ON o.store_id = s.store_id;</pre></div>
     <div class="card"><h4>Three tables: revenue by city</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.city,
-       SUM(l.quantity * l.unit_price_inr) AS revenue_inr
-FROM order_lines AS l
-JOIN orders AS o ON l.order_id = o.order_id
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
+FROM order_lines AS ol
+JOIN orders AS o ON ol.order_id = o.order_id
 JOIN stores AS s ON o.store_id = s.store_id
 GROUP BY s.city
 ORDER BY revenue_inr DESC;</pre></div>
@@ -271,8 +278,19 @@ FROM stg.orders;</pre></div>
        LOWER(TRIM(channel))      AS channel
 INTO dbo.orders_clean
 FROM stg.orders;</pre></div>
-      <p><code>SELECT … INTO new_table</code> creates the table and fills it in one go. Handy for quick steps; for real models write <code>CREATE TABLE</code> with keys, then <code>INSERT … SELECT</code>.</p></div>
-    <div class="card"><h4>A whole JSON file</h4>
+      <p><code>SELECT … INTO new_table</code> creates the table and fills it in one go. Handy for quick steps; for real models write <code>CREATE TABLE</code> with keys, then <code>INSERT … SELECT</code> (next card).</p></div>
+    <div class="card"><h4>5 · Copy staging → real table (Lab 03 · 3.3)</h4>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>INSERT INTO dbo.orders
+  (order_id, order_ts, store_id,
+   channel, payment_method, customer_id)
+SELECT CONVERT(int, order_id),
+       CONVERT(datetime2(0), order_ts, 120),
+       store_id, channel, payment_method,
+       NULLIF(customer_id, '')
+FROM stg.orders;</pre></div>
+      <p><code>INSERT … SELECT</code> copies rows from one table into another, converting on the way: no <code>VALUES</code> list. <code>CONVERT(type, value, style)</code> fails loudly if a value won't fit. <code>NULLIF(x, '')</code> turns empty text into a real <code>NULL</code>. Yes/no words become bits with <code>CASE x WHEN 'true' THEN 1 WHEN 'false' THEN 0 END</code>.</p></div>
+    <div class="card"><h4>A whole JSON file (Lab 01 · 1.5)</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT e.*
 FROM OPENROWSET(BULK 'C:\kettle\app-events.json',
@@ -282,7 +300,7 @@ CROSS APPLY OPENJSON(j.BulkColumn)
         event_type NVARCHAR(40) '$.event_type',
         app_os     NVARCHAR(20) '$.device.os') AS e;</pre></div>
       <p><code>OPENROWSET … SINGLE_CLOB</code> reads the file as one big text value; <code>OPENJSON … WITH</code> turns it into rows and columns. <code>$.device.os</code> reaches inside a nested object.</p></div>
-    <div class="card"><h4>JSON Lines (one document per line)</h4>
+    <div class="card"><h4>JSON Lines, one document per line (Labs 01 · 1.5, 02 · 2.4)</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE TABLE stg.fridge_raw (line NVARCHAR(MAX));
 BULK INSERT stg.fridge_raw
@@ -308,19 +326,36 @@ WHERE ISJSON(line) = 1;</pre></div>
     <div class="card"><h4>Create a table (DDL)</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE TABLE menu_items (
-  item_id   VARCHAR(3)    PRIMARY KEY,
-  item_name NVARCHAR(100) NOT NULL,
-  category  NVARCHAR(30)  NOT NULL,
+  item_id   VARCHAR(10)   PRIMARY KEY,
+  item_name NVARCHAR(60)  NOT NULL,
+  category  NVARCHAR(40)  NOT NULL,
   price_inr DECIMAL(8,2)  NOT NULL CHECK (price_inr &gt;= 0),
   is_veg    BIT           NOT NULL
 );</pre></div>
       <p><code>NVARCHAR</code> stores any language; <code>BIT</code> is T-SQL's true/false (1/0). An auto-numbered key: <code>id INT IDENTITY(1,1) PRIMARY KEY</code>.</p></div>
+    <div class="card"><h4>Keys and named rules (Lab 03 · 3.2)</h4>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE TABLE order_lines (
+  order_id       INT          NOT NULL,
+  line_no        INT          NOT NULL,
+  item_id        VARCHAR(10)  NOT NULL,
+  quantity       INT          NOT NULL,
+  unit_price_inr DECIMAL(8,2) NOT NULL,
+  CONSTRAINT pk_order_lines
+    PRIMARY KEY (order_id, line_no),
+  CONSTRAINT fk_lines_order FOREIGN KEY (order_id)
+    REFERENCES orders (order_id),
+  CONSTRAINT fk_lines_item  FOREIGN KEY (item_id)
+    REFERENCES menu_items (item_id),
+  CONSTRAINT ck_lines_quantity CHECK (quantity &gt; 0)
+);</pre></div>
+      <p><code>CONSTRAINT name</code> gives each rule a name, so errors read like English. Two columns in <code>PRIMARY KEY (…)</code> make a composite key. <code>REFERENCES</code> makes a foreign key: create the parent tables first. For a case-sensitive text column, add a collation after the type: <code>payment_method VARCHAR(10) COLLATE Latin1_General_CS_AS NOT NULL</code>.</p></div>
     <div class="card"><h4>Add rows</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>INSERT INTO menu_items
   (item_id, item_name, category, price_inr, is_veg)
 VALUES ('M11', N'Rose Milk', N'Cold drinks', 90, 1);</pre></div>
-      <p>Always list the columns. The <code>N</code> before a text value marks it as Unicode, matching an <code>NVARCHAR</code> column.</p></div>
+      <p>Always list the columns. The <code>N</code> before a text value marks it as Unicode, matching an <code>NVARCHAR</code> column: optional for plain English text, needed for ₹, Hindi or é.</p></div>
     <div class="card"><h4>Change rows (WHERE first!)</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>-- 1. preview what will change
@@ -333,10 +368,15 @@ WHERE item_id = 'M01';</pre></div>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
       <p><code>DROP TABLE</code> removes the whole table, structure and all. <code>DROP TABLE IF EXISTS stg.orders;</code> is the safe “start again” line I use at the top of lab scripts.</p></div>
+    <div class="card"><h4>Start again: drop a practice database</h4>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE master;
+DROP DATABASE KettleModel;</pre></div>
+      <p>Step out into <code>master</code> first (you can't delete the database you're standing in), then delete it and everything inside. No undo, so practice data only. “In use”? Close the other query tabs that are in it.</p></div>
     <div class="card"><h4>All or nothing: transactions</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>BEGIN TRANSACTION;
-UPDATE menu_items SET price_inr = price_inr * 1.1;
+UPDATE menu_items SET price_inr = price_inr * 1.1;  -- every item +10%, on purpose
 SELECT * FROM menu_items;   -- check
 ROLLBACK;                   -- or COMMIT;</pre></div>
       <p>Your safety net for risky changes. See <a href="modules/02-core-concepts.html#oltp">ACID in Chapter 02</a>.</p></div>
@@ -345,7 +385,7 @@ ROLLBACK;                   -- or COMMIT;</pre></div>
 <pre>CREATE VIEW v_app_orders AS
   SELECT * FROM orders WHERE channel = 'app';
 GO
-CREATE INDEX ix_orders_store ON orders (store_id);</pre></div>
+CREATE INDEX idx_orders_store ON orders (store_id);</pre></div>
       <p>A view is a saved query (and must be alone in its batch, hence <code>GO</code>). An index makes look-ups on a column fast, like a book's index.</p></div>
   </div>
 </section>

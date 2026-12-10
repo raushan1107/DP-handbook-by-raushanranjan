@@ -52,14 +52,14 @@
 
 <section id="before">
   <h2>Before you start</h2>
-  <p>This is your first Azure lab, so you don't need anything in Azure yet: Exercise 4.1 creates your account, the resource group <code>rg-data-decoded</code> and the budget alert that Lab 05 reuses. You don't need Lab 03's database either; the script below rebuilds the same four tables in the cloud.</p>
+  <p>This is your first Azure lab, so you don't need anything in Azure yet: Exercise 4.1 creates your account, the <a href="../glossary.html#resource-group">resource group</a> <code>rg-data-decoded</code> and the budget alert that Lab 05 reuses. You don't need Lab 03's database either; the script below rebuilds the same four tables in the cloud.</p>
   <div class="ready"><div class="bh">Ready? Two-minute check</div><ul>
     <li><strong>A browser, an email address you can receive mail at, and a phone</strong> for sign-in verification.</li>
     <li><strong>You have read the five Azure habits</strong> (budget first, one resource group, your own names, the portal moves, always clean up). <span class="how"><a href="../labs.html#wb-azure">Read them here</a></span></li>
     <li><strong>Optional, for Exercise 4.5:</strong> VS Code with the SQL Server (mssql) extension. <span class="how">Set up in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a></span></li>
   </ul></div>
   <div class="files-box"><div class="bh">Files for this lab</div>
-    <div class="file-row"><div><code>kettle-azure-sql.sql</code><p>Creates the four Kettle &amp; Co. tables and loads 12 stores, 10 menu items and the 27 clean orders · new · run in 4.3. You copy its text into the portal, so any folder you can find again works.</p></div>
+    <div class="file-row"><div><code>kettle-azure-sql.sql</code><p>Creates the four Kettle &amp; Co. tables and loads 12 stores, 10 menu items and the 27 clean orders · new · run in 4.3. Save it in your working folder (<code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS or Linux, where <code>~</code> means your home folder); you copy its text into the portal.</p></div>
       <a class="btn small" href="../practice-files/sql/kettle-azure-sql.sql" download>Download</a></div>
     <p class="where">Only for the optional portfolio project at the end: <a href="../practice-files/datasets/orders-2026.zip" download>orders-2026.zip</a>, <a href="../practice-files/datasets/order-lines-2026.zip" download>order-lines-2026.zip</a>, <a href="../practice-files/datasets/customers.zip" download>customers.zip</a> and <a href="../practice-files/datasets/stores-2026.csv" download>stores-2026.csv</a> from the Project Brewery datasets. You don't need them for Exercises 4.1 to 4.7.</p>
   </div>
@@ -69,9 +69,9 @@
     <div class="table-wrap"><table>
       <thead><tr><th>Same as your local SQL Server</th><th>Different in Azure SQL Database</th></tr></thead>
       <tbody>
-        <tr><td>T-SQL: <code>SELECT</code>, <code>JOIN</code>, <code>TOP (n)</code>, <code>GROUP BY</code>, views, indexes</td><td><strong>No <code>BULK INSERT</code> from your own disk.</strong> The cloud server can't see <code>C:\kettle</code>. You push data up from your laptop with a tool such as <code>bcp</code>, or load it from Azure Blob Storage.</td></tr>
+        <tr><td>T-SQL: <code>SELECT</code>, <code>JOIN</code>, <code>TOP (n)</code>, <code>GROUP BY</code>, views, indexes</td><td><strong>No <code>BULK INSERT</code> from your own disk.</strong> The cloud server can't see <code>C:\kettle</code>. You push the data up from your laptop instead (in this lab, by pasting a script).</td></tr>
         <tr><td>Data types, keys, CHECK rules, NOT NULL</td><td><strong>A firewall decides who may even knock.</strong> Your laptop's public IP address must be allowed (Exercise 4.2), or nobody connects at all.</td></tr>
-        <tr><td>Transactions: <code>BEGIN</code>, <code>COMMIT</code>, <code>ROLLBACK</code></td><td><strong>No Windows authentication.</strong> You sign in with a SQL login or a Microsoft Entra ID account, and you usually create <em>contained database users</em> that live inside the database, instead of server-wide logins.</td></tr>
+        <tr><td>Transactions: <code>BEGIN</code>, <code>COMMIT</code>, <code>ROLLBACK</code></td><td><strong>No Windows authentication.</strong> You sign in with a SQL login or a <a href="../glossary.html#microsoft-entra-id">Microsoft Entra ID</a> account.</td></tr>
         <tr><td>System views like <code>sys.objects</code> and <code>INFORMATION_SCHEMA</code></td><td><strong>One database per connection.</strong> <code>USE otherdb;</code> doesn't switch databases here: you choose the database when you connect.</td></tr>
         <tr><td>VS Code with the mssql extension works for both</td><td><strong>Backups, patching and high availability are done for you</strong>, and you pay for the compute and storage you choose.</td></tr>
       </tbody>
@@ -102,7 +102,7 @@
         <path class="ln" d="M160 65 H186" marker-end="url(#l41a)"/><path class="ln" d="M340 65 H366" marker-end="url(#l41a)"/><path class="ln" d="M520 65 H546" marker-end="url(#l41a)"/>
         <text x="360" y="128" text-anchor="middle" class="t-muted" font-size="12">Safety first: the alert exists before anything that could cost money.</text>
       </svg></div>
-      <p>Think of this as putting on your seatbelt before you drive. You'll get a working subscription and two safety nets: a single resource group for everything in this handbook (one box, easy to empty), and a budget that emails you the moment any spending starts.</p>
+      <p>Think of this as putting on your seatbelt before you drive. You'll get a working subscription and two safety nets: a single resource group for everything in this handbook (one box, easy to empty), and a <a href="../glossary.html#budget-azure">budget</a> that emails you when spending reaches half of the small amount you choose, and again if Azure forecasts you'll hit the full amount.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
@@ -131,13 +131,13 @@
         </ol></div>
         <div role="tabpanel" hidden><ol>
           <li>If your employer gives you an Azure subscription for learning (often called a sandbox or dev/test subscription), ask your cloud team <strong>which subscription</strong> and <strong>which region</strong> to use, and whether you may create resource groups.</li>
-          <li>Ask whether budgets are already set. If you cannot create a resource group, ask for one named <code>rg-data-decoded-&lt;yourname&gt;</code> with <em>Contributor</em> access.</li>
+          <li>Ask whether budgets are already set. If you cannot create a resource group, ask for one named <code>rg-data-decoded-&lt;yourname&gt;</code> with <em>Contributor</em> access (Contributor = allowed to create and delete things in that group, but not to give other people access).</li>
         </ol></div>
       </div>
 
-      <h4>B · Sign in and find your subscription</h4>
+      <h4>B · Sign in and find your <a href="../glossary.html#subscription">subscription</a></h4>
       <ol class="steps">
-        <li>Open <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a> and sign in with the same account.</li>
+        <li>Open the <a href="../glossary.html#azure-portal">Azure portal</a> at <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a> and sign in with the same account.</li>
         <li>Click the <strong>search box</strong> at the top, type <code>Subscriptions</code> and choose <strong>Subscriptions</strong> under <em>Services</em>.</li>
         <li>You should see one row, named something like <em>Azure for Students</em> or <em>Azure subscription 1</em>, with status <strong>Active</strong>. Note its name.</li>
       </ol>
@@ -155,9 +155,9 @@
       <h4>D · Set a budget with an alert</h4>
       <ol class="steps">
         <li>In the search box type <code>Budgets</code> and open <strong>Budgets</strong> (it belongs to <em>Cost Management</em>).</li>
-        <li>Check the <strong>Scope</strong> shown at the top is your subscription. If not, click it and choose your subscription.</li>
+        <li>Check the <strong>Scope</strong> shown at the top is your subscription. If not, click it and choose your subscription. (Scope = which subscription or resource group this budget watches.)</li>
         <li>Click <strong>+ Add</strong>. Fill in the budget details: <strong>Name</strong> <code>budget-data-decoded</code>; <strong>Reset period</strong> <em>Monthly</em>; leave the dates as offered; <strong>Amount</strong> a small figure in your currency that you would be unhappy to exceed (for example the price of a meal).</li>
-        <li>Click <strong>Next</strong> to <em>Set alerts</em>. Add an alert condition: <strong>Type</strong> <em>Actual</em>, <strong>% of budget</strong> <code>50</code>. Add a second: <em>Forecasted</em>, <code>100</code>.</li>
+        <li>Click <strong>Next</strong> to <em>Set alerts</em>. Add an alert condition: <strong>Type</strong> <em>Actual</em>, <strong>% of budget</strong> <code>50</code>. Add a second: <em>Forecasted</em>, <code>100</code>. (Forecasted = Azure's guess, from your spending so far, of where you'll end the month.)</li>
         <li>In <strong>Alert recipients (email)</strong> type your email address. Click <strong>Create</strong>.</li>
         <li>You land back on the <strong>Budgets</strong> page, and <code>budget-data-decoded</code> is now listed with the amount you chose. That's your smoke alarm installed.</li>
       </ol>
@@ -200,7 +200,7 @@
   <div class="ex-head">
     <span class="ex-num">Exercise 4.2 · Create</span>
     <h2>Create Azure SQL Database with the free offer</h2>
-    <p class="muted">Now the exciting bit. We create a logical server and a database called <code>kettledb</code>, using the free offer, and open it only to your own computer.</p>
+    <p class="muted">Now the exciting bit. We create a <a href="../glossary.html#logical-server">logical server</a> and a database called <code>kettledb</code>, using the free offer, and open it only to your own computer.</p>
     <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">20 minutes</span><span class="chip">Chapter 04.4, 04.7, 04.8</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
@@ -268,18 +268,18 @@
             <li><strong>Location</strong>: the same region as your resource group (the one you wrote down in Exercise 4.1).</li>
             <li><strong>Authentication method</strong>: choose <strong>Use both SQL and Microsoft Entra authentication</strong>. Then:
               <ul>
-                <li>Under <em>Set Microsoft Entra admin</em> click <strong>Set admin</strong> and select your own account.</li>
+                <li>Under <em>Set Microsoft Entra admin</em> click <strong>Set admin</strong>. A pane opens with a search box: type your email, click your name, then click <strong>Select</strong>.</li>
                 <li><strong>Server admin login</strong>: <code>kettleadmin</code>.</li>
                 <li><strong>Password</strong> and <strong>Confirm password</strong>: a strong password (at least 8 characters with upper case, lower case, a digit and a symbol). Save it in your private note now.</li>
               </ul>
-              If your account cannot be set as Entra admin, choose <strong>Use SQL authentication</strong> and set only the admin login and password.</li>
+              Why both? Entra lets you sign in with your Azure account; the SQL login (<code>kettleadmin</code>) is a spare key that works from any tool. Having both means one always works. If your account cannot be set as Entra admin, choose <strong>Use SQL authentication</strong> and set only the admin login and password.</li>
             <li>Click <strong>OK</strong>.</li>
           </ul>
         </li>
         <li><strong>Want to use SQL elastic pool?</strong>: <strong>No</strong>.</li>
         <li><strong>Workload environment</strong>: <strong>Development</strong> (it chooses smaller defaults).</li>
         <li><strong>Compute + storage</strong>: if the free offer is applied, leave it as set. Look for the setting about <strong>behaviour when the free limit is reached</strong> and choose the option that <strong>auto-pauses the database until next month</strong> (wording varies), so it can never bill you.</li>
-        <li><strong>Backup storage redundancy</strong>, if shown and editable: <strong>Locally-redundant backup storage</strong> is enough for a lab.</li>
+        <li><strong>Backup storage redundancy</strong>, if shown and editable: <strong>Locally-redundant backup storage</strong> is enough for a lab (the backup copies are kept in one building: cheapest and fine for practice; <a href="../modules/05-non-relational-azure.html#storage-account">Chapter 05</a> explains the other options).</li>
       </ol>
 
       <figure class="fig inline scroll">
@@ -308,9 +308,9 @@
       <h4>C · Networking tab</h4>
       <ol class="steps">
         <li>Click <strong>Next: Networking</strong> (or the <strong>Networking</strong> tab).</li>
-        <li><strong>Connectivity method</strong>: <strong>Public endpoint</strong>.</li>
+        <li><strong>Connectivity method</strong>: <strong>Public endpoint</strong>. That gives your database an internet address (an <a href="../glossary.html#endpoint">endpoint</a>), but the firewall rule below still locks out every computer except yours.</li>
         <li><strong>Allow Azure services and resources to access this server</strong>: <strong>No</strong>. (Yes would admit traffic from <em>any</em> Azure customer's services, not just yours. You do not need it.)</li>
-        <li><strong>Add current client IP address</strong>: <strong>Yes</strong>. This creates the firewall rule for the computer you are using right now.</li>
+        <li><strong>Add current client IP address</strong>: <strong>Yes</strong>. This creates the <a href="../glossary.html#firewall-rule">firewall rule</a> for the computer you are using right now.</li>
         <li>Leave the other settings (connection policy, minimum TLS version) as offered.</li>
       </ol>
 
@@ -437,19 +437,19 @@
       <h3>Steps</h3>
       <ol class="steps">
         <li>Open the database page if you are not already on it: search box → <code>Resource groups</code> → <code>rg-data-decoded</code> → click <code>kettledb</code> (type <em>SQL database</em>, not <em>SQL server</em>).</li>
-        <li>On the <code>kettledb</code> page, in the left menu, click <strong>Query editor (preview)</strong>.</li>
+        <li>On the <code>kettledb</code> page, in the left menu, click <strong>Query editor (preview)</strong>. (Preview = Microsoft is still finishing it; it works fine.)</li>
         <li>Sign in:
           <ul>
             <li><strong>SQL server authentication</strong>: Login <code>kettleadmin</code>, Password from your note, then <strong>OK</strong>; or</li>
             <li><strong>Microsoft Entra authentication</strong>: click <strong>Continue as</strong> <em>your account</em> (works if you set yourself as Entra admin).</li>
           </ul>
         </li>
-        <li>If you see an error saying your client IP address is not allowed, click the link in the message that offers to <strong>allowlist</strong> your IP (it adds a firewall rule), then sign in again. This happens if your internet address changed since Exercise 4.2.</li>
+        <li>If you see an error saying your client IP address is not allowed, click the link in the message that offers to <strong>allowlist</strong> your IP (it adds your computer's address to the firewall's guest list), then sign in again. This happens if your internet address changed since Exercise 4.2.</li>
         <li>If the database had auto-paused, the first sign-in may take up to a minute while it resumes. Wait and retry once.</li>
         <li>Open <code>kettle-azure-sql.sql</code> from your working folder in your text editor (VS Code: <strong>File → Open File…</strong>; Notepad or TextEdit: <strong>File → Open</strong>). Select everything (<kbd>Ctrl</kbd>+<kbd>A</kbd> or <kbd>⌘</kbd>+<kbd>A</kbd>) and copy it (<kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>⌘</kbd>+<kbd>C</kbd>).</li>
         <li>Click in the Query editor's query pane (the <em>Query 1</em> tab), paste, and click <strong>▶ Run</strong>.</li>
         <li>When it finishes, look at the <strong>Results</strong> tab under the query (the last statement's check row) and the <strong>Messages</strong> tab.</li>
-        <li>In the left object explorer, expand <strong>Tables</strong> (click the refresh icon if it looks empty). You should see the four tables, each with the <code>dbo.</code> prefix.</li>
+        <li>In the left panel (the <em>object explorer</em>), expand <strong>Tables</strong> (click the refresh icon if it looks empty). You should see the four tables, each with the <code>dbo.</code> prefix.</li>
       </ol>
 
       <figure class="fig inline scroll">
@@ -574,6 +574,7 @@ ORDER BY order_value_inr DESC, o.order_id;</pre></div>
           <dt>ORDER BY order_value_inr DESC, o.order_id</dt><dd>Biggest value first; if two orders tie (two are worth 360), the smaller order number comes first, so the answer is the same every time.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Which orders were worth the most?” → the time and store are in <code>orders</code>, the money is in <code>order_lines</code> → join them → calculate value → sort high to low → keep five.</p>
+        <p>Each order in this dataset has exactly one line (27 orders, 27 lines), so line value = order value. With multi-line orders you'd <code>SUM</code> per <code>order_id</code>, Lab 03 style.</p>
       </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q2 · revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
@@ -746,7 +747,7 @@ The conflict occurred in database "kettledb", table "dbo.order_lines", column 'q
             <li><strong>Authentication type</strong>: <strong>SQL Login</strong></li>
             <li><strong>User name</strong>: <code>kettleadmin</code>; <strong>Password</strong>: yours (you may tick <em>Save password</em> on your own computer only)</li>
             <li><strong>Database name</strong>: <code>kettledb</code></li>
-            <li><strong>Encrypt</strong>: <strong>Mandatory</strong> (or <em>True</em>); leave <em>Trust server certificate</em> unticked</li>
+            <li><strong>Encrypt</strong>: <strong>Mandatory</strong> (or <em>True</em>); leave <em>Trust server certificate</em> unticked (the certificate is the server's ID card that proves it is really Azure; ticking “trust” skips that check, which is unsafe)</li>
             <li><strong>Profile name</strong> (optional): <code>Kettle cloud</code></li>
           </ul>
           Click <strong>Connect</strong>.
@@ -822,7 +823,7 @@ kettledb       kettleadmin   kettle-sql-rr1234</pre></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>None. Keep a note with one line per page: <em>page name · what it controls · current value</em>.</p>
+      <p>None. Keep a note with one line per page: <em>page name · what it controls · current value</em>. When you finish, test yourself with the three questions under the expected result.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
@@ -831,8 +832,8 @@ kettledb       kettleadmin   kettle-sql-rr1234</pre></div>
         <li><strong>Restore</strong>: on the <code>kettledb</code> Overview page, click <strong>Restore</strong> in the command bar. Read the form: it asks for a <em>restore point</em> (date and time) and a <strong>new database name</strong>. Note the earliest restore point offered. Then click <strong>Cancel</strong> or close the pane without creating.</li>
         <li><strong>Backup retention</strong>: open the <strong>SQL server</strong> resource (<code>kettle-sql-rr1234</code>, or your own name). Two ways in: click the <em>Server name</em> link on the <code>kettledb</code> Overview page, or <code>Resource groups</code> → <code>rg-data-decoded</code> → the row whose type is <em>SQL server</em>. In its left menu find <strong>Backups</strong> (under <em>Data management</em>). Open the <strong>Retention policies</strong> tab and note the point-in-time restore retention days for <code>kettledb</code>.</li>
         <li><strong>Compute + storage</strong>: back on <code>kettledb</code>, in the left menu under <em>Settings</em>, open <strong>Compute + storage</strong>. Note the <em>service tier</em>, <em>compute tier</em> (provisioned or serverless), max vCores and the <em>auto-pause delay</em>. Close it <strong>without saving</strong>.</li>
-        <li><strong>Auditing</strong>: on <code>kettledb</code>, under <em>Security</em>, open <strong>Auditing</strong>. Note whether it is on and where logs would be sent (storage, Log Analytics or Event Hub). Do not enable it.</li>
-        <li><strong>Defender</strong>: under <em>Security</em>, open <strong>Microsoft Defender for Cloud</strong>. Note whether Defender for SQL is enabled and what it would add. Do not enable it.</li>
+        <li><strong>Auditing</strong>: on <code>kettledb</code>, under <em>Security</em>, open <strong>Auditing</strong>. Note whether it is on and where logs would be sent (storage, Log Analytics or Event Hub: three places Azure can keep the log; you'll meet storage in Chapter 05). Do not enable it.</li>
+        <li><strong>Defender</strong>: under <em>Security</em>, open <strong>Microsoft Defender for Cloud</strong> (Defender for SQL from Chapter 04 lives inside this page). Note whether Defender for SQL is enabled and what it would add. Do not enable it.</li>
         <li><strong>Connection strings</strong>: under <em>Settings</em>, open <strong>Connection strings</strong>. Compare the ADO.NET string with Figure 4.17 in Chapter 04: find the server, port, database and the placeholder where the password would go.</li>
         <li>Optional: run the encryption query from step 4 in the <strong>Query editor (preview)</strong> on <code>kettledb</code>, signed in as in Exercise 4.3.</li>
       </ol>
@@ -876,6 +877,8 @@ WHERE name = DB_NAME();</pre></div>
 kettledb  1</pre></div>
         <p>Now notice what you did <em>not</em> have to do. You didn't schedule backups, buy a second server for high availability or switch on disk encryption. Someone else did all that for you, and that is the platform-as-a-service promise from Chapter 04.3.</p>
       </div></details>
+      <p><b>Quick check:</b> (1) Which page would save you after Dev's <code>DELETE</code>? (2) Which shows the 1 for TDE? (3) Which page answers “who deleted it?”</p>
+      <details class="reveal"><summary>Show answer</summary><div class="rv"><p>(1) Restore. (2) The encryption query. (3) Auditing, once it is switched on.</p></div></details>
     </div></div>
 
     <div class="ex-step"><span class="n">6</span><div>
@@ -971,7 +974,7 @@ kettledb  1</pre></div>
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>Delete button greyed out / “resource lock”</strong>: someone added a lock (common on work subscriptions). Open <strong>Locks</strong> in the resource group menu; ask the owner to remove it.</li>
+        <li><strong>Delete button greyed out / “resource lock”</strong>: someone added a lock, a “do not delete” sticker on the group (common on work subscriptions). Open <strong>Locks</strong> in the resource group menu; ask the owner to remove it.</li>
         <li><strong>The resource group still appears</strong>: deletion runs in the background. Refresh after a few minutes and check the notifications (bell icon) for success or an error message.</li>
         <li><strong>A database you don't recognise remains</strong> (for example a restored copy from Exercise 4.6): delete it too, or delete the whole resource group.</li>
       </ul>
@@ -981,6 +984,7 @@ kettledb  1</pre></div>
 
 <section id="portfolio">
   <h2><span class="sec-num">★</span>Turn this lab into a portfolio project</h2>
+  <p class="muted">This is a stretch project for after Chapter 09: new terms here (repo, README, <a href="../glossary.html#row-level-security-rls">row-level security</a>, CLI) are explained in the <a href="../projects.html#p-cloud-sql">Project Brewery brief</a>.</p>
   <p>Let me be honest with you: “I created an Azure SQL Database” on a résumé doesn't excite anyone. Everyone has clicked through that wizard. But “I built a <em>secure</em> cloud sales database where each store manager sees only their own store, and customer emails are masked”? Now an interviewer leans forward. That's real enterprise work. So let's grow this lab into exactly that.</p>
   <div class="grid g2">
     <div class="card t-accent"><h4>Project name</h4>

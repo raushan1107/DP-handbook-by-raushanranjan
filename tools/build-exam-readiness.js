@@ -37,6 +37,12 @@ const areas = [
   ['Choose a suitable chart for a question and spot a misleading one.', M(8, 'choose')],
   ['Tell apart the services that move data: Event Hubs, IoT Hub, Stream Analytics, Data Factory, Synapse Link and Fabric mirroring.', M(7, 'confusing-pairs')]]],
 ];
+// Stable tick keys: area + chapter + section, so adding a line later never shifts saved ticks.
+const keyOf = (area, href) => area + '-' + href.replace(/^modules\/0(\d)-[^#]*#/, 'ch$1-');
+const allKeys = areas.flatMap(([id, , , , items]) => items.map(([, h]) => keyOf(id, h)));
+if (new Set(allKeys).size !== allKeys.length) throw new Error('Duplicate data-key in exam-readiness');
+// Lab meters: copied from the lab cards on labs.html, so both pages always use the same exercise ids.
+const meters = Object.fromEntries([...fs.readFileSync('labs.html', 'utf8').matchAll(/<div class="lab-meter" data-lab="([^"]+)" data-exercises="([^"]+)"><\/div>/g)].map(m => [m[1], m[0]]));
 let body = '';
 for (const [id, name, tone, w, items] of areas) {
   body += `
@@ -44,7 +50,7 @@ for (const [id, name, tone, w, items] of areas) {
   <h2>${name}</h2>
   <p class="muted">Weight in the study guide at the time of writing: ${w}. Check the current study guide.</p>
   <ul class="checklist">
-${items.map(([t, href]) => `    <li><label><input type="checkbox" class="persist-check"><span>I can ${t[0].toLowerCase() + t.slice(1)} <a href="${href}">Revise →</a></span></label></li>`).join('\n')}
+${items.map(([t, href]) => `    <li><label><input type="checkbox" class="persist-check" data-key="${keyOf(id, href)}"><span>I can ${t[0].toLowerCase() + t.slice(1)} <a href="${href}">Revise →</a></span></label></li>`).join('\n')}
   </ul>
 </section>
 `;
@@ -77,7 +83,7 @@ const html = `<!doctype html>
   <span class="eyebrow">Part III · Keep</span>
   <h1>DP-900 Readiness Checklist</h1>
   <p class="lead">Tick a line only when you could explain it out loud to a friend, with a Kettle &amp; Co. example, without looking. Every line links to the section that teaches it. Ticks are saved in this browser.</p>
-  <div class="hero-meta"><span class="chip accent">${areas.reduce((a, x) => a + x[4].length, 0)} skills</span><span class="chip">4 skill areas</span><span class="chip">7 labs</span></div>
+  <div class="hero-meta"><span class="chip accent">${areas.reduce((a, x) => a + x[4].length, 0)} skills</span><span class="chip">4 skill areas</span><span class="chip">8 labs + capstone</span></div>
   <hr class="rule">
 </header>
 
@@ -99,10 +105,10 @@ const html = `<!doctype html>
 ${body}
 <section id="labs">
   <h2>Hands-on evidence</h2>
-  <p>Reading is not enough. Tick each lab when you have finished it and your results matched the expected ones.</p>
+  <p>Reading is not enough. Tick each lab when you have finished it and your results matched the expected ones. The bar next to each lab fills in by itself from the exercises you ticked inside that lab.</p>
   <ul class="checklist">
-${labs.map(([h, t]) => `    <li><label><input type="checkbox" class="persist-check"><span>${t.replace('&', '&amp;')} <a href="${h}">Open →</a></span></label></li>`).join('\n')}
-    <li><label><input type="checkbox" class="persist-check"><span>Capstone · Design Kettle &amp; Co.'s Data Platform <a href="labs/capstone.html">Open →</a></span></label></li>
+${labs.map(([h, t]) => { const l = h.match(/(lab-\d\d)/)[1]; return `    <li><label><input type="checkbox" class="persist-check" data-key="${l}"><span>${t.replace('&', '&amp;')} <a href="${h}">Open →</a></span></label>${meters[l] || ''}</li>`; }).join('\n')}
+    <li><label><input type="checkbox" class="persist-check" data-key="capstone"><span>Capstone · Design Kettle &amp; Co.'s Data Platform <a href="labs/capstone.html">Open →</a></span></label>${meters.capstone || ''}</li>
   </ul>
 </section>
 
@@ -110,12 +116,12 @@ ${labs.map(([h, t]) => `    <li><label><input type="checkbox" class="persist-che
   <h2>Before and on exam day</h2>
   <div class="grid g2">
     <div class="card t-accent"><h4>The week before</h4><ul>
-      <li>Take Microsoft's free practice assessment for DP-900 and revise every topic you miss.</li>
-      <li>Try the free exam sandbox on Microsoft Learn so the question formats are familiar.</li>
+      <li>Take Microsoft's free <a href="https://aka.ms/DP900-PA" rel="noopener">DP-900 practice assessment</a> and revise every topic you miss.</li>
+      <li>Try the free <a href="https://go.microsoft.com/fwlink/?linkid=2226877" rel="noopener">exam sandbox</a> on Microsoft Learn (a demo of the exam screen and question types, with no real questions) so nothing about the screen surprises you.</li>
       <li>Re-read the <a href="glossary.html">glossary</a> and the <a href="concept-map.html">concept map</a>: most questions test whether you can tell two similar services apart.</li>
     </ul></div>
     <div class="card t-teal"><h4>On the day</h4><ul>
-      <li>For an online exam, run the system test beforehand and clear your desk as the rules require.</li>
+      <li>For an online exam, run the system test the day before (the exam provider's check of your camera, microphone and network), and clear your desk as the rules require.</li>
       <li>Read every option; many questions differ in a single word (<em>managed</em>, <em>real-time</em>, <em>relational</em>).</li>
       <li>Ask: is this <em>running</em> the business or <em>understanding</em> it? Is it a table, a document, a file or a stream?</li>
     </ul></div>

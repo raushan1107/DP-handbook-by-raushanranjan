@@ -36,6 +36,7 @@
 <section id="outcomes">
   <h2><span class="sec-num">02.1</span>What this chapter gives you</h2>
   <p>Let me give you the one idea that unlocks this whole chapter. Every data system you will ever meet is doing one of two jobs. It is either <strong>running the business</strong> (taking an order, moving money, booking a seat) or <strong>understanding the business</strong> (which café sells most, which product is falling, what will happen next month). The two jobs need very different designs, and almost every scary word in this chapter comes from that one split. Hold on to it.</p>
+  <p>One more word before we start, because it is in the chapter title. The kind of work a system does with its data all day is called its <strong>workload</strong>. A till's workload is “record one sale, fast and exactly right”; head office's is “read a whole month and summarise it”.</p>
 
   <figure class="fig scene scroll">
     <svg viewBox="0 0 720 260" role="img" aria-label="Two scenes at Kettle and Co. On the left a customer pays for a masala chai at the till and the system records one order in under a second. On the right Anika at head office asks which city earned most last month and the system reads thousands of orders to answer.">
@@ -96,6 +97,11 @@
   <h2><span class="sec-num">02.2</span>Where data lives</h2>
   <p>In Chapter 01 every piece of Kettle &amp; Co. data you opened was a <strong>file</strong>: <code>orders.csv</code>, <code>app-events.json</code>, <code>supplier-prices.xml</code>. Files are the simplest way to keep data, and they are everywhere. But here's a question I love asking a class: do the café tills write to a CSV file? No! They write to a <strong>database</strong>. Understanding <em>why</em> is our first step in this chapter.</p>
 
+  <div class="block def"><div class="bh">Three words you will meet all over this chapter</div>
+    <p><strong><a href="../glossary.html#cloud">The cloud</a></strong> means renting storage and computers in someone else's data centre over the internet, and paying only for what you use. It's like taking a cab instead of buying a car: Kettle &amp; Co. has no server room, it rents one. Microsoft's cloud is <strong><a href="../glossary.html#microsoft-azure">Microsoft Azure</a></strong> (Azure for short); Amazon's is AWS (Amazon Web Services) and Google's is Google Cloud.</p>
+    <p><strong><a href="../glossary.html#managed-service">Managed</a></strong> means the cloud company does the chores for you: the hardware, the updates (patches) and the backups. Picture three ways to feed Kettle's customers. Rent an empty kitchen and do all the cooking and cleaning yourself: that's SQL Server on a rented <em>virtual machine</em> (VM, a computer you rent inside Azure). Rent a kitchen whose staff do the cleaning: Azure SQL Managed Instance. Or just sit in a restaurant and order: Azure SQL Database. The more managed, the less you look after.</p>
+  </div>
+
   <figure class="fig scroll">
     <svg viewBox="0 0 720 270" role="img" aria-label="Three places data can live: a file in a folder, a database behind a database management system, and object storage in the cloud holding many files of any kind">
       <rect class="b-amber" x="10" y="14" width="220" height="244" rx="14"/>
@@ -138,7 +144,7 @@
   <div class="block def"><div class="bh">Definitions</div>
     <p><strong>A data store</strong> is any place where data is kept so it can be read again later: a folder of files, a database, a cloud storage account.</p>
     <p><strong>A database</strong> is an organised collection of data that is stored and managed by software so that many people and programs can read and change it safely.</p>
-    <p><strong>A database management system (DBMS)</strong> is that software. It decides how the data is laid out on disk, checks the rules, lets many users work at the same time without clashing, controls who may see what, and takes backups. SQL Server, PostgreSQL, MySQL and Azure Cosmos DB are all database management systems.</p>
+    <p><strong>A <a href="../glossary.html#database-management-system-dbms">database management system (DBMS)</a></strong> is that software. It decides how the data is laid out on disk, checks the rules, lets many users work at the same time without clashing, controls who may see what, and takes backups. SQL Server, PostgreSQL, MySQL and Azure Cosmos DB are all database management systems.</p>
     <p><strong>Object storage</strong> keeps data as whole files (called <em>objects</em> or <em>blobs</em>) addressed by a name, rather than as rows inside a database. It is built to hold almost unlimited amounts of data cheaply.</p>
   </div>
 
@@ -174,7 +180,7 @@
   </figure>
 
   <h3>Two families of database: relational and non-relational</h3>
-  <p>Databases come in two broad families. We will study each one in depth in <a href="03-relational-sql.html">Chapters 03 to 05</a>. For now, relax: you only need the first picture.</p>
+  <p>Databases come in two broad families. We will study each one in depth in <a href="03-relational-sql.html">Chapters 03 to 05</a>. For now, relax: you only need this one picture.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 330" role="img" aria-label="Relational databases hold tables linked by keys, such as orders linked to stores by store id. Non-relational databases come in four kinds: document, key-value, column-family and graph.">
@@ -227,7 +233,7 @@
       <text x="536" y="298" class="t-muted" font-size="11">who knows whom; offers</text>
       <text x="536" y="310" class="t-muted" font-size="11">customers like you bought</text>
     </svg>
-    <figcaption><b>Figure 2.4 · Relational and non-relational, first look.</b> A relational database keeps data in tables with fixed columns and links tables through keys (orders → stores). Non-relational databases drop the fixed table and choose a shape that suits one job: whole JSON documents, key-value pairs, wide column families or a graph of connections.</figcaption>
+    <figcaption><b>Figure 2.4 · Relational and non-relational, first look.</b> A relational database keeps data in tables with fixed columns and links tables through keys (orders → stores). Non-relational databases drop the fixed table and choose a shape that suits one job: whole JSON documents (one app event each), key-value pairs (a cart id → its items), wide column families (one long row per fridge, a new column every minute) or a graph of connections (who referred whom).</figcaption>
   </figure>
 
   <div class="block plain"><div class="bh">In plain words</div>
@@ -237,15 +243,16 @@
     <p>“NoSQL means no structure.” I hear this in almost every batch, and it is wrong. Non-relational data still has structure. It is just carried inside each item (the JSON keys) instead of being declared once for the whole table. That is the semi-structured data you met in <a href="01-what-is-data.html">Chapter 01</a>.</p>
   </div>
   <div class="try"><div class="bh">Try it now · 30 seconds</div>
-    <p>Where would you keep each of these at Kettle &amp; Co.: (a) photos of receipts, (b) the live record of loyalty points per customer, (c) the friendships between customers who refer each other? <em>Answer: (a) object storage, (b) a database, relational or key-value, (c) a graph database.</em></p>
+    <p>Where would you keep each of these at Kettle &amp; Co.: (a) photos of receipts, (b) the live record of loyalty points per customer, (c) the friendships between customers who refer each other?</p>
+    <details class="reveal"><summary>Show answer</summary><div class="rv"><p>(a) Object storage, (b) a database, relational or key-value, (c) a graph database.</p></div></details>
   </div>
 </section>
 
 <!-- 02.3 -->
 <section id="oltp">
   <h2><span class="sec-num">02.3</span>Transactional workloads (OLTP)</h2>
-  <p>Why should you care? Because this is where real money moves, and mistakes here cost customers. A <strong>workload</strong> is simply the kind of work a system does with its data all day. The first kind is the one that runs the business.</p>
-  <p>Picture this. A customer at Sam's café in Pune taps “Pay” for a masala chai in the app. Several things must happen: the payment is taken, the order is created, the stock goes down, the loyalty points go up. Now imagine the power goes out after the payment step. Money gone, no chai. Not fun! So the database wraps those steps together: either <em>all</em> of them happen, or <em>none</em> of them do. All or nothing. That bundle has a name: a <strong>transaction</strong>.</p>
+  <p>Why should you care? Because this is where real money moves, and mistakes here cost customers. Remember, a <strong>workload</strong> is simply the kind of work a system does with its data all day. The first kind is the one that runs the business.</p>
+  <p>Picture this. A customer at Sam's café in Pune taps “Pay” for a masala chai in the app. Several things must happen: the payment is taken, the order is created, the stock goes down, the loyalty points go up. Now imagine the power goes out after the payment step. Money gone, no chai. Not fun! So the database wraps those steps together: either <em>all</em> of them happen, or <em>none</em> of them do. All or nothing. That bundle has a name: a <strong><a href="../glossary.html#transaction">transaction</a></strong>.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 250" role="img" aria-label="An app order as one transaction with four steps: check stock, take payment, create the order, add loyalty points. If any step fails, every step is undone.">
@@ -273,12 +280,12 @@
 
   <div class="block def"><div class="bh">Definitions</div>
     <p><strong>A transaction</strong> is a group of database changes that must all succeed or all fail together.</p>
-    <p><strong>Online transaction processing (OLTP)</strong> is the workload of recording the business as it happens: many small, fast reads and writes from many users at the same time, each one a transaction. Tills, banking apps, ticket booking and stock control are OLTP systems.</p>
+    <p><strong>Online transaction processing (OLTP)</strong> is the workload of recording the business as it happens: many small, fast reads and writes from many users at the same time, each one a transaction. Tills, banking apps, ticket booking and stock control are OLTP systems. (“Online” here means live, while the customer waits, not “on the internet”.)</p>
     <p><strong>Commit</strong> makes a transaction's changes permanent. <strong>Rollback</strong> undoes them.</p>
   </div>
 
   <h3>ACID: the four promises of a transaction</h3>
-  <p>Databases that run OLTP workloads make four promises about every transaction. Together they go by their initials, <strong>ACID</strong>. Don't let the acronym scare you. Each letter simply protects you from a different kind of disaster, and I will show you each one in a café.</p>
+  <p>Databases that run OLTP workloads make four promises about every transaction. Together they go by their initials, <strong><a href="../glossary.html#acid">ACID</a></strong>. Don't let the acronym scare you. Each letter simply protects you from a different kind of disaster, and I will show you each one in a café.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 300" role="img" aria-label="ACID explained with café examples: atomicity, payment and order succeed or fail together; consistency, stock can never go below zero; isolation, two customers buying the last paneer puff cannot both get it; durability, a confirmed order survives a power cut.">
@@ -331,6 +338,9 @@
     </svg>
     <figcaption><b>Figure 2.6 · ACID in a café.</b> Atomicity stops half-finished orders. Consistency stops impossible data such as negative stock. Isolation stops two tills selling the same last item. Durability stops a power cut wiping out confirmed orders. These are the reasons the tills write to a database, not to a CSV file.</figcaption>
   </figure>
+  <div class="block trap"><div class="bh">Same word, different idea</div>
+    <p>This “consistency” is not the data-quality consistency from <a href="01-what-is-data.html">Chapter 01</a> (<code>Upi</code> vs <code>UPI</code>). Here it means the database refuses any change that breaks a rule, such as stock going below zero.</p>
+  </div>
 
   <h3>How OLTP data is shaped: normalised tables</h3>
   <p>Because OLTP systems change data all day, they store every fact <strong>once</strong>. The order row holds <code>store_id</code> = <code>S01</code>, not the full store name and city. If the Koregaon Park café is renamed, one row in the <code>stores</code> table changes and every order is automatically correct. Splitting data into tables so each fact lives in one place is called <strong>normalisation</strong>. You will practise it in <a href="03-relational-sql.html">Chapter 03</a> and Lab 03.</p>
@@ -398,7 +408,7 @@
 
   <div class="block def"><div class="bh">Definitions</div>
     <p><strong>Online analytical processing (OLAP)</strong> is the workload of analysing data that has already been recorded: large reads, aggregations (sum, average, count) and comparisons over time, by relatively few users, usually without changing anything.</p>
-    <p><strong>A data warehouse</strong> is a database designed for analytics. It holds cleaned, combined history from many source systems, arranged so that big questions run fast.</p>
+    <p><strong>A <a href="../glossary.html#data-warehouse">data warehouse</a></strong> is a database designed for analytics. It holds cleaned, combined history from many source systems, arranged so that big questions run fast.</p>
     <p><strong>Aggregation</strong> means summarising many values into one, such as a total, an average, a count or a maximum.</p>
   </div>
 
@@ -411,7 +421,7 @@
   </div>
 
   <h3>Facts and dimensions: the star schema, first look</h3>
-  <p>Analytical data is usually organised around <strong>facts</strong> (things that happened and can be measured, such as an order line with a quantity and an amount) and <strong>dimensions</strong> (the context you slice the facts by: which store, which product, which day, which customer). Drawn out, the fact table sits in the middle and the dimensions around it, which is why it is called a <strong>star schema</strong>.</p>
+  <p>Analytical data is usually organised around <strong>facts</strong> (things that happened and can be measured, such as an order line with a quantity and an amount) and <strong>dimensions</strong> (the context you slice the facts by: which store, which product, which day, which customer). Drawn out, the fact table sits in the middle and the dimensions around it, which is why it is called a <strong><a href="../glossary.html#star-schema">star schema</a></strong>.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 300" role="img" aria-label="Star schema: a fact table of sales in the centre linked to four dimension tables: date, store, product and customer">
@@ -428,7 +438,7 @@
       <text x="360" y="252" text-anchor="middle" class="t-muted" font-size="12">“Revenue by city, by month” = sum the fact,</text>
       <text x="360" y="270" text-anchor="middle" class="t-muted" font-size="12">grouped by a column from dim_store and dim_date.</text>
     </svg>
-    <figcaption><b>Figure 2.8 · A star schema for Kettle &amp; Co.</b> Measurements live in the fact table; descriptions live in the dimension tables around it. Almost every analytical question becomes “add up the fact, grouped by something from a dimension”. <a href="06-analytics.html">Chapter 06</a> builds this properly; Power BI models use the same idea.</figcaption>
+    <figcaption><b>Figure 2.8 · A star schema for Kettle &amp; Co.</b> Measurements live in the fact table; descriptions live in the dimension tables around it. Almost every analytical question becomes “add up the fact, grouped by something from a dimension”. The <code>*_key</code> columns point to a dimension row, just like the foreign keys from Chapter 01; Chapter 06 explains why warehouses use their own keys. <a href="06-analytics.html">Chapter 06</a> builds this properly; Power BI models use the same idea.</figcaption>
   </figure>
 
   <h3>OLTP and OLAP side by side</h3>
@@ -469,6 +479,10 @@
   <div class="block trap"><div class="bh">Common trap</div>
     <p>Thinking the warehouse is a backup. It is not, and I have seen this belief cause real panic. It is a reshaped, combined, cleaned copy designed for reading. If the order database is lost, you restore it from its own backups, not from the warehouse.</p>
   </div>
+  <div class="try"><div class="bh">Quick check · record or analyse?</div>
+    <p>For each one, say <em>record</em> (OLTP) or <em>analyse</em> (OLAP): (1) a till sale; (2) Lin's monthly margin report; (3) a customer logging in to the app; (4) “which is the busiest hour in each city?”; (5) stock going down when a puff is sold; (6) a forecast for the Diwali festival season.</p>
+    <details class="reveal"><summary>Show answer</summary><div class="rv"><p>Record: 1, 3 and 5. Each is one small change, made while someone waits. Analyse: 2, 4 and 6. Each reads lots of past rows and changes nothing.</p></div></details>
+  </div>
   <p><strong>So, in one line:</strong> OLAP reads lots of history to answer big questions, usually from a separate copy so the tills stay fast.</p>
 </section>
 
@@ -504,14 +518,14 @@
       <rect class="b-rose" x="320" y="164" width="200" height="30" rx="8"/><text x="420" y="184" text-anchor="middle" class="t-rose" font-size="12" font-weight="600">09:04 · 5.4 °C → alert now</text>
       <text x="10" y="250" class="t-muted" font-size="12">Process each event as it arrives. Latency: seconds. Needed when waiting costs something.</text>
     </svg>
-    <figcaption><b>Figure 2.10 · Batch versus streaming.</b> In batch processing, data collects and is processed together on a schedule. In stream processing, each event is handled within seconds of arriving. The S03 fridge crossed 5 °C at 09:04 (see the <a href="../practice-files/fridge-readings.jsonl">readings</a>); a nightly batch would have reported it the next morning, after the paneer puffs had already gone warm.</figcaption>
+    <figcaption><b>Figure 2.10 · Batch versus streaming.</b> In batch processing, data collects and is processed together on a schedule. In stream processing, each event is handled within seconds of arriving. The S03 fridge crossed 5 °C at 09:04 (see Figure 2.11 below, or the raw <a href="../practice-files/fridge-readings.jsonl">readings file</a>); a nightly batch would have reported it the next morning, after the paneer puffs had already gone warm.</figcaption>
   </figure>
 
   <div class="block def"><div class="bh">Definitions</div>
     <p><strong>Batch processing</strong> collects data over a period and processes it together at a set time, for example every night at 1 am.</p>
     <p><strong>Stream processing</strong> handles each event, or a small group of events, continuously as it arrives, usually within seconds.</p>
-    <p><strong>Latency</strong> is the delay between something happening and its data being processed and usable.</p>
-    <p><strong>Micro-batch</strong> is a middle way: tiny batches every few seconds or minutes, which looks like streaming to the user.</p>
+    <p><strong><a href="../glossary.html#latency">Latency</a></strong> is the delay between something happening and its data being processed and usable.</p>
+    <p><strong>Micro-batch</strong> is a middle way: tiny batches every few seconds or minutes, which looks like streaming to the user. For example, the app's “orders ahead of you” count refreshed every 30 seconds.</p>
   </div>
 
   <h3>Windows: how a stream is summarised</h3>
@@ -538,6 +552,10 @@
     </svg>
     <figcaption><b>Figure 2.11 · Two five-minute tumbling windows.</b> The same ten minutes of readings, summarised per window. Window 1 averages 4.36 °C for S03 but has already touched 5.4 °C; window 2 averages 5.82 °C, over the limit. S06 sits near 3.6 °C throughout. You will calculate these exact numbers in <a href="../labs/lab-02.html#ex-2-4">Lab 02, Exercise 2.4</a>.</figcaption>
   </figure>
+  <div class="try"><div class="bh">Try it now · 1 minute</div>
+    <p>S03's five readings in window 1 were 3.8, 3.9, 4.1, 4.6 and 5.4 °C. Work out their average on paper. Then a harder one: in window 2 the door was shut again from 09:07, yet its average is worse. Why?</p>
+    <details class="reveal"><summary>Show answer</summary><div class="rv"><p>3.8 + 3.9 + 4.1 + 4.6 + 5.4 = 21.8, and 21.8 ÷ 5 = 4.36 °C. Window 2 is worse because the fridge was already warm when it began: 6.3 and 7.1 with the door open, then 6.2, 5.1 and 4.4 while it slowly cooled down. Shutting the door doesn't make a fridge cold instantly.</p></div></details>
+  </div>
 
   <div class="table-wrap"><table>
     <thead><tr><th>Choose</th><th>When</th><th>Kettle &amp; Co. examples</th></tr></thead>
@@ -556,7 +574,10 @@
 <!-- 02.6 -->
 <section id="pipelines">
   <h2><span class="sec-num">02.6</span>Moving data: pipelines, ETL and ELT</h2>
-  <p>Figure 2.9 had a dashed arrow labelled “copy nightly”. That innocent little arrow hides a lot of real work. In practice it is a <strong>data pipeline</strong>: an automated series of steps that takes data from where it is created, prepares it and delivers it to where it is used. Building and running pipelines is the core job of a data engineer like Dev.</p>
+  <p>Figure 2.9 had a dashed arrow labelled “copy nightly”. That innocent little arrow hides a lot of real work. In practice it is a <strong><a href="../glossary.html#pipeline">data pipeline</a></strong>: an automated series of steps that takes data from where it is created, prepares it and delivers it to where it is used. Building and running pipelines is the core job of a data engineer like Dev.</p>
+  <p>This section has two halves, with a quick check in between: first <em>how</em> a pipeline moves data (ETL and ELT), then <em>where</em> it delivers it (lake, warehouse, lakehouse). Take a breath between them.</p>
+
+  <h3>Part 1 · Pipelines: ETL and ELT</h3>
 
   <div class="block def"><div class="bh">Definitions</div>
     <p><strong>A data pipeline</strong> is an automated, repeatable process that moves data from one or more sources to a destination, often changing it on the way.</p>
@@ -595,14 +616,24 @@
   <div class="table-wrap"><table>
     <thead><tr><th></th><th>ETL</th><th>ELT</th></tr></thead>
     <tbody>
-      <tr><td><strong>Where the transform runs</strong></td><td>A separate processing engine before loading</td><td>Inside the destination, after loading</td></tr>
+      <tr><td><strong>Where the transform runs</strong></td><td>A separate processing engine (its own program and computer) before loading</td><td>Inside the destination, after loading</td></tr>
       <tr><td><strong>Raw data in the destination?</strong></td><td>No, only the cleaned result</td><td>Yes, kept alongside the clean tables</td></tr>
       <tr><td><strong>Good when</strong></td><td>Sensitive fields must be removed before landing; the destination is small or expensive</td><td>Volumes are large; rules may change; you want to re-run history</td></tr>
       <tr><td><strong>Kettle &amp; Co.</strong></td><td>Strip customer phone numbers before loading</td><td>Land every app event raw, decide later which ones matter</td></tr>
     </tbody>
   </table></div>
 
-  <h3>Lake, warehouse and lakehouse: a first picture</h3>
+  <div class="block plain"><div class="bh">In plain words</div>
+    <p>ETL is washing and chopping the vegetables at the farm, then sending only the ready salad to your kitchen. ELT is sending the whole crate to your kitchen, keeping a raw crate in the fridge, and chopping there with your own (bigger) knives. Those knives are the destination's <strong><a href="../glossary.html#compute">compute</a></strong>: the computer power that does the work. In the cloud you can rent more of it whenever you need it, which is why ELT is so popular.</p>
+  </div>
+  <p><strong>So, in one line:</strong> a pipeline extracts, transforms and loads data; ETL cleans before landing, ELT lands first and cleans later.</p>
+
+  <div class="try"><div class="bh">Quick check · ETL or ELT?</div>
+    <p>(a) Lin wants customer phone numbers removed before the data ever reaches the warehouse. (b) Dev wants a full year of fridge readings kept exactly as they arrived, so he can clean them again if the alert rules change.</p>
+    <details class="reveal"><summary>Show answer</summary><div class="rv"><p>(a) ETL: the sensitive field is stripped on the way, so it never lands. (b) ELT: land everything raw first and transform later, as many times as you like.</p></div></details>
+  </div>
+
+  <h3>Part 2 · Where pipelines deliver: lake, warehouse and lakehouse</h3>
   <p>Where does the pipeline deliver to? Three names come up constantly, in job posts and in meetings. <a href="06-analytics.html#lakehouse">Chapter 06</a> builds each one properly; for now I will give you just enough to recognise them when you hear them.</p>
 
   <figure class="fig scroll">
@@ -636,7 +667,7 @@
         <rect x="10" y="226" width="210" height="94" rx="12" style="fill:#c98b4a;fill-opacity:.18;stroke:#c98b4a"/>
         <text x="26" y="252" font-weight="700" style="fill:#a8682a">Bronze · raw</text><text x="26" y="274" class="t-muted" font-size="11.5">orders.csv exactly as it</text><text x="26" y="290" class="t-muted" font-size="11.5">arrived, duplicates and</text><text x="26" y="306" class="t-muted" font-size="11.5">all</text>
         <rect x="255" y="226" width="210" height="94" rx="12" style="fill:#9aa3ad;fill-opacity:.2;stroke:#8a939d"/>
-        <text x="271" y="252" font-weight="700" style="fill:#5f6873">Silver · cleaned</text><text x="271" y="274" class="t-muted" font-size="11.5">duplicates removed,</text><text x="271" y="290" class="t-muted" font-size="11.5">UPI fixed, bad rows</text><text x="271" y="306" class="t-muted" font-size="11.5">quarantined</text>
+        <text x="271" y="252" font-weight="700" style="fill:#5f6873">Silver · cleaned</text><text x="271" y="274" class="t-muted" font-size="11.5">duplicates removed,</text><text x="271" y="290" class="t-muted" font-size="11.5">UPI fixed, bad rows</text><text x="271" y="306" class="t-muted" font-size="11.5">set aside to check</text>
         <rect x="500" y="226" width="210" height="94" rx="12" style="fill:#d4a72c;fill-opacity:.2;stroke:#c99a1c"/>
         <text x="516" y="252" font-weight="700" style="fill:#9a7410">Gold · ready to use</text><text x="516" y="274" class="t-muted" font-size="11.5">revenue by city and</text><text x="516" y="290" class="t-muted" font-size="11.5">month, shaped for the</text><text x="516" y="306" class="t-muted" font-size="11.5">dashboard</text>
       </g>
@@ -644,7 +675,10 @@
     </svg>
     <figcaption><b>Figure 2.13 · Lake, warehouse, lakehouse, and the medallion layers.</b> A lake keeps everything as files; a warehouse keeps clean tables; a lakehouse puts table features on top of lake storage so one copy of the data serves both. Many lakehouses are organised in bronze, silver and gold layers, each cleaner than the last. In Lab 02 you will do a bronze-to-gold step by hand with SQL.</figcaption>
   </figure>
-  <p><strong>So, in one line:</strong> a pipeline extracts, transforms and loads data; ETL cleans before landing, ELT lands first and cleans later.</p>
+  <div class="block def"><div class="bh">Definition</div>
+    <p><strong>A <a href="../glossary.html#lakehouse">lakehouse</a></strong> keeps the data as files in the lake, plus what a warehouse gives you: fixed columns, safe updates (transactions) and fast SQL queries. At Kettle &amp; Co., orders land once as Parquet files, and both Meera's SQL reports and Dev's cleaning code read that same copy.</p>
+  </div>
+  <p><strong>So, in one line:</strong> a lake holds raw files, a warehouse holds clean tables, and a lakehouse gives you both from one copy, often in bronze, silver and gold layers.</p>
 </section>
 
 <!-- 02.7 -->
@@ -687,8 +721,8 @@
       <tr><td><strong>Process</strong></td><td>How is it cleaned and combined?</td><td>Remove duplicate 10016, fix <code>Upi</code>, join store cities</td></tr>
       <tr><td><strong>Model</strong></td><td>How is it shaped for questions?</td><td>Fact table of sales, dimensions for store, product, date</td></tr>
       <tr><td><strong>Serve and visualise</strong></td><td>How do people use it?</td><td>Weekly revenue dashboard for Anika and Lin</td></tr>
-      <tr><td><strong>Govern and secure</strong></td><td>Is it trusted, protected and allowed?</td><td>Customer ids masked for store managers; lineage recorded</td></tr>
-      <tr><td><strong>Archive and delete</strong></td><td>How long do we keep it?</td><td>Raw app events deleted after a set period, as policy requires</td></tr>
+      <tr><td><strong>Archive and delete</strong></td><td>How long do we keep it?</td><td>Raw app events deleted after a set period, as the <em>retention policy</em> (a rule for how long data is kept) requires</td></tr>
+      <tr><td><strong>Govern and secure</strong></td><td>Is it trusted, protected and allowed?</td><td>Customer ids masked for store managers; <a href="../glossary.html#data-lineage">lineage</a> (a record of where each number came from) recorded</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -734,14 +768,17 @@
       <tr><td><strong>Data scientist</strong></td><td>Find patterns and build predictive models (forecast demand per café)</td><td>Process, model</td><td>Python, statistics, machine learning; Azure Machine Learning, notebooks</td></tr>
       <tr><td><strong>AI engineer</strong></td><td>Build applications that use AI models and the organisation's data</td><td>Serve</td><td>Python or C#, APIs, retrieval over data; Azure AI services</td></tr>
       <tr><td><strong>Data steward / governance</strong></td><td>Define what data means, who owns it, who may use it, how good it must be</td><td>Govern and secure</td><td>Policies, catalogues, data quality rules; Microsoft Purview</td></tr>
+      <tr><td><strong>Application developer</strong></td><td>Build the till and the app that write to the OLTP database</td><td>Generate</td><td>A programming language, SQL; Azure SQL Database, Azure Cosmos DB</td></tr>
     </tbody>
   </table></div>
+  <p class="muted">Don't worry about the tool names in the last column. You don't need them yet: the ones DP-900 asks about come back, one at a time, in later chapters.</p>
 
   <div class="block plain"><div class="bh">In plain words</div>
     <p>The DBA looks after the engine. The data engineer builds the roads and lorries that carry data from where it is made to where it is used. The analyst drives to the destination and explains what the journey found. In a small company one person may wear all three hats (many people I have trained started exactly like that); in a large one, each is a whole team.</p>
   </div>
   <div class="try"><div class="bh">Try it now · 30 seconds</div>
-    <p>The nightly sales load did not run, so this morning's dashboard shows yesterday as zero. Whose job is it to fix the cause, and whose job is it to tell Anika the dashboard is wrong? <em>Answer: Dev (the pipeline) fixes the cause; Meera (who owns the dashboard) tells the people who use it.</em></p>
+    <p>The nightly sales load did not run, so this morning's dashboard shows yesterday as zero. Whose job is it to fix the cause, and whose job is it to tell Anika the dashboard is wrong?</p>
+    <details class="reveal"><summary>Show answer</summary><div class="rv"><p>Dev (the pipeline) fixes the cause; Meera (who owns the dashboard) tells the people who use it.</p></div></details>
   </div>
 </section>
 
@@ -796,22 +833,25 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Azure service</th><th>What it is for</th><th>The general idea / elsewhere called</th></tr></thead>
     <tbody>
-      <tr><td><strong>Azure SQL Database</strong>, <strong>Azure SQL Managed Instance</strong>, <strong>SQL Server on Azure VMs</strong></td><td>Relational OLTP databases based on SQL Server, from fully managed to full control</td><td>Managed relational database; AWS RDS, Google Cloud SQL</td></tr>
-      <tr><td><strong>Azure Database for PostgreSQL</strong> / <strong>for MySQL</strong></td><td>Managed versions of the popular open-source relational databases</td><td>Same open-source engines offered by every major cloud</td></tr>
-      <tr><td><strong>Azure Cosmos DB</strong></td><td>Globally distributed non-relational database: document, key-value, column-family and graph APIs</td><td>NoSQL database; AWS DynamoDB, MongoDB Atlas</td></tr>
-      <tr><td><strong>Azure Blob Storage</strong></td><td>Object storage for any file at any scale</td><td>Object storage; AWS S3, Google Cloud Storage</td></tr>
+      <tr><td><strong>Azure SQL Database</strong>, <strong>Azure SQL Managed Instance</strong>, <strong>SQL Server on Azure VMs</strong></td><td>Relational OLTP databases based on SQL Server, from fully managed (the restaurant in 02.2) to full control (the empty kitchen)</td><td>Managed relational database</td></tr>
+      <tr><td><strong>Azure Database for PostgreSQL</strong> / <strong>for MySQL</strong></td><td>Managed versions of the popular open-source (free to use and change) relational databases</td><td>Managed open-source database</td></tr>
+      <tr><td><strong>Azure Cosmos DB</strong></td><td>Globally distributed non-relational database: document, key-value, column-family and graph APIs</td><td>NoSQL database</td></tr>
+      <tr><td><strong>Azure Blob Storage</strong></td><td>Object storage for any file at any scale</td><td>Object storage</td></tr>
       <tr><td><strong>Azure Data Lake Storage Gen2</strong></td><td>Blob Storage with a real folder hierarchy and permissions, for data lakes</td><td>Data lake storage</td></tr>
-      <tr><td><strong>Azure Files</strong></td><td>Shared network folders in the cloud that computers can map as a drive</td><td>Managed file share; AWS EFS / FSx</td></tr>
-      <tr><td><strong>Azure Data Factory</strong></td><td>Build and schedule data pipelines (ETL / ELT) between many sources</td><td>Data integration service; AWS Glue</td></tr>
+      <tr><td><strong>Azure Files</strong></td><td>Shared network folders in the cloud that computers can map as a drive</td><td>Managed file share</td></tr>
+      <tr><td><strong>Azure Data Factory</strong></td><td>Build and schedule data pipelines (ETL / ELT) between many sources</td><td>Data integration service</td></tr>
       <tr><td><strong>Microsoft Fabric</strong></td><td>All-in-one analytics platform: OneLake storage, Data Factory, Data Engineering (Spark), Data Warehouse, Real-Time Intelligence, Power BI</td><td>Unified analytics / lakehouse platform</td></tr>
-      <tr><td><strong>Azure Databricks</strong></td><td>Apache Spark-based lakehouse platform for engineering and data science</td><td>Databricks on other clouds; Spark platforms</td></tr>
-      <tr><td><strong>Azure Synapse Analytics</strong></td><td>Earlier integrated analytics service (warehouse plus Spark). Microsoft now points new analytics projects towards Fabric: check current guidance</td><td>Cloud data warehouse; Google BigQuery, Amazon Redshift, Snowflake</td></tr>
-      <tr><td><strong>Azure Event Hubs</strong></td><td>Receives millions of events per second from apps and devices</td><td>Event streaming; Apache Kafka, AWS Kinesis</td></tr>
+      <tr><td><strong>Azure Databricks</strong></td><td>Apache Spark-based lakehouse platform for engineering and data science</td><td>Spark platform</td></tr>
+      <tr><td><strong>Azure Synapse Analytics</strong></td><td>Earlier integrated analytics service (warehouse plus Spark). Microsoft now points new analytics projects towards Fabric: check current guidance</td><td>Cloud data warehouse</td></tr>
+      <tr><td><strong>Azure Event Hubs</strong></td><td>Receives millions of events per second from apps and devices</td><td>Event streaming</td></tr>
       <tr><td><strong>Azure Stream Analytics</strong>, <strong>Fabric Real-Time Intelligence</strong></td><td>Run continuous queries over streams, with windows and alerts</td><td>Stream processing</td></tr>
-      <tr><td><strong>Power BI</strong></td><td>Data models, interactive reports and dashboards</td><td>Business intelligence; Tableau, Looker</td></tr>
+      <tr><td><strong>Power BI</strong></td><td>Data models, interactive reports and dashboards</td><td>Business intelligence</td></tr>
       <tr><td><strong>Microsoft Purview</strong></td><td>Catalogue data, track lineage, classify sensitive data, apply governance</td><td>Data governance and catalogue</td></tr>
     </tbody>
   </table></div>
+  <details class="reveal"><summary>Same idea on other clouds (only if you're curious)</summary><div class="rv">
+    <p>Managed relational database: AWS RDS, Google Cloud SQL. NoSQL database: AWS DynamoDB, MongoDB Atlas. Object storage: AWS S3, Google Cloud Storage. Managed file share: AWS EFS / FSx. Data integration: AWS Glue. Cloud data warehouse: Google BigQuery, Amazon Redshift, Snowflake. Event streaming: Apache Kafka, AWS Kinesis. Business intelligence: Tableau, Looker. Spark platforms: Databricks runs on every major cloud.</p>
+  </div></details>
 
   <div class="block safe"><div class="bh">Stay current</div>
     <p>Cloud services change faster than any book. Names change, features move between products and earlier services are retired. When something here disagrees with Microsoft Learn, trust Microsoft Learn, and use the <em>idea</em> in the third column, which changes far more slowly.</p>
@@ -847,7 +887,7 @@
       </g>
       <path class="ln" d="M340 54 H426" marker-end="url(#f217a)"/><path class="ln" d="M340 114 H426" marker-end="url(#f217a)"/><path class="ln" d="M340 174 H426" marker-end="url(#f217a)"/><path class="ln" d="M340 234 H426" marker-end="url(#f217a)"/>
     </svg>
-    <figcaption><b>Figure 2.17 · DP-900 areas and this handbook.</b> Chapters 01 and 02 cover the first skill area. Chapters 03 to 05 cover relational and non-relational data on Azure; Chapters 06 to 09 cover analytics, visualisation and where to go next. I wrote every chapter so you understand the idea first and the exam second.</figcaption>
+    <figcaption><b>Figure 2.17 · DP-900 areas and this handbook.</b> Chapters 01 and 02 cover the first skill area. Chapters 03 to 05 cover relational and non-relational data on Azure; Chapters 06 to 08 cover analytics and visualisation, and Chapter 09 where to go next. I wrote every chapter so you understand the idea first and the exam second.</figcaption>
   </figure>
 
   <h3>From roles to paths</h3>

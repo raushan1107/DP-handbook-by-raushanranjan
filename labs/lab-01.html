@@ -54,6 +54,7 @@
 <section id="before">
   <h2>Before you start</h2>
   <p>This is the very first lab, so you don't need anything from an earlier one. Everything you need is on this page: one folder, eight small files, and (from Exercise 1.4) two free programs that I'll walk you through installing. Here's the full list of files, so you know exactly what's coming.</p>
+  <p><strong>For Exercise 1.4 you also need:</strong> about 10 GB of free disk space, administrator rights to install software, an internet connection and about 45 minutes. On a work laptop without admin rights, ask IT to install SQL Server Developer edition and VS Code for you (and Docker Desktop on a Mac, which needs a paid licence at larger companies).</p>
   <div class="files-box"><div class="bh">Files for this lab</div>
     <div class="file-row"><div><code>orders.csv</code>
       <p>31 till, app and delivery orders, with six deliberate problems. Used in Exercises 1.1, 1.2, 1.3 (bonus), 1.4 and 1.5.</p></div>
@@ -91,13 +92,8 @@
     <div role="tabpanel" hidden><ol><li>Open <strong>Finder</strong> and choose <strong>Go</strong> › <strong>Home</strong> (<kbd>Shift</kbd> + <kbd>Cmd</kbd> + <kbd>H</kbd>). The window title shows your user name, with a little house icon.</li><li>Choose <strong>File</strong> › <strong>New Folder</strong> (<kbd>Shift</kbd> + <kbd>Cmd</kbd> + <kbd>N</kbd>), type <code>kettle</code> (all lower case) and press <kbd>Return</kbd>.</li><li>Check: the new <code>kettle</code> folder sits next to <em>Desktop</em>, <em>Documents</em> and <em>Downloads</em>, not inside any of them.</li></ol><p>Full path: <code>/Users/<em>your-name</em>/kettle</code>, written <code>~/kettle</code> for short. (The <code>~</code> sign simply means “my home folder”.)</p></div>
     <div role="tabpanel" hidden><p>In a terminal run <code>mkdir -p ~/kettle</code>. That makes a <code>kettle</code> folder inside your home folder, for example <code>/home/<em>your-name</em>/kettle</code>, written <code>~/kettle</code> for short.</p></div>
   </div>
-  <div class="block plain"><div class="bh">Two folders, two jobs (please read this one)</div>
-    <p>If you read <a href="../modules/00-before-you-begin.html">Chapter 00</a>, you already made a folder called <code>data-decoded</code> inside <strong>Documents</strong>. Keep it! Here's how the two folders split the work, because in class this is the number-one source of “file not found”:</p>
-    <ul>
-      <li><strong><code>Documents/data-decoded</code></strong> is <em>your</em> home: your learning log, notes, saved queries and, in later labs, files such as Power BI reports.</li>
-      <li><strong><code>C:\kettle</code> (Windows) or <code>~/kettle</code> (macOS, Linux)</strong> is the <em>database's pantry</em>: every file SQL Server has to read. SQL Server runs as a background service (or, on a Mac, inside a container) and usually can't see into your Documents folder, so it gets this short, simple path of its own.</li>
-    </ul>
-    <p>So, in one line: <strong>for every lab in this workbook, the practice files go in <code>kettle</code></strong>. If you already put copies in <code>data-decoded/practice-files</code> during Chapter 00, that's fine; just copy them into <code>kettle</code> too. Didn't read Chapter 00? No problem: <code>kettle</code> is all you need here.</p>
+  <div class="block plain"><div class="bh">One folder, every lab</div>
+    <p><code>kettle</code> is where every practice file lives, for every lab. Made it in <a href="../modules/00-before-you-begin.html#step-folder">Chapter 00</a>? Then it's ready, and you can skip to step 3 if the eight files are already in it. (Your learning log and notes stay in <code>Documents/data-decoded</code>; no practice files go there.)</p>
   </div>
 
   <h3>2 · Download the eight practice files into it</h3>
@@ -164,7 +160,7 @@
           <tr><td><code>orders.csv</code></td><td></td><td></td><td></td></tr><tr><td><code>stores.csv</code></td><td></td><td></td><td></td></tr><tr><td><code>menu.csv</code></td><td></td><td></td><td></td></tr><tr><td><code>app-events.json</code></td><td></td><td></td><td></td></tr><tr><td><code>fridge-readings.jsonl</code></td><td></td><td></td><td></td></tr><tr><td><code>supplier-prices.xml</code></td><td></td><td></td><td></td></tr><tr><td><code>customer-reviews.txt</code></td><td></td><td></td><td></td></tr><tr><td><code>web-access.log</code></td><td></td><td></td><td></td></tr>
         </tbody>
       </table></div>
-      <p class="muted">Source families from Chapter 01.3: people · transactions · machines and sensors · applications and logs · third parties · files and documents.</p>
+      <p class="muted">Source families from Chapter 01.3: people · transactions · machines and sensors · applications and logs · third parties · files and documents. A file can fit more than one family; pick the best fit.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
@@ -269,7 +265,7 @@
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
-      <p><strong>Part A · the raw view.</strong> Open <code>orders.csv</code> in your text editor (as in Exercise 1.1). Answer: what separates the values? How many lines are there, including the header? (VS Code shows line numbers on the left; in Notepad, turn on <strong>View</strong> › <strong>Status bar</strong> and click the last line to see “Ln 32”.)</p>
+      <p><strong>Part A · the raw view.</strong> Open <code>orders.csv</code> in your text editor (as in Exercise 1.1). Answer: what separates the values? How many lines are there, including the header? (VS Code shows line numbers on the left; in Notepad, turn on <strong>View</strong> › <strong>Status bar</strong> and click the last line to see “Ln 32”. VS Code may show an empty line 33 at the end; ignore it.)</p>
       <p><strong>Part B · the spreadsheet view.</strong> Now let's import the file properly. Please don't just double-click it: that lets the spreadsheet make guesses behind your back.</p>
       <div class="routes">
         <div role="tablist" aria-label="Import the CSV into a spreadsheet">
@@ -483,19 +479,19 @@
           <text x="460" y="155" fill="#6fd08c" font-size="10.5">(1 row affected)</text>
         </g>
       </svg></div>
-      <p>Today you get a real database server running on your own computer and write your very first SQL. Exciting! Quick introductions first. <strong>SQL</strong> (Structured Query Language, said “S-Q-L” or “sequel”) is the language for asking questions of structured data. Almost every database you will meet speaks it, including Azure SQL and Microsoft Fabric. <strong>SQL Server</strong> is Microsoft's database server, the same engine that runs inside Azure SQL Database. Its free <strong>Developer edition</strong> has every feature and is meant exactly for learning and testing (not for running a real business). And <strong>VS Code</strong> with the <strong>SQL Server (mssql)</strong> extension is the window where you type SQL and see the answers, on Windows and macOS alike.</p>
-      <div class="block trainer"><div class="bh">Why a real server, not a toy?</div><p>I could give you a tiny tool that reads a file in one line. But you're not here for toys. The server you install today speaks <strong>T-SQL</strong>, the same dialect as Azure SQL Database in Lab 04, it's on job descriptions everywhere, and everything you learn on it carries straight to the cloud. Yes, the install takes a little patience. Make a chai while it runs. It's worth it.</p></div>
+      <p>Today you get a real database server running on your own computer and write your very first SQL. Exciting! Quick introductions first. <strong><a href="../glossary.html#sql">SQL</a></strong> (Structured Query Language, said “S-Q-L” or “sequel”) is the language for asking questions of structured data. Almost every database you will meet speaks it, including Azure SQL and Microsoft Fabric. <strong>SQL Server</strong> is Microsoft's database server, the same engine that runs inside Azure SQL Database. Its free <strong><a href="../glossary.html#sql-server-developer-edition">Developer edition</a></strong> has every feature and is meant exactly for learning and testing (not for running a real business). And <strong>VS Code</strong> with the <strong>SQL Server (mssql)</strong> extension is the window where you type SQL and see the answers, on Windows and macOS alike.</p>
+      <div class="block trainer"><div class="bh">Why a real server, not a toy?</div><p>I could give you a tiny tool that reads a file in one line. But you're not here for toys. The server you install today speaks <strong><a href="../glossary.html#t-sql-transact-sql">T-SQL</a></strong>, the same dialect as Azure SQL Database in Lab 04, it's on job descriptions everywhere, and everything you learn on it carries straight to the cloud. Yes, the install takes a little patience. Make a chai while it runs. It's worth it.</p></div>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>orders.csv</code> and <code>stores.csv</code> in your working folder: <code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS and Linux. Not in <code>Documents</code>, not in <code>Downloads</code>: SQL Server reads them from <code>kettle</code> (see <a href="#before">Two folders, two jobs</a>). Missing one? Download it from the <a href="#before">Files for this lab</a> box.</p>
-      <p>You will also need about 6 GB of free disk space and an internet connection for the installers. Nothing from an earlier lab: this exercise installs everything from scratch.</p>
+      <p><code>orders.csv</code> and <code>stores.csv</code> in your working folder: <code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS and Linux. Not in <code>Documents</code>, not in <code>Downloads</code>: SQL Server reads them from <code>kettle</code> (see <a href="#before">One folder, every lab</a>). Missing one? Download it from the <a href="#before">Files for this lab</a> box.</p>
+      <p>You will also need about 10 GB of free disk space and an internet connection for the installers. You need administrator rights on this computer: if you're asked for an admin password you don't have, see the work-laptop note in <a href="#before">Before you start</a>. Nothing from an earlier lab: this exercise installs everything from scratch.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps: install SQL Server, then connect from VS Code</h3>
-      <div class="block def"><div class="bh">What is a terminal?</div><p>Don't panic, it's friendlier than it looks. A <strong>terminal</strong> is simply a window where you type commands instead of clicking. On Windows it is called <strong>PowerShell</strong> (inside the <em>Terminal</em> app); on macOS it is the <strong>Terminal</strong> app. You type a command, press <kbd>Enter</kbd>, and it prints a reply.</p></div>
+      <div class="block def"><div class="bh">What is a terminal?</div><p>Don't panic, it's friendlier than it looks. A <strong><a href="../glossary.html#terminal">terminal</a></strong> is simply a window where you type commands instead of clicking. On Windows it is called <strong>PowerShell</strong> (inside the <em>Terminal</em> app); on macOS it is the <strong>Terminal</strong> app. You type a command, press <kbd>Enter</kbd>, and it prints a reply.</p></div>
 
       <h4>3a · Install the database server</h4>
       <div class="routes">
@@ -508,16 +504,16 @@
             <li>Open your <em>Downloads</em> folder and double-click the small file you downloaded (its name starts with <code>SQL</code>, for example <code>SQL2022-SSEI-Dev.exe</code>; the exact name changes between versions). If Windows asks “Do you want to allow this app to make changes?”, click <strong>Yes</strong>.</li>
             <li>The first screen asks you to <em>select an installation type</em>. Click <strong>Basic</strong>. Accept the licence terms, keep the suggested install location, and click <strong>Install</strong>.</li>
             <li>Now wait. It downloads and installs for about 10 to 20 minutes. Perfect chai time.</li>
-            <li>When it finishes you see a summary with <strong>Instance name: MSSQLSERVER</strong>. That means the default instance, which you reach simply as <code>localhost</code>. Ignore the other buttons (<em>Connect now</em>, <em>Customize</em>, <em>Install SSMS</em>) and click <strong>Close</strong>; if it asks whether you're sure, click <strong>Yes</strong>. (You don't need SSMS for this handbook; it's optional.)</li>
+            <li>When it finishes you see a summary with <strong>Instance name: MSSQLSERVER</strong>. An <a href="../glossary.html#instance">instance</a> is one running copy of SQL Server, and yours is the default one. You reach it simply as <code><a href="../glossary.html#localhost">localhost</a></code>, which means “this computer”. Ignore the other buttons (<em>Connect now</em>, <em>Customize</em>, <em>Install SSMS</em>) and click <strong>Close</strong>; if it asks whether you're sure, click <strong>Yes</strong>. (You don't need SSMS for this handbook; it's optional.)</li>
             <li>SQL Server now starts automatically every time Windows starts. Nothing else to do.</li>
             <li>Check it's running: press <kbd>Windows</kbd>, type <code>Services</code> and open the <strong>Services</strong> app. Scroll to <strong>SQL Server (MSSQLSERVER)</strong>: its <em>Status</em> column should say <strong>Running</strong>.</li>
           </ol>
           <p class="muted">You don't need Docker on Windows. The <code>kettle-sql</code> container you'll see mentioned in later labs is the Mac and Linux route; on Windows, wherever a lab says “container”, use the Windows tab instead.</p>
         </div>
         <div role="tabpanel" hidden>
-          <p>SQL Server doesn't install directly on macOS, so we run Microsoft's official Linux version inside <strong>Docker</strong>, a free tool that runs small self-contained “containers”. Sounds fancy; it's three steps.</p>
+          <p>SQL Server doesn't install directly on macOS, so we run Microsoft's official Linux version inside <strong>Docker</strong>. Docker runs a <a href="../glossary.html#docker-container">container</a>: think of a sealed lunch box holding a tiny Linux computer with SQL Server already inside. Sounds fancy; it's three steps.</p>
           <ol>
-            <li>Install <a href="https://www.docker.com/products/docker-desktop/" rel="noopener">Docker Desktop</a> (free for personal and learning use). On the download page pick the Mac version that matches your chip: <em>Apple silicon</em> or <em>Intel</em> (not sure? Apple menu › <strong>About This Mac</strong> shows <em>Chip: Apple M…</em> or <em>Processor: Intel…</em>). Open the downloaded <code>.dmg</code>, drag <strong>Docker</strong> into <strong>Applications</strong>, then open Docker from Applications. Accept the terms; you can skip signing in. Wait until the whale icon appears in the menu bar and Docker Desktop says the engine is running.</li>
+            <li>Install <a href="https://www.docker.com/products/docker-desktop/" rel="noopener">Docker Desktop</a> (free for personal and learning use; larger companies need a paid licence). On the download page pick the Mac version that matches your chip: <em>Apple silicon</em> or <em>Intel</em> (not sure? Apple menu › <strong>About This Mac</strong> shows <em>Chip: Apple M…</em> or <em>Processor: Intel…</em>). Open the downloaded <code>.dmg</code>, drag <strong>Docker</strong> into <strong>Applications</strong>, then open Docker from Applications. Accept the terms; you can skip signing in. Wait until the whale icon appears in the menu bar and Docker Desktop says the engine is running.</li>
             <li><strong>Apple silicon Mac (M1, M2, M3, M4…)?</strong> In Docker Desktop open <strong>Settings › General</strong> and turn on <strong>Use Rosetta for x86_64/amd64 emulation on Apple Silicon</strong>, then <strong>Apply &amp; restart</strong>. (At the time of writing, the SQL Server image needs this on Apple silicon. Intel Macs can skip it.)</li>
             <li>Open <strong>Terminal</strong> (press <kbd>Cmd</kbd> + <kbd>Space</kbd>, type <code>Terminal</code>, press <kbd>Return</kbd>) and run the commands below, one line at a time. The first line makes the working folder (harmless if you already have <code>~/kettle</code>); the second downloads SQL Server and starts it, sharing <code>~/kettle</code> with it as <code>/kettle</code>. The first time, the download takes a few minutes.</li>
           </ol>
@@ -528,11 +524,17 @@
 <span class="p">$ </span>docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Kettle#Chai2026" -p 1433:1433 --name kettle-sql -v ~/kettle:/kettle -d mcr.microsoft.com/mssql/server:2022-latest
 <span class="c"># 3. wait about 30 seconds, then check it is ready</span>
 <span class="p">$ </span>docker logs kettle-sql | grep "ready for client connections"</pre></div>
-          <p>When step 3 prints a line ending in <em>SQL Server is now ready for client connections</em>, you're done. If it prints nothing, wait another 30 seconds and run it again.</p>
+          <div class="output"><div class="out-bar">What you should see after the docker run line</div>
+<pre>Unable to find image 'mcr.microsoft.com/mssql/server:2022-latest' locally
+2022-latest: Pulling from mssql/server
+…  (a few download progress lines)
+WARNING: The requested image's platform (linux/amd64) does not match …   &lt;- Apple silicon only: expected, ignore it
+3f9c2a…   &lt;- one long line of letters and numbers: the container's id</pre></div>
+          <p>That long id means it worked. When step 3 prints a line ending in <em>SQL Server is now ready for client connections</em>, you're done. If it prints nothing, wait another 30 seconds and run it again.</p>
           <details class="sql-why"><summary>Read the docker run line like this</summary>
             <ul>
               <li><code>-e "ACCEPT_EULA=Y"</code> accepts Microsoft's licence; <code>-e "MSSQL_SA_PASSWORD=…"</code> sets the password of <code>sa</code>, the built-in administrator login.</li>
-              <li><code>-p 1433:1433</code> opens port 1433, SQL Server's standard door, so VS Code on your Mac can reach it as <code>localhost,1433</code>.</li>
+              <li><code>-p 1433:1433</code> opens <a href="../glossary.html#port">port</a> 1433. A port is a door number on your computer, and SQL Server listens at door 1433, so VS Code on your Mac can reach it as <code>localhost,1433</code>.</li>
               <li><code>--name kettle-sql</code> gives the container a name you'll type again later (<code>docker start kettle-sql</code>).</li>
               <li><code>-v ~/kettle:/kettle</code> is the important one: your Mac's <code>~/kettle</code> folder appears <em>inside</em> the container as <code>/kettle</code>. That's why the SQL in this workbook says <code>/kettle/orders.csv</code> on the container tab: same file, seen from inside.</li>
               <li><code>-d</code> runs it in the background, and the last part names Microsoft's official SQL Server 2022 image.</li>
@@ -543,7 +545,7 @@
           <p class="muted">After a restart of your Mac, open Docker Desktop first (SQL Server only runs while Docker is running), then start the container again with <code>docker start kettle-sql</code> (or press ▶ next to it in Docker Desktop). Never run the long <code>docker run</code> line a second time: that tries to make a <em>new</em> container and fails because the name <code>kettle-sql</code> is taken (the only exception is the “start again” fix in step 6, which removes the old container first).</p>
         </div>
         <div role="tabpanel" hidden>
-          <p>Use the same container as macOS: install Docker Engine for your distribution (the official <a href="https://docs.docker.com/engine/install/" rel="noopener">Docker Engine install guide</a> has a page per distribution), then run the commands from the macOS tab (<code>mkdir -p ~/kettle</code>, the <code>docker run …</code> line and the <code>docker logs</code> check). You may need <code>sudo</code> in front of <code>docker</code> unless your user is in the <code>docker</code> group. Microsoft also publishes native packages for some distributions on the official installation pages, but the container keeps every lab path identical, so I recommend it.</p>
+          <p>Use the same container as macOS: install Docker Engine for your distribution (the official <a href="https://docs.docker.com/engine/install/" rel="noopener">Docker Engine install guide</a> has a page per distribution), then run the commands from the macOS tab (<code>mkdir -p ~/kettle</code>, the <code>docker run …</code> line and the <code>docker logs</code> check). You may need <code>sudo</code> in front of <code>docker</code> unless your user is in the <code>docker</code> group (<code>sudo</code> means “run as administrator”; it asks for your password). Microsoft also publishes native packages for some distributions on the official installation pages, but the container keeps every lab path identical, so I recommend it.</p>
         </div>
       </div>
 
@@ -568,7 +570,7 @@
             <tbody>
               <tr><td>Server name</td><td><code>localhost</code></td></tr>
               <tr><td>Authentication type</td><td><strong>Windows Authentication</strong> (some versions say <em>Integrated</em>)</td></tr>
-              <tr><td>Trust server certificate</td><td><strong>Ticked</strong> (your local server uses a self-signed certificate)</td></tr>
+              <tr><td>Trust server certificate</td><td><strong>Ticked</strong>. Your laptop's server has a home-made security ID card (a self-signed certificate), and ticking this says “I trust it, it's mine”.</td></tr>
               <tr><td>Database</td><td>leave empty (default)</td></tr>
               <tr><td>Profile name</td><td><code>Kettle local</code></td></tr>
             </tbody>
@@ -578,7 +580,7 @@
           <div class="table-wrap"><table>
             <thead><tr><th>Field</th><th>Value</th></tr></thead>
             <tbody>
-              <tr><td>Server name</td><td><code>localhost,1433</code> (a comma, not a colon)</td></tr>
+              <tr><td>Server name</td><td><code>localhost,1433</code> (a comma, not a colon): this computer, door 1433</td></tr>
               <tr><td>Authentication type</td><td><strong>SQL Login</strong></td></tr>
               <tr><td>User name / Password</td><td><code>sa</code> / <code>Kettle#Chai2026</code> (tick <strong>Save password</strong>, so you aren't asked every time)</td></tr>
               <tr><td>Trust server certificate</td><td><strong>Ticked</strong></td></tr>
@@ -625,17 +627,6 @@
       </div>
       <p class="muted"><code>-S</code> names the server to connect to, <code>-E</code> means “log in as me (Windows)”, <code>-U</code> and <code>-P</code> give a SQL login, <code>-C</code> trusts the local self-signed certificate and <code>-Q</code> runs one query (the same <code>SELECT @@VERSION</code> as above) and exits.</p>
 
-      <details class="reveal cloud"><summary>Optional · see it on Azure</summary><div class="rv">
-        <p>Curious where a database like <code>KettleLab</code> would live in the cloud? Azure SQL Database runs the same engine you just installed, so let's peek at the form, without creating anything. You need an Azure account for this, so skip it happily if you don't have one; <a href="lab-04.html">Lab 04</a> does it properly, step by step, with a budget alert first.</p>
-        <ol>
-          <li>Sign in to the <a href="https://portal.azure.com" rel="noopener">Azure portal</a>.</li>
-          <li>In the search bar at the top, type <code>SQL databases</code> and choose <strong>SQL databases</strong> from the list.</li>
-          <li>Click <strong>+ Create</strong>. On the <strong>Basics</strong> tab, look at what it asks for: a <em>subscription</em>, a <em>resource group</em>, a <em>database name</em> and a <em>server</em>. Same idea as your laptop: a server that holds databases, just running in Microsoft's data centre.</li>
-          <li>Notice there is no folder like <code>C:\kettle</code> here. In the cloud, files you want to load usually sit in a storage account first; <a href="lab-05.html">Lab 05</a> builds one.</li>
-          <li>Close the form without clicking <strong>Review + create</strong> (click the <strong>×</strong> at the top right and confirm you want to discard). Nothing was created, so there is nothing to delete.</li>
-        </ol>
-        <p class="muted">Portal labels move between releases; look for the closest match. If you created something by accident, delete it when you finish (<a href="lab-04.html#ex-4-7">Lab 04, Exercise 4.7</a> shows how).</p>
-      </div></details>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
@@ -643,29 +634,39 @@
       <p>Right, let's ask some questions. Type (or copy and paste) each box into your query editor and run it. “Query editor” means the tab you opened in 3c with <strong>Kettle local</strong> › <strong>New Query</strong>; if you closed it, open a new one the same way. Each time, clear the tab first (<kbd>Ctrl</kbd> + <kbd>A</kbd>, then <kbd>Delete</kbd>; <kbd>Cmd</kbd> + <kbd>A</kbd> on a Mac), paste the new box, and click <strong>▷ Run</strong>. Answers appear in a <strong>Results</strong> panel below the editor; messages such as <em>(31 rows affected)</em> appear in its <strong>Messages</strong> tab. I recommend typing at least one yourself: your fingers learn SQL faster than your eyes do. Two things to know about the editor: if you <strong>select</strong> some lines and press Run, only those lines run; with nothing selected, the whole editor runs.</p>
 
       <h4>4a · Create a database and load the two files</h4>
-      <p>A database server can hold many databases. We'll make one called <code>KettleLab</code> for Labs 01 and 02, with a <strong>schema</strong> (a named folder inside the database) called <code>stg</code>, short for <em>staging</em>. Here's my golden rule for files you didn't create: <strong>load everything as text first, trust nothing, then check</strong>. So every column in the staging tables is <code>NVARCHAR</code> (text). Only the file path differs between Windows and the container, so pick your tab.</p>
-      <div class="routes">
-        <div role="tablist" aria-label="Load the files">
-          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (container)</button>
-        </div>
-        <div role="tabpanel">
-          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c">-- 1. a database of our own, and a staging schema inside it</span>
-CREATE DATABASE KettleLab;
+      <p>A database server can hold many databases. We'll make one called <code>KettleLab</code> for Labs 01 and 02, with a <a href="../glossary.html#schema">schema</a> (a named folder inside the database) called <code>stg</code>, short for <em>staging</em>. Here's my golden rule for files you didn't create: <strong>load everything as text first, trust nothing, then check</strong>. So every column in the <a href="../glossary.html#staging-table">staging tables</a> is <code>NVARCHAR</code> (text). We'll do it in three small runs, so if one fails you know exactly which.</p>
+      <div class="block trap"><div class="bh">Careful: “schema” has two meanings</div><p>In Chapter 01 it was a table's plan; inside SQL Server it is also a named folder of tables (<code>dbo</code> is the default one).</p></div>
+      <p><strong>Run 1 · make the database and step inside it.</strong></p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE DATABASE KettleLab;
 GO
 USE KettleLab;
+GO</pre></div>
+      <div class="output"><div class="out-bar">What you should see (Messages tab)</div>
+<pre>Commands completed successfully.</pre></div>
+      <p><code>GO</code> is not SQL: it tells the editor “send everything above as one batch, then carry on”. Some statements, like <code>CREATE SCHEMA</code> in the next run, insist on being first in their batch.</p>
+      <p><strong>Run 2 · make the staging folder and two empty all-text tables.</strong> Clear the tab and run this in the same tab.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE SCHEMA stg;
 GO
-CREATE SCHEMA stg;
-GO
-<span class="c">-- 2. two all-text staging tables, one column per CSV column, same order</span>
+<span class="c">-- two all-text staging tables, one column per CSV column, same order</span>
 CREATE TABLE stg.orders (
     order_id NVARCHAR(50), order_ts NVARCHAR(50), store_id NVARCHAR(50),
     channel NVARCHAR(50), item_id NVARCHAR(50), quantity NVARCHAR(50),
     unit_price_inr NVARCHAR(50), payment_method NVARCHAR(50), customer_id NVARCHAR(50));
 CREATE TABLE stg.stores (
     store_id NVARCHAR(50), store_name NVARCHAR(100), city NVARCHAR(50),
-    opened_on NVARCHAR(50), seats NVARCHAR(50), has_drive_thru NVARCHAR(50));
-<span class="c">-- 3. load the files (FIRSTROW = 2 skips the header line)</span>
+    opened_on NVARCHAR(50), seats NVARCHAR(50), has_drive_thru NVARCHAR(50));</pre></div>
+      <div class="output"><div class="out-bar">What you should see (Messages tab)</div>
+<pre>Commands completed successfully.</pre></div>
+      <p><strong>Run 3 · load the two files.</strong> Only the file path differs between Windows and the container, so pick your tab. Copy the <code>WITH (…)</code> options as they are; I explain them in <em>Read it like this</em> below.</p>
+      <div class="routes">
+        <div role="tablist" aria-label="Load the files">
+          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (container)</button>
+        </div>
+        <div role="tabpanel">
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- load the files (FIRSTROW = 2 skips the header line)</span>
 BULK INSERT stg.orders FROM 'C:\kettle\orders.csv'
   WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');
 BULK INSERT stg.stores FROM 'C:\kettle\stores.csv'
@@ -673,22 +674,7 @@ BULK INSERT stg.stores FROM 'C:\kettle\stores.csv'
         </div>
         <div role="tabpanel" hidden>
           <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · container</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c">-- 1. a database of our own, and a staging schema inside it</span>
-CREATE DATABASE KettleLab;
-GO
-USE KettleLab;
-GO
-CREATE SCHEMA stg;
-GO
-<span class="c">-- 2. two all-text staging tables, one column per CSV column, same order</span>
-CREATE TABLE stg.orders (
-    order_id NVARCHAR(50), order_ts NVARCHAR(50), store_id NVARCHAR(50),
-    channel NVARCHAR(50), item_id NVARCHAR(50), quantity NVARCHAR(50),
-    unit_price_inr NVARCHAR(50), payment_method NVARCHAR(50), customer_id NVARCHAR(50));
-CREATE TABLE stg.stores (
-    store_id NVARCHAR(50), store_name NVARCHAR(100), city NVARCHAR(50),
-    opened_on NVARCHAR(50), seats NVARCHAR(50), has_drive_thru NVARCHAR(50));
-<span class="c">-- 3. load the files: ~/kettle on your Mac is /kettle inside the container</span>
+<pre><span class="c">-- load the files: ~/kettle on your Mac is /kettle inside the container</span>
 BULK INSERT stg.orders FROM '/kettle/orders.csv'
   WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a');
 BULK INSERT stg.stores FROM '/kettle/stores.csv'
@@ -697,17 +683,16 @@ BULK INSERT stg.stores FROM '/kettle/stores.csv'
         </div>
       </div>
       <div class="output"><div class="out-bar">What you should see (Messages tab)</div>
-<pre>Commands completed successfully.
-(31 rows affected)
+<pre>(31 rows affected)
 (12 rows affected)</pre></div>
-      <p><code>GO</code> is not SQL: it tells the editor “send everything above as one batch, then carry on”. Some statements, like <code>CREATE SCHEMA</code>, insist on being first in their batch. <code>0x0a</code> is the line-break character our files use. And notice: 31 rows, not 30. Hold that thought.</p>
+      <p><code>0x0a</code> is the line-break character our files use. And notice: 31 rows, not 30. Hold that thought.</p>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE DATABASE KettleLab;</dt><dd>Make a new, empty database called <code>KettleLab</code> on this server. You do this once; Lab 02 uses the same database.</dd>
           <dt>USE KettleLab;</dt><dd>“From now on, in this tab, work inside KettleLab.” Without it you'd be in <code>master</code>, the server's own system database.</dd>
           <dt>CREATE SCHEMA stg;</dt><dd>Make a named folder inside the database for staging tables. Every table name after this starts with <code>stg.</code>.</dd>
           <dt>CREATE TABLE stg.orders ( … NVARCHAR(50) … );</dt><dd>Make an empty table with one column per CSV column, in the same order as the file's header. <code>NVARCHAR(50)</code> means “text, up to 50 characters”. Every column is text on purpose: nothing can fail to load.</dd>
-          <dt>BULK INSERT stg.orders FROM '…orders.csv'</dt><dd>Read a whole file from disk, as the <em>server</em> sees it, and add every line as a row. That's why the path is <code>C:\kettle\…</code> on Windows and <code>/kettle/…</code> in the container.</dd>
+          <dt>BULK INSERT stg.orders FROM '…orders.csv'</dt><dd><a href="../glossary.html#bulk-insert">BULK INSERT</a> reads a whole file from disk, as the <em>server</em> sees it, and add every line as a row. That's why the path is <code>C:\kettle\…</code> on Windows and <code>/kettle/…</code> in the container.</dd>
           <dt>WITH (FORMAT = 'CSV', FIRSTROW = 2, …)</dt><dd>How to read it: it's a CSV file; start at line 2 (line 1 is the header); values may be wrapped in <code>"</code> quotes (<code>FIELDQUOTE</code>); each row ends with a line break (<code>ROWTERMINATOR = '0x0a'</code>); the text is UTF-8 (<code>CODEPAGE = '65001'</code>, Windows only).</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “I want to ask questions of two files” → a database to hold them → a staging area for raw copies → tables shaped exactly like the files, all text so nothing is rejected → load each file once. Checking and typing come <em>after</em> the data is safely inside.</p>
@@ -727,7 +712,7 @@ BULK INSERT stg.stores FROM '/kettle/stores.csv'
       </details>
 
       <h4>4c · Which values refuse to become proper types?</h4>
-      <p>A real table needs one data type per column: whole numbers, dates, text. Our staging columns are all text on purpose. So let's ask SQL Server which <code>order_ts</code> values would <em>fail</em> to become a date and time. <code>TRY_CONVERT</code> tries the conversion and gives back <code>NULL</code> instead of an error when it can't. Style <code>120</code> means the format <code>yyyy-mm-dd hh:mi:ss</code>.</p>
+      <p>A real table needs one data type per column: whole numbers, dates, text. Our staging columns are all text on purpose. So let's ask SQL Server which <code>order_ts</code> values would <em>fail</em> to become a date and time. <code>TRY_CONVERT</code> tries the conversion and gives back <code><a href="../glossary.html#null">NULL</a></code> instead of an error when it can't. NULL is the database word for “no value here”: not zero, not a space. Style <code>120</code> means the format <code>yyyy-mm-dd hh:mi:ss</code>.</p>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT order_id, order_ts,
        TRY_CONVERT(datetime2(0), order_ts, 120) AS as_datetime
@@ -768,6 +753,7 @@ FROM stg.orders;</pre></div>
       </details>
 
       <h4>4e · Find each problem with one query</h4>
+      <p>Before you run anything, look back at your answers from Exercise 1.2 and write down which <code>order_id</code> you expect each query to return. Then run them and tick them off.</p>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · select one query at a time, then Run</span><span class="pb-actions"><button class="copy-btn" type="button">Copy all</button></span></div>
 <pre><span class="c">-- uniqueness: ids that appear more than once</span>
 SELECT order_id, COUNT(*) AS copies FROM stg.orders GROUP BY order_id HAVING COUNT(*) &gt; 1;
@@ -796,7 +782,7 @@ SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>GROUP BY order_id HAVING COUNT(*) &gt; 1</dt><dd>Uniqueness. <code>GROUP BY</code> puts all rows with the same <code>order_id</code> into one pile, and <code>COUNT(*)</code> counts each pile. <code>HAVING</code> filters the <em>piles</em> (not the rows): keep only piles with more than one row.</dd>
-          <dt>WHERE TRY_CAST(quantity AS int) &lt;= 0</dt><dd>Validity. Turn the text into a whole number (<code>TRY_CAST</code> gives <code>NULL</code> rather than an error if it can't) and keep quantities of zero or less: no café sells minus two samosas.</dd>
+          <dt>WHERE TRY_CAST(quantity AS int) &lt;= 0</dt><dd>Validity. Turn the text into a whole number (<code>TRY_CAST</code> gives <code>NULL</code> rather than an error if it can't) and keep quantities of zero or less: no café sells minus two Vada Pavs.</dd>
           <dt>WHERE unit_price_inr IS NULL</dt><dd>Completeness. Keep rows with no price at all.</dd>
           <dt>WHERE store_id NOT IN (SELECT store_id FROM stg.stores)</dt><dd>Accuracy. The part in brackets is a <em>subquery</em>: it makes the list of real store ids. Keep orders whose store is not on that list.</dd>
           <dt>GROUP BY payment_method … ORDER BY orders DESC</dt><dd>Consistency. One pile per way of writing the payment method, counted, biggest pile first.</dd>
@@ -834,7 +820,7 @@ SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre
             <tr><td>Odd dates</td><td><code>10020 | 02/11/2026 09:55</code></td><td>Consistency (format)</td></tr>
           </tbody>
         </table></div>
-        <p>Did the first payment query fool you? It fooled me the first time too. SQL Server's default <strong>collation</strong> (its rules for comparing text) is <em>case-insensitive</em>, so <code>UPI</code> and <code>Upi</code> count as the same value and land in one group of 16. Handy for searching, dangerous for data quality checks. Adding <code>COLLATE Latin1_General_CS_AS</code> (CS = case-sensitive) splits them, and the odd one out appears. 15 + 9 + 6 + 1 = 31, every row.</p>
+        <p>Did the first payment query fool you? It fooled me the first time too. SQL Server's default <strong><a href="../glossary.html#collation">collation</a></strong> (its rules for comparing text) is <em>case-insensitive</em>, so <code>UPI</code> and <code>Upi</code> count as the same value and land in one group of 16. Handy for searching, dangerous for data quality checks. Adding <code>COLLATE Latin1_General_CS_AS</code> (CS = case-sensitive) splits them, and the odd one out appears. 15 + 9 + 6 + 1 = 31, every row.</p>
         <div class="block plain"><div class="bh">What you just did</div><p>Stop and enjoy this for a second. In Exercise 1.2 you found these problems by eye in 31 rows. The same queries would find them in 31 million rows, in seconds. That, in one line, is why we learn SQL.</p></div>
       </div></details>
     </div></div>
@@ -842,7 +828,7 @@ SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>The Windows installer fails or hangs.</strong> Restart the computer and run it again; it resumes. Make sure you have at least 6 GB of free disk space. On a work laptop, your IT team may block installs: ask them, or use the container route with Docker Desktop.</li>
+        <li><strong>The Windows installer fails or hangs.</strong> Restart the computer and run it again; it resumes. Make sure you have about 10 GB of free disk space. On a work laptop, your IT team may block installs: ask them to install SQL Server Developer edition for you (it needs administrator rights).</li>
         <li><strong>VS Code says it can't connect / “A network-related or instance-specific error”.</strong> The server isn't running. Windows: press <kbd>Windows</kbd>, type <code>Services</code>, find <strong>SQL Server (MSSQLSERVER)</strong> and click <strong>Start</strong>. Container: run <code>docker start kettle-sql</code>, wait 30 seconds, try again.</li>
         <li><strong>“The certificate chain was issued by an authority that is not trusted”.</strong> Edit the connection and tick <strong>Trust server certificate</strong> (or click <em>Enable Trust Server Certificate</em> when the extension offers it). With sqlcmd, add <code>-C</code>.</li>
         <li><strong>“Login failed for user 'sa'” (container).</strong> Either the container is still starting (check <code>docker logs kettle-sql</code> for “ready for client connections”) or the password didn't meet SQL Server's policy and the server never started. The logs will say so. Remove the container with <code>docker rm -f kettle-sql</code> and run the <code>docker run</code> line again exactly as written.</li>
@@ -851,7 +837,7 @@ SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre
         <li><strong>“Cannot bulk load because the file … could not be opened. Operating system error code 3 / 2”.</strong> The file isn't where the path says. Windows: check that <code>C:\kettle\orders.csv</code> exists (and that Windows didn't save it as <code>orders.csv.txt</code>). Container: the file must be inside <code>~/kettle</code> on your Mac, and the path in SQL must start with <code>/kettle/</code>.</li>
         <li><strong>“… Operating system error code 5 (Access is denied.)” (Windows).</strong> The SQL Server service isn't allowed to read the folder. Open PowerShell <em>as administrator</em> and run <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R</code>, then try again.</li>
         <li><strong>“Invalid object name 'stg.orders'”.</strong> This tab is pointing at another database, usually <code>master</code>. Run <code>USE KettleLab;</code> and try again.</li>
-        <li><strong>“There is already an object named 'orders'” or “Database 'KettleLab' already exists”.</strong> You ran 4a twice. That's fine: the first run worked. To start completely fresh, run <code>USE master; DROP DATABASE KettleLab;</code> and then 4a again.</li>
+        <li><strong>“There is already an object named 'orders'” or “Database 'KettleLab' already exists”.</strong> You ran a 4a run twice. That's fine: the first time worked, so move on to the next run. To start completely fresh, run <code>USE master; DROP DATABASE KettleLab;</code> and then runs 1 to 3 of 4a again.</li>
         <li><strong>The last column looks odd, or a value has an invisible extra character.</strong> The file was opened and re-saved by a spreadsheet, which changed the line endings. Download a fresh copy of the file (don't edit it), or replace <code>'0x0a'</code> with <code>'\n'</code> in the BULK INSERT.</li>
       </ul>
     </div></div>
@@ -890,7 +876,7 @@ SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
       <p>The <code>KettleLab</code> database from <a href="#ex-1-4">Exercise 1.4</a>, plus <code>app-events.json</code> and <code>fridge-readings.jsonl</code> in your working folder (<code>C:\kettle</code> or <code>~/kettle</code>; download buttons are in the <a href="#before">Files for this lab</a> box). You will save three new files, <code>orders-export.csv</code>, <code>orders-export.json</code> and <code>orders-export.xlsx</code>, into the same folder.</p>
-      <p><strong>Check you have KettleLab:</strong> in the SQL Server view expand <strong>Kettle local</strong> › <strong>Databases</strong>. If <code>KettleLab</code> isn't there, or <code>stg.orders</code> is missing under its <strong>Tables</strong>, go back and run box 4a of <a href="#ex-1-4">Exercise 1.4</a> first. On a Mac, remember the server only answers while Docker Desktop is open and <code>kettle-sql</code> is started.</p>
+      <p><strong>Check you have KettleLab:</strong> in the SQL Server view expand <strong>Kettle local</strong> › <strong>Databases</strong>. If <code>KettleLab</code> isn't there, or <code>stg.orders</code> is missing under its <strong>Tables</strong>, go back and do the three runs of 4a in <a href="#ex-1-4">Exercise 1.4</a> first. On a Mac, remember the server only answers while Docker Desktop is open and <code>kettle-sql</code> is started.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
@@ -996,16 +982,17 @@ BULK INSERT stg.fridge_raw FROM '/kettle/fridge-readings.jsonl'
         </dl>
         <p class="think"><b>The thinking:</b> a JSON array is one document, so store it as one value; JSON Lines is one document per line, so store one row per line. Either way, get the raw text inside the database first, then let SQL take it apart.</p>
       </details>
-      <p>Now the questions. These work the same on every computer:</p>
+      <p>Now the question. It works the same on every computer. Run it and read the result; you don't need to write this kind of SQL yourself yet.</p>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- how many app events of each type? OPENJSON turns the array into rows</span>
 SELECT ev.event_type, COUNT(*) AS events
 FROM stg.app_events_raw AS r
 CROSS APPLY OPENJSON(r.doc) WITH (event_type varchar(30)) AS ev
 GROUP BY ev.event_type
-ORDER BY ev.event_type;
-
-<span class="c">-- remember flattening e-90006 on paper in Exercise 1.3? SQL can follow the paths too</span>
+ORDER BY ev.event_type;</pre></div>
+      <details class="reveal"><summary>Want more? Two more questions for the curious</summary><div class="rv">
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- remember flattening e-90006 on paper in Exercise 1.3? SQL can follow the paths too</span>
 SELECT ev.*
 FROM stg.app_events_raw AS r
 CROSS APPLY OPENJSON(r.doc) WITH (
@@ -1024,6 +1011,7 @@ SELECT JSON_VALUE(line, '$.store_id')  AS store_id,
 FROM stg.fridge_raw
 WHERE CAST(JSON_VALUE(line, '$.temp_c') AS decimal(4,1)) &gt; 5
 ORDER BY ts;</pre></div>
+      </div></details>
       <p><code>OPENJSON</code> turns a JSON array into rows, and its <code>WITH</code> list says which fields you want as columns, with their types. A path like <code>'$.user.city'</code> means “start at the top (<code>$</code>), go into <code>user</code>, take <code>city</code>”: exactly the dotted names you wrote by hand in Exercise 1.3. <code>JSON_VALUE</code> does the same for one value at a time.</p>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
@@ -1051,7 +1039,7 @@ ORDER BY ts;</pre></div>
 [{"order_id":10001,"order_ts":"2026-11-02 08:05:12","store_id":"S01","quantity":2,"unit_price_inr":60},
  {"order_id":10002,"order_ts":"2026-11-02 08:07:40","store_id":"S01","quantity":3,"unit_price_inr":50}]</pre></div>
         <p>Spot the difference? In the first, numbers wear quotes (<code>"2"</code>) because our staging columns are text. In the second they don't. JSON carries a tiny bit of type information, and SQL Server writes it from your column types. Same rows, different outfit.</p>
-        <p><strong>Opening the .xlsx file in Notepad</strong> shows mostly unreadable symbols, starting with the letters <code>PK</code>. Don't worry, nothing is broken. An Excel file is really a zipped bundle of XML files, and that's what “binary format” means: it's written for programs, not people. <strong>Parquet</strong>, the format data lakes use, is binary too; you'll meet it properly in Lab 06.</p>
+        <p><strong>Opening the .xlsx file in Notepad</strong> shows mostly unreadable symbols, starting with the letters <code>PK</code>. Don't worry, nothing is broken. An Excel file is a zipped bundle of XML files. Zipping turns it into a binary file: bytes meant for programs, not people. <strong>Parquet</strong>, the format data lakes use, is binary too; you'll meet it properly in Lab 06.</p>
         <p><strong>4c:</strong> <code>orders.csv</code> is about 1,770 bytes (the exact figure depends on how your computer saved the line endings), and <code>orders-export.csv</code> is about the same. <code>orders-export.json</code> is several times larger, because every row repeats every column name (and the extension adds spaces and line breaks to make it readable). <code>orders-export.xlsx</code> is a few kilobytes and <strong>may not be smaller than the CSV</strong>. Students always ask me about this one. It's expected, not a mistake:</p>
         <div class="grid g2">
           <div class="card t-amber"><h4>Why the binary file is not smaller here</h4><p>An Excel or Parquet file carries a fixed amount of extra information: the structure, styles or schema, statistics and other metadata. With only 31 rows, that overhead is larger than the savings.</p></div>
@@ -1102,6 +1090,7 @@ S03       2026-11-02T09:08:00Z  5.1     false</pre></div>
 <section id="portfolio">
   <h2><span class="sec-num">★</span>Turn this lab into a portfolio project</h2>
   <p>Here's something I tell every student and career-switcher in my classes: a lab you finished is nice, but a lab you <em>shipped</em> gets you interviews. So let's take what you did today and grow it into a proper GitHub project. Same skills, bigger data, a real business question.</p>
+  <p class="muted">New to GitHub? A <a href="../glossary.html#github-repository">repo</a> is an online folder for your project; Project Brewery's <a href="../projects.html#showcase">show it off</a> section has a README template.</p>
   <div class="grid g2">
     <div class="card t-accent"><h4>Project name</h4><p><strong>Kettle &amp; Co. Sales Data Quality Audit</strong>. Feel free to give it your own spin, such as “Café Sales Data Health Check”.</p></div>
     <div class="card t-amber"><h4>The real problem it solves</h4><p>Lin in finance says the yearly revenue never matches the till reports. Every company has this problem. Your job: find out <em>why</em>, prove it with SQL, and write a clear report she could act on.</p></div>
@@ -1161,6 +1150,17 @@ S03       2026-11-02T09:08:00Z  5.1     false</pre></div>
     </svg>
   </figure>
   <p>Look at you: files sorted, problems found, your first SQL written. Great work! Keep your <code>kettle</code> folder and the <code>KettleLab</code> database (and, on a Mac or Linux, the <code>kettle-sql</code> container that holds it), because Lab 02 builds on all of them. Don't delete anything. And if you skipped the portfolio steps above, go back to them: that's how today's work ends up on your GitHub. To revisit any idea, go back to <a href="../modules/01-what-is-data.html">Chapter 01 · What Is Data?</a>.</p>
+  <details class="reveal cloud"><summary>Optional · see it on Azure</summary><div class="rv">
+    <p>Finished early and curious where a database like <code>KettleLab</code> would live in the cloud? Azure SQL Database runs the same engine you just installed, so let's peek at the form, without creating anything. You need an Azure account for this, so skip it happily if you don't have one; <a href="lab-04.html">Lab 04</a> does it properly, step by step, with a budget alert first.</p>
+    <ol>
+      <li>Sign in to the <a href="https://portal.azure.com" rel="noopener">Azure portal</a>.</li>
+      <li>In the search bar at the top, type <code>SQL databases</code> and choose <strong>SQL databases</strong> from the list.</li>
+      <li>Click <strong>+ Create</strong>. On the <strong>Basics</strong> tab, look at what it asks for: a <em>subscription</em>, a <em>resource group</em>, a <em>database name</em> and a <em>server</em>. Same idea as your laptop: a server that holds databases, just running in Microsoft's data centre.</li>
+      <li>Notice there is no folder like <code>C:\kettle</code> here. In the cloud, files you want to load usually sit in a storage account first; <a href="lab-05.html">Lab 05</a> builds one.</li>
+      <li>Close the form without clicking <strong>Review + create</strong> (click the <strong>×</strong> at the top right and confirm you want to discard). Nothing was created, so there is nothing to delete.</li>
+    </ol>
+    <p class="muted">Portal labels move between releases; look for the closest match. If you created something by accident, delete it when you finish (<a href="lab-04.html#ex-4-7">Lab 04, Exercise 4.7</a> shows how).</p>
+  </div></details>
   <div class="block next">
     <div><strong>Next: Chapter 02.</strong> Where data lives and how it is used: transactions, analytics, batch and streaming, and the people who work with it.</div>
     <a class="btn primary" href="../modules/02-core-concepts.html">Open Chapter 02 →</a>

@@ -23,8 +23,8 @@
   <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../labs.html">Workbook</a> / Lab 02</div>
   <span class="eyebrow">Workbook · Lab 02</span>
   <h1>Workloads in Practice</h1>
-  <p class="lead">Welcome back! This is the hands-on side of <a href="../modules/02-core-concepts.html">Chapter 02</a>, where the big words (OLTP, OLAP, batch, stream) become things you actually <em>do</em>. Together we'll name the workload behind ten real Kettle &amp; Co. tasks, run a database transaction on a real server and watch it roll back, answer a head-office question from messy data, and process fridge readings first as a batch and then the way a stream processor would.</p>
-  <div class="hero-meta"><span class="chip accent">5 exercises</span><span class="chip">SQL Server</span><span class="chip">Fictional files</span><span class="chip">Expected result for each</span><span class="chip">About 75 minutes</span></div>
+  <p class="lead">Welcome back! This is the hands-on side of <a href="../modules/02-core-concepts.html">Chapter 02</a>, where the big words (OLTP, OLAP, batch, stream) become things you actually <em>do</em>. Together we'll name the workload behind ten real Kettle &amp; Co. tasks, run a database <a href="../glossary.html#transaction">transaction</a> on a real server and watch it roll back, answer a head-office question from messy data, and process fridge readings first as a batch and then the way a stream processor would.</p>
+  <div class="hero-meta"><span class="chip accent">5 exercises</span><span class="chip">SQL Server</span><span class="chip">Fictional files</span><span class="chip">Expected result for each</span><span class="chip">About 1 hour 45 minutes (two sittings is fine)</span></div>
   <hr class="rule">
 </header>
 
@@ -159,7 +159,7 @@ SELECT (SELECT COUNT(*) FROM stg.orders)     AS orders_rows,
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>None. Draw a table with five columns on paper or in a spreadsheet: <strong>#</strong>, <strong>OLTP / OLAP / other</strong>, <strong>batch / stream / on demand</strong>, <strong>role</strong>, <strong>Azure service family</strong>.</p>
+      <p>None. Draw a table with five columns on paper or in a spreadsheet: <strong>#</strong>, <strong>workload</strong>, <strong>timing</strong>, <strong>role</strong>, <strong>Azure service family</strong>. Pick the workload from <em>OLTP, OLAP, streaming, ingestion, storage, governance</em>, and the timing from <em>real time, batch, stream, on demand, ongoing</em>.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
@@ -168,7 +168,7 @@ SELECT (SELECT COUNT(*) FROM stg.orders)     AS orders_rows,
         <li>A customer pays for an order in the app; the order, stock and loyalty points must all update together.</li>
         <li>Anika wants a dashboard every Monday showing revenue by city and by week.</li>
         <li>Staff must be alerted within a minute if any fridge goes above 5 °C.</li>
-        <li>Every night at 1 am, yesterday's orders are copied from the order database into the lakehouse.</li>
+        <li>Every night at 1 am, yesterday's orders are copied from the order database into the <a href="../glossary.html#lakehouse">lakehouse</a>.</li>
         <li>Someone deleted Saturday's orders by mistake; the database must be restored to 11:59 on Saturday.</li>
         <li>Kettle &amp; Co. wants to keep 50,000 photos of paper receipts from delivery partners.</li>
         <li>The app must remember each customer's shopping cart while they browse, with instant lookups.</li>
@@ -193,10 +193,10 @@ SELECT (SELECT COUNT(*) FROM stg.orders)     AS orders_rows,
             <tr><td>2</td><td>OLAP</td><td>Batch (weekly, fed nightly)</td><td>Data analyst</td><td>Power BI on Fabric</td><td>Reads many past orders and aggregates them; changes nothing.</td></tr>
             <tr><td>3</td><td>Streaming analytics</td><td>Stream</td><td>Data engineer</td><td>Event Hubs + Stream Analytics or Fabric Real-Time Intelligence</td><td>A minute's delay costs spoiled food: freshness matters.</td></tr>
             <tr><td>4</td><td>Ingestion pipeline (feeds OLAP)</td><td>Batch</td><td>Data engineer</td><td>Azure Data Factory or Fabric Data Factory</td><td>Moves data on a schedule from OLTP to the analytical store.</td></tr>
-            <tr><td>5</td><td>OLTP administration</td><td>On demand</td><td>DBA</td><td>Azure SQL Database point-in-time restore</td><td>Backups and restore belong to the operational database, not the warehouse.</td></tr>
+            <tr><td>5</td><td>OLTP administration</td><td>On demand</td><td>DBA</td><td>Azure SQL Database <a href="../glossary.html#point-in-time-restore">point-in-time restore</a> (restore the database to any exact minute)</td><td>Backups and restore belong to the operational database, not the warehouse.</td></tr>
             <tr><td>6</td><td>Storage, unstructured</td><td>On demand / batch upload</td><td>Data engineer</td><td>Azure Blob Storage</td><td>Images are files; object storage holds any number cheaply.</td></tr>
             <tr><td>7</td><td>OLTP, non-relational</td><td>Real time</td><td>App developer</td><td>Azure Cosmos DB (key-value / document)</td><td>Tiny, very fast reads and writes keyed by customer or session.</td></tr>
-            <tr><td>8</td><td>OLAP + machine learning</td><td>Batch</td><td>Data scientist</td><td>Azure Machine Learning or Fabric Data Science</td><td>Learns from history to predict; runs on a schedule.</td></tr>
+            <tr><td>8</td><td>OLAP + machine learning</td><td>Batch</td><td>Data scientist</td><td>Azure Machine Learning</td><td>Learns from history to predict; runs on a schedule.</td></tr>
             <tr><td>9</td><td>Streaming</td><td>Stream</td><td>Data engineer + app developer</td><td>Event Hubs + Fabric Real-Time Intelligence</td><td>A count that is a minute old is useless to a waiting customer.</td></tr>
             <tr><td>10</td><td>Governance</td><td>Ongoing</td><td>Data steward + DBA</td><td>Microsoft Purview (with database security)</td><td>Classifying and controlling access to sensitive data, across every stage.</td></tr>
           </tbody>
@@ -249,7 +249,7 @@ SELECT (SELECT COUNT(*) FROM stg.orders)     AS orders_rows,
         <path class="ln" d="M88 124 H106" marker-end="url(#l22a)"/><path class="ln" d="M188 124 H206" marker-end="url(#l22a)"/><path class="ln" d="M306 124 H324" marker-end="url(#l22a)"/><path class="ln" d="M420 124 H438" marker-end="url(#l22a)"/>
         <text x="540" y="129" class="t-muted" font-size="11.5">saved means saved</text>
       </svg></div>
-      <p>I want you to see two of the ACID promises with your own eyes. Atomicity: changes inside a transaction that is rolled back leave no trace. Durability: once committed, the change is still there even after the whole database server is switched off and on again. And because SQL Server is a real multi-user server, there's a bonus at the end: you'll <em>see</em> isolation too.</p>
+      <p>I want you to see two of the <a href="../glossary.html#acid">ACID</a> promises with your own eyes. Atomicity: changes inside a transaction that is rolled back leave no trace. Durability: once committed, the change is still there even after the whole database server is switched off and on again. And because SQL Server is a real multi-user server, there's a bonus at the end: you'll <em>see</em> isolation too.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
@@ -266,7 +266,7 @@ SELECT (SELECT COUNT(*) FROM stg.orders)     AS orders_rows,
         <li>Open a query tab on <strong>Kettle local</strong> in VS Code (see <a href="#before">Before you start</a>).</li>
         <li>Paste box A into the tab and run it all (nothing selected) to build the typed table and check its shape.</li>
         <li>Clear the tab, paste box B, and run it <strong>one statement at a time</strong>: drag the mouse over one line ending in a semicolon (skip the grey <code>--</code> comment lines; selecting them too is harmless) so it's highlighted, then press Run. Then the next line, and so on, top to bottom. Please don't rush this bit: read each result before the next one. Your query tab keeps the same connection between runs, so the transaction stays open while you look around.</li>
-        <li>Run box C (COMMIT) in the same tab, then restart the server with box D (in a terminal, not VS Code), come back to VS Code and run box E in the same tab to reconnect and check.</li>
+        <li>In the same tab, clear it (<kbd>Ctrl</kbd> + <kbd>A</kbd>, then <kbd>Delete</kbd>; Mac: <kbd>Cmd</kbd> + <kbd>A</kbd>), paste box C, and Run with nothing selected. Then restart the server with box D (in a terminal, not VS Code), come back to VS Code, clear the tab again, paste box E and run it to reconnect and check.</li>
       </ol>
     </div></div>
 
@@ -317,7 +317,7 @@ payment_method  nvarchar
 customer_id     nvarchar</pre></div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
-          <dt>DROP TABLE IF EXISTS dbo.orders;</dt><dd>Delete any earlier copy, so box A always starts clean. (<code>dbo</code> is SQL Server's default schema: the “main shelf” of a database.)</dd>
+          <dt>DROP TABLE IF EXISTS dbo.orders;</dt><dd>Delete any earlier copy, so box A always starts clean. (Careful: “<a href="../glossary.html#schema">schema</a>” has two meanings. In Chapter 01 it was a table's plan; inside SQL Server it is also a named folder of tables (<code>dbo</code> is the default one).)</dd>
           <dt>CREATE TABLE dbo.orders ( order_id INT, … )</dt><dd>An empty table where each column has a real type: <code>INT</code> for whole numbers, <code>NVARCHAR(n)</code> for text up to <em>n</em> characters. Now the database will refuse <code>'two'</code> in a number column.</dd>
           <dt>INSERT INTO dbo.orders SELECT … FROM stg.orders;</dt><dd>Copy every staged row into the new table. The <code>SELECT</code> lists the nine values in the same order as the new table's columns.</dd>
           <dt>TRY_CAST(quantity AS int)</dt><dd>Turn text into a whole number on the way in (or <code>NULL</code> if it can't).</dd>
@@ -327,7 +327,7 @@ customer_id     nvarchar</pre></div>
         <p class="think"><b>The thinking:</b> “I need a table that behaves like a real order system” → give each column a proper type → fill it from staging, converting as I go → prove it worked twice: count the rows, and ask the database to describe the table back to me.</p>
       </details>
       <div class="block plain"><div class="bh">Why is order_ts still text?</div>
-        <p>Thirty rows have dates like <code>2026-11-02 08:05:12</code>, but order 10020 has <code>02/11/2026 09:55</code>. Remember that troublemaker from <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>? If I made <code>order_ts</code> a <code>datetime2</code> column today, that row would lose its time. So for now I've chosen text on purpose, and in Lab 03 we'll fix the value properly and give the column its real type. See how one messy value is now affecting a design decision? It also means the INSERT below gives the time as text in quotes.</p>
+        <p>Thirty rows have dates like <code>2026-11-02 08:05:12</code>, but order 10020 has <code>02/11/2026 09:55</code>. Remember that troublemaker from <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>? If I made <code>order_ts</code> a <code>datetime2</code> column today, SQL Server would read it month-first on a default (US English) server, and that row would silently become <strong>11 February</strong>: no error, just a wrong date. You'll watch exactly that happen in <a href="lab-03.html#ex-3-3">Lab 03, Exercise 3.3</a>. So for now I've chosen text on purpose, and in Lab 03 we'll fix the value properly and give the column its real type. See how one messy value is now affecting a design decision? It also means the INSERT below gives the time as text in quotes.</p>
       </div>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · a transaction that is rolled back (one statement at a time)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
@@ -393,10 +393,11 @@ COMMIT;</pre></div>
           <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (container)</button>
         </div>
         <div role="tabpanel">
-          <p>Press <kbd>Windows</kbd>, type <code>Terminal</code>, right-click it and choose <strong>Run as administrator</strong>. Then:</p>
+          <p>Restarting a service needs an <em>administrator</em>: a user who is allowed to change system settings. Press <kbd>Windows</kbd>, type <code>Terminal</code>, right-click it and choose <strong>Run as administrator</strong>. Then:</p>
           <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell (administrator) · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="p">PS&gt; </span>Restart-Service -Name MSSQLSERVER -Force</pre></div>
-          <p class="muted">Prefer clicking? Open the <strong>Services</strong> app, right-click <strong>SQL Server (MSSQLSERVER)</strong> and choose <strong>Restart</strong>.</p>
+          <p class="muted">Prefer clicking? Press <kbd>Windows</kbd>, type <code>Services</code>, press <kbd>Enter</kbd>, then right-click <strong>SQL Server (MSSQLSERVER)</strong> and choose <strong>Restart</strong>.</p>
+          <p class="muted">No admin rights (common on work or college laptops)? Skip box D. Close VS Code completely, reopen it, open a new query tab on Kettle local and run box E. It's a weaker test, because the server itself kept running, but the committed row should still be there. Or ask your IT team to restart the service for you.</p>
         </div>
         <div role="tabpanel" hidden>
           <p>Open the <strong>Terminal</strong> app (Mac: <kbd>Cmd</kbd> + <kbd>Space</kbd>, type <code>Terminal</code>, press <kbd>Return</kbd>). Then:</p>
@@ -438,7 +439,7 @@ order_rows
         </div>
         <p class="muted">Your grid's layout will look different from mine. The numbers must match.</p>
         <div class="block tip"><div class="bh">Going further · see isolation with two tabs</div>
-          <p>Open a <strong>second</strong> query tab on Kettle local and run <code>USE KettleLab;</code> in it. Now:</p>
+          <p>Open a <strong>second</strong> query tab on Kettle local, the same way as your first: click the <strong>SQL Server</strong> icon in the far-left bar, right-click <strong>Kettle local</strong> and choose <strong>New Query</strong> (<a href="../labs.html#wb-connect">how to connect</a>). Run <code>USE KettleLab;</code> in it. Now:</p>
           <ol>
             <li>In <strong>tab 1</strong> run <code>BEGIN TRANSACTION;</code> and then <code>UPDATE dbo.orders SET quantity = 5 WHERE order_id = 10031;</code>. Don't commit.</li>
             <li>In <strong>tab 2</strong> run <code>SELECT quantity FROM dbo.orders WHERE order_id = 10031;</code>. It just… waits. The spinner keeps spinning. Tab 2 is not allowed to read a change that might still be undone.</li>
@@ -498,27 +499,27 @@ order_rows
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="Raw orders with problems give ₹4,580. Removing a duplicate, a negative quantity, a missing price and an unknown store gives the correct ₹4,410, which is then grouped by city.">
+      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="Raw orders with problems give ₹4,580 from 31 rows. Removing a duplicate, a negative quantity and a missing price gives a silver table of 28 rows and ₹4,570. Joining to the store list drops the unknown store, giving the correct 27 rows and ₹4,410, grouped by city.">
         <defs><marker id="l23a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
         <rect x="10" y="20" width="150" height="100" rx="10" style="fill:#c98b4a;fill-opacity:.18;stroke:#c98b4a"/>
         <text x="24" y="42" class="t-mono" font-size="10.5" style="fill:#a8682a">BRONZE · RAW</text>
         <text x="24" y="66" font-size="12.5" font-weight="600">31 rows</text><text x="24" y="86" font-size="12.5">₹4,580</text><text x="24" y="106" class="t-rose" font-size="11">wrong answer</text>
         <path class="ln" d="M160 70 H200" marker-end="url(#l23a)"/>
-        <g font-size="11"><rect class="b-rose" x="206" y="14" width="190" height="22" rx="6"/><text x="214" y="29">− duplicate 10016 (₹140)</text>
-        <rect class="b-rose" x="206" y="40" width="190" height="22" rx="6"/><text x="214" y="55">− quantity −2 in 10018 (−₹130)</text>
-        <rect class="b-rose" x="206" y="66" width="190" height="22" rx="6"/><text x="214" y="81">− no price in 10022</text>
-        <rect class="b-rose" x="206" y="92" width="190" height="22" rx="6"/><text x="214" y="107">− unknown store S13 (₹160)</text></g>
+        <g font-size="11"><rect class="b-rose" x="206" y="14" width="190" height="22" rx="6"/><text x="214" y="29">− duplicate 10016 (−₹140)</text>
+        <rect class="b-rose" x="206" y="40" width="190" height="22" rx="6"/><text x="214" y="55">− 10018, quantity −2 (+₹130)</text>
+        <rect class="b-rose" x="206" y="66" width="190" height="22" rx="6"/><text x="214" y="81">− no price in 10022 (₹0)</text>
+        <rect class="b-rose" x="206" y="92" width="190" height="22" rx="6"/><text x="214" y="107">− S13 at gold join (−₹160)</text></g>
         <path class="ln" d="M400 70 H440" marker-end="url(#l23a)"/>
         <rect x="446" y="20" width="120" height="100" rx="10" style="fill:#9aa3ad;fill-opacity:.2;stroke:#8a939d"/>
         <text x="458" y="42" class="t-mono" font-size="10.5" style="fill:#5f6873">SILVER · CLEAN</text>
-        <text x="458" y="66" font-size="12.5" font-weight="600">27 rows</text><text x="458" y="86" font-size="12.5">₹4,410</text>
+        <text x="458" y="66" font-size="12.5" font-weight="600">28 rows</text><text x="458" y="86" font-size="12.5">₹4,570</text>
         <path class="ln" d="M566 70 H596" marker-end="url(#l23a)"/>
         <rect x="600" y="20" width="112" height="100" rx="10" style="fill:#d4a72c;fill-opacity:.2;stroke:#c99a1c"/>
         <text x="612" y="42" class="t-mono" font-size="10.5" style="fill:#9a7410">GOLD · ANSWER</text>
-        <text x="612" y="66" font-size="11.5">by city</text><text x="612" y="84" font-size="11.5">by category</text>
-        <text x="360" y="142" text-anchor="middle" class="t-muted" font-size="12">₹4,580 − 140 + 130 − 160 = ₹4,410. (The missing price adds nothing either way.)</text>
+        <text x="612" y="66" font-size="12.5" font-weight="600">27 rows</text><text x="612" y="86" font-size="12.5">₹4,410</text><text x="612" y="106" class="t-muted" font-size="11">by city</text>
+        <text x="360" y="142" text-anchor="middle" class="t-muted" font-size="12">₹4,580 − 140 + 130 − 160 = ₹4,410. Dropping 10018 puts back the ₹130 its −2 had taken off.</text>
       </svg></div>
-      <p>Run an analytical query (scan, group, sum), see how dirty data quietly distorts the answer, and do a tiny bronze → silver → gold step with SQL. Yes, real lakehouse thinking, in a few lines.</p>
+      <p>Run an analytical query (scan, group, sum), see how dirty data quietly distorts the answer, and do a tiny bronze → silver → gold (<a href="../glossary.html#medallion-architecture">medallion</a>) step with SQL. Yes, real lakehouse thinking, in a few lines.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
@@ -530,10 +531,11 @@ order_rows
       <h3>Steps</h3>
       <ol>
         <li>Open a query tab on <strong>Kettle local</strong> and run <code>USE KettleLab;</code>.</li>
-        <li>Run the view box first, on its own, in your query tab. It creates a <strong>view</strong>: a saved query that behaves like a table. Ours shows the staged orders with number columns typed as numbers, so the sums below just work.</li>
+        <li>Run the view box first, on its own, in your query tab. It creates a <strong><a href="../glossary.html#view">view</a></strong>: a saved query that behaves like a table. Ours shows the staged orders with number columns typed as numbers, so the sums below just work.</li>
         <li>Run box A to get the raw answer. Write the total down.</li>
         <li>Run box B to find the rows that should not be counted.</li>
-        <li>Run box C (revenue by city, cleaned) and box D (the cleaned total and revenue by menu category).</li>
+        <li>Clean the orders in three small steps, boxes C1, C2 and C3: bronze → silver → gold. Watch the row count fall 30 → 28 → 27.</li>
+        <li>Run box D (the cleaned total and revenue by menu category).</li>
         <li>Compare the raw total with the cleaned total and explain the difference in one sentence, as if you were telling Anika.</li>
       </ol>
       <p class="muted">Run each box on its own: clear the tab (or select just that box's lines), paste, Run. Box D holds two queries; running them together is fine, and you'll see two result grids, one under the other.</p>
@@ -617,18 +619,62 @@ order_id  store_id  quantity  unit_price_inr
         <p class="think"><b>The thinking:</b> before cleaning, list exactly what you're about to remove and why. One query for repeated rows (a group question), one for bad single rows (a row question, with every rule joined by <code>OR</code>).</p>
       </details>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C · cleaned revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c">-- Step 1 (bronze → silver): drop exact duplicate rows</span>
+      <p>Now let's clean the orders the way a lakehouse does, one layer at a time. Each box below repeats the step before it and adds one new idea, so you can watch the row count fall.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C1 · bronze → silver, part 1: drop duplicates</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Keep one copy of rows that are identical in every column</span>
 WITH distinct_orders AS (
     SELECT DISTINCT * FROM dbo.orders_file
+)
+SELECT COUNT(*) AS order_lines,
+       SUM(quantity * unit_price_inr) AS revenue_inr
+FROM distinct_orders;</pre></div>
+      <div class="output"><div class="out-bar">What you should see</div>
+<pre>order_lines  revenue_inr
+-----------  -----------
+30           4440</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>WITH distinct_orders AS ( … )</dt><dd><code>WITH</code> names a temporary result (a <em>common table expression</em>, or CTE) that the rest of this one query can use like a table.</dd>
+          <dt>SELECT DISTINCT * FROM dbo.orders_file</dt><dd><code>SELECT DISTINCT *</code> keeps one copy of rows that are identical in every column: goodbye, second 10016.</dd>
+          <dt>SELECT COUNT(*), SUM(…) FROM distinct_orders;</dt><dd>Count and total what's left: 31 → 30 rows, and ₹140 less.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> fix one problem, then count. The same “Null value is eliminated” warning still shows in Messages, because 10022 hasn't gone yet.</p>
+      </details>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C2 · bronze → silver, part 2: drop bad rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>WITH distinct_orders AS (
+    SELECT DISTINCT * FROM dbo.orders_file
 ),
-<span class="c">-- Step 2: keep only rows with a positive quantity and a known price</span>
+<span class="c">-- New: keep only rows with a positive quantity and a known price</span>
 clean AS (
     SELECT * FROM distinct_orders
     WHERE quantity &gt; 0
       AND unit_price_inr IS NOT NULL
 )
-<span class="c">-- Step 3 (silver → gold): join to stores (drops S13, which has no match) and summarise</span>
+SELECT COUNT(*) AS order_lines,
+       SUM(quantity * unit_price_inr) AS revenue_inr
+FROM clean;</pre></div>
+      <div class="output"><div class="out-bar">What you should see (this is the silver layer)</div>
+<pre>order_lines  revenue_inr
+-----------  -----------
+28           4570</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>clean AS ( SELECT * FROM distinct_orders WHERE quantity &gt; 0 AND unit_price_inr IS NOT NULL )</dt><dd>A second named step, built on the first: keep only positive quantities that have a price. <code>AND</code> means both must be true. 10018 (quantity −2) and 10022 (no price) leave.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> 30 → 28 rows, and the total went <em>up</em> ₹130. Why up? Because 10018's −2 had been taking ₹130 off. No warning this time: the row with no price is gone.</p>
+      </details>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C3 · silver → gold: revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>WITH distinct_orders AS (
+    SELECT DISTINCT * FROM dbo.orders_file
+),
+clean AS (
+    SELECT * FROM distinct_orders
+    WHERE quantity &gt; 0
+      AND unit_price_inr IS NOT NULL
+)
+<span class="c">-- New: join to stores (drops S13, which has no match) and summarise by city</span>
 SELECT s.city,
        COUNT(*) AS order_lines,
        SUM(c.quantity * c.unit_price_inr) AS revenue_inr
@@ -636,11 +682,10 @@ FROM clean AS c
 JOIN stg.stores AS s ON c.store_id = s.store_id
 GROUP BY s.city
 ORDER BY revenue_inr DESC;</pre></div>
+      <p class="muted">You should see four rows, one per city, whose <code>order_lines</code> add up to 27. Compare the numbers with the expected result in step 5.</p>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
-          <dt>WITH distinct_orders AS ( SELECT DISTINCT * FROM dbo.orders_file )</dt><dd><code>WITH</code> names a temporary result (a <em>common table expression</em>, or CTE) that the rest of this one query can use like a table. <code>SELECT DISTINCT *</code> keeps one copy of rows that are identical in every column: goodbye, second 10016.</dd>
-          <dt>clean AS ( SELECT * FROM distinct_orders WHERE quantity &gt; 0 AND unit_price_inr IS NOT NULL )</dt><dd>A second named step, built on the first: keep only positive quantities that have a price. <code>AND</code> means both must be true.</dd>
-          <dt>FROM clean AS c JOIN stg.stores AS s ON c.store_id = s.store_id</dt><dd>Match each clean order to its café using the store id, so we know its city. <code>c</code> and <code>s</code> are short nicknames. A plain <code>JOIN</code> keeps only orders that found a café, so S13 drops out.</dd>
+          <dt>FROM clean AS c JOIN stg.stores AS s ON c.store_id = s.store_id</dt><dd>Match each clean order to its café using the store id, so we know its city. <code>c</code> and <code>s</code> are short nicknames. A plain <code>JOIN</code> keeps only orders that found a café, so S13 drops out: 28 → 27.</dd>
           <dt>SELECT s.city, COUNT(*), SUM(c.quantity * c.unit_price_inr)</dt><dd>For each city: how many order lines, and how much revenue.</dd>
           <dt>GROUP BY s.city</dt><dd>One pile per city; the <code>COUNT</code> and <code>SUM</code> are worked out per pile.</dd>
           <dt>ORDER BY revenue_inr DESC</dt><dd>Biggest earner first (<code>DESC</code> = descending).</dd>
@@ -673,8 +718,8 @@ GROUP BY m.category
 ORDER BY revenue_inr DESC;</pre></div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
-          <dt>WITH clean AS ( SELECT * FROM (SELECT DISTINCT * …) AS d WHERE … )</dt><dd>Same cleaning as box C, squeezed into one CTE: the inner brackets remove duplicates, the <code>WHERE</code> removes bad quantities and missing prices.</dd>
-          <dt>First query: no GROUP BY</dt><dd>Same as box C, but without grouping, so <code>COUNT</code> and <code>SUM</code> cover all clean rows at once: the grand total.</dd>
+          <dt>WITH clean AS ( SELECT * FROM (SELECT DISTINCT * …) AS d WHERE … )</dt><dd>Same cleaning as boxes C1 and C2, squeezed into one CTE: the inner brackets remove duplicates, the <code>WHERE</code> removes bad quantities and missing prices.</dd>
+          <dt>First query: no GROUP BY</dt><dd>Same as box C3, but without grouping, so <code>COUNT</code> and <code>SUM</code> cover all clean rows at once: the grand total.</dd>
           <dt>JOIN stg.menu AS m ON c.item_id = m.item_id</dt><dd>Second query: also match each order to its menu item, to learn its category. Two joins in a row are fine: orders → stores, and orders → menu.</dd>
           <dt>GROUP BY m.category</dt><dd>One pile per category instead of per city.</dd>
         </dl>
@@ -687,8 +732,8 @@ ORDER BY revenue_inr DESC;</pre></div>
 
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
-      <details class="reveal expected"><summary>Expected output for boxes C and D</summary><div class="rv">
-        <div class="output"><div class="out-bar">Box C · revenue by city</div>
+      <details class="reveal expected"><summary>Expected output for boxes C3 and D</summary><div class="rv">
+        <div class="output"><div class="out-bar">Box C3 · revenue by city (the gold layer)</div>
 <pre>city       order_lines  revenue_inr
 ---------  -----------  -----------
 Mumbai     9            1950
@@ -707,7 +752,7 @@ Tea          10           1410
 Cold drinks  6            1280
 Coffee       2            240</pre></div>
         <div class="sample"><span class="sample-label">The one-sentence explanation</span>
-          <p>The raw total of ₹4,580 was ₹170 too high: it counted order 10016 twice (+₹140), subtracted a negative quantity in 10018 (−₹130) and included ₹160 from a store that does not exist; the correct figure for 2 November is ₹4,410, and Mumbai earned most (₹1,950).</p>
+          <p>The raw total of ₹4,580 was ₹170 too high: it counted order 10016 twice (+₹140), let the −2 quantity in 10018 knock ₹130 off, and included ₹160 from a store that does not exist; the correct figure for 2 November is ₹4,410, and Mumbai earned most (₹1,950).</p>
         </div>
         <div class="look-for">
           <div class="good"><h4>Check your numbers</h4><ul><li>City rows add up: 1,950 + 1,150 + 720 + 590 = 4,410.</li><li>Category rows add up to the same 4,410 and 27 lines.</li></ul></div>
@@ -738,7 +783,7 @@ Coffee       2            240</pre></div>
   <div class="ex-head">
     <span class="ex-num">Exercise 2.4 · SQL Server</span>
     <h2>Batch versus stream with the fridge readings</h2>
-    <p class="muted">Ask three questions of the same ten minutes of sensor data: a batch summary, an alert list, and a five-minute tumbling window like a stream processor would produce. This is my favourite exercise in this lab.</p>
+    <p class="muted">Ask three questions of the same ten minutes of sensor data: a batch summary, an alert list, and a five-minute tumbling <a href="../glossary.html#window-in-streaming">window</a> like a stream processor would produce. This is my favourite exercise in this lab.</p>
     <div class="hero-meta"><span class="chip">stg.fridge_raw (fridge-readings.jsonl)</span><span class="chip">20 minutes</span><span class="chip">Chapter 02.5</span></div>
   </div>
   <div class="ex-body">
@@ -768,10 +813,10 @@ Coffee       2            240</pre></div>
       <h3>Steps</h3>
       <ol>
         <li>Open a query tab on <strong>Kettle local</strong> and run <code>USE KettleLab;</code>.</li>
-        <li>Run box A. It creates a view, <code>dbo.readings</code>, that turns each JSON line into a proper row, telling SQL Server the type of each field. The time arrives as text ending in <code>Z</code> (UTC); we read it as a date-time with a time zone and keep the UTC time, so everyone gets the same minutes, whatever their computer's time zone.</li>
+        <li>Run box A. It creates a view, <code>dbo.readings</code>, that turns each JSON line into a proper row, telling SQL Server the type of each field. The time arrives as text ending in <code>Z</code>, which means UTC: the world's reference clock (India runs 5 hours 30 minutes ahead of it). We read it as a date-time with a time zone and keep the UTC time, so everyone gets the same minutes, whatever their computer's time zone.</li>
         <li>Run box B (Q1, batch) and box C (Q2, alerts).</li>
         <li>Run box D (Q3, windows). Read the comment lines first: they explain how the windows are made.</li>
-        <li>Answer in one sentence: why does Q1 look reassuring for S03 when Q3 does not? Think like Sam, the store manager.</li>
+        <li>Answer in one sentence: why does Q1 look reassuring for S03 when Q3 does not? Think like the Indiranagar store manager.</li>
       </ol>
     </div></div>
 
@@ -1062,20 +1107,25 @@ ORDER BY ts;</pre></div>
 
 <section id="portfolio">
   <h2><span class="sec-num">★</span>Turn this lab into a portfolio project</h2>
-  <p>Remember Exercise 2.4, where ten minutes of fridge readings told us S03's door was open? Now imagine a whole month, 30 fridges, a reading every five minutes. That's a real IoT problem, and it makes a brilliant portfolio project, because every food, pharma and logistics company has exactly this worry. Let me show you how to grow it.</p>
+  <p>Remember Exercise 2.4, where ten minutes of fridge readings told us S03's door was open? Now imagine a whole month, 30 fridges (the 2026 dataset grows the chain to 15 cafés, two fridges each), a reading every five minutes. That's a real IoT problem, and it makes a brilliant portfolio project, because every food, pharma and logistics company has exactly this worry. Let me show you how to grow it.</p>
   <div class="grid g2">
     <div class="card t-accent"><h4>Project name</h4><p><strong>Kettle &amp; Co. Cold-Chain Alert Rules</strong>. Other good names: “Fridge Watch” or “Cold-Chain Monitor”.</p></div>
-    <div class="card t-amber"><h4>The real problem it solves</h4><p>Sam, a store manager, keeps throwing away spoiled paneer puffs, and nobody knows <em>which</em> fridge is to blame or <em>when</em> it started. Your job: write alert rules that would have caught every fridge problem early, and prove they work on a month of data.</p></div>
+    <div class="card t-amber"><h4>The real problem it solves</h4><p>Sam, our Pune store manager, keeps throwing away spoiled paneer puffs, and so do his colleagues in other cities. Nobody knows <em>which</em> fridge is to blame or <em>when</em> it started. Your job: write alert rules that would have caught every fridge problem early, and prove they work on a month of data.</p></div>
   </div>
 
   <h3>Your steps (about a week of evenings)</h3>
   <ol>
-    <li><strong>Get the big file.</strong> Download <a href="../practice-files/datasets/fridge-telemetry-2026-11.zip" download><code>fridge-telemetry-2026-11.zip</code></a>: 30 fridges, a reading every 5 minutes, all of November. Double-click it to extract <code>fridge-telemetry-2026-11.jsonl</code> (about 26 MB) into your <code>kettle</code> folder (<code>C:\kettle</code> or <code>~/kettle</code>, so SQL Server can read it), create a project database with <code>CREATE DATABASE KettleBrewery;</code>, and load it exactly like the setup box above: a one-column table, <code>BULK INSERT</code> with <code>FIELDTERMINATOR = '0x0b'</code>, then a view with <code>OPENJSON … WITH</code> like box A of Exercise 2.4. A quarter of a million rows loads in seconds.</li>
+    <li><strong>Get the big file.</strong> Download <a href="../practice-files/datasets/fridge-telemetry-2026-11.zip" download><code>fridge-telemetry-2026-11.zip</code></a>: 30 fridges, a reading every 5 minutes, all of November. Extract <code>fridge-telemetry-2026-11.jsonl</code> (about 26 MB) into your <code>kettle</code> folder (<code>C:\kettle</code> or <code>~/kettle</code>, so SQL Server can read it). On Windows, right-click the zip and choose <strong>Extract All…</strong> (a double-click only opens it); on a Mac, double-click is fine. If <code>BULK INSERT</code> says “Access is denied”, re-run the <code>icacls</code> line from <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>. Then create a project database with <code>CREATE DATABASE KettleBrewery;</code>, and load it exactly like the setup box above: a one-column table, <code>BULK INSERT</code> with <code>FIELDTERMINATOR = '0x0b'</code>, then a view with <code>OPENJSON … WITH</code> like box A of Exercise 2.4. A quarter of a million rows loads in seconds.</li>
     <li><strong>Get to know the fleet.</strong> Count readings per fridge, and find the minimum, average and maximum temperature for each. Hint: a full month at one reading every 5 minutes is 8,640 readings. Does every fridge have that many?</li>
-    <li><strong>Write three alert rules, not one.</strong> A simple “above 5 °C” rule is where we started. Real fridges fail in sneakier ways, so also look for (a) a fridge that slowly <em>drifts</em> warmer over days, (b) a fridge that goes <em>silent</em> (missing readings), and (c) a sensor that is <em>stuck</em> on the same value. I won't tell you which fridges misbehave. Finding them is the fun!</li>
+    <li><strong>Write three alert rules, not one.</strong> A simple “above 5 °C” rule is where we started. Real fridges fail in sneakier ways, so also look for (a) a fridge that slowly <em>drifts</em> warmer over days, (b) a fridge that goes <em>silent</em> (missing readings), and (c) a sensor that is <em>stuck</em> on the same value. I won't tell you which fridges misbehave. Finding them is the fun!
+      <details class="reveal"><summary>Stuck? One hint per rule</summary><div class="rv"><ul>
+        <li><strong>Drift:</strong> work out each fridge's daily average, and compare every day with that fridge's average for its first week.</li>
+        <li><strong>Silent:</strong> count readings per fridge per hour. A healthy hour has 12 (one every 5 minutes); fewer means readings are missing.</li>
+        <li><strong>Stuck:</strong> per fridge per hour, <code>COUNT(DISTINCT temp_c) = 1</code> means all 12 readings were exactly the same. Real fridges wobble a little.</li>
+      </ul></div></details></li>
     <li><strong>Use windows, like Exercise 2.4.</strong> Group readings into hourly or daily windows per fridge with <code>DATE_BUCKET</code>, and use window functions such as <code>LAG</code> and <code>AVG(…) OVER (…)</code> to spot gaps and trends. Ignore short spikes when <code>door_open</code> is true, otherwise staff will get alerts every time someone grabs a cold drink, and they'll start ignoring them.</li>
-    <li><strong>Produce an alert log.</strong> One row per alert: fridge, store, rule, first seen, last seen. Save it as a table, export it with <strong>Save as CSV</strong>, and make one simple chart of the worst fridge's temperature over the month.</li>
-    <li><strong>Write it up.</strong> In your <code>README.md</code>, explain each rule in plain words, how early it would have warned Sam, and what you would change to run it as a real stream (for example, Azure Event Hubs with Fabric Real-Time Intelligence or Stream Analytics).</li>
+    <li><strong>Produce an alert log.</strong> One row per alert: fridge, store, rule, first seen, last seen. Save it as a table. To export it, run a <code>SELECT</code> on it and click the <strong>Save as CSV</strong> icon at the top right of the VS Code results grid. For one simple chart, save the worst fridge's hourly averages as a CSV the same way, open it in Excel and choose <strong>Insert → Line chart</strong>.</li>
+    <li><strong>Write it up.</strong> In your <code>README.md</code>, explain each rule in plain words, how early it would have warned the store managers, and what you would change to run it as a real stream (for example, Azure Event Hubs with Fabric Real-Time Intelligence or Stream Analytics).</li>
   </ol>
 
   <h3>A repo layout I like</h3>

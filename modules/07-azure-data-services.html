@@ -74,7 +74,7 @@
         <text x="40" y="150" text-anchor="middle" class="t-muted" font-size="10.5">28 minutes later</text>
       </g>
     </svg>
-    <figcaption><b>Figure 7.1 · One tap, many services.</b> The customer sees one button. Behind it, around ten Azure services each do one small job. Don't try to memorise this picture yet: by the end of the chapter you will be able to draw it yourself and explain every box.</figcaption>
+    <figcaption><b>Figure 7.1 · One tap, many services.</b> The customer sees one button. Behind it, around ten Azure services each do one small job. Don't try to memorise this picture yet: by the end of the chapter you will be able to draw it yourself and explain every box. One box needs a word right now, because it pops up everywhere: <strong><a href="../glossary.html#azure-functions">Azure Functions</a></strong> is a small piece of code that wakes up only when something happens (a payment message arrives, a fridge alert fires), does one job and goes back to sleep. Think of a café helper who is only called in when the doorbell rings.</figcaption>
   </figure>
 
   <div class="grid g2">
@@ -140,10 +140,10 @@
   </figure>
 
   <div class="block def"><div class="bh">Definitions</div>
-    <p><strong>Microsoft Entra tenant</strong>: your organisation's own copy of Microsoft Entra ID (formerly Azure Active Directory), the directory of every user, group and app identity. One organisation usually has one tenant.</p>
-    <p><strong>Management group</strong>: a folder of subscriptions, used to apply the same rules (Azure Policy) and permissions to all of them at once.</p>
-    <p><strong>Subscription</strong>: an agreement to use Azure, tied to billing. Costs, quotas and limits are counted per subscription. Companies often keep production and development in separate subscriptions.</p>
-    <p><strong>Resource group</strong>: a logical container for resources that share a lifecycle. Delete a resource group and every resource inside it is deleted too. That's exactly why every lab in this book uses one.</p>
+    <p><strong>Microsoft Entra <a href="../glossary.html#tenant">tenant</a></strong>: your organisation's own copy of Microsoft Entra ID (formerly Azure Active Directory), the directory of every user, group and app identity. One organisation usually has one tenant.</p>
+    <p><strong>Management group</strong>: a folder of subscriptions, used to apply the same rules (Azure Policy) and permissions to all of them at once. For example, Kettle's policy blocks anyone from creating resources outside Central India and South India.</p>
+    <p><strong><a href="../glossary.html#subscription">Subscription</a></strong>: an agreement to use Azure, tied to billing. Costs, quotas and limits are counted per subscription. Companies often keep production and development in separate subscriptions.</p>
+    <p><strong><a href="../glossary.html#resource-group">Resource group</a></strong>: a logical container for resources that share a lifecycle. Delete a resource group and every resource inside it is deleted too. That's exactly why every lab in this book uses one.</p>
     <p><strong>Resource</strong>: one instance of a service, such as one Azure SQL database, one storage account or one App Service.</p>
     <p><strong>Region</strong>: the geography where a resource physically runs, for example Central India (Pune) or South India (Chennai). A resource group has a region for its own metadata, but it can hold resources from different regions.</p>
   </div>
@@ -202,7 +202,7 @@
       <text x="600" y="330" class="t-muted" font-size="10.5">per subscription,</text><text x="600" y="346" class="t-muted" font-size="10.5">split by tag:</text><text x="600" y="362" class="t-mono" font-size="10.5">costcentre=data</text><text x="600" y="378" class="t-mono" font-size="10.5">costcentre=digital</text>
       <path class="ln-dash" d="M562 340 H582" marker-end="url(#f73a)"/>
     </svg>
-    <figcaption><b>Figure 7.3 · Kettle &amp; Co.'s Azure estate.</b> Boxes inside boxes: tenant, management group, subscriptions, resource groups, resources. App things and data things sit in separate resource groups, production and development in separate subscriptions. Tags such as <code>costcentre=data</code> let Lin split the monthly bill by team without opening a single resource.</figcaption>
+    <figcaption><b>Figure 7.3 · Kettle &amp; Co.'s Azure estate.</b> Lots of names here, so please ignore what each resource does for now. Just see which box it sits in; I explain every one of them later in this chapter. Boxes inside boxes: tenant, management group, subscriptions, resource groups, resources. App things and data things sit in separate resource groups, production and development in separate subscriptions. Tags such as <code>costcentre=data</code> let Lin split the monthly bill by team without opening a single resource.</figcaption>
   </figure>
 
   <div class="block tip"><div class="bh">Tip · names that explain themselves</div>
@@ -210,7 +210,7 @@
   </div>
 
   <h3>The App Service plan: the kitchen you rent</h3>
-  <p>This one confuses almost everybody, so let me slow down. When Dev deploys the Kettle API to <strong>Azure App Service</strong>, the code needs a machine to run on. That machine is described by an <strong>App Service plan</strong>: which region, Windows or Linux, how big each machine is (the pricing tier) and how many copies run. Here's the bit people miss: <em>you pay for the plan, not for each app</em>. Several apps can share one plan, like several cooks sharing one rented kitchen.</p>
+  <p>This one confuses almost everybody, so let me slow down. When Dev deploys the Kettle API to <strong>Azure App Service</strong>, the code needs a machine to run on. Two quick words first. An <strong><a href="../glossary.html#api">API</a></strong> is the app's back-office counter: Priya's phone never touches the database; it asks the API (“my orders, please”), and the API fetches them. To <strong>deploy</strong> is to copy your code onto the machine that runs it. That machine is described by an <strong>App Service plan</strong>: which region, Windows or Linux, how big each machine is (the pricing tier) and how many copies run. Here's the bit people miss: <em>you pay for the plan, not for each app</em>. Several apps can share one plan, like several cooks sharing one rented kitchen.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 760 290" role="img" aria-label="An App Service plan drawn as a rented kitchen with two identical stoves, which are the instances. Two apps, the Kettle API and the admin website, run on both stoves. Scaling up means a bigger stove; scaling out means more stoves. A Function App on a consumption-style plan sits outside, waking only when called.">
@@ -238,8 +238,8 @@
     <figcaption><b>Figure 7.4 · An App Service plan is the kitchen; apps are the cooks.</b> Both apps run on every instance of the plan, so adding an instance adds capacity for both. Azure Functions can also run on an App Service plan, but small event-driven jobs usually sit on a consumption-style plan that bills per execution (check the <a href="https://learn.microsoft.com/azure/azure-functions/functions-scale" rel="noopener">current hosting options</a>).</figcaption>
   </figure>
 
-  <h3>The storage account: one address, five kinds of storage</h3>
-  <p>One more container you'll meet everywhere. A <strong>storage account</strong> (we created one in <a href="05-non-relational-azure.html#storage-account">Chapter 05</a>) isn't one kind of storage. It's a single name and address that gives you up to five services, each with its own web address. Remember this picture, because the order workflow uses two of them.</p>
+  <h3>The storage account: one address, four kinds of storage</h3>
+  <p>One more container you'll meet everywhere. A <strong>storage account</strong> (we created one in <a href="05-non-relational-azure.html#storage-account">Chapter 05</a>) isn't one kind of storage. It's a single name and address that gives you four services (Blob, Files, Queue and Table), plus a Data Lake switch on Blob, each with its own web address. Remember this picture, because the order workflow uses two of them.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 760 250" role="img" aria-label="Storage account stkettlemedia01 contains Blob Storage with containers for menu photos and review photos, Data Lake Storage Gen2 which is Blob with folders switched on, Azure Files for a shared drive, Queue Storage for simple messages, and Table Storage for simple key-value rows. Each has its own web address ending in core.windows.net.">
@@ -274,7 +274,7 @@
   <h3>Proving who you are: from passwords to managed identity</h3>
   <div class="compare">
     <div class="weak"><h4>The old way: a connection string with a password</h4><ul><li>A long text with server, user name and password, kept in a config file.</li><li>Anyone who sees the file can open the database.</li><li>Passwords must be changed by hand, everywhere, on time.</li><li>It ends up in screenshots, chats and Git history.</li></ul></div>
-    <div class="strong"><h4>The better way: managed identity</h4><ul><li>Azure gives the App Service its own identity in Microsoft Entra ID, like an employee badge.</li><li>The app asks Entra for a short-lived token; no password exists anywhere in the code.</li><li>Tomás grants that identity exactly the rights it needs, for example read and write on <code>sqldb-orders</code> only.</li><li>Tokens expire on their own, so a leaked token stops working soon.</li></ul></div>
+    <div class="strong"><h4>The better way: managed identity</h4><ul><li>Azure gives the App Service its own identity in Microsoft Entra ID, like an employee badge.</li><li>The app asks Entra for a short-lived <a href="../glossary.html#token">token</a>: a stamped visitor pass with an expiry time. Entra stamps it; Key Vault and SQL check the stamp. No password exists anywhere in the code.</li><li>Tomás grants that identity exactly the rights it needs, for example read and write on <code>sqldb-orders</code> only.</li><li>Azure hands out rights as <strong>roles</strong> (<a href="../glossary.html#rbac">role-based access control, RBAC</a>): Reader, Contributor and Owner for managing things, plus special data roles such as <em>Storage Blob Data Reader</em> for opening the files themselves. Being Owner of the cupboard doesn't mean you hold the data role to open the boxes.</li><li>Tokens expire on their own, so a leaked token stops working soon.</li></ul></div>
   </div>
   <p>Some secrets can't be replaced by an identity, for example the API key that a third-party SMS provider or payment gateway gives you. Those go into <strong>Azure Key Vault</strong>: a locked cupboard for secrets, keys and certificates. And here's the neat part: the app opens Key Vault with its managed identity too. No password to get the password.</p>
 
@@ -304,7 +304,7 @@
   </figure>
 
   <h3>Keeping the traffic private: virtual networks and private endpoints</h3>
-  <p>By default, many Azure data services listen on a public internet address (protected by a firewall and sign-in, but still public). Big companies prefer the database to have no public door at all. Picture a private corridor inside the building that only staff can walk through. In Azure that corridor is a <strong>virtual network (VNet)</strong>, and a <strong>private endpoint</strong> gives a service such as Azure SQL a private address inside it. Then you switch the public door off.</p>
+  <p>By default, many Azure data services listen on a public internet address (protected by a firewall and sign-in, but still public). Big companies prefer the database to have no public door at all. Picture a private corridor inside the building that only staff can walk through. In Azure that corridor is a <strong>virtual network (VNet)</strong>, and a <strong><a href="../glossary.html#private-endpoint">private endpoint</a></strong> gives a service such as Azure SQL a private address inside it. Then you switch the public door off.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 780 280" role="img" aria-label="Customers on the internet reach Azure Front Door, which forwards to the Kettle API on App Service. The API is connected into a virtual network. Inside the virtual network, private endpoints give Azure SQL, Cosmos DB, the storage account and Key Vault private addresses. The data services have public network access switched off.">
@@ -331,7 +331,7 @@
         <text x="466" y="238" class="t-muted" font-size="11">Only traffic inside the VNet gets in.</text>
       </g>
     </svg>
-    <figcaption><b>Figure 7.7 · A private corridor for data.</b> Customers only ever reach the front entrance (Azure Front Door) and the API. The API reaches the data services through private endpoints with private IP addresses, and the data services refuse anything from the public internet. Read more about <a href="https://learn.microsoft.com/azure/private-link/private-endpoint-overview" rel="noopener">private endpoints</a>.</figcaption>
+    <figcaption><b>Figure 7.7 · A private corridor for data.</b> Customers only ever reach the front entrance (Azure Front Door) and the API. The API reaches the data services through private endpoints with private IP addresses, and the data services refuse anything from the public internet. If the VNet is the building's private corridor, a <strong>subnet</strong> is one corridor on one floor, and <code>10.1.2.4</code> is a room number that only works inside the building. Read more about <a href="https://learn.microsoft.com/azure/private-link/private-endpoint-overview" rel="noopener">private endpoints</a>.</figcaption>
   </figure>
 
   <div class="block trap"><div class="bh">Common trap</div>
@@ -354,7 +354,7 @@
         <text x="24" y="186" class="t-muted" font-size="10.5">Kettle: orders, payments,</text><text x="24" y="202" class="t-muted" font-size="10.5">customer accounts</text>
 
         <rect class="b-teal" x="202" y="10" width="182" height="214" rx="12"/><text x="216" y="34" font-weight="600" font-size="12.5">Keep flexible data</text><text x="216" y="52" class="t-muted" font-size="10.5">JSON, key-value, graph</text>
-        <g class="t-mono" font-size="10.5"><text x="216" y="80">Azure Cosmos DB</text><text x="216" y="100">  for NoSQL, MongoDB,</text><text x="216" y="116">  Cassandra, Gremlin,</text><text x="216" y="132">  and Table APIs</text><text x="216" y="156">Table Storage</text></g>
+        <g class="t-mono" font-size="10.5"><text x="216" y="80">Azure Cosmos DB</text><text x="216" y="100">  (several API</text><text x="216" y="116">  “flavours”;</text><text x="216" y="132">  see Ch 05)</text><text x="216" y="156">Table Storage</text></g>
         <text x="216" y="186" class="t-muted" font-size="10.5">Kettle: menu catalogue,</text><text x="216" y="202" class="t-muted" font-size="10.5">reviews, rider positions</text>
 
         <rect class="b-teal" x="394" y="10" width="182" height="214" rx="12"/><text x="408" y="34" font-weight="600" font-size="12.5">Keep files</text><text x="408" y="52" class="t-muted" font-size="10.5">photos, logs, raw data</text>
@@ -400,8 +400,8 @@
       <tr><td><strong>Blob Storage / Data Lake Gen2</strong></td><td>Cheap storage for any file; Gen2 adds folders for analytics</td><td>Photos; raw app, fridge and order files</td><td><a href="05-non-relational-azure.html#blob">Ch 05</a></td></tr>
       <tr><td><strong>Azure Cache for Redis</strong></td><td>Keeps small data in memory for very fast reads, often for seconds or minutes</td><td>OTP codes, carts, the most-viewed menu</td><td>This chapter</td></tr>
       <tr><td><strong>Event Hubs</strong></td><td>A huge, fast intake pipe for streams of events</td><td>App clicks, rider GPS pings</td><td><a href="06-analytics.html#real-time">Ch 06</a></td></tr>
-      <tr><td><strong>IoT Hub</strong></td><td>Event intake that also knows and manages each device</td><td>The 30 café fridges</td><td>This chapter</td></tr>
-      <tr><td><strong>Stream Analytics</strong></td><td>Runs a SQL-like query on a stream, non-stop</td><td>“Fridge above 5 °C for 10 minutes” alerts</td><td><a href="06-analytics.html#real-time">Ch 06</a></td></tr>
+      <tr><td><strong>IoT Hub</strong></td><td>Event intake that also knows and manages each device</td><td>The 24 café fridges (12 cafés × 2)</td><td>This chapter</td></tr>
+      <tr><td><strong>Stream Analytics</strong></td><td>Runs a SQL-like query on a stream, non-stop</td><td>“Fridge average above 5 °C over 5 minutes” alerts</td><td><a href="06-analytics.html#real-time">Ch 06</a></td></tr>
       <tr><td><strong>Data Factory / Fabric pipelines</strong></td><td>Copies and transforms data on a schedule</td><td>Nightly loads into the lakehouse</td><td><a href="06-analytics.html#ingest">Ch 06</a></td></tr>
       <tr><td><strong>Microsoft Fabric</strong></td><td>One analytics product: lakehouse, warehouse, real time, Power BI</td><td>Bronze, silver, gold; board reports</td><td><a href="06-analytics.html#fabric">Ch 06</a></td></tr>
       <tr><td><strong>Azure AI Search</strong></td><td>A search engine for your own data</td><td>The “search the menu” box</td><td>This chapter</td></tr>
@@ -415,7 +415,7 @@
 <!-- 07.5 -->
 <section id="workflow-order">
   <h2><span class="sec-num">07.5</span>Workflow 1 · The Kettle app: from login to chai at the door</h2>
-  <p>Why should you care? Because this is the example that makes everything click. Every food-delivery or shopping app you have ever used works roughly like this. Once you can walk through it, you can walk through any of them in an interview. Meet the cast: <strong>Priya</strong>, a (fictional) customer in Pune, orders one Masala Chai (₹60) and one Kashmiri Kahwa (₹110) from the S03 café. Let's follow her order through Azure.</p>
+  <p>Why should you care? Because this is the example that makes everything click. Every food-delivery or shopping app you have ever used works roughly like this. Once you can walk through it, you can walk through any of them in an interview. Meet the cast: <strong>Priya</strong>, a (fictional) customer in Pune, orders one Masala Chai (₹60) and one Kashmiri Kahwa (₹110) from the S01 Koregaon Park café. Let's follow her order through Azure.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 900 590" role="img" aria-label="Architecture of the Kettle and Co. app. On the left are the customer app, the kitchen tablet and the rider app. The customer app goes through Azure Front Door to the App Service plan running the Kettle API and admin site. Azure Functions handle payment webhooks, kitchen tickets and rider positions. On the right, a shared line connects the API and Functions to Entra External ID, Redis, Azure SQL, Cosmos DB, Blob Storage, AI Search, Service Bus, Event Hubs and Key Vault, each labelled with the steps that use it. Front Door also serves photos straight from Blob Storage. The rider app streams GPS into Event Hubs, and Service Bus delivers tickets to the kitchen tablet through a function. At the bottom, mirroring and capture copy data into a Microsoft Fabric lakehouse that feeds Power BI.">
@@ -423,7 +423,7 @@
       <g font-size="11.5">
         <!-- apps -->
         <rect class="b-soft" x="10" y="50" width="120" height="110" rx="14"/><text x="70" y="78" text-anchor="middle" font-weight="600">Customer app</text><text x="70" y="98" text-anchor="middle" class="t-muted" font-size="10.5">Priya's phone</text><text x="70" y="128" text-anchor="middle" class="t-muted" font-size="10.5">steps 1–7, 9–11</text>
-        <rect class="b-soft" x="10" y="240" width="120" height="70" rx="14"/><text x="70" y="268" text-anchor="middle" font-weight="600">Kitchen tablet</text><text x="70" y="288" text-anchor="middle" class="t-muted" font-size="10.5">S03 café · step 8</text>
+        <rect class="b-soft" x="10" y="240" width="120" height="70" rx="14"/><text x="70" y="268" text-anchor="middle" font-weight="600">Kitchen tablet</text><text x="70" y="288" text-anchor="middle" class="t-muted" font-size="10.5">S01 café · step 8</text>
         <rect class="b-soft" x="10" y="370" width="120" height="70" rx="14"/><text x="70" y="398" text-anchor="middle" font-weight="600">Rider app</text><text x="70" y="418" text-anchor="middle" class="t-muted" font-size="10.5">GPS · step 9</text>
         <!-- front door -->
         <rect class="b-green" x="170" y="64" width="120" height="58" rx="10"/><text x="230" y="88" text-anchor="middle" font-weight="600">Front Door</text><text x="230" y="106" text-anchor="middle" class="t-muted" font-size="10.5">entrance + CDN</text>
@@ -474,7 +474,7 @@
         <rect class="b-surface" x="794" y="510" width="96" height="62" rx="10"/><text x="842" y="537" text-anchor="middle" font-weight="600">Power BI</text><text x="842" y="555" text-anchor="middle" class="t-muted" font-size="10">Lin, Anika</text>
       </g>
     </svg>
-    <figcaption><b>Figure 7.9 · The Kettle app, end to end.</b> Apps on the left, compute in the middle, data services on the right, analytics underneath. The accent line is a shared “bus”: the API and the functions can reach every data service through it (with managed identity and private endpoints, as in 07.3). The small numbers show which of the twelve steps in the table below use each service. Notice the analytics band sits <em>next to</em> the live app: reports never slow down Priya's order.</figcaption>
+    <figcaption><b>Figure 7.9 · The Kettle app, end to end.</b> Apps on the left, compute in the middle, data services on the right, analytics underneath. The accent line is a shared “bus”: the API and the functions can reach every data service through it (with managed identity and private endpoints, as in 07.3). The small numbers show which of the twelve steps in the table below use each service. Notice the analytics band sits <em>next to</em> the live app: reports never slow down Priya's order. Three names in it are new: a <strong><a href="../glossary.html#cdn">CDN</a></strong> (content delivery network) keeps copies of the menu photos in a cupboard near each city, so they load fast; <strong>Entra External ID</strong> signs in customers, and <strong>mirroring</strong> copies databases into Fabric (both explained in 07.8); <strong>Event Hubs capture</strong> simply saves the stream into files in the lake.</figcaption>
   </figure>
 
   <h3>Steps 1–2 · Logging in with phone and OTP</h3>
@@ -504,15 +504,15 @@
         <path class="ln" d="M200 356H74" marker-end="url(#f710a)"/><text x="84" y="350">9 · access + refresh token</text>
       </g>
     </svg>
-    <figcaption><b>Figure 7.10 · Logging in with OTP.</b> Redis keeps the code for five minutes and forgets it on its own; Azure SQL keeps the customer for years. Two very different lifetimes, two different stores. Some apps hand the whole sign-in, OTP included, to an identity service such as <a href="https://learn.microsoft.com/entra/external-id/" rel="noopener">Microsoft Entra External ID</a>; others build the flow themselves, like this one. Check the current docs for which sign-in methods are supported.</figcaption>
+    <figcaption><b>Figure 7.10 · Logging in with OTP.</b> Redis keeps the code for five minutes and forgets it on its own; Azure SQL keeps the customer for years. Two very different lifetimes, two different stores. In step 9 Priya's phone gets two passes: a short-lived <em>access token</em> it shows on every request, and a longer-lived <em>refresh token</em> it uses to get a fresh access token without logging in again. Some apps hand the whole sign-in, OTP included, to an identity service such as <a href="https://learn.microsoft.com/entra/external-id/" rel="noopener">Microsoft Entra External ID</a>; others build the flow themselves, like this one. Check the current docs for which sign-in methods are supported.</figcaption>
   </figure>
 
   <div class="block safe"><div class="bh">Safe practice</div>
-    <p>Notice step 2 stores a <em>hash</em> of the code, not the code itself, and step 6 deletes it after one use. Real apps also limit attempts (say, five tries per number per hour) so nobody can guess codes. And the SMS provider's API key? In Key Vault, read with managed identity. Never in the code.</p>
+    <p>Notice step 2 stores a <em><a href="../glossary.html#hash">hash</a></em> of the code, not the code itself, and step 6 deletes it after one use. A hash is a one-way scramble: 482913 always becomes the same gibberish, but the gibberish can't be turned back into 482913. The app scrambles what Priya types and compares the two gibberishes. Real apps also limit attempts (say, five tries per number per hour) so nobody can guess codes. And the SMS provider's API key? In Key Vault, read with managed identity. Never in the code.</p>
   </div>
 
   <h3>Steps 3–6 · Menu, photos, search and cart</h3>
-  <p>Priya is in. Now the app shows the S03 menu. Here's a question I love asking in class: <em>“Why is the menu in Cosmos DB when the orders are in Azure SQL?”</em> Because a menu is read thousands of times for every one time it changes, every café has slightly different items, and each item carries nested options (sizes, sugar level, add-ons) that fit naturally as one JSON document. One document per café menu, partitioned by store id, read in milliseconds. The photos are files, so they live in Blob Storage, and Front Door caches them close to Priya so they load fast. When she types “ginger” into the search box, Azure AI Search answers, because it understands typos, partial words and ranking, which a database <code>WHERE name LIKE '%ginger%'</code> does badly.</p>
+  <p>Priya is in. Now the app shows the S01 menu. Here's a question I love asking in class: <em>“Why is the menu in Cosmos DB when the orders are in Azure SQL?”</em> Because a menu is read thousands of times for every one time it changes, every café has slightly different items, and each item carries nested options (sizes, sugar level, add-ons) that fit naturally as one JSON document. One document per café menu, partitioned by store id, read in milliseconds. The photos are files, so they live in Blob Storage, and Front Door caches them close to Priya so they load fast. When she types “ginger” into the search box, Azure AI Search answers, because it understands typos, partial words and ranking, which a database <code>WHERE name LIKE '%ginger%'</code> does badly.</p>
   <p>Then she adds two items to her cart. The cart changes on every tap and is worthless if she never checks out, so it goes into Redis with an expiry of a day. Only when she pays does anything become permanent.</p>
 
   <div class="block tip"><div class="bh">Tip · there's more than one right answer</div>
@@ -552,21 +552,22 @@
   </figure>
 
   <div class="block def"><div class="bh">Definitions</div>
-    <p><strong>Idempotency</strong>: doing something twice has the same effect as doing it once. Payment systems retry, networks drop replies and customers double-tap. An <em>idempotency key</em> (like <code>K-7f3a</code>) lets the API recognise “I've already created this order” instead of charging Priya twice.</p>
+    <p><strong><a href="../glossary.html#idempotent">Idempotency</a></strong>: doing something twice has the same effect as doing it once. Payment systems retry, networks drop replies and customers double-tap. An <em>idempotency key</em> (like <code>K-7f3a</code>) lets the API recognise “I've already created this order” instead of charging Priya twice.</p>
     <p><strong>Webhook</strong>: a web address you give another system so it can call <em>you</em> when something happens, such as “payment succeeded”.</p>
-    <p><strong>Azure Service Bus</strong>: a reliable message queue for business messages that must be processed exactly once by one receiver (a kitchen ticket). Not a DP-900 data store, but you'll see it next to them in every real design.</p>
+    <p><strong>Azure Service Bus</strong>: a reliable message queue for business messages: each one (a kitchen ticket) is handed to one receiver and retried until it's done. A retry can mean the same ticket arrives twice, so pair it with idempotency and a repeat does no harm. Not a DP-900 data store, but you'll see it next to them in every real design.</p>
   </div>
 
   <h3>Steps 9–12 · Tracking, delivery, review and the next morning</h3>
   <p>The rider's phone sends its GPS position every few seconds. Across all riders that's a steady stream of small events, which is exactly what <strong>Event Hubs</strong> is built to swallow. A small function reads the stream and keeps only the <em>latest</em> position per order in Cosmos DB (or Redis), because Priya's map only needs “where is my rider now?”, not every ping since lunch. When the rider taps <strong>Delivered</strong>, the API updates the order row in Azure SQL, which stays the official record. Priya rates her chai and attaches a photo: the review is a JSON document in Cosmos DB, the photo is a file in Blob Storage.</p>
   <p>And overnight? Copies of the orders, menu and events flow into the Fabric lakehouse through mirroring, Event Hubs capture and pipelines. Meera's reports read <em>those</em> copies, so a heavy query at 9 a.m. never slows down a customer paying at 9 a.m.</p>
 
+  <p>Here are all twelve steps in one table. Before you read the <em>Service(s)</em> column, cover it with your hand and guess each one. You'll be surprised how many you already know.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Step</th><th>What Priya sees</th><th>Service(s)</th><th>Data read or written</th><th>Why this store</th></tr></thead>
     <tbody>
       <tr><td>1</td><td>Types phone, taps “Send OTP”</td><td>API, Redis, SMS service, Key Vault</td><td>Writes hashed OTP with a 5-minute expiry</td><td>Tiny, short-lived, must be instant; Redis forgets it automatically</td></tr>
       <tr><td>2</td><td>Enters the code, she's in</td><td>API, Redis, Azure SQL, identity service</td><td>Reads and deletes OTP; finds or creates the customer row; issues tokens</td><td>Accounts are structured and need a unique phone number: relational</td></tr>
-      <tr><td>3</td><td>Menu for S03 appears</td><td>API, Cosmos DB (hot copy in Redis)</td><td>Reads one menu document, partition key <code>S03</code></td><td>Read-heavy, nested options, differs per café: JSON documents</td></tr>
+      <tr><td>3</td><td>Menu for S01 appears</td><td>API, Cosmos DB (hot copy in Redis)</td><td>Reads one menu document, partition key <code>S01</code></td><td>Read-heavy, nested options, differs per café: JSON documents</td></tr>
       <tr><td>4</td><td>Photos load</td><td>Front Door, Blob Storage</td><td>Reads <code>menu-photos/masala-chai.webp</code></td><td>Files belong in Blob; Front Door caches them near the user</td></tr>
       <tr><td>5</td><td>Searches “ginger”</td><td>Azure AI Search</td><td>Queries an index built from the Cosmos DB menu</td><td>Typos, partial words and ranking: a search engine's job</td></tr>
       <tr><td>6</td><td>Adds two items to the cart</td><td>API, Redis</td><td>Writes the cart with a 24-hour expiry</td><td>Changes on every tap; not worth keeping unless she pays</td></tr>
@@ -587,11 +588,11 @@
 
 <!-- 07.6 -->
 <section id="workflow-coldchain">
-  <h2><span class="sec-num">07.6</span>Workflow 2 · Cold chain: from a fridge sensor to Sam's phone</h2>
-  <p>Why should you care? Because the order workflow was about <em>people</em> tapping buttons; this one is about <em>machines</em> talking non-stop. Kettle &amp; Co. has two fridges in every café, full of milk, paneer and sandwiches. If a fridge warms up overnight, Sam throws away stock in the morning, or worse, sells it. Every fridge has a small sensor that sends its temperature regularly, around the clock. Nobody wants to stare at those numbers. We want the cloud to watch them and shout only when something is wrong.</p>
+  <h2><span class="sec-num">07.6</span>Workflow 2 · Cold chain: from a fridge sensor to the store manager's phone</h2>
+  <p>Why should you care? Because the order workflow was about <em>people</em> tapping buttons; this one is about <em>machines</em> talking non-stop. Kettle &amp; Co. has two fridges in every café, full of milk, paneer and sandwiches. If a fridge warms up overnight, the store manager throws away stock in the morning, or worse, sells it. Our example fridge is at S03 Indiranagar, so the alert goes to the Indiranagar store manager. Every fridge has a small sensor that sends its temperature regularly, around the clock. Nobody wants to stare at those numbers. We want the cloud to watch them and shout only when something is wrong.</p>
 
   <figure class="fig scroll">
-    <svg viewBox="0 0 880 470" role="img" aria-label="Cold-chain architecture. Fridge sensors send temperature messages to IoT Hub, which knows each device. IoT Hub routes a raw copy of every message to Data Lake Storage Gen2, the cold path. Stream Analytics reads the stream from IoT Hub and runs a ten-minute window query. Its outputs go to an alert function that messages Sam's phone, to Cosmos DB or Azure Data Explorer as the hot store, and to a live dashboard. A second lane shows the Fabric alternative: eventstream into an eventhouse with a KQL database, and Activator sending the alert.">
+    <svg viewBox="0 0 880 470" role="img" aria-label="Cold-chain architecture. Fridge sensors send temperature messages to IoT Hub, which knows each device. IoT Hub routes a raw copy of every message to Data Lake Storage Gen2, the cold path. Stream Analytics reads the stream from IoT Hub and runs a five-minute window query. Its outputs go to an alert function that messages the store manager's phone, to Cosmos DB or Azure Data Explorer as the hot store, and to a live dashboard. A second lane shows the Fabric alternative: eventstream into an eventhouse with a KQL database, and Activator sending the alert.">
       <defs><marker id="f712a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker><marker id="f712b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
       <g font-size="11.5">
         <!-- fridges -->
@@ -615,10 +616,10 @@
         <!-- stream analytics -->
         <rect class="b-amber" x="402" y="40" width="250" height="160" rx="12"/><text x="527" y="64" text-anchor="middle" font-weight="600">Stream Analytics job</text>
         <rect class="b-surface" x="414" y="76" width="226" height="112" rx="8"/>
-        <g class="t-mono" font-size="9.5"><text x="422" y="94">SELECT device_id,</text><text x="422" y="108">  AVG(temp_c) AS avg_temp</text><text x="422" y="122">INTO alerts FROM fridges</text><text x="422" y="136">  TIMESTAMP BY ts</text><text x="422" y="150">GROUP BY device_id,</text><text x="422" y="164">  TumblingWindow(minute, 10)</text><text x="422" y="178">HAVING AVG(temp_c) &gt; 5</text></g>
+        <g class="t-mono" font-size="9.5"><text x="422" y="94">SELECT device_id,</text><text x="422" y="108">  AVG(temp_c) AS avg_temp</text><text x="422" y="122">INTO alerts FROM fridges</text><text x="422" y="136">  TIMESTAMP BY ts</text><text x="422" y="150">GROUP BY device_id,</text><text x="422" y="164">  TumblingWindow(minute, 5)</text><text x="422" y="178">HAVING AVG(temp_c) &gt; 5</text></g>
         <!-- outputs -->
         <path class="ln-accent" d="M652 80H690" marker-end="url(#f712b)"/>
-        <rect class="b-rose" x="694" y="40" width="176" height="74" rx="10"/><text x="782" y="64" text-anchor="middle" font-weight="600">Alert</text><text x="782" y="82" text-anchor="middle" class="t-muted" font-size="10.5">Function or Logic App</text><text x="782" y="100" text-anchor="middle" class="t-muted" font-size="10.5">→ SMS / Teams to Sam</text>
+        <rect class="b-rose" x="694" y="40" width="176" height="74" rx="10"/><text x="782" y="64" text-anchor="middle" font-weight="600">Alert</text><text x="782" y="82" text-anchor="middle" class="t-muted" font-size="10.5">Function or Logic App</text><text x="782" y="100" text-anchor="middle" class="t-muted" font-size="10.5">→ SMS / Teams to manager</text>
         <path class="ln" d="M652 150H690" marker-end="url(#f712a)"/>
         <rect class="b-teal" x="694" y="124" width="176" height="74" rx="10"/><text x="782" y="148" text-anchor="middle" font-weight="600">Hot store</text><text x="782" y="166" text-anchor="middle" class="t-muted" font-size="10.5">Cosmos DB or</text><text x="782" y="184" text-anchor="middle" class="t-muted" font-size="10.5">Azure Data Explorer</text>
         <path class="ln" d="M782 198V226" marker-end="url(#f712a)"/>
@@ -639,13 +640,13 @@
         </g>
       </g>
     </svg>
-    <figcaption><b>Figure 7.12 · Cold chain, end to end.</b> Two paths leave IoT Hub. The <em>hot path</em> (Stream Analytics) looks at the last ten minutes and shouts within seconds. The <em>cold path</em> (Data Lake) quietly keeps every reading for later analysis. The bottom lane shows the same idea built inside Microsoft Fabric. Product names in real-time analytics move fast, so check <a href="https://learn.microsoft.com/azure/stream-analytics/stream-analytics-introduction" rel="noopener">Stream Analytics</a> and <a href="https://learn.microsoft.com/fabric/real-time-intelligence/overview" rel="noopener">Fabric Real-Time Intelligence</a> for the current picture.</figcaption>
+    <figcaption><b>Figure 7.12 · Cold chain, end to end.</b> Two paths leave IoT Hub. The <em>hot path</em> (Stream Analytics) looks at the last five minutes and shouts within seconds. (A <strong>Logic App</strong>, in the alert box, is a no-code “if this, then send that” flow.) The <em>cold path</em> (Data Lake) quietly keeps every reading for later analysis. The bottom lane shows the same idea built inside Microsoft Fabric. Product names in real-time analytics move fast, so check <a href="https://learn.microsoft.com/azure/stream-analytics/stream-analytics-introduction" rel="noopener">Stream Analytics</a> and <a href="https://learn.microsoft.com/fabric/real-time-intelligence/overview" rel="noopener">Fabric Real-Time Intelligence</a> for the current picture.</figcaption>
   </figure>
 
   <div class="block def"><div class="bh">Definitions</div>
     <p><strong>Hot path</strong>: the fast lane. It processes data within seconds, keeps only what's needed to act now, and raises alerts.</p>
     <p><strong>Cold path</strong>: the slow lane. It stores every raw message cheaply for history, audits and later analysis, such as “which fridge has been slowly getting warmer all year?”.</p>
-    <p><strong>Tumbling window</strong>: chopping a stream into back-to-back, non-overlapping time slices (10:00–10:10, 10:10–10:20…) and calculating something for each slice, such as an average.</p>
+    <p><strong>Tumbling window</strong>: chopping a stream into back-to-back, non-overlapping time slices (10:00–10:05, 10:05–10:10…) and calculating something for each slice, such as an average.</p>
   </div>
 
   <div class="table-wrap"><table>
@@ -654,7 +655,7 @@
       <tr><td>1</td><td>Sensor in fridge FR-S03-01 reads 4.1 °C</td><td>Device</td><td><code>{"device_id":"FR-S03-01","ts":"…","temp_c":4.1}</code></td><td>Small JSON message, sent on a schedule</td></tr>
       <tr><td>2</td><td>Message accepted only from a known device</td><td>IoT Hub</td><td>Checks the device's own key</td><td>Device identity and two-way control (Event Hubs alone has neither)</td></tr>
       <tr><td>3</td><td>Raw copy saved</td><td>IoT Hub routing → Data Lake Gen2</td><td>Files by date</td><td>Cheap, complete history: the cold path</td></tr>
-      <tr><td>4</td><td>Ten-minute average calculated per fridge</td><td>Stream Analytics</td><td>Window results</td><td>A query that runs forever on moving data</td></tr>
+      <tr><td>4</td><td>Five-minute average calculated per fridge</td><td>Stream Analytics</td><td>Window results</td><td>A query that runs forever on moving data</td></tr>
       <tr><td>5</td><td>Average above 5 °C → alert</td><td>Function or Logic App</td><td>One alert message</td><td>Turns a row into a phone notification</td></tr>
       <tr><td>6</td><td>Latest values kept for the dashboard</td><td>Cosmos DB or Data Explorer</td><td>Recent readings per device</td><td>Fast reads for “now” and “last 24 hours”</td></tr>
       <tr><td>7</td><td>Monthly fridge-health review</td><td>Fabric lakehouse, Power BI</td><td>All raw files from the lake</td><td>Long-term patterns need all the history</td></tr>
@@ -662,7 +663,7 @@
   </table></div>
 
   <div class="block trap"><div class="bh">Common trap</div>
-    <p>Alerting on a single reading. A door opened for a delivery can push one reading to 9 °C for a minute, and Sam gets a panic message for nothing. That's why the query averages over a <em>window</em>. Good alerts are boring: they fire rarely, and when they fire, they matter.</p>
+    <p>Alerting on a single reading. A door opened for a delivery can push one reading to 9 °C for a minute, and the store manager gets a panic message for nothing. That's why the query averages over a <em>window</em>. Good alerts are boring: they fire rarely, and when they fire, they matter.</p>
   </div>
   <p>So, in one line: <strong>IoT Hub to take messages in, Stream Analytics to watch them, a function to shout, a lake to remember.</strong></p>
 </section>
@@ -706,7 +707,7 @@
         <text x="30" y="366" class="t-muted" font-size="11">catalogue (what data exists), lineage (where this number came from), sensitivity labels (phone numbers = confidential)</text>
       </g>
     </svg>
-    <figcaption><b>Figure 7.13 · From live data to the board report.</b> The live app's stores on the left are <em>sources</em>. Mirroring keeps a near-real-time copy of Azure SQL and Cosmos DB in OneLake without any code, an eventstream lands the app events, and a pipeline fetches supplier files. Then the medallion layers you built in <a href="../labs/lab-06.html">Lab 06</a> take over, and <a href="08-visualising-data.html">Chapter 08</a> turns gold into the report.</figcaption>
+    <figcaption><b>Figure 7.13 · From live data to the board report.</b> The live app's stores on the left are <em>sources</em>. Mirroring keeps a near-real-time copy of Azure SQL and Cosmos DB in OneLake without any code, an eventstream lands the app events, and a pipeline fetches supplier files. Then the medallion layers you built in <a href="../labs/lab-06.html">Lab 06</a> take over, and <a href="08-visualising-data.html">Chapter 08</a> turns gold into the report. “RLS” in the Power BI box is row-level security: each city manager sees only their own city.</figcaption>
   </figure>
 
   <div class="table-wrap"><table>
@@ -942,10 +943,10 @@
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
   <div class="quiz">
-    <p class="q">Sam needs a message within seconds when a fridge's ten-minute average passes 5 °C. Which pair fits best?</p>
-    <button class="quiz-option" data-correct="false" data-why="A scheduled pipeline runs in batches; Sam would hear about it hours later.">Data Factory with a nightly pipeline.</button>
+    <p class="q">The Indiranagar store manager needs a message within seconds when a fridge's five-minute average passes 5 °C. Which pair fits best?</p>
+    <button class="quiz-option" data-correct="false" data-why="A scheduled pipeline runs in batches; the manager would hear about it hours later.">Data Factory with a nightly pipeline.</button>
     <button class="quiz-option" data-correct="false" data-why="Synapse Link and mirroring keep analytics copies of databases. They don't watch streams or raise alerts.">Azure Synapse Link with a Power BI report.</button>
-    <button class="quiz-option" data-correct="true" data-why="IoT Hub takes the device messages in (and knows each fridge); Stream Analytics runs the windowed query continuously and sends the result to a function that alerts Sam.">IoT Hub with Stream Analytics.</button>
+    <button class="quiz-option" data-correct="true" data-why="IoT Hub takes the device messages in (and knows each fridge); Stream Analytics runs the windowed query continuously and sends the result to a function that alerts the manager.">IoT Hub with Stream Analytics.</button>
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
   <div class="quiz">

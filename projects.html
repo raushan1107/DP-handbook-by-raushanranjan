@@ -126,7 +126,7 @@
   </figure>
   <p>Here's the path I recommend, in plain words:</p>
   <ol class="steps">
-    <li><strong>Read the chapter.</strong> Get the idea and the vocabulary first. Interviewers test words like “idempotent” and “partition key”, so own them.</li>
+    <li><strong>Read the chapter.</strong> Get the idea and the vocabulary first. Interviewers test words like “<a href="glossary.html#idempotent">idempotent</a>” (safe to run twice: re-run January and nothing changes) and “partition key”, so own them.</li>
     <li><strong>Do the lab.</strong> Small files, every step shown, every result checked. This is where your hands learn what your head read.</li>
     <li><strong>Finish the lab's last section.</strong> Every lab, and the capstone, ends with <em>“Turn this lab into a portfolio project”</em>: a project name, the business problem, a repo layout and two resume bullets.</li>
     <li><strong>Pick the matching brief on this page.</strong> Same kind of problem, a full year of data, fewer hints. This is where it stops being my lab and becomes your project.</li>
@@ -232,7 +232,7 @@
 
 <section id="datasets">
   <h2>The datasets: your big bag of ingredients</h2>
-  <p>The labs used tiny files so you could see every row. Real companies do not have 31 orders. So I generated a full year of Kettle &amp; Co. data: more than a lakh orders, a quarter of app clicks, a month of fridge readings and more. It is big enough to feel real, and small enough to run on a normal laptop with SQL Server. Each big file comes as a <code>.zip</code> with exactly one file inside, so a double-click in File Explorer or Finder opens it.</p>
+  <p>The labs used tiny files so you could see every row. Real companies do not have 31 orders. So I generated a full year of Kettle &amp; Co. data: more than a lakh orders (1 lakh = 100,000; Indian numbering groups digits as 1,00,000), a quarter of app clicks, a month of fridge readings and more. It is big enough to feel real, and small enough to run on a normal laptop with SQL Server. Each big file comes as a <code>.zip</code> with exactly one file inside, so a double-click in File Explorer or Finder opens it.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>File</th><th>Rows</th><th>Download</th><th>Unzipped</th><th>What is inside</th></tr></thead>
     <tbody>
@@ -248,7 +248,7 @@
       <tr><td><a href="practice-files/datasets/staff-shifts-2026-q4.zip" download>staff-shifts-2026-q4.zip</a><br><span class="muted">holds <code>staff-shifts-2026-q4.csv</code></span></td><td>4,128</td><td>12 KB</td><td>152 KB</td><td>staff on each shift, per café per day, October–December</td></tr>
     </tbody>
   </table></div>
-  <p class="muted">Rows are data rows, without the header line. Also there: <a href="practice-files/datasets/README.md" download>README.md</a> (a short description) and <a href="practice-files/datasets/manifest.json" download>manifest.json</a> (exact row counts, and byte sizes before and after unzipping, handy for checking your download).</p>
+  <p class="muted">Rows are data rows, without the header line. Also there: <a href="practice-files/datasets/README.md" download>README.md</a> (a short description) and <a href="practice-files/datasets/manifest.json" download>manifest.json</a> (exact row counts, and byte sizes before and after unzipping, handy for checking your download). A manifest is just a packing list: open it in VS Code and compare each file's <code>rows</code> with your <code>COUNT(*)</code>.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 900 300" role="img" aria-label="How the datasets join. Orders link to stores by store_id, to customers by customer_id and to order lines by order_id. Order lines link to the menu price history by item_id and the order date. App events link to customers and stores. Fridge telemetry, supplier deliveries, staff shifts and reviews all link to stores by store_id.">
@@ -351,6 +351,7 @@ SELECT TOP (5) JSON_VALUE(line, '$.event_type') AS event_type,
 FROM stg.app_events_raw
 GROUP BY JSON_VALUE(line, '$.event_type'), JSON_VALUE(line, '$.device.os')
 ORDER BY events DESC;</pre></div>
+      <p class="muted">macOS / Docker: change <code>C:\kettle\</code> to <code>/kettle/</code> and turn every <code>\</code> in the path into <code>/</code>, for example <code>/kettle/datasets/orders-2026.csv</code>.</p>
   <details class="sql-why"><summary>Read it like this</summary>
     <dl>
       <dt>CREATE DATABASE KettleBrewery;</dt><dd>Make a new, empty database to hold all your project tables. Run it once; a second time it says the database already exists, which is fine.</dd>
@@ -421,6 +422,7 @@ UNION ALL SELECT 'order_lines', COUNT(*) FROM stg.order_lines
 UNION ALL SELECT 'customers',   COUNT(*) FROM stg.customers
 UNION ALL SELECT 'deliveries',  COUNT(*) FROM stg.deliveries
 UNION ALL SELECT 'shifts',      COUNT(*) FROM stg.shifts;</pre></div>
+      <p class="muted">macOS / Docker: change <code>C:\kettle\</code> to <code>/kettle/</code> and turn every <code>\</code> in the path into <code>/</code>, for example <code>/kettle/datasets/orders-2026.csv</code>.</p>
   <div class="output"><div class="out-bar">Expected result (row counts)</div>
 <pre>staged        row_count
 stores        15
@@ -502,12 +504,31 @@ shifts        4128</pre></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Load everything as text first.</strong> When you audit, don't let the tool “helpfully” guess types and hide problems. Hint: the all-<code>NVARCHAR</code> staging table from the datasets section. One more hint: SQL Server's usual collation treats <code>s01</code> and <code>S01</code> as equal and ignores trailing spaces, which can hide problems; the starter query shows the trick.</li>
-        <li><strong>Profile every column.</strong> For each one: how many blanks, how many distinct values, the smallest and largest value. The problems will start waving at you.</li>
-        <li><strong>Check the keys.</strong> Is <code>order_id</code> really unique? Do all <code>store_id</code> values match the store list? Does every order have lines?</li>
-        <li><strong>Check the dates.</strong> How many shapes of timestamp are there? Are any orders from the future?</li>
-        <li><strong>Write one rule per problem</strong> (remove, fix, or flag) and build <code>orders_clean</code> from those rules.</li>
-        <li><strong>Calculate revenue</strong> from the clean tables, and write down exactly which rules you applied.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-data-quality-audit-m1" aria-label="Milestone 1 done"></label> <strong>Load everything as text first.</strong> When you audit, don't let the tool “helpfully” guess types and hide problems. Hint: the all-<code>NVARCHAR</code> staging table from the datasets section. One more hint: SQL Server's usual <a href="glossary.html#collation">collation</a> (the rules it uses to compare and sort text, like whether capitals count) treats <code>s01</code> and <code>S01</code> as equal and ignores trailing spaces, which can hide problems; the starter query shows the trick.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-data-quality-audit-m2" aria-label="Milestone 2 done"></label> <strong>Profile every column.</strong> For each one: how many blanks, how many distinct values, the smallest and largest value. The problems will start waving at you.
+          <details class="reveal"><summary>Show me a starting query</summary>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · profile a few columns</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT COUNT(*) AS total_rows,
+       SUM(CASE WHEN customer_id IS NULL OR customer_id = '' THEN 1 ELSE 0 END) AS blank_customer_ids,
+       COUNT(DISTINCT channel) AS distinct_channels,
+       MIN(order_id) AS smallest_id, MAX(order_id) AS largest_id
+FROM stg.orders;</pre></div>
+          <div class="output"><div class="out-bar">Expected result</div><pre>total_rows  blank_customer_ids  distinct_channels  smallest_id  largest_id
+106558      13218               3                  500001       606161</pre></div>
+          <p>Blank customer ids are mostly walk-in cash sales, not errors. Copy the pattern for every other column.</p></details></li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-data-quality-audit-m3" aria-label="Milestone 3 done"></label> <strong>Check the keys.</strong> Is <code>order_id</code> really unique? Do all <code>store_id</code> values match the store list? Does every order have lines?</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-data-quality-audit-m4" aria-label="Milestone 4 done"></label> <strong>Check the dates.</strong> How many shapes of timestamp are there? Are any orders from the future, meaning after 31 December 2026, the end of the dataset's year? (Don't compare with <code>GETDATE()</code>: your count would change depending on the day you run it.)
+          <details class="reveal"><summary>Show me a starting query</summary>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · orders after the dataset's year</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT COUNT(*) AS future_rows
+FROM stg.orders
+WHERE COALESCE(TRY_CONVERT(datetime2(0), order_ts, 120),
+               TRY_CONVERT(datetime2(0), order_ts, 103)) &gt;= '2027-01-01';</pre></div>
+          <div class="output"><div class="out-bar">Expected result</div><pre>future_rows
+41</pre></div>
+          <p>Now look at them (swap <code>COUNT(*)</code> for <code>TOP (10) *</code>) and decide your rule: drop, fix or flag?</p></details></li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-data-quality-audit-m5" aria-label="Milestone 5 done"></label> <strong>Write one rule per problem</strong> (remove, fix, or flag) and build <code>orders_clean</code> from those rules.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-data-quality-audit-m6" aria-label="Milestone 6 done"></label> <strong>Calculate revenue</strong> from the clean tables, and write down exactly which rules you applied.</li>
       </ol>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · starter queries</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- stg.orders was loaded as all text in "Open the big files" above</span>
@@ -544,7 +565,7 @@ WHERE TRY_CONVERT(datetime2(0), order_ts, 120) IS NULL;</pre></div>
         <li>Your raw count is <strong>106,558</strong> rows and you find <strong>106,161</strong> distinct order ids. Explain the gap.</li>
         <li>After cleaning, every <code>store_id</code> matches one of the <strong>15</strong> stores, and every timestamp parses.</li>
         <li>Your audit lists at least <strong>five different kinds</strong> of problem across the two files, each with a row count and a rule.</li>
-        <li>Revenue check: counting <em>completed</em>, de-duplicated orders, dropping orders dated in the future, skipping lines with a blank price and subtracting <code>discount_inr</code>, you get <strong>₹2,22,86,576</strong> (plain digits: 22286576). Different rules give a different number, and that is fine, as long as your report says why.</li>
+        <li>Revenue check: counting <em>completed</em>, de-duplicated orders, dropping orders dated after 31 December 2026 (the end of the dataset's year, so the answer doesn't depend on the day you run it), skipping lines with a blank price and subtracting <code>discount_inr</code>, you get <strong>₹2,22,86,356</strong> (plain digits: 22286356). Different rules give a different number, and that is fine, as long as your report says why.</li>
       </ul>
     </div></div>
     <div class="ex-step"><span class="n">6</span><div>
@@ -603,12 +624,12 @@ WHERE TRY_CONVERT(datetime2(0), order_ts, 120) IS NULL;</pre></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Load and check.</strong> Each fridge should send one reading every 5 minutes. Work out how many readings a fridge should have in November, then compare.</li>
-        <li><strong>Too warm.</strong> A single high reading is often just the door. Use a rolling average over the last 30 minutes, and maybe ignore readings with <code>door_open = true</code>.</li>
-        <li><strong>Gone quiet.</strong> Use <code>LAG()</code> and <code>DATEDIFF</code> to find the gap between one reading and the one before it.</li>
-        <li><strong>Can't trust it.</strong> A real thermometer wobbles a little. What would a broken one look like? Think about variety.</li>
-        <li><strong>Turn rows into incidents.</strong> Ten bad readings in a row are one incident, not ten alerts. Group consecutive rows (search for “gaps and islands”).</li>
-        <li><strong>Also look slowly.</strong> Plot daily average per fridge. Some problems are not spikes; they creep.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-fridge-alerts-m1" aria-label="Milestone 1 done"></label> <strong>Load and check.</strong> Each fridge should send one reading every 5 minutes. Work out how many readings a fridge should have in November, then compare.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-fridge-alerts-m2" aria-label="Milestone 2 done"></label> <strong>Too warm.</strong> A single high reading is often just the door. Use a rolling average over the last 30 minutes, and maybe ignore readings with <code>door_open = true</code>.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-fridge-alerts-m3" aria-label="Milestone 3 done"></label> <strong>Gone quiet.</strong> Use <code>LAG()</code> and <code>DATEDIFF</code> to find the gap between one reading and the one before it.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-fridge-alerts-m4" aria-label="Milestone 4 done"></label> <strong>Can't trust it.</strong> A real thermometer wobbles a little. What would a broken one look like? Think about variety.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-fridge-alerts-m5" aria-label="Milestone 5 done"></label> <strong>Turn rows into incidents.</strong> Ten bad readings in a row are one incident, not ten alerts. Group consecutive rows (search for “gaps and islands”).</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-fridge-alerts-m6" aria-label="Milestone 6 done"></label> <strong>Also look slowly.</strong> Plot daily average per fridge. Some problems are not spikes; they creep.</li>
       </ol>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · starter queries</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE TABLE stg.fridge_raw (line NVARCHAR(MAX));
@@ -634,6 +655,7 @@ WITH g AS (
          DATEDIFF(minute, LAG(ts) OVER (PARTITION BY device_id ORDER BY ts), ts) AS gap_min
   FROM dbo.readings)
 SELECT * FROM g WHERE gap_min &gt; 10;</pre></div>
+      <p class="muted">macOS / Docker: change <code>C:\kettle\</code> to <code>/kettle/</code> and turn every <code>\</code> in the path into <code>/</code>, for example <code>/kettle/datasets/orders-2026.csv</code>.</p>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE TABLE stg.fridge_raw … BULK INSERT</dt><dd>The JSON Lines pattern from <a href="#datasets">The datasets</a>, step B: each line of the file becomes one row of text.</dd>
@@ -717,11 +739,11 @@ SELECT * FROM g WHERE gap_min &gt; 10;</pre></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Read 50 reviews by hand.</strong> Seriously. Write down the themes you see. Every good text project starts by reading.</li>
-        <li><strong>Build a keyword list per theme.</strong> Use patterns like <code>[text] LIKE '%wait%'</code> to tag each review with one or more themes (SQL Server's usual collation already ignores upper and lower case). A small <code>themes</code> table of keyword → theme, joined with <code>LIKE '%' + keyword + '%'</code>, keeps it tidy.</li>
-        <li><strong>Slice the stars.</strong> Average stars and review counts by café, by month, by source and by day of week. Averages lie when the count is small, so always show the count too.</li>
-        <li><strong>Compare.</strong> For each café, which themes appear far more often than the company average?</li>
-        <li><strong>Write the top three fixes</strong> in plain words a store manager can act on tomorrow.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-review-insights-m1" aria-label="Milestone 1 done"></label> <strong>Read 50 reviews by hand.</strong> Seriously. Write down the themes you see. Every good text project starts by reading.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-review-insights-m2" aria-label="Milestone 2 done"></label> <strong>Build a keyword list per theme.</strong> Use patterns like <code>[text] LIKE '%wait%'</code> to tag each review with one or more themes (SQL Server's usual collation already ignores upper and lower case). A small <code>themes</code> table of keyword → theme, joined with <code>LIKE '%' + keyword + '%'</code>, keeps it tidy.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-review-insights-m3" aria-label="Milestone 3 done"></label> <strong>Slice the stars.</strong> Average stars and review counts by café, by month, by source and by day of week. Averages lie when the count is small, so always show the count too.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-review-insights-m4" aria-label="Milestone 4 done"></label> <strong>Compare.</strong> For each café, which themes appear far more often than the company average?</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-review-insights-m5" aria-label="Milestone 5 done"></label> <strong>Write the top three fixes</strong> in plain words a store manager can act on tomorrow.</li>
       </ol>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · starter queries</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE TABLE stg.reviews_raw (line NVARCHAR(MAX));
@@ -743,6 +765,7 @@ SELECT store_id, COUNT(*) AS wait_complaints
 FROM dbo.reviews
 WHERE [text] LIKE '%wait%' OR [text] LIKE '%slow%'
 GROUP BY store_id ORDER BY wait_complaints DESC;</pre></div>
+      <p class="muted">macOS / Docker: change <code>C:\kettle\</code> to <code>/kettle/</code> and turn every <code>\</code> in the path into <code>/</code>, for example <code>/kettle/datasets/orders-2026.csv</code>.</p>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE TABLE stg.reviews_raw … BULK INSERT</dt><dd>Same JSON Lines pattern as the app events: one line of the file, one row of text.</dd>
@@ -823,11 +846,11 @@ GROUP BY store_id ORDER BY wait_complaints DESC;</pre></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Understand the price table.</strong> Each version of an item has <code>valid_from</code>, <code>valid_to</code> and <code>is_current</code>. This pattern has a name: a <em>type 2 slowly changing dimension</em>. The <a href="glossary.html">glossary</a> can remind you.</li>
-        <li><strong>Get a clean order date</strong> per order (the audit hints help here: two date shapes).</li>
-        <li><strong>Join on a range</strong>, not just on <code>item_id</code>. A blank <code>valid_to</code> means “still valid”.</li>
-        <li><strong>Find mismatches</strong> where the line price differs from the list price. Count them per item and per café.</li>
-        <li><strong>Compare volumes fairly.</strong> Compare units per day, not totals, and be careful: seasons change too. Compare June with July, and also the same months for an item whose price did <em>not</em> change.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-menu-price-history-m1" aria-label="Milestone 1 done"></label> <strong>Understand the price table.</strong> Each version of an item has <code>valid_from</code>, <code>valid_to</code> and <code>is_current</code>. This pattern has a name: a <em>type 2 slowly changing dimension</em>. The <a href="glossary.html">glossary</a> can remind you.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-menu-price-history-m2" aria-label="Milestone 2 done"></label> <strong>Get a clean order date</strong> per order (the audit hints help here: two date shapes).</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-menu-price-history-m3" aria-label="Milestone 3 done"></label> <strong>Join on a range</strong>, not just on <code>item_id</code>. A blank <code>valid_to</code> means “still valid”.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-menu-price-history-m4" aria-label="Milestone 4 done"></label> <strong>Find mismatches</strong> where the line price differs from the list price. Count them per item and per café.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-menu-price-history-m5" aria-label="Milestone 5 done"></label> <strong>Compare volumes fairly.</strong> Compare units per day, not totals, and be careful: seasons change too. Compare June with July, and also the same months for an item whose price did <em>not</em> change.</li>
       </ol>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · the range join</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- The price list is small and clean, so load it straight into a typed table</span>
@@ -847,6 +870,7 @@ JOIN dbo.orders_clean AS o ON o.order_id = l.order_id
 JOIN dbo.menu_hist AS m
   ON m.item_id = l.item_id
  AND o.order_date BETWEEN m.valid_from AND COALESCE(m.valid_to, '9999-12-31');</pre></div>
+      <p class="muted">macOS / Docker: change <code>C:\kettle\</code> to <code>/kettle/</code> and turn every <code>\</code> in the path into <code>/</code>, for example <code>/kettle/datasets/orders-2026.csv</code>.</p>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE TABLE dbo.menu_hist (…)</dt><dd>A typed table shaped like the CSV. <code>valid_to DATE NULL</code> because the current price has no end date yet.</dd>
@@ -928,13 +952,13 @@ JOIN dbo.menu_hist AS m
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Walk the journeys.</strong> Login, browse, cart, pay, track, review, weekly report. For each step, write down what data is created or read, how fast it must be, and how long it must be kept. <a href="modules/07-azure-data-services.html#workflow-order">Chapter 07's order workflow</a> is your warm-up.</li>
-        <li><strong>Classify each piece of data</strong> by shape and access pattern: transactional rows, short-lived keys (an OTP lives for minutes), flexible documents, files and images, a stream of events, analytics history.</li>
-        <li><strong>Choose a store for each, and write an ADR.</strong> Context, at least two options, the decision, the consequences. Chapter 07's <a href="modules/07-azure-data-services.html#confusing-pairs">confusing pairs</a> and <a href="modules/07-azure-data-services.html#choose">decision guide</a> will save you hours.</li>
-        <li><strong>Draw it.</strong> Subscription, resource groups (for example <code>rg-kettle-app-prod</code> and <code>rg-kettle-data-prod</code>), the App Service plan and its apps, every data store, and arrows labelled with <em>who calls whom, using which identity</em>.</li>
-        <li><strong>Security plan.</strong> Managed identities instead of passwords, secrets in Key Vault, private network access where it matters, masking for personal data, least privilege for people. One table: control, why, where.</li>
-        <li><strong>Cost it.</strong> Use the official Azure pricing calculator, choose the smallest sensible tiers, and give a monthly range with the region and the date you checked. Prices change and differ by region, so never present the number as exact.</li>
-        <li><strong>Optional proof:</strong> create one resource group with a storage account, upload a few menu photos into a container, screenshot the Resource visualizer, then delete the resource group.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-architecture-m1" aria-label="Milestone 1 done"></label> <strong>Walk the journeys.</strong> Login, browse, cart, pay, track, review, weekly report. For each step, write down what data is created or read, how fast it must be, and how long it must be kept. <a href="modules/07-azure-data-services.html#workflow-order">Chapter 07's order workflow</a> is your warm-up.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-architecture-m2" aria-label="Milestone 2 done"></label> <strong>Classify each piece of data</strong> by shape and access pattern: transactional rows, short-lived keys (an OTP lives for minutes), flexible documents, files and images, a stream of events, analytics history.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-architecture-m3" aria-label="Milestone 3 done"></label> <strong>Choose a store for each, and write an ADR.</strong> Context, at least two options, the decision, the consequences. Chapter 07's <a href="modules/07-azure-data-services.html#confusing-pairs">confusing pairs</a> and <a href="modules/07-azure-data-services.html#choose">decision guide</a> will save you hours.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-architecture-m4" aria-label="Milestone 4 done"></label> <strong>Draw it.</strong> Subscription, resource groups (for example <code>rg-kettle-app-prod</code> and <code>rg-kettle-data-prod</code>), the App Service plan and its apps, every data store, and arrows labelled with <em>who calls whom, using which identity</em>.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-architecture-m5" aria-label="Milestone 5 done"></label> <strong>Security plan.</strong> Managed identities instead of passwords, secrets in Key Vault, private network access where it matters, masking for personal data, least privilege for people. One table: control, why, where.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-architecture-m6" aria-label="Milestone 6 done"></label> <strong>Cost it.</strong> Use the official Azure pricing calculator, choose the smallest sensible tiers, and give a monthly range with the region and the date you checked. Prices change and differ by region, so never present the number as exact.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-architecture-m7" aria-label="Milestone 7 done"></label> <strong>Optional proof:</strong> create one resource group with a storage account, upload a few menu photos into a container, screenshot the Resource visualizer, then delete the resource group.</li>
       </ol>
       <div class="prompt"><div class="prompt-bar"><span>ADR template · docs/adr/0001-orders-database.md</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre># ADR 0001: [Where do orders live?]
@@ -1049,12 +1073,12 @@ and finance needs exact totals. Peak load: about [N] orders an hour.]
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Draw the model first.</strong> Five tables, their keys and the lines between them. Pen and paper is fine; photograph it.</li>
-        <li><strong>Write the schema</strong> with constraints. Ask for each column: can it be blank? can it be negative? must it match another table?</li>
-        <li><strong>Load through staging.</strong> Load raw files into <code>stg_</code> tables as text, then <code>INSERT ... SELECT</code> into the real tables with cleaning. Let the constraints reject what slips through, and read the errors: they are free quality checks.</li>
-        <li><strong>Make it re-runnable.</strong> Running the load twice must not double the data. Hint: <code>TRUNCATE</code> staging before each load, then <code>MERGE</code> or “insert where not exists” into the real tables.</li>
-        <li><strong>Write the pack.</strong> Ideas: revenue by month and city, top items, average order value by channel, repeat customers, promo-code uplift, refunds by café, new cafés' first 90 days, busiest hours.</li>
-        <li><strong>Add indexes</strong> where your slowest queries filter or join, and note the before/after timings (<code>SET STATISTICS TIME ON</code> prints them for you).</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-sales-database-m1" aria-label="Milestone 1 done"></label> <strong>Draw the model first.</strong> Five tables, their keys and the lines between them. Pen and paper is fine; photograph it.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-sales-database-m2" aria-label="Milestone 2 done"></label> <strong>Write the schema</strong> with constraints. Ask for each column: can it be blank? can it be negative? must it match another table?</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-sales-database-m3" aria-label="Milestone 3 done"></label> <strong>Load through staging.</strong> Load raw files into the <code>stg.</code> tables from steps B and C of <a href="#datasets">The datasets</a> (all text), then <code>INSERT ... SELECT</code> into the real tables with cleaning. Let the constraints reject what slips through, and read the errors: they are free quality checks.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-sales-database-m4" aria-label="Milestone 4 done"></label> <strong>Make it re-runnable.</strong> Running the load twice must not double the data. Hint: <code>TRUNCATE</code> staging before each load, then copy across only the rows that aren't there yet (“insert where not exists”, below). <code>MERGE</code> can do it too, but it isn't taught in this book, so start with this.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-sales-database-m5" aria-label="Milestone 5 done"></label> <strong>Write the pack.</strong> Ideas: revenue by month and city, top items, average order value by channel, repeat customers, promo-code uplift, refunds by café, new cafés' first 90 days, busiest hours.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-sales-database-m6" aria-label="Milestone 6 done"></label> <strong>Add indexes</strong> where your slowest queries filter or join, and note the before/after timings (<code>SET STATISTICS TIME ON</code> prints them for you).</li>
       </ol>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · a schema to start from</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE TABLE dbo.stores (
@@ -1074,6 +1098,21 @@ CREATE TABLE dbo.orders (
   status      NVARCHAR(20)  NOT NULL
 );
 <span class="c">-- Your turn: customers, menu_items (or a price-history table), order_lines</span></pre></div>
+      <p>And here is the re-runnable load pattern, for <code>stores</code>. Run it twice and watch the second run add nothing.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · insert where not exists</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>INSERT INTO dbo.stores (store_id, store_name, city, opened_on)
+SELECT s.store_id, s.store_name, s.city, CAST(s.opened_on AS DATE)
+FROM stg.stores AS s
+WHERE NOT EXISTS (SELECT 1 FROM dbo.stores AS d WHERE d.store_id = s.store_id);</pre></div>
+      <div class="output"><div class="out-bar">Expected message</div><pre>First run:  (15 rows affected)
+Second run: (0 rows affected)</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>INSERT INTO dbo.stores (…) SELECT … FROM stg.stores AS s</dt><dd>Copy rows from the all-text staging table into the real, typed table, turning <code>opened_on</code> into a real date on the way.</dd>
+          <dt>WHERE NOT EXISTS (SELECT 1 FROM dbo.stores AS d WHERE d.store_id = s.store_id)</dt><dd>For each staging row, peek into the real table: is this <code>store_id</code> already there? Only rows that are <em>not</em> there yet get inserted. The <code>1</code> means nothing; we only care whether a row exists.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Running the load twice must not double the data” → before adding a row, check whether its key is already in → only new keys go in. Same idea for orders and customers.</p>
+      </details>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE TABLE dbo.stores (…)</dt><dd>A real, typed table in the default <code>dbo</code> schema: one line per column, with its type and its rules.</dd>
@@ -1167,12 +1206,12 @@ CREATE TABLE dbo.orders (
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Create the database</strong> with the free offer, as in <a href="labs/lab-04.html">Lab 04</a>. Check the current free-offer limits on the Azure page before you start.</li>
-        <li><strong>Load data.</strong> Build and clean it locally in SQL Server first. Then copy small tables via the portal query editor, and larger ones with <code>bcp</code> (export from your laptop, import to Azure) or the import wizard in SQL Server Management Studio. <code>BULK INSERT</code> cannot read files from your laptop once you are in the cloud.</li>
-        <li><strong>Roles and least privilege.</strong> Create database roles and grant only what each role needs. Try to do something you shouldn't and screenshot the error.</li>
-        <li><strong>Mask personal data.</strong> Add dynamic data masking to email and phone. Log in as the analyst and show the masked values.</li>
-        <li><strong>Row-level security.</strong> A security policy with a predicate function on <code>store_id</code>. Search Microsoft Learn for “row-level security Azure SQL”.</li>
-        <li><strong>Restore test.</strong> Delete a table (on purpose!), then use point-in-time restore to a new database and time how long it takes.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-cloud-sql-m1" aria-label="Milestone 1 done"></label> <strong>Create the database</strong> with the free offer, as in <a href="labs/lab-04.html">Lab 04</a>. Check the current free-offer limits on the Azure page before you start.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-cloud-sql-m2" aria-label="Milestone 2 done"></label> <strong>Load data.</strong> Build and clean it locally in SQL Server first. Then copy small tables via the portal query editor, and larger ones with <code>bcp</code> (export from your laptop, import to Azure) or the import wizard in SQL Server Management Studio. <code>BULK INSERT</code> cannot read files from your laptop once you are in the cloud.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-cloud-sql-m3" aria-label="Milestone 3 done"></label> <strong>Roles and least privilege.</strong> Create database roles and grant only what each role needs. Try to do something you shouldn't and screenshot the error.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-cloud-sql-m4" aria-label="Milestone 4 done"></label> <strong>Mask personal data.</strong> Add dynamic data masking to email and phone. Log in as the analyst and show the masked values.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-cloud-sql-m5" aria-label="Milestone 5 done"></label> <strong>Row-level security.</strong> A security policy with a predicate function on <code>store_id</code>. Search Microsoft Learn for “row-level security Azure SQL”.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-cloud-sql-m6" aria-label="Milestone 6 done"></label> <strong>Restore test.</strong> Delete a table (on purpose!), then use point-in-time restore to a new database and time how long it takes.</li>
       </ol>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Azure SQL query editor</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Mask email and phone for anyone without UNMASK permission</span>
@@ -1264,12 +1303,12 @@ GRANT SELECT ON SCHEMA::dbo TO analyst;</pre></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Flatten the JSON.</strong> Pull <code>user.customer_id</code>, <code>device.os</code>, <code>device.app_version</code> into plain columns with <code>OPENJSON ... WITH</code> and paths like <code>'$.device.os'</code>. Look at which fields appear only on some event types.</li>
-        <li><strong>Sessions.</strong> Group by <code>session_id</code>; for each, record whether it reached each step (<code>MAX(CASE WHEN event_type = 'add_to_cart' THEN 1 ELSE 0 END)</code> is your friend).</li>
-        <li><strong>Funnel.</strong> Count sessions at each step and the conversion between steps. Surprise! It does not shrink neatly: <strong>48,504</strong> sessions add to cart but only <strong>43,368</strong> view the menu, because some people re-order straight from the home screen and skip the menu. Don't panic, that is real app behaviour. Pick a definition and write it down: either “sessions that reached each step at least once” (simple), or a sequence-aware funnel that only counts a step if the earlier steps happened before it in time (stricter, and a lovely window-function exercise).</li>
-        <li><strong>Slice it.</strong> By OS, by app version, by day. A failure rate is <em>failed ÷ (completed + failed)</em> checkouts; agree that definition before you start.</li>
-        <li><strong>Look at the errors.</strong> Failed checkouts carry an <code>error_code</code>. Which codes, for whom, when?</li>
-        <li><strong>Write the release-health report:</strong> what happened, when, who was affected, and how much revenue was likely lost (state your assumptions).</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-app-funnel-m1" aria-label="Milestone 1 done"></label> <strong>Flatten the JSON.</strong> Pull <code>user.customer_id</code>, <code>device.os</code>, <code>device.app_version</code> into plain columns with <code>OPENJSON ... WITH</code> and paths like <code>'$.device.os'</code>. Look at which fields appear only on some event types.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-app-funnel-m2" aria-label="Milestone 2 done"></label> <strong>Sessions.</strong> Group by <code>session_id</code>; for each, record whether it reached each step (<code>MAX(CASE WHEN event_type = 'add_to_cart' THEN 1 ELSE 0 END)</code> is your friend).</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-app-funnel-m3" aria-label="Milestone 3 done"></label> <strong>Funnel.</strong> Count sessions at each step and the conversion between steps. Surprise! It does not shrink neatly: <strong>48,504</strong> sessions add to cart but only <strong>43,368</strong> view the menu, because some people re-order straight from the home screen and skip the menu. Don't panic, that is real app behaviour. Pick a definition and write it down: either “sessions that reached each step at least once” (simple), or a sequence-aware funnel that only counts a step if the earlier steps happened before it in time (stricter, and a lovely window-function exercise).</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-app-funnel-m4" aria-label="Milestone 4 done"></label> <strong>Slice it.</strong> By OS, by app version, by day. A failure rate is <em>failed ÷ (completed + failed)</em> checkouts; agree that definition before you start.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-app-funnel-m5" aria-label="Milestone 5 done"></label> <strong>Look at the errors.</strong> Failed checkouts carry an <code>error_code</code>. Which codes, for whom, when?</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-app-funnel-m6" aria-label="Milestone 6 done"></label> <strong>Write the release-health report:</strong> what happened, when, who was affected, and how much revenue was likely lost (state your assumptions).</li>
       </ol>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · flatten and funnel</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- stg.app_events_raw was loaded in "Open the big files" above</span>
@@ -1348,7 +1387,7 @@ FROM dbo.events GROUP BY session_id;</pre></div>
       <p><strong>The problem in one line:</strong> supplier contracts are up for renewal; score each supplier on delivering on time and in full, and spot anyone getting worse. <strong>Who it's for:</strong> future data analysts, analytics engineers and data engineers; great for anyone from an operations or supply-chain background.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
-        <li><strong>Tools:</strong> SQL Server and VS Code; Power BI Desktop (Windows, installed in <a href="labs/lab-08.html#ex-7-1">Lab 08, Exercise 8.1</a>) or Excel for the scorecard.</li>
+        <li><strong>Tools:</strong> SQL Server and VS Code; Power BI Desktop (Windows, installed in <a href="labs/lab-08.html#ex-8-1">Lab 08, Exercise 8.1</a>) or Excel for the scorecard.</li>
         <li><strong>Skills:</strong> <code>GROUP BY</code>, <code>CASE</code> and dates: <a href="labs/lab-03.html#ex-3-4">Lab 03, Exercise 3.4</a>. Turning text into proper types with <code>TRY_CONVERT</code>: <a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>.</li>
         <li><strong>Database:</strong> <code>KettleBrewery</code> with <code>stg.deliveries</code> loaded (<a href="#datasets">The datasets</a>, step C). Check: <code>SELECT COUNT(*) FROM KettleBrewery.stg.deliveries;</code> should say 4733.</li>
       </ul>
@@ -1372,11 +1411,11 @@ FROM dbo.events GROUP BY session_id;</pre></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Define the KPIs in writing first.</strong> On time: <code>delivered_on ≤ promised_on</code>. In full: <code>delivered_qty ≥ ordered_qty</code>. OTIF: both. What about a purchase order with no delivery date at all?</li>
-        <li><strong>Compute the flags</strong> and <code>days_late = DATEDIFF(day, promised_on, delivered_on)</code>. Watch out: <code>TRY_CONVERT(date, '')</code> returns 1 January 1900, not <code>NULL</code>, so wrap blanks in <code>NULLIF(x, '')</code> first.</li>
-        <li><strong>Score by supplier and quarter</strong>: OTIF %, average days late (only for late ones), fill rate (delivered ÷ ordered quantity).</li>
-        <li><strong>Look for trends and seasons.</strong> A yearly average can hide a supplier getting steadily worse. Monthly is better.</li>
-        <li><strong>Turn it into a scorecard</strong>: one row per supplier, traffic-light colours, and a sparkline of the trend.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-supplier-scorecard-m1" aria-label="Milestone 1 done"></label> <strong>Define the KPIs in writing first.</strong> On time: <code>delivered_on ≤ promised_on</code>. In full: <code>delivered_qty ≥ ordered_qty</code>. OTIF: both. What about a purchase order with no delivery date at all?</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-supplier-scorecard-m2" aria-label="Milestone 2 done"></label> <strong>Compute the flags</strong> and <code>days_late = DATEDIFF(day, promised_on, delivered_on)</code>. Watch out: <code>TRY_CONVERT(date, '')</code> returns 1 January 1900, not <code>NULL</code>, so wrap blanks in <code>NULLIF(x, '')</code> first.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-supplier-scorecard-m3" aria-label="Milestone 3 done"></label> <strong>Score by supplier and quarter</strong>: OTIF %, average days late (only for late ones), fill rate (delivered ÷ ordered quantity).</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-supplier-scorecard-m4" aria-label="Milestone 4 done"></label> <strong>Look for trends and seasons.</strong> A yearly average can hide a supplier getting steadily worse. Monthly is better.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-supplier-scorecard-m5" aria-label="Milestone 5 done"></label> <strong>Turn it into a scorecard</strong>: one row per supplier, traffic-light colours, and a sparkline of the trend.</li>
       </ol>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · OTIF flags</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- stg.deliveries = supplier-deliveries-2026.csv loaded as text (same pattern as stg.orders)</span>
@@ -1477,12 +1516,12 @@ FROM dbo.deliveries GROUP BY supplier_name ORDER BY otif_pct;</pre></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Clean the order times</strong> (yes, again; reuse your audit rules) and keep Q4 only.</li>
-        <li><strong>Bucket each order into a shift</strong> using the shift's start and end times. Watch the boundaries: is 12:00 morning or afternoon?</li>
-        <li><strong>Join</strong> orders-per-shift to staff-per-shift on café, date and shift.</li>
-        <li><strong>Compute orders per staff member</strong>, then the typical (median) value per café and shift. Flag shifts well above or below it.</li>
-        <li><strong>Day-of-week pattern.</strong> Average by weekday × shift. Weekends usually look different.</li>
-        <li><strong>Suggest next quarter.</strong> A simple, explainable rule beats a fancy model: “staff = ceiling(expected orders ÷ target orders per person)”.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-staffing-m1" aria-label="Milestone 1 done"></label> <strong>Clean the order times</strong> (yes, again; reuse your audit rules) and keep Q4 only.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-staffing-m2" aria-label="Milestone 2 done"></label> <strong>Bucket each order into a shift</strong> using the shift's start and end times. Watch the boundaries: is 12:00 morning or afternoon?</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-staffing-m3" aria-label="Milestone 3 done"></label> <strong>Join</strong> orders-per-shift to staff-per-shift on café, date and shift.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-staffing-m4" aria-label="Milestone 4 done"></label> <strong>Compute orders per staff member</strong>, then the typical (median) value per café and shift. Flag shifts well above or below it.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-staffing-m5" aria-label="Milestone 5 done"></label> <strong>Day-of-week pattern.</strong> Average by weekday × shift. Weekends usually look different.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-staffing-m6" aria-label="Milestone 6 done"></label> <strong>Suggest next quarter.</strong> A simple, explainable rule beats a fancy model: “staff = ceiling(expected orders ÷ target orders per person)”.</li>
       </ol>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · bucket orders into shifts</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- stg.shifts = staff-shifts-2026-q4.csv loaded as text (same pattern as stg.orders)</span>
@@ -1546,10 +1585,10 @@ GROUP BY o.store_id, CAST(o.order_time AS date), b.shift;</pre></div>
       <p><strong>The problem in one line:</strong> leadership has five minutes on Monday morning; give them one honest page showing revenue, orders and average order value for the year, by month, city, channel and café. <strong>Who it's for:</strong> future data analysts (the PL-300 path) and analytics engineers.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
-        <li><strong>Tools:</strong> Power BI Desktop, which is free and Windows-only. <a href="labs/lab-08.html#ex-7-1">Lab 08, Exercise 8.1</a> installs it and lists the options for Mac users. Plus SQL Server and VS Code for the data prep (<a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs both, on Windows or macOS).</li>
-        <li><strong>Skills:</strong> the whole of <a href="labs/lab-08.html">Lab 08</a> on one month: <a href="labs/lab-08.html#ex-7-3">the model and a date table (8.3)</a> and <a href="labs/lab-08.html#ex-7-4">four measures (8.4)</a> matter most. The theory: <a href="modules/08-visualising-data.html#model">Chapter 08, the model</a> and <a href="modules/08-visualising-data.html#dax">DAX</a>.</li>
+        <li><strong>Tools:</strong> Power BI Desktop, which is free and Windows-only. <a href="labs/lab-08.html#ex-8-1">Lab 08, Exercise 8.1</a> installs it and lists the options for Mac users. Plus SQL Server and VS Code for the data prep (<a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs both, on Windows or macOS).</li>
+        <li><strong>Skills:</strong> the whole of <a href="labs/lab-08.html">Lab 08</a> on one month: <a href="labs/lab-08.html#ex-8-3">the model and a date table (8.3)</a> and <a href="labs/lab-08.html#ex-8-4">four measures (8.4)</a> matter most. The theory: <a href="modules/08-visualising-data.html#model">Chapter 08, the model</a> and <a href="modules/08-visualising-data.html#dax">DAX</a>.</li>
         <li><strong>Tables from other work:</strong> clean orders and order lines in <code>KettleBrewery</code>, from the <a href="#p-data-quality-audit">audit</a> or the <a href="#p-lakehouse">lakehouse</a>. Without them, your totals won't match the check below.</li>
-        <li><strong>Publishing (stretch goal only):</strong> a Power BI account and usually a Pro or Premium Per User licence, or a Fabric trial with a work or school account. Check the current licence and trial rules on Microsoft Learn; <a href="labs/lab-08.html#ex-7-7">Lab 08, Exercise 8.7</a> covers publishing.</li>
+        <li><strong>Publishing (stretch goal only):</strong> a Power BI account and usually a Pro or Premium Per User licence, or a Fabric trial with a work or school account. Check the current licence and trial rules on Microsoft Learn; <a href="labs/lab-08.html#ex-8-7">Lab 08, Exercise 8.7</a> covers publishing.</li>
       </ul>
       <div class="files-box"><div class="bh">Files for this project</div>
     <div class="file-row"><div><code>stores-2026.csv</code> <span class="muted">0.9 KB · not zipped</span>
@@ -1577,12 +1616,12 @@ GROUP BY o.store_id, CAST(o.order_time AS date), b.shift;</pre></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Connect to your clean tables.</strong> In Power BI Desktop choose <strong>Get data → SQL Server</strong>, server <code>localhost</code> (or <code>localhost,1433</code> for Docker), database <code>KettleBrewery</code>, and import your clean tables or views. No export step needed.</li>
-        <li><strong>Build the star.</strong> One fact table at order-line grain, a proper date table, and one-to-many relationships from each dimension.</li>
-        <li><strong>Measures.</strong> Revenue, Orders (<code>DISTINCTCOUNT</code>), Average order value (<code>DIVIDE</code>), Revenue previous month, and % change.</li>
-        <li><strong>Design the page</strong> for five minutes: three or four KPI cards on top, a trend line, a breakdown by city or channel, and a café table. Nothing else.</li>
-        <li><strong>Drill-through</strong> from a café to its own page.</li>
-        <li><strong>Test it</strong> against your SQL numbers. If the dashboard and the SQL disagree, the dashboard is wrong until proven otherwise.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-sales-dashboard-m1" aria-label="Milestone 1 done"></label> <strong>Connect to your clean tables.</strong> In Power BI Desktop choose <strong>Get data → SQL Server</strong>, server <code>localhost</code> (or <code>localhost,1433</code> for Docker), database <code>KettleBrewery</code>, and import your clean tables or views. No export step needed.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-sales-dashboard-m2" aria-label="Milestone 2 done"></label> <strong>Build the star.</strong> One fact table at order-line grain, a proper date table, and one-to-many relationships from each dimension.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-sales-dashboard-m3" aria-label="Milestone 3 done"></label> <strong>Measures.</strong> Revenue, Orders (<code>DISTINCTCOUNT</code>), Average order value (<code>DIVIDE</code>), Revenue previous month, and % change.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-sales-dashboard-m4" aria-label="Milestone 4 done"></label> <strong>Design the page</strong> for five minutes: three or four KPI cards on top, a trend line, a breakdown by city or channel, and a café table. Nothing else.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-sales-dashboard-m5" aria-label="Milestone 5 done"></label> <strong>Drill-through</strong> from a café to its own page.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-sales-dashboard-m6" aria-label="Milestone 6 done"></label> <strong>Test it</strong> against your SQL numbers. If the dashboard and the SQL disagree, the dashboard is wrong until proven otherwise.</li>
       </ol>
       <div class="prompt"><div class="prompt-bar"><span>DAX · starter measures</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>Revenue = SUMX ( fact_sales, fact_sales[quantity] * fact_sales[unit_price_inr] - fact_sales[discount_inr] )
@@ -1590,7 +1629,7 @@ Orders = DISTINCTCOUNT ( fact_sales[order_id] )
 Avg Order Value = DIVIDE ( [Revenue], [Orders] )
 Revenue PM = CALCULATE ( [Revenue], DATEADD ( dim_date[date], -1, MONTH ) )
 Revenue MoM % = DIVIDE ( [Revenue] - [Revenue PM], [Revenue PM] )</pre></div>
-      <p>Where do you type these? In Power BI Desktop, select the <code>fact_sales</code> table in the <strong>Data</strong> pane, choose <strong>New measure</strong> on the ribbon, paste one line into the formula bar and press Enter. One measure per line, five times. <a href="labs/lab-08.html#ex-7-4">Lab 08, Exercise 8.4</a> shows it with pictures.</p>
+      <p>Where do you type these? In Power BI Desktop, select the <code>fact_sales</code> table in the <strong>Data</strong> pane, choose <strong>New measure</strong> on the ribbon, paste one line into the formula bar and press Enter. One measure per line, five times. <a href="labs/lab-08.html#ex-8-4">Lab 08, Exercise 8.4</a> shows it with pictures.</p>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SUMX ( fact_sales, … )</dt><dd>Go through <code>fact_sales</code> row by row, work out quantity × price minus discount for each line, then add them all up.</dd>
@@ -1606,7 +1645,7 @@ Revenue MoM % = DIVIDE ( [Revenue] - [Revenue PM], [Revenue PM] )</pre></div>
       <h3>Done when: how you know you've finished</h3>
       <ul>
         <li>Your model is a star: the fact table in the middle, no relationships between dimensions.</li>
-        <li>Total revenue in the report equals your SQL total to the rupee (with the audit rules above: ₹2,22,86,576).</li>
+        <li>Total revenue in the report equals your SQL total to the rupee (with the audit rules above: ₹2,22,86,356).</li>
         <li>A person who has never seen it can answer “which city grew most last month?” in under 30 seconds. Test this on a friend.</li>
         <li>The three new cafés do not look like “bad performers” just because they opened mid-year. Show it fairly.</li>
       </ul>
@@ -1699,14 +1738,97 @@ Revenue MoM % = DIVIDE ( [Revenue] - [Revenue PM], [Revenue PM] )</pre></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Split the year into monthly drops.</strong> Write each month of raw orders into <code>C:\kettle\landing\2026-01\orders.csv</code> and so on, to imitate monthly file arrivals. A few lines of Python or PowerShell will do it, or <code>bcp ... queryout</code> once per month from <code>stg.orders</code>.</li>
-        <li><strong>Bronze:</strong> copy each drop as-is into <code>bronze.orders</code> (all text), adding <code>_ingested_at</code> and <code>_source_file</code> columns. Never clean here.</li>
-        <li><strong>Silver:</strong> apply your audit rules (types, dates, store ids, duplicates, future dates, blank prices). Rows you reject go to a <code>quarantine</code> table with a reason column, never silently dropped.</li>
-        <li><strong>Gold:</strong> <code>fact_sales</code> plus <code>dim_date</code>, <code>dim_store</code>, <code>dim_item</code> (type 2, from the price history), <code>dim_customer</code>. Add a few ready-made aggregates.</li>
-        <li><strong>Make it incremental and idempotent:</strong> process only new months, and make re-processing a month replace it rather than add to it.</li>
-        <li><strong>Quality gates:</strong> row counts must reconcile (bronze = silver + quarantine), keys must be unique, revenue must not be negative. Fail the run if not.</li>
-        <li><strong>Optional cloud step:</strong> rebuild it in a Microsoft Fabric lakehouse, where the layers become Delta tables in OneLake, using notebooks or Dataflows (the trial needs a work or school account; check current eligibility on Microsoft Learn).</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-lakehouse-m1" aria-label="Milestone 1 done"></label> <strong>Split the year into monthly drops.</strong> Write each month of raw orders into <code>C:\kettle\landing\2026-01\orders.csv</code> and so on, to imitate monthly file arrivals. The script just below does it for you.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-lakehouse-m2" aria-label="Milestone 2 done"></label> <strong>Bronze:</strong> copy each drop as-is into <code>bronze.orders</code> (all text), adding <code>_ingested_at</code> and <code>_source_file</code> columns. Never clean here.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-lakehouse-m3" aria-label="Milestone 3 done"></label> <strong>Silver:</strong> apply your audit rules (types, dates, store ids, duplicates, future dates, blank prices). Rows you reject go to a <code>quarantine</code> table with a reason column, never silently dropped.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-lakehouse-m4" aria-label="Milestone 4 done"></label> <strong>Gold:</strong> <code>fact_sales</code> plus <code>dim_date</code>, <code>dim_store</code>, <code>dim_item</code> (type 2, from the price history), <code>dim_customer</code>. Add a few ready-made aggregates.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-lakehouse-m5" aria-label="Milestone 5 done"></label> <strong>Make it incremental and idempotent:</strong> process only new months, and make re-processing a month replace it rather than add to it.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-lakehouse-m6" aria-label="Milestone 6 done"></label> <strong>Quality gates:</strong> row counts must reconcile (bronze = silver + quarantine), keys must be unique, revenue must not be negative. Fail the run if not: stop with an error, so nobody reads half-checked numbers.
+          <details class="reveal"><summary>Show me a starting point</summary>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · one quality gate and a run log</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE TABLE gold.run_log (
+  run_at DATETIME2(0), source_file NVARCHAR(260),
+  bronze_rows INT, silver_rows INT, quarantine_rows INT, passed BIT);
+GO
+DECLARE @file NVARCHAR(260) = N'landing/2026-02/orders.csv';
+DECLARE @b INT = (SELECT COUNT(*) FROM bronze.orders     WHERE _source_file = @file);
+DECLARE @s INT = (SELECT COUNT(*) FROM silver.orders     WHERE _source_file = @file);
+DECLARE @q INT = (SELECT COUNT(*) FROM quarantine.orders WHERE _source_file = @file);
+INSERT INTO gold.run_log VALUES (SYSUTCDATETIME(), @file, @b, @s, @q,
+  CASE WHEN @b = @s + @q THEN 1 ELSE 0 END);
+IF @b &lt;&gt; @s + @q
+  THROW 50001, 'Quality gate failed: bronze rows are not silver + quarantine.', 1;</pre></div>
+          <div class="output"><div class="out-bar">Expected message</div><pre>Gate passes:  (1 row affected)
+Gate fails:   (1 row affected)
+              Msg 50001, Level 16, State 1
+              Quality gate failed: bronze rows are not silver + quarantine.</pre></div>
+          <p>This assumes your silver and quarantine tables keep the <code>_source_file</code> column from bronze (they should: that's lineage). To test it, delete one row from silver and run it again. The log row is written first, so even a failed run leaves a trace.</p></details></li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-lakehouse-m7" aria-label="Milestone 7 done"></label> <strong>Optional cloud step:</strong> rebuild it in a Microsoft Fabric lakehouse, where the layers become Delta tables in OneLake, using notebooks or Dataflows (the trial needs a work or school account; check current eligibility on Microsoft Learn).</li>
       </ol>
+      <h4>Milestone 1 · Split the year into monthly drops</h4>
+      <p>You need <code>orders-2026.csv</code> in <code>C:\kettle\datasets</code> (or <code>~/kettle/datasets</code>), from step A of <a href="#datasets">The datasets</a>. The script reads the file once, looks at each order's date, and writes it into that month's folder, exactly as it was (bad rows included: bronze must receive them). Rows with a <code>dd/mm/yyyy</code> date, or a future year, still go by their month number.</p>
+      <div class="routes">
+        <div role="tablist" aria-label="Your computer">
+          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS (Docker)</button>
+        </div>
+        <div role="tabpanel">
+          <p>Open <strong>PowerShell</strong>, paste the whole box and press Enter. It takes about ten seconds.</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · Windows · split the year</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># Split orders-2026.csv into one file per month: C:\kettle\landing\2026-01\orders.csv …</span>
+$kettle = 'C:\kettle'
+$lines  = [IO.File]::ReadAllLines("$kettle\datasets\orders-2026.csv")
+$months = @{}
+foreach ($line in $lines[1..($lines.Count - 1)]) {
+  $ts = $line.Split(',')[1]                      <span class="c"># the order_ts column</span>
+  if ($ts -match '^\d{4}-(\d\d)') { $mm = $Matches[1] } else { $mm = $ts.Substring(3, 2) }
+  if (-not $months.ContainsKey($mm)) { $months[$mm] = New-Object System.Collections.ArrayList }
+  [void]$months[$mm].Add($line)
+}
+foreach ($mm in $months.Keys | Sort-Object) {
+  $dir = "$kettle\landing\2026-$mm"
+  New-Item -ItemType Directory -Force $dir | Out-Null
+  [IO.File]::WriteAllText("$dir\orders.csv", $lines[0] + "`n" + ($months[$mm] -join "`n") + "`n")
+  "2026-$mm  $($months[$mm].Count) rows"
+}</pre></div>
+          <div class="output"><div class="out-bar">Expected result: 12 lines, 12 folders</div><pre>2026-01  8286 rows
+2026-02  7426 rows
+2026-03  8625 rows
+…
+2026-11  10592 rows
+2026-12  10548 rows</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+          <p>Open <strong>Terminal</strong>, paste the whole box and press Enter.</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS · split the year</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># Split orders-2026.csv into one file per month: ~/kettle/landing/2026-01/orders.csv …</span>
+cd ~/kettle
+awk -F, '
+NR == 1 { header = $0; next }
+{
+  if ($2 ~ /^[0-9][0-9][0-9][0-9]-/) mm = substr($2, 6, 2); else mm = substr($2, 4, 2)
+  file = "landing/2026-" mm "/orders.csv"
+  if (!(file in seen)) { system("mkdir -p landing/2026-" mm); print header &gt; file; seen[file] = 1 }
+  print &gt; file
+}' datasets/orders-2026.csv
+wc -l landing/*/orders.csv</pre></div>
+          <div class="output"><div class="out-bar">Expected result: 12 files, plus a total</div><pre>    8287 landing/2026-01/orders.csv
+    7427 landing/2026-02/orders.csv
+…
+   10549 landing/2026-12/orders.csv
+  106570 total</pre></div>
+          <p>Each count includes the header line, so 12 files × 1 header + 106,558 rows = 106,570.</p>
+        </div>
+      </div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>Read every line, skip the header</dt><dd>The first line holds the column names; it is kept aside and written at the top of every monthly file.</dd>
+          <dt>Split(',')[1] / $2</dt><dd>The second column, <code>order_ts</code>. The file has no quoted commas, so splitting on commas is safe here.</dd>
+          <dt>Two date shapes</dt><dd><code>2026-01-15 …</code> keeps the month in characters 6–7; <code>15/01/2026 …</code> keeps it in characters 4–5.</dd>
+          <dt>One folder per month</dt><dd>Make <code>landing\2026-MM</code> if it isn't there, then write the header and that month's rows, with plain line feeds, just like the original file.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> real pipelines receive one file per month, not one per year → so imitate that → group the lines by month and write each group to its own folder.</p>
+      </details>
+      <h4>Milestone 2 onwards · Bronze, one month at a time</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · bronze, one month at a time</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- One-time setup: each layer is a schema</span>
 CREATE SCHEMA bronze;
@@ -1732,8 +1854,9 @@ BULK INSERT stg.orders_drop
 DELETE FROM bronze.orders WHERE _source_file = N'landing/2026-01/orders.csv';
 INSERT INTO bronze.orders
 SELECT *, N'landing/2026-01/orders.csv', SYSUTCDATETIME() FROM stg.orders_drop;
-<span class="c">-- Same again for 2026-02 onwards: wrap it in a stored procedure that takes the month.</span>
+<span class="c">-- Same again for 2026-02 onwards: the stored procedure below does it for any month.</span>
 <span class="c">-- Hint: some rows inside a drop have dd/mm/yyyy dates. Fix them in silver, not here.</span></pre></div>
+      <p class="muted">macOS / Docker: change <code>C:\kettle\</code> to <code>/kettle/</code> and turn every <code>\</code> in the path into <code>/</code>, for example <code>/kettle/datasets/orders-2026.csv</code>.</p>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE SCHEMA bronze; GO (×4)</dt><dd>One schema per layer, plus <code>quarantine</code> for rejected rows. Each <code>CREATE SCHEMA</code> must sit alone in its batch, hence a <code>GO</code> after each.</dd>
@@ -1746,13 +1869,52 @@ SELECT *, N'landing/2026-01/orders.csv', SYSUTCDATETIME() FROM stg.orders_drop;
         </dl>
         <p class="think"><b>The thinking:</b> “If January runs twice, nothing should change” → tag every row with its source file → delete that file's rows, then insert them again. Delete-then-insert per file is the simplest idempotent load there is.</p>
       </details>
+      <p>Now the same load for any month, as a stored procedure: a saved, named set of statements you run with one <code>EXEC</code>. Run the box once; then load each month with <code>EXEC bronze.load_month '2026-03';</code> and so on.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · a stored procedure that loads one month</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE KettleBrewery;
+GO
+CREATE OR ALTER PROCEDURE bronze.load_month @month CHAR(7)   <span class="c">-- e.g. '2026-02'</span>
+AS
+BEGIN
+  SET NOCOUNT ON;
+  IF @month NOT LIKE '2026-[01][0-9]'
+    THROW 50000, 'Month must look like 2026-02.', 1;
+  DECLARE @file NVARCHAR(260) = N'landing/' + @month + N'/orders.csv';
+  DECLARE @path NVARCHAR(400) = N'C:\kettle\landing\' + @month + N'\orders.csv';
+  <span class="c">-- macOS / Docker: N'/kettle/landing/' + @month + N'/orders.csv'</span>
+  DECLARE @sql NVARCHAR(MAX) = N'BULK INSERT stg.orders_drop FROM ''' + @path + N'''
+    WITH (FORMAT = ''CSV'', FIRSTROW = 2, FIELDQUOTE = ''"'', ROWTERMINATOR = ''0x0a'');';
+  TRUNCATE TABLE stg.orders_drop;
+  EXEC sp_executesql @sql;
+  DELETE FROM bronze.orders WHERE _source_file = @file;
+  INSERT INTO bronze.orders
+  SELECT *, @file, SYSUTCDATETIME() FROM stg.orders_drop;
+  SELECT @month AS loaded_month, COUNT(*) AS rows_in_bronze
+  FROM bronze.orders WHERE _source_file = @file;
+END;
+GO
+EXEC bronze.load_month '2026-02';</pre></div>
+      <p class="muted">macOS / Docker: change <code>C:\kettle\</code> to <code>/kettle/</code> and turn every <code>\</code> in the path into <code>/</code>, for example <code>/kettle/datasets/orders-2026.csv</code>.</p>
+      <div class="output"><div class="out-bar">Expected result</div><pre>loaded_month  rows_in_bronze
+2026-02       7426</pre></div>
+      <p class="muted">Run it a second time: still 7426, not 14852. That's idempotent. January, loaded the same way, gives 8286.</p>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CREATE OR ALTER PROCEDURE bronze.load_month @month CHAR(7)</dt><dd>Save these statements under a name, with one input: the month, as text like <code>2026-02</code>. <code>OR ALTER</code> means you can run the box again after a change.</dd>
+          <dt>IF @month NOT LIKE … THROW 50000, '…', 1;</dt><dd>Refuse anything that doesn't look like a 2026 month, with your own error message. It also stops anyone sneaking extra SQL into the file path.</dd>
+          <dt>DECLARE @sql … ; EXEC sp_executesql @sql;</dt><dd>Here's the catch: <code>BULK INSERT</code> only accepts a fixed path in quotes, not a variable. So I build the whole <code>BULK INSERT</code> statement as text, with the month's path inside, and ask SQL Server to run that text. This is called dynamic SQL. The doubled quotes <code>''</code> are how you write one quote inside a text value.</dd>
+          <dt>TRUNCATE … DELETE … INSERT …</dt><dd>Exactly the January steps from the box above, now using <code>@file</code> instead of a typed-in name.</dd>
+          <dt>SELECT @month, COUNT(*) …</dt><dd>A receipt: how many rows bronze now holds for this month.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Twelve copies of the same script is twelve chances for a typo” → keep one copy with the month as an input → build the one part SQL Server won't take as a variable (the path) as text.</p>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Done when: how you know you've finished</h3>
       <ul>
         <li>Bronze holds all <strong>106,558</strong> order rows exactly as received.</li>
         <li>Silver plus quarantine adds up to bronze, every time, and silver has <strong>106,161</strong> or fewer unique orders with each removal explained.</li>
-        <li>Gold revenue matches your audit: with the rules from the <a href="#p-data-quality-audit">audit project</a>, <strong>₹2,22,86,576</strong>.</li>
+        <li>Gold revenue matches your audit: with the rules from the <a href="#p-data-quality-audit">audit project</a>, <strong>₹2,22,86,356</strong>.</li>
         <li>Running the pipeline twice for the same month changes nothing; feeding it a deliberately broken file makes it fail with a clear message.</li>
         <li>Your gold tables power the <a href="#p-sales-dashboard">Executive Sales Dashboard</a> without any extra cleaning in Power BI.</li>
       </ul>
@@ -1767,7 +1929,7 @@ SELECT *, N'landing/2026-01/orders.csv', SYSUTCDATETIME() FROM stg.orders_drop;
     </div></div>
     <div class="ex-step"><span class="n">7</span><div>
       <h3>Show it off</h3>
-      <p><strong>Repo name:</strong> <code>kettle-medallion-lakehouse</code>. <strong>Layout:</strong> <code>pipeline/</code> (one script per layer), <code>tests/</code> (quality gates), <code>docs/architecture.png</code>, <code>docs/data-contracts.md</code>, <code>docs/case-study.md</code>, <code>logs/sample-run.txt</code>. Keep <code>landing/</code> and any data files out of Git with <code>.gitignore</code>; commit the SQL that builds the layers, and let the README tell people how to regenerate everything. <strong>Demo:</strong> run the pipeline for one new month, show the log, then show the dashboard updating.</p>
+      <p><strong>Repo name:</strong> <code>kettle-medallion-lakehouse</code>. <strong>Layout:</strong> <code>pipeline/</code> (one script per layer), <code>tests/</code> (quality gates), <code>docs/architecture.png</code>, <code>docs/data-contracts.md</code> (a data contract is a short promise of what each table contains: columns, types, rules and who owns it), <code>docs/case-study.md</code>, <code>logs/sample-run.txt</code>. Keep <code>landing/</code> and any data files out of Git with <code>.gitignore</code>; commit the SQL that builds the layers, and let the README tell people how to regenerate everything. <strong>Demo:</strong> run the pipeline for one new month, show the log, then show the dashboard updating.</p>
       <div class="compare">
         <div class="strong"><h4>Resume bullet 1</h4><blockquote>Built an incremental bronze-silver-gold pipeline in SQL Server (and optionally Microsoft Fabric) for a year of sales (2.8 lakh+ rows), with quarantine handling and reconciliation checks between every layer.</blockquote></div>
         <div class="strong"><h4>Resume bullet 2</h4><blockquote>Delivered an idempotent monthly pipeline and gold star schema that reduced analyst data preparation from [X] hours to [Y] minutes and fed a Power BI executive dashboard.</blockquote></div>
@@ -1823,12 +1985,12 @@ SELECT *, N'landing/2026-01/orders.csv', SYSUTCDATETIME() FROM stg.orders_drop;
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Classify the data.</strong> List every customer column and label it: direct identifier, quasi-identifier (birth year plus city can narrow someone down!), or non-personal.</li>
-        <li><strong>Pseudonymise.</strong> Replace <code>customer_id</code> in the analytics layer with a salted hash, and keep the mapping in a separate, restricted table. Never commit the salt.</li>
-        <li><strong>Build the 360.</strong> Per customer: first and last order, orders, revenue, favourite item, favourite café, main channel, app sessions in Q4.</li>
-        <li><strong>RFM segments.</strong> Score recency, frequency and money 1–5 with <code>ntile(5)</code>, then name segments people understand: “Loyal regulars”, “At risk”, “New”, and so on.</li>
-        <li><strong>Privacy rules in code.</strong> The marketing audience must filter on <code>marketing_opt_in</code>. Analysts get a view with no direct identifiers; birth year becomes an age band.</li>
-        <li><strong>Access design.</strong> A table of roles × data, and (optional) implement it in Azure SQL with masking and roles, reusing the <a href="#p-cloud-sql">cloud SQL project</a>.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-customer-360-m1" aria-label="Milestone 1 done"></label> <strong>Classify the data.</strong> List every customer column and label it: direct identifier, quasi-identifier (birth year plus city can narrow someone down!), or non-personal.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-customer-360-m2" aria-label="Milestone 2 done"></label> <strong>Pseudonymise.</strong> Replace <code>customer_id</code> in the analytics layer with a salted hash, and keep the mapping in a separate, restricted table. Never commit the salt.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-customer-360-m3" aria-label="Milestone 3 done"></label> <strong>Build the 360.</strong> Per customer: first and last order, orders, revenue, favourite item, favourite café, main channel, app sessions in Q4.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-customer-360-m4" aria-label="Milestone 4 done"></label> <strong>RFM segments.</strong> Score recency, frequency and money 1–5 with <code>ntile(5)</code>, then name segments people understand: “Loyal regulars”, “At risk”, “New”, and so on.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-customer-360-m5" aria-label="Milestone 5 done"></label> <strong>Privacy rules in code.</strong> The marketing audience must filter on <code>marketing_opt_in</code>. Analysts get a view with no direct identifiers; birth year becomes an age band.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-customer-360-m6" aria-label="Milestone 6 done"></label> <strong>Access design.</strong> A table of roles × data, and (optional) implement it in Azure SQL with masking and roles, reusing the <a href="#p-cloud-sql">cloud SQL project</a>.</li>
       </ol>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · pseudonymise and score</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE SCHEMA restricted;   <span class="c">-- only admins get access to this schema</span>
@@ -1926,13 +2088,13 @@ FROM dbo.customer_orders;</pre></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Replay.</strong> A small Python script reads the file in order of <code>ts</code> and emits readings at a sped-up pace: to the screen, to a local file that grows, or to a message queue.</li>
-        <li><strong>Process in windows.</strong> Keep the last 30 minutes per device in memory (or micro-batch every few seconds into a SQL Server table) and compute the rolling average.</li>
-        <li><strong>Alert in real time.</strong> Reuse your three rules from <a href="#p-fridge-alerts">Cold-Chain Alert Rules</a>: too warm, gone quiet (no reading arrives when one is expected), suspicious sensor.</li>
-        <li><strong>Early warning.</strong> Compare each fridge with its own normal behaviour (for example, a z-score against its last 24 hours, or a daily trend). Catch the slow creep before it becomes a failure.</li>
-        <li><strong>Live board.</strong> A simple Streamlit page, a terminal table that refreshes, or a Power BI/Fabric real-time dashboard: every fridge as a green, amber or red tile.</li>
-        <li><strong>Measure latency:</strong> how many simulated minutes between the problem starting and your alert firing?</li>
-        <li><strong>Optional cloud step:</strong> send the replay into an Azure Event Hub or a Fabric eventstream and query it with KQL in an eventhouse. Check current free and trial options on Microsoft Learn before you start, and delete resources afterwards.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-realtime-coldchain-m1" aria-label="Milestone 1 done"></label> <strong>Replay.</strong> A small Python script reads the file in order of <code>ts</code> and emits readings at a sped-up pace: to the screen, to a local file that grows, or to a message queue.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-realtime-coldchain-m2" aria-label="Milestone 2 done"></label> <strong>Process in windows.</strong> Keep the last 30 minutes per device in memory (or micro-batch every few seconds into a SQL Server table) and compute the rolling average.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-realtime-coldchain-m3" aria-label="Milestone 3 done"></label> <strong>Alert in real time.</strong> Reuse your three rules from <a href="#p-fridge-alerts">Cold-Chain Alert Rules</a>: too warm, gone quiet (no reading arrives when one is expected), suspicious sensor.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-realtime-coldchain-m4" aria-label="Milestone 4 done"></label> <strong>Early warning.</strong> Compare each fridge with its own normal behaviour (for example, a z-score against its last 24 hours, or a daily trend). Catch the slow creep before it becomes a failure.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-realtime-coldchain-m5" aria-label="Milestone 5 done"></label> <strong>Live board.</strong> A simple Streamlit page, a terminal table that refreshes, or a Power BI/Fabric real-time dashboard: every fridge as a green, amber or red tile.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-realtime-coldchain-m6" aria-label="Milestone 6 done"></label> <strong>Measure latency:</strong> how many simulated minutes between the problem starting and your alert firing?</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-realtime-coldchain-m7" aria-label="Milestone 7 done"></label> <strong>Optional cloud step:</strong> send the replay into an Azure Event Hub or a Fabric eventstream and query it with KQL in an eventhouse. Check current free and trial options on Microsoft Learn before you start, and delete resources afterwards.</li>
       </ol>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Python · replay skeleton</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>import json, time, zipfile
@@ -1994,7 +2156,7 @@ for r in readings:
       <ul>
         <li><strong>Earlier work:</strong> the <a href="labs/capstone.html">Capstone</a> (your design, <a href="labs/capstone.html#ex-c-1">Parts C.1</a> to <a href="labs/capstone.html#ex-c-9">C.9</a>), plus ideally the <a href="#p-data-quality-audit">audit</a>, the <a href="#p-lakehouse">lakehouse</a> and one or two minor projects. This brief joins them up.</li>
         <li><strong>Reading:</strong> <a href="modules/07-azure-data-services.html#service-map">Chapter 07, the service map</a> and <a href="modules/07-azure-data-services.html#workflow-reporting">the reporting workflow</a>.</li>
-        <li><strong>Tools:</strong> SQL Server and VS Code, Power BI Desktop (<a href="labs/lab-08.html#ex-7-1">Lab 08, Exercise 8.1</a>), Git and a GitHub account. Azure or a Fabric trial only for the optional cloud stretch goal (<a href="labs/lab-06.html#part-b">Lab 06, Part B</a>; check current eligibility, set a budget alert, clean up).</li>
+        <li><strong>Tools:</strong> SQL Server and VS Code, Power BI Desktop (<a href="labs/lab-08.html#ex-8-1">Lab 08, Exercise 8.1</a>), Git and a GitHub account. Azure or a Fabric trial only for the optional cloud stretch goal (<a href="labs/lab-06.html#part-b">Lab 06, Part B</a>; check current eligibility, set a budget alert, clean up).</li>
       </ul>
       <div class="files-box"><div class="bh">Files for this project</div>
     <div class="file-row"><div><code>stores-2026.csv</code> <span class="muted">0.9 KB · not zipped</span>
@@ -2040,20 +2202,20 @@ for r in readings:
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Milestones and hints</h3>
       <ol>
-        <li><strong>Architecture first.</strong> One diagram: sources, ingestion (batch and stream), storage layers, serving, consumers, and the governance band across the bottom. If you did the <a href="#p-architecture">Architecture Decision Pack</a>, reuse its ADR style here. Redraw the capstone diagram with real file names this time.</li>
-        <li><strong>Reuse, don't rewrite.</strong> Plug in the <a href="#p-lakehouse">lakehouse</a>, the <a href="#p-data-quality-audit">audit rules</a> and any minor projects you have done. A platform is mostly good parts joined well.</li>
-        <li><strong>Add the operational sources</strong>: deliveries, shifts, fridge daily summaries, reviews with themes, app sessions.</li>
-        <li><strong>One semantic model, three reports.</strong> Leadership (sales trend), operations (fridges, staffing, reviews), finance (revenue, refunds, supplier OTIF).</li>
-        <li><strong>Governance.</strong> Classify sensitive columns, define roles, and add quality checks that run with every load. Write a short data dictionary.</li>
-        <li><strong>The findings.</strong> Your platform should surface the hidden problems from across the files in one place. List what you found, with evidence and a recommended action for each.</li>
-        <li><strong>The case study.</strong> Problem, architecture, key decisions and trade-offs, results, a rough running-cost discussion (with “check current pricing”, no invented numbers), and what you would do next.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-platform-m1" aria-label="Milestone 1 done"></label> <strong>Architecture first.</strong> One diagram: sources, ingestion (batch and stream), storage layers, serving, consumers, and the governance band across the bottom. If you did the <a href="#p-architecture">Architecture Decision Pack</a>, reuse its ADR style here. Redraw the capstone diagram with real file names this time.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-platform-m2" aria-label="Milestone 2 done"></label> <strong>Reuse, don't rewrite.</strong> Plug in the <a href="#p-lakehouse">lakehouse</a>, the <a href="#p-data-quality-audit">audit rules</a> and any minor projects you have done. A platform is mostly good parts joined well.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-platform-m3" aria-label="Milestone 3 done"></label> <strong>Add the operational sources</strong>: deliveries, shifts, fridge daily summaries, reviews with themes, app sessions.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-platform-m4" aria-label="Milestone 4 done"></label> <strong>One semantic model, three reports.</strong> Leadership (sales trend), operations (fridges, staffing, reviews), finance (revenue, refunds, supplier OTIF).</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-platform-m5" aria-label="Milestone 5 done"></label> <strong>Governance.</strong> Classify sensitive columns, define roles, and add quality checks that run with every load. Write a short data dictionary.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-platform-m6" aria-label="Milestone 6 done"></label> <strong>The findings.</strong> Your platform should surface the hidden problems from across the files in one place. List what you found, with evidence and a recommended action for each.</li>
+        <li><label><input type="checkbox" class="persist-check" data-key="p-platform-m7" aria-label="Milestone 7 done"></label> <strong>The case study.</strong> Problem, architecture, key decisions and trade-offs, results, a rough running-cost discussion (with “check current pricing”, no invented numbers), and what you would do next.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Done when: how you know you've finished</h3>
       <ul>
         <li>A single command (or a short, documented sequence) rebuilds the whole platform from the ten raw files.</li>
-        <li>Your numbers reconcile with the minor projects: <strong>106,161</strong> unique orders, revenue <strong>₹2,22,86,576</strong> under the audit rules, OTIF <strong>63.8%</strong>, <strong>78,468</strong> app sessions, <strong>259,092</strong> fridge readings.</li>
+        <li>Your numbers reconcile with the minor projects: <strong>106,161</strong> unique orders, revenue <strong>₹2,22,86,356</strong> under the audit rules, OTIF <strong>63.8%</strong>, <strong>78,468</strong> app sessions, <strong>259,092</strong> fridge readings.</li>
         <li>Each of the three reports answers its team's top question on the first page.</li>
         <li>Your findings list covers sales, app, fridges, suppliers and a café-level problem, each with evidence. There is at least one real problem hiding in nearly every file.</li>
         <li>A friend outside data can read your case study's first page and explain what you built.</li>
@@ -2100,6 +2262,18 @@ for r in readings:
 <section id="showcase">
   <h2>Show it off: GitHub, resume, LinkedIn, interview</h2>
   <p>Here's the hard truth I tell every batch: <em>a project nobody can understand in 30 seconds may as well not exist.</em> Recruiters skim. So let me show you how to package your work so it gets read.</p>
+
+  <div class="block trainer"><div class="bh">Your first GitHub repo in 10 minutes</div>
+    <p>Never made one? Good, this is the easy way, all in the browser, no command line. A <a href="glossary.html#github-repository">repository</a> (repo) is just a project folder that lives on GitHub, with its whole history.</p>
+    <ol>
+      <li>Go to <a href="https://github.com/signup" rel="noopener">github.com/signup</a> and make a free account. Pick a professional username; recruiters will see it.</li>
+      <li>Click <strong>+</strong> (top right) › <strong>New repository</strong>. Name it, for example <code>kettle-sales-data-quality-audit</code>, choose <strong>Public</strong>, tick <strong>Add a README file</strong>, and under <strong>.gitignore</strong> pick none for now. Click <strong>Create repository</strong>.</li>
+      <li>Click <strong>Add file</strong> › <strong>Upload files</strong>, drag in your <code>.sql</code> files and pictures, write a short message such as “Add profiling queries”, and click <strong>Commit changes</strong>. That's a <em>commit</em>: a saved snapshot with a note saying what changed.</li>
+      <li>Click the pencil on <code>README.md</code> and write the problem, what you did and your result. Commit again.</li>
+      <li>Add a file called <code>.gitignore</code> (Add file › Create new file) with these lines, so data files never get uploaded by accident:<br><code>*.csv</code> · <code>*.jsonl</code> · <code>*.zip</code> · <code>landing/</code></li>
+    </ol>
+    <p>That's it: you have a portfolio repo. Later, when uploading by hand gets boring, install <a href="https://desktop.github.com/" rel="noopener">GitHub Desktop</a>, which commits and uploads (“pushes”) with a button. Commit after every milestone: a growing history looks far better than one big upload.</p>
+  </div>
 
   <h3>The repository layout</h3>
   <figure class="fig scroll">
@@ -2199,6 +2373,8 @@ for r in readings:
     <div class="weak"><h4>Weak</h4><blockquote>Familiar with ETL, data lakes, data warehousing, big data and cloud.</blockquote><ul><li>A list of buzzwords, no proof.</li></ul></div>
     <div class="strong"><h4>Strong</h4><blockquote>Built an incremental bronze-silver-gold pipeline in SQL Server with reconciliation checks, processing a year of sales (2.8 lakh+ rows) in under [N] seconds.</blockquote><ul><li>The same buzzwords, now backed by a repo.</li></ul></div>
   </div>
+
+  <p class="muted">Applying outside India? Recruiters there may not know lakh. Write <strong>100,000+</strong> for 1 lakh+, <strong>280,000+</strong> for 2.8 lakh+, and write rupee amounts as ₹22,286,576 instead of ₹2,22,86,356.</p>
 
   <h3>A LinkedIn post outline</h3>
   <p>When you finish a project, tell people. Keep it humble and specific. Here's a shape that works:</p>

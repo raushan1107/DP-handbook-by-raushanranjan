@@ -15,6 +15,7 @@ const usedIn = term => {
   return LABS.filter(([, , text]) => res.some(r => r.test(text)));
 };
 T.sort((a, b) => a[0].replace(/<[^>]+>/g, '').localeCompare(b[0].replace(/<[^>]+>/g, ''), 'en', { sensitivity: 'base' }));
+const where = l => { let m; if ((m = /modules\/(\d\d)/.exec(l))) return `Taught in Chapter ${m[1]} →`; if ((m = /labs\/lab-(\d\d)/.exec(l))) return `Taught in Lab ${m[1]} →`; if (/capstone/.test(l)) return "Taught in the Capstone →"; if (/^labs\.html/.test(l)) return "Explained in the Workbook →"; if (l.startsWith("#")) return "Go to the entry →"; return "Where it is taught →"; };
 const slug = s => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const groups = {};
 for (const t of T) { const L = t[0].replace(/<[^>]+>/g, '')[0].toUpperCase(); (groups[L] = groups[L] || []).push(t); }
@@ -22,7 +23,7 @@ const letters = Object.keys(groups);
 let body = '';
 for (const L of letters) {
   body += `\n<section id="letter-${L.toLowerCase()}">\n  <h2>${L}</h2>\n  <dl class="gloss">\n`;
-  for (const [term, def, link] of groups[L]) { const labs = usedIn(term); body += `    <dt id="${slug(term)}">${term}</dt>\n    <dd>${def} <a href="${link}">Where it is taught →</a>${labs.length ? `<span class="used-in">Used in: ${labs.map(([f, n]) => `<a href="labs/${f}.html">${n}</a>`).join(', ')}</span>` : ''}</dd>\n`; }
+  for (const [term, def, link] of groups[L]) { const labs = usedIn(term); body += `    <dt id="${slug(term)}">${term}</dt>\n    <dd>${def} <a href="${link}">${where(link)}</a>${labs.length ? `<span class="used-in">Used in: ${labs.map(([f, n]) => `<a href="labs/${f}.html">${n}</a>`).join(', ')}</span>` : ''}</dd>\n`; }
   body += '  </dl>\n</section>\n';
 }
 const ids = T.map(t => slug(t[0])); const dup = ids.filter((x, i) => ids.indexOf(x) !== i);

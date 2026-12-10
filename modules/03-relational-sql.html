@@ -52,7 +52,7 @@
       <g transform="translate(212,40)">
         <rect class="b-accent" x="0" y="0" width="160" height="150" rx="10"/>
         <text x="12" y="24" class="t-head" font-size="15">orders</text>
-        <g class="t-mono" font-size="11"><text x="12" y="50" font-weight="700">🔑 order_id</text><text x="12" y="70">order_ts</text><text x="12" y="90" class="t-accent" font-weight="700">↗ store_id</text><text x="12" y="110">channel · payment</text><text x="12" y="130">customer_id</text></g>
+        <g class="t-mono" font-size="11"><text x="12" y="50" font-weight="700">🔑 order_id</text><text x="12" y="70">order_ts</text><text x="12" y="90" class="t-accent" font-weight="700">↗ store_id</text><text x="12" y="110" font-size="10">channel · payment_method</text><text x="12" y="130">customer_id</text></g>
       </g>
       <text x="292" y="212" text-anchor="middle" class="t-muted" font-size="12">one row per order</text>
       <!-- order_lines -->
@@ -99,7 +99,7 @@
 <section id="tables-keys">
   <h2><span class="sec-num">03.2</span>Tables, rows, columns and keys</h2>
   <p>Why should you care? Because tables and keys are the alphabet of everything else in this chapter. Get these right and SQL suddenly feels easy.</p>
-  <p>A <strong>relational database</strong> keeps its data in <strong>tables</strong>. You already met rows, columns and data types with CSV files in <a href="01-what-is-data.html#inside">Chapter 01</a>. A database table looks exactly the same. But there's one big difference, and it's the whole point: the database <em>enforces</em> the structure. A CSV is like a friendly notebook: write “sixty” in the price column and it just smiles and accepts it. A table with a number column is more like a strict cashier. It says “sorry, that's not a number” and refuses it.</p>
+  <p>A <a href="../glossary.html#relational-data"><strong>relational database</strong></a> keeps its data in <strong>tables</strong>. You already met rows, columns and data types with CSV files in <a href="01-what-is-data.html#inside">Chapter 01</a>. A database table looks exactly the same. But there's one big difference, and it's the whole point: the database <em>enforces</em> the structure. A CSV is like a friendly notebook: write “sixty” in the price column and it just smiles and accepts it. A table with a number column is more like a strict cashier. It says “sorry, that's not a number” and refuses it.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 260" role="img" aria-label="The stores table drawn as a grid. The table name is at the top, column names form the header, each row is one café, a single cell is one value, and the store_id column is marked as the primary key.">
@@ -131,13 +131,13 @@
       </g>
       <text x="20" y="246" class="t-muted" font-size="12">The database stores each column's data type and rules once (its schema) and checks every new row against them.</text>
     </svg>
-    <figcaption><b>Figure 3.2 · Anatomy of a table.</b> A table is a set of rows that all have the same columns. One column, here <code>store_id</code>, is chosen as the <strong>primary key</strong>: the value that identifies each row. If you know the key, you can find exactly one café.</figcaption>
+    <figcaption><b>Figure 3.2 · Anatomy of a table.</b> A table is a set of rows that all have the same columns. One column, here <code>store_id</code>, is chosen as the <a href="../glossary.html#primary-key"><strong>primary key</strong></a>: the value that identifies each row. If you know the key, you can find exactly one café.</figcaption>
   </figure>
 
   <div class="block def"><div class="bh">Definitions</div>
     <p><strong>Primary key (PK):</strong> a column, or set of columns, whose value uniquely identifies each row in a table. It must be unique and must never be empty (NULL). A table has at most one primary key.</p>
-    <p><strong>Foreign key (FK):</strong> a column in one table whose values must match a primary-key value in another table. It is how one row <em>refers to</em> another, and the database refuses values that point nowhere.</p>
-    <p><strong>Composite key:</strong> a key made of two or more columns together, such as <code>(order_id, line_no)</code>: neither column is unique on its own, but the pair is.</p>
+    <p><strong><a href="../glossary.html#foreign-key">Foreign key</a> (FK):</strong> a column in one table whose values must match a primary-key value in another table. It is how one row <em>refers to</em> another, and the database refuses values that point nowhere.</p>
+    <p><strong><a href="../glossary.html#composite-key">Composite key</a>:</strong> a key made of two or more columns together, such as <code>(order_id, line_no)</code>: neither column is unique on its own, but the pair is.</p>
   </div>
 
   <h3>Natural keys and surrogate keys</h3>
@@ -200,7 +200,7 @@
   </figure>
 
   <h3>NULL: “we don't know” or “does not apply”</h3>
-  <p>Now a small word that causes big confusion. A cell with no value holds <strong>NULL</strong>. NULL is not zero. It's not an empty string either. It's the <em>absence</em> of a value, like an empty cup on the counter: not “no chai”, just “we don't know what goes here”. And here's the bit people miss: NULL can mean two different things. You should always know which one your column means.</p>
+  <p>Now a small word that causes big confusion. A cell with no value holds <a href="../glossary.html#null"><strong>NULL</strong></a>. NULL is not zero. It's not an empty string either. It's the <em>absence</em> of a value, like an empty cup on the counter: not “no chai”, just “we don't know what goes here”. And here's the bit people miss: NULL can mean two different things. You should always know which one your column means.</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 190" role="img" aria-label="NULL compared with zero and an empty text. A cash order's customer id is NULL because it does not apply. A missing price is NULL because it is unknown. Zero and an empty string are real values, not NULL.">
       <g font-size="12.5">
@@ -275,7 +275,7 @@
   </figure>
 
   <h3>Reading crow's-foot notation</h3>
-  <p>When designers sketch tables and their relationships, the drawing has a name: an <strong>entity-relationship (ER) diagram</strong>. The ends of each connecting line carry tiny symbols that tell you “how many”. Because the “many” symbol looks like a bird's foot, this is called crow's-foot notation. Honestly, it's only four shapes. Learn the four ends below and you can read almost any database diagram you'll ever be handed.</p>
+  <p>When designers sketch tables and their relationships, the drawing has a name: an <a href="../glossary.html#entity-relationship-er-diagram"><strong>entity-relationship (ER) diagram</strong></a>. The ends of each connecting line carry tiny symbols that tell you “how many”. Because the “many” symbol looks like a bird's foot, this is called crow's-foot notation. Honestly, it's only four shapes. Learn the four ends below and you can read almost any database diagram you'll ever be handed.</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 180" role="img" aria-label="Crow's-foot line endings: a single bar means exactly one, a circle and bar means zero or one, a bar and crow's foot means one or many, a circle and crow's foot means zero or many.">
       <g font-size="12.5">
@@ -345,14 +345,15 @@
       <text x="14" y="232" font-size="12" font-weight="600">How to read it</text>
       <g font-size="11.5" class="t-muted"><text x="14" y="252">One store has zero or many orders</text><text x="14" y="270">(a new café may have none yet).</text><text x="14" y="292">One order has one or many lines.</text><text x="14" y="314">One menu item is on zero or many lines.</text></g>
     </svg>
-    <figcaption><b>Figure 3.8 · Kettle &amp; Co.'s entity-relationship diagram.</b> Four entities, three relationships. The diagram is the contract the database will enforce: an order line cannot exist without its order and its menu item, and an order cannot exist without its store. Notice that <code>order_lines</code> has a composite primary key, and <code>order_id</code> is both part of that key and a foreign key.</figcaption>
+    <figcaption><b>Figure 3.8 · Kettle &amp; Co.'s entity-relationship diagram.</b> Four entities, three relationships. The diagram is the contract the database will enforce: an order line cannot exist without its order and its menu item, and an order cannot exist without its store. Notice that <code>order_lines</code> has a composite primary key, and <code>order_id</code> is both part of that key and a foreign key. The small labels are crow's feet in numbers: <code>0..N</code> means zero to many, <code>1..N</code> one to many.</figcaption>
   </figure>
 
   <div class="block plain"><div class="bh">In plain words</div>
     <p>Forget computers for a second and think of the café's paper systems. There's one card per café pinned on the wall (<code>stores</code>). One printed menu (<code>menu_items</code>). One receipt per sale (<code>orders</code>). And on each receipt, one line per item bought (<code>order_lines</code>). That's it. The database is just those four things, plus two strict rules: every receipt must name a real café, and every line must name a real menu item.</p>
   </div>
   <div class="try"><div class="bh">Try it now · 30 seconds</div>
-    <p>Kettle &amp; Co. wants to record which staff member worked which shift at which café. Staff can work at several cafés, and each café has many staff. What kind of relationship is staff ↔ café, and what would you add? <em>Answer: many-to-many, so add a junction table such as <code>shifts(staff_id, store_id, shift_date)</code> with a foreign key to each side.</em></p>
+    <p>Kettle &amp; Co. wants to record which staff member worked which shift at which café. Staff can work at several cafés, and each café has many staff. What kind of relationship is staff ↔ café, and what would you add?</p>
+    <details class="reveal"><summary>Show answer</summary><div class="rv"><p>Many-to-many, so add a junction table such as <code>shifts(staff_id, store_id, shift_date)</code> with a foreign key to each side.</p></div></details>
   </div>
   <p><strong>So, in one line:</strong> one-to-many does most of the work, and many-to-many is always two one-to-manys holding hands through a junction table.</p>
 </section>
@@ -409,12 +410,17 @@
   <h3>The three anomalies</h3>
   <div class="grid g3">
     <div class="card t-amber"><h4>Update anomaly</h4><p>Baner café is renamed “Kettle &amp; Co. Baner Road”. Now you must change it on every one of its rows. Miss just one, and your data starts arguing with itself.</p></div>
-    <div class="card t-blue"><h4>Insert anomaly</h4><p>A new café, Lower Parel, opens next week. You can't add it yet, because there's no order to put it on. Strange, right? In this sheet a store only exists once it has sold something.</p></div>
+    <div class="card t-blue"><h4>Insert anomaly</h4><p>A new café in Kothrud, Pune, opens next week. You can't add it yet, because there's no order to put it on. Strange, right? In this sheet a store only exists once it has sold something.</p></div>
     <div class="card t-rose"><h4>Delete anomaly</h4><p>Saket (S07) has one clean order in our data. Delete that order as a test, and oops: you've also deleted the only record that Saket exists, along with its seats and opening date. One delete, two losses.</p></div>
   </div>
 
   <div class="block def"><div class="bh">Definition</div>
-    <p><strong>Normalisation</strong> is the process of organising data into tables so that each fact is stored in exactly one place, and every non-key column depends on the key, the whole key and nothing but the key. Its steps are called <strong>normal forms</strong>: first (1NF), second (2NF) and third (3NF) are the ones used in everyday design.</p>
+    <p><a href="../glossary.html#normalisation"><strong>Normalisation</strong></a> is the process of organising data into tables so that each fact is stored in exactly one place, and every non-key column depends on the key, the whole key and nothing but the key. Its steps are called <strong>normal forms</strong>: first (1NF), second (2NF) and third (3NF) are the ones used in everyday design.</p>
+  </div>
+
+  <div class="block tip"><div class="bh">The cover-it-up test for “depends on”</div>
+    <p>“Depends on” sounds fancy, but here's the trick I use in class. Cover everything except one value and ask: <em>if I tell you only this, can you tell me that?</em> If I tell you only order number 10006, can you tell me its time? Yes, so time belongs with the order. If I tell you only store id S02, can you tell me the city? Yes, Pune, every time. So city belongs with the store, not with the order.</p>
+    <p>Each normal form is then just one question. <strong>1NF:</strong> one value per cell? <strong>2NF:</strong> does this column need the <em>whole</em> key, or just part of it? <strong>3NF:</strong> does this column really describe another non-key column (city describes the store)? Any “wrong” answer means the column moves to its own table.</p>
   </div>
 
   <figure class="fig scroll">
@@ -460,12 +466,17 @@
     <figcaption><b>Figure 3.10 · From one sheet to four tables, one rule at a time.</b> 1NF removes lists from cells and gives every row a key. 2NF removes columns that depend on only part of a composite key. 3NF removes columns that depend on another non-key column (city depends on store, not on the order). The result is exactly the model in Figure 3.8.</figcaption>
   </figure>
 
+  <div class="try"><div class="bh">Try it now · 1 minute</div>
+    <p>On paper, draw four boxes: <code>stores</code>, <code>orders</code>, <code>order_lines</code>, <code>menu_items</code>. Now sort these columns into them, using the cover-it-up test: <code>city</code>, <code>seats</code>, <code>item_name</code>, <code>qty</code>, <code>payment</code>, <code>order_ts</code>, <code>unit_price_inr</code>.</p>
+    <details class="reveal"><summary>Show answer</summary><div class="rv"><p><strong>stores:</strong> city, seats (store id S02 tells you both). <strong>orders:</strong> payment, order_ts (the order number tells you both). <strong>order_lines:</strong> qty, unit_price_inr (you need the order <em>and</em> the line to know them). <strong>menu_items:</strong> item_name (the item id tells you). Got <code>unit_price_inr</code> in menu_items? Read the box just below.</p></div></details>
+  </div>
+
   <div class="block tip"><div class="bh">Why does order_lines still have a price?</div>
     <p>Sharp learners always spot this one. Is <code>unit_price_inr</code> in <code>order_lines</code> just a duplicate of <code>price_inr</code> in <code>menu_items</code>? No, and here's why. The menu holds <em>today's</em> price. The order line holds the price <em>the customer actually paid</em> on that day. If chai goes up to ₹65 next month, last month's receipts must still say ₹60. Otherwise your old sales figures change by themselves! Same-looking columns can be different facts.</p>
   </div>
 
   <h3>When to break the rules: denormalisation</h3>
-  <p>Now, I don't want you leaving here thinking “normalise everything, always”. Normalised tables are perfect for <strong>recording</strong> the business (OLTP), because each change touches one small place. But for <strong>analysing</strong> the business (OLAP), joining many tables for every single question gets slow and complicated. So analytical stores break the rules on purpose. They <strong>denormalise</strong>: they copy descriptive columns back next to each other in a <strong>star schema</strong>, just like you saw in <a href="02-core-concepts.html#olap">Chapter 02</a>.</p>
+  <p>Now, I don't want you leaving here thinking “normalise everything, always”. Normalised tables are perfect for <strong>recording</strong> the business (OLTP), because each change touches one small place. But for <strong>analysing</strong> the business (OLAP), joining many tables for every single question gets slow and complicated. So analytical stores break the rules on purpose. They <strong>denormalise</strong>: they copy descriptive columns back next to each other in a <a href="../glossary.html#star-schema"><strong>star schema</strong></a>, just like you saw in <a href="02-core-concepts.html#olap">Chapter 02</a>.</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 220" role="img" aria-label="Left: the normalised transactional model with stores, orders, order lines and menu items in a chain. Right: a star schema for analytics with a fact sales table in the centre and dimension tables for store, item and date around it, where city sits directly in the store dimension.">
       <text x="14" y="22" class="t-mono t-teal" font-size="11.5">FOR RECORDING · normalised (3NF)</text>
@@ -499,7 +510,7 @@
 <section id="sql-intro">
   <h2><span class="sec-num">03.5</span>SQL: one language, several dialects</h2>
   <p>Why should you care? Because SQL is the most useful skill in this whole handbook. It shows up in almost every data job posting, and it has for decades.</p>
-  <p><strong>SQL</strong> (Structured Query Language, said “S-Q-L” or “sequel”, both are fine, I won't judge) is how people and programs talk to a relational database. It was standardised by ANSI and ISO in the 1980s, and every relational database since has spoken it. Here's what makes it friendly: you describe <em>what</em> you want (“total revenue by city”), and the database works out <em>how</em> to get it. It's like ordering at the counter: you say “one masala chai”, you don't explain how to boil the milk. That style has a name: SQL is a <strong>declarative</strong> language, unlike step-by-step programming languages.</p>
+  <p><a href="../glossary.html#sql"><strong>SQL</strong></a> (Structured Query Language, said “S-Q-L” or “sequel”, both are fine, I won't judge) is how people and programs talk to a relational database. It was standardised by ANSI and ISO in the 1980s, and every relational database since has spoken it. Here's what makes it friendly: you describe <em>what</em> you want (“total revenue by city”), and the database works out <em>how</em> to get it. It's like ordering at the counter: you say “one masala chai”, you don't explain how to boil the milk. That style has a name: SQL is a <strong>declarative</strong> language, unlike step-by-step programming languages.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 250" role="img" aria-label="SQL statements fall into four families. Data definition language creates and changes structure: CREATE, ALTER, DROP. Data manipulation language reads and changes rows: SELECT, INSERT, UPDATE, DELETE. Data control language manages permissions: GRANT, REVOKE, DENY. Transaction control groups changes: BEGIN, COMMIT, ROLLBACK.">
@@ -538,8 +549,21 @@
     <tbody>
       <tr><td><strong>DDL</strong></td><td><code>CREATE TABLE menu_items (item_id VARCHAR(10) PRIMARY KEY, item_name NVARCHAR(60) NOT NULL, …);</code></td></tr>
       <tr><td><strong>DML</strong></td><td><code>UPDATE menu_items SET price_inr = 65 WHERE item_id = 'M01';</code></td></tr>
-      <tr><td><strong>DCL</strong></td><td><code>GRANT SELECT ON orders TO meera;</code></td></tr>
+      <tr><td><strong>DCL</strong></td><td><code>GRANT SELECT ON orders TO meera;</code> (<code>meera</code> = her database login)</td></tr>
       <tr><td><strong>TCL</strong></td><td><code>BEGIN TRANSACTION; … COMMIT;</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <p>See <code>VARCHAR(10)</code> and <code>NVARCHAR(60)</code> in that DDL line? Those are <a href="../glossary.html#data-type"><strong>data types</strong></a>: the kind of value a column may hold. Here are the six you'll meet in this chapter and in Lab 03.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>SQL Server type</th><th>Holds</th><th>Kettle &amp; Co. column</th></tr></thead>
+    <tbody>
+      <tr><td><code>VARCHAR(10)</code></td><td>text, up to 10 characters</td><td><code>store_id</code> ('S01')</td></tr>
+      <tr><td><code>NVARCHAR(60)</code></td><td>text in any language (Hindi, ₹, é), up to 60 characters</td><td><code>store_name</code></td></tr>
+      <tr><td><code>INT</code></td><td>a whole number</td><td><code>seats</code>, <code>order_id</code></td></tr>
+      <tr><td><code>DECIMAL(8,2)</code></td><td>an exact number with 2 digits after the point: money</td><td><code>price_inr</code> (60.00)</td></tr>
+      <tr><td><code>DATE</code> / <code>DATETIME2</code></td><td>a date / a date and time</td><td><code>opened_on</code> / <code>order_ts</code></td></tr>
+      <tr><td><code>BIT</code></td><td>yes or no, stored as 1 or 0</td><td><code>is_veg</code></td></tr>
     </tbody>
   </table></div>
 
@@ -551,17 +575,17 @@
       <text x="360" y="122" text-anchor="middle" class="t-mono" font-size="11">SELECT · WHERE · JOIN</text>
       <text x="360" y="138" text-anchor="middle" class="t-mono" font-size="11">GROUP BY · INSERT …</text>
       <g font-size="12">
-        <rect class="b-blue" x="14" y="20" width="230" height="78" rx="10"/><text x="26" y="42" font-weight="700">T-SQL (Transact-SQL)</text><text x="26" y="60" class="t-muted" font-size="11">SQL Server · Azure SQL · our labs</text><text x="26" y="80" class="t-mono" font-size="10.5">SELECT TOP 5 … · GETDATE()</text>
-        <rect class="b-teal" x="476" y="20" width="230" height="78" rx="10"/><text x="488" y="42" font-weight="700">PostgreSQL</text><text x="488" y="60" class="t-muted" font-size="11">Azure Database for PostgreSQL</text><text x="488" y="80" class="t-mono" font-size="10.5">… LIMIT 5 · NOW() · ILIKE</text>
-        <rect class="b-amber" x="14" y="134" width="230" height="78" rx="10"/><text x="26" y="156" font-weight="700">MySQL</text><text x="26" y="174" class="t-muted" font-size="11">Azure Database for MySQL</text><text x="26" y="194" class="t-mono" font-size="10.5">… LIMIT 5 · AUTO_INCREMENT</text>
-        <rect class="b-violet" x="476" y="134" width="230" height="78" rx="10"/><text x="488" y="156" font-weight="700">Spark SQL</text><text x="488" y="174" class="t-muted" font-size="11">Fabric · Azure Databricks</text><text x="488" y="194" class="t-mono" font-size="10.5">… LIMIT 5 · Delta tables</text>
+        <rect class="b-blue" x="14" y="20" width="230" height="78" rx="10"/><text x="26" y="42" font-weight="700">T-SQL (Transact-SQL)</text><text x="26" y="60" class="t-muted" font-size="11">SQL Server · Azure SQL · our labs</text><text x="26" y="80" class="t-mono" font-size="10.5">SELECT TOP 5 …</text>
+        <rect class="b-teal" x="476" y="20" width="230" height="78" rx="10"/><text x="488" y="42" font-weight="700">PostgreSQL</text><text x="488" y="60" class="t-muted" font-size="11">Azure Database for PostgreSQL</text><text x="488" y="80" class="t-mono" font-size="10.5">… LIMIT 5</text>
+        <rect class="b-amber" x="14" y="134" width="230" height="78" rx="10"/><text x="26" y="156" font-weight="700">MySQL</text><text x="26" y="174" class="t-muted" font-size="11">Azure Database for MySQL</text><text x="26" y="194" class="t-mono" font-size="10.5">… LIMIT 5</text>
+        <rect class="b-violet" x="476" y="134" width="230" height="78" rx="10"/><text x="488" y="156" font-weight="700">Spark SQL</text><text x="488" y="174" class="t-muted" font-size="11">Fabric · Databricks (Chapter 06)</text><text x="488" y="194" class="t-mono" font-size="10.5">… LIMIT 5</text>
       </g>
       <path class="ln-dash" d="M244 59 L292 82 M476 59 L428 82 M244 173 L292 150 M476 173 L428 150"/>
     </svg>
-    <figcaption><b>Figure 3.13 · One core, many dialects.</b> Most of what you write is identical everywhere. The differences are small and easy to look up: how to take the first five rows, how to get today's date, how to make an auto-numbering column. We learn the core in T-SQL on SQL Server, and here's the lovely part: Azure SQL in <a href="04-relational-azure.html">Chapter 04</a> runs the very same engine, so everything you type in the labs works there unchanged.</figcaption>
+    <figcaption><b>Figure 3.13 · One core, many dialects.</b> Most of what you write is identical everywhere. The differences are small and easy to look up: the figure shows just one, how to take the first five rows. The rest (today's date, auto-numbering columns and friends) wait for you in <a href="../sql-cheat-sheet.html#dialects">the cheat sheet, section 9</a>. We learn the core in T-SQL on SQL Server, and here's the lovely part: Azure SQL in <a href="04-relational-azure.html">Chapter 04</a> runs the very same engine, so everything you type in the labs works there unchanged.</figcaption>
   </figure>
   <div class="block tip"><div class="bh">Reading SQL aloud</div>
-    <p>SQL keywords are not case-sensitive: <code>select</code> and <code>SELECT</code> are the same to the database. But here's a habit I teach everyone: keywords in capitals, table and column names in lower case. That way your eye can tell the grammar from the data at a glance. And end every statement with a semicolon <code>;</code>, like a full stop at the end of a sentence.</p>
+    <p>SQL keywords are not case-sensitive: <code>select</code> and <code>SELECT</code> are the same to the database. But here's a habit I teach everyone: keywords in capitals, table and column names in lower case. That way your eye can tell the grammar from the data at a glance. Function names like <code>COUNT</code> and <code>SUM</code> work in either case too, but I write them in capitals too. And end every statement with a semicolon <code>;</code>, like a full stop at the end of a sentence.</p>
   </div>
 </section>
 
@@ -574,12 +598,12 @@
   <figure class="fig scroll">
     <svg viewBox="0 0 720 270" role="img" aria-label="A SELECT statement written in seven clauses, each labelled: SELECT chooses columns, FROM names the table, WHERE filters rows, GROUP BY makes groups, HAVING filters groups, ORDER BY sorts, TOP keeps the first rows.">
       <g class="t-mono" font-size="13.5">
-        <rect class="b-accent" x="14" y="16" width="380" height="30" rx="6"/><text x="24" y="36"><tspan font-weight="700">SELECT</tspan>   TOP 5 store_id, count(*) AS orders</text>
+        <rect class="b-accent" x="14" y="16" width="380" height="30" rx="6"/><text x="24" y="36" font-size="13"><tspan font-weight="700">SELECT</tspan>   TOP 5 store_id, COUNT(*) AS till_orders</text>
         <rect class="b-teal" x="14" y="50" width="380" height="30" rx="6"/><text x="24" y="70"><tspan font-weight="700">FROM</tspan>     orders</text>
         <rect class="b-blue" x="14" y="84" width="380" height="30" rx="6"/><text x="24" y="104"><tspan font-weight="700">WHERE</tspan>    channel = 'till'</text>
         <rect class="b-amber" x="14" y="118" width="380" height="30" rx="6"/><text x="24" y="138"><tspan font-weight="700">GROUP BY</tspan> store_id</text>
-        <rect class="b-violet" x="14" y="152" width="380" height="30" rx="6"/><text x="24" y="172"><tspan font-weight="700">HAVING</tspan>   count(*) &gt;= 2</text>
-        <rect class="b-rose" x="14" y="186" width="380" height="30" rx="6"/><text x="24" y="206"><tspan font-weight="700">ORDER BY</tspan> orders DESC</text>
+        <rect class="b-violet" x="14" y="152" width="380" height="30" rx="6"/><text x="24" y="172"><tspan font-weight="700">HAVING</tspan>   COUNT(*) &gt;= 2</text>
+        <rect class="b-rose" x="14" y="186" width="380" height="30" rx="6"/><text x="24" y="206"><tspan font-weight="700">ORDER BY</tspan> till_orders DESC, store_id</text>
         <rect class="b-green" x="14" y="220" width="380" height="30" rx="6"/><text x="24" y="240"><tspan font-weight="700">;</tspan>        -- TOP 5 lives up in SELECT</text>
       </g>
       <g font-size="12.5">
@@ -594,9 +618,15 @@
     </svg>
     <figcaption><b>Figure 3.14 · The anatomy of SELECT.</b> Only <code>SELECT</code> and <code>FROM</code> are required. The others are optional, but when present they must appear in this order. In T-SQL (SQL Server and Azure SQL) you keep the first rows with <code>SELECT TOP 5 …</code> at the start; PostgreSQL and MySQL write <code>LIMIT 5</code> at the very end instead.</figcaption>
   </figure>
+  <p>In plain words: “for till orders only, count the orders per café, keep the cafés with two or more, busiest first”. On our 27 clean orders it returns just three rows, because only three cafés pass the HAVING test:</p>
+  <table class="data-table">
+    <thead><tr><th>store_id</th><th>till_orders</th></tr></thead>
+    <tbody><tr><td>S06</td><td>3</td></tr><tr><td>S01</td><td>2</td></tr><tr><td>S09</td><td>2</td></tr></tbody>
+  </table>
+  <p class="muted">Don't worry if GROUP BY and HAVING feel new: 03.7 teaches them properly. For now, just notice the shape.</p>
 
   <h3>The order the database thinks in</h3>
-  <p>Now a twist that confuses almost everyone at first. You <em>write</em> SELECT first, but the database <em>processes</em> it almost last. Once you know the real order, a lot of puzzling errors suddenly make sense. When I teach this, I always draw it as a kitchen: first fetch the ingredients, then throw out what you don't need, and only at the end plate the dish.</p>
+  <p>One word first. An <strong>alias</strong> is a nickname you give a column in the result with <code>AS</code>, like <code>COUNT(*) AS till_orders</code>. (The “piles” below are the groups that GROUP BY makes; more on both soon.) Now a twist that confuses almost everyone at first. You <em>write</em> SELECT first, but the database <em>processes</em> it almost last. Once you know the real order, a lot of puzzling errors suddenly make sense. When I teach this, I always draw it as a kitchen: first fetch the ingredients, then throw out what you don't need, and only at the end plate the dish.</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 170" role="img" aria-label="Logical processing order: first FROM and JOIN, then WHERE, then GROUP BY, then HAVING, then SELECT, then ORDER BY, then TOP (LIMIT in other dialects).">
       <defs><marker id="m315a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
@@ -611,7 +641,7 @@
       </g>
       <path class="ln" d="M94 55 H106" marker-end="url(#m315a)"/><path class="ln" d="M196 55 H208" marker-end="url(#m315a)"/><path class="ln" d="M298 55 H310" marker-end="url(#m315a)"/><path class="ln" d="M400 55 H412" marker-end="url(#m315a)"/><path class="ln" d="M502 55 H514" marker-end="url(#m315a)"/><path class="ln" d="M604 55 H616" marker-end="url(#m315a)"/>
       <g font-size="12" class="t-muted"><text x="8" y="112">Get the rows</text><text x="110" y="112">Drop rows</text><text x="212" y="112">Make piles</text><text x="314" y="112">Drop piles</text><text x="416" y="112">Pick columns,</text><text x="416" y="128">name aliases</text><text x="518" y="112">Sort</text><text x="620" y="112">Cut</text></g>
-      <text x="8" y="158" font-size="12.5">That is why an alias made in SELECT (<tspan class="t-mono">AS orders</tspan>) works in ORDER BY (step 6) but not in standard WHERE (step 2).</text>
+      <text x="8" y="158" font-size="12.5">That is why an alias made in SELECT (<tspan class="t-mono">AS till_orders</tspan>) works in ORDER BY (step 6) but not in WHERE (step 2).</text>
     </svg>
     <figcaption><b>Figure 3.15 · Logical processing order.</b> The database starts from the table, throws away rows, groups what is left, throws away groups, and only then decides which columns to show and in what order. Real engines optimise behind the scenes, but the result always behaves as if this order was followed. (A few engines are lenient and let you use a SELECT alias in WHERE; SQL Server, the one we use in the labs, is strict and will politely refuse. Good: strict habits travel everywhere.)</figcaption>
   </figure>
@@ -645,19 +675,19 @@
       <text x="400" y="180" class="t-muted" font-size="12">The other 24 are not deleted,</text>
       <text x="400" y="196" class="t-muted" font-size="12">just not shown in this result.</text>
     </svg>
-    <figcaption><b>Figure 3.16 · WHERE is a sieve.</b> Text values go in single quotes (<code>'S03'</code>); numbers do not (<code>quantity &gt; 3</code>). A SELECT never changes the table: the 24 other orders are still there.</figcaption>
+    <figcaption><b>Figure 3.16 · WHERE is a sieve.</b> Text values go in single quotes (<code>'S03'</code>), and so do dates and times, written <code>'yyyy-mm-dd hh:mm:ss'</code>; numbers do not (<code>quantity &gt; 3</code>). A SELECT never changes the table: the 24 other orders are still there.</figcaption>
   </figure>
 
   <div class="table-wrap"><table>
     <thead><tr><th>Operator</th><th>Example on Kettle &amp; Co. data</th><th>Rows returned</th></tr></thead>
     <tbody>
-      <tr><td><code>=</code> <code>&lt;&gt;</code></td><td><code>WHERE store_id = 'S03'</code></td><td>3 orders (10003, 10011, 10024)</td></tr>
-      <tr><td><code>&gt;</code> <code>&gt;=</code> <code>&lt;</code> <code>&lt;=</code></td><td><code>WHERE order_ts &lt; '2026-11-02 09:00:00'</code></td><td>9 orders before 9 am</td></tr>
+      <tr><td><code>=</code> <code>&lt;&gt;</code></td><td><code>WHERE store_id = 'S03'</code></td><td>3 orders (10003, 10011, 10024). <code>&lt;&gt;</code> means “not equal”.</td></tr>
+      <tr><td><code>&gt;</code> <code>&gt;=</code> <code>&lt;</code> <code>&lt;=</code></td><td><code>WHERE order_ts &lt; '2026-11-02 09:00:00'</code></td><td>9 orders before 9 am (dates and times go in quotes too)</td></tr>
       <tr><td><code>BETWEEN</code></td><td><code>WHERE quantity BETWEEN 3 AND 5</code> (on order_lines)</td><td>5 lines: 10002, 10007, 10017, 10025, 10028 (both ends included)</td></tr>
       <tr><td><code>IN</code></td><td><code>WHERE channel IN ('app', 'delivery')</code></td><td>12 orders</td></tr>
       <tr><td><code>LIKE</code></td><td><code>WHERE item_name LIKE '%Tea%'</code> (on menu_items)</td><td>2 items: Ginger Lemon Tea, Iced Peach Tea. <code>%</code> means “any characters”.</td></tr>
       <tr><td><code>IS NULL</code></td><td><code>WHERE customer_id IS NULL</code></td><td>5 orders, all paid in cash</td></tr>
-      <tr><td><code>AND</code> <code>OR</code> <code>NOT</code></td><td><code>WHERE channel = 'till' AND payment_method = 'cash'</code></td><td>Combine conditions; use brackets when mixing AND and OR</td></tr>
+      <tr><td><code>AND</code> <code>OR</code> <code>NOT</code></td><td><code>WHERE channel = 'till' AND (payment_method = 'cash' OR payment_method = 'card')</code></td><td>6 till orders paid by cash or card. Without the brackets you get 12: AND is worked out first, so every card order from <em>any</em> channel sneaks in. Mixing AND and OR? Use brackets.</td></tr>
     </tbody>
   </table></div>
   <div class="block trap"><div class="bh">Common trap: LIKE is literal</div>
@@ -665,7 +695,7 @@
   </div>
 
   <h3>Sorting and aliases</h3>
-  <p><code>ORDER BY</code> sorts the result: <code>ASC</code> (smallest first, the default) or <code>DESC</code> (biggest first). You can sort on several columns; the second one only steps in to break ties in the first. And <code>AS</code> gives a column a friendlier name in the result, like a nickname. That nickname is called an <strong>alias</strong>. Here are the five most valuable order lines, ties broken by order number:</p>
+  <p><code>ORDER BY</code> sorts the result: <code>ASC</code> (smallest first, the default) or <code>DESC</code> (biggest first). You can sort on several columns; the second one only steps in to break ties in the first. And remember <code>AS</code>, the alias? It gives a column a friendlier name in the result, and ORDER BY can use that name, because it runs after SELECT. Here are the five most valuable order lines, ties broken by order number:</p>
   <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server and Azure SQL (PostgreSQL/MySQL: drop TOP 5, add LIMIT 5 at the end)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT TOP 5 order_id, item_id, quantity, unit_price_inr,
        quantity * unit_price_inr AS line_value
@@ -688,7 +718,7 @@ ORDER BY line_value DESC, order_id;</pre></div>
 <section id="aggregates">
   <h2><span class="sec-num">03.7</span>Summarising: aggregates and GROUP BY</h2>
   <p>Why should you care? Because nobody in head office wants to scroll through 27 rows, let alone 27 lakh. Lin doesn't want rows. Lin wants <em>totals</em>.</p>
-  <p>So we need something that squeezes many values into one number. That something has a name: an <strong>aggregate function</strong>. Here are the five you'll use every single day.</p>
+  <p>So we need something that squeezes many values into one number. That something has a name: an <a href="../glossary.html#aggregate"><strong>aggregate function</strong></a>. Here are the five you'll use every single day. Before you read the last column, make one guess: on our 27 orders, will <code>COUNT(customer_id)</code> give 27, or fewer?</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Function</th><th>Meaning</th><th>On the 27 clean Kettle orders</th></tr></thead>
     <tbody>
@@ -705,6 +735,17 @@ ORDER BY line_value DESC, order_id;</pre></div>
   </div>
 
   <h3>GROUP BY: sort into piles, then count each pile</h3>
+  <p>Lin's first question is a simple one: how many orders came through each channel? Everything she needs is in one table, <code>orders</code>.</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · orders by channel</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT channel, COUNT(*) AS orders
+FROM orders
+GROUP BY channel
+ORDER BY orders DESC;</pre></div>
+  <table class="data-table">
+    <thead><tr><th>channel</th><th>orders</th></tr></thead>
+    <tbody><tr><td>till</td><td>15</td></tr><tr><td>app</td><td>8</td></tr><tr><td>delivery</td><td>4</td></tr></tbody>
+  </table>
+  <p>Read it like a café manager: “take the orders, make one pile per channel, count each pile, biggest first”. The figure shows the same piles, plus the money for each, which you'll add in <a href="#joins">03.8</a> once you can join tables.</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 260" role="img" aria-label="Order lines are sorted into three piles by channel: till with 15 lines and 2,310 rupees, app with 8 lines and 1,050 rupees, delivery with 4 lines and 1,050 rupees. Each pile becomes one row of the result.">
       <defs><marker id="m317a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
@@ -739,17 +780,8 @@ ORDER BY line_value DESC, order_id;</pre></div>
       </g>
       <text x="394" y="252" class="t-muted" font-size="11.5">15 + 8 + 4 = 27 lines · 2,310 + 1,050 + 1,050 = ₹4,410</text>
     </svg>
-    <figcaption><b>Figure 3.17 · GROUP BY makes piles.</b> Every row with the same value in the GROUP BY column goes into the same pile, and each aggregate is calculated once per pile. Every column in the SELECT must either be in the GROUP BY or be inside an aggregate: the database cannot show “the” order id of a pile of fifteen.</figcaption>
+    <figcaption><b>Figure 3.17 · GROUP BY makes piles.</b> Every row with the same value in the GROUP BY column goes into the same pile, and each aggregate is calculated once per pile. Every column in the SELECT must either be in the GROUP BY or be inside an aggregate: the database cannot show “the” order id of a pile of fifteen. The piles here hold order lines, not orders; in our data each order has exactly one line, so lines = orders.</figcaption>
   </figure>
-  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · revenue by channel</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre>SELECT o.channel,
-       count(*)                             AS orders,
-       sum(ol.quantity * ol.unit_price_inr) AS revenue_inr
-FROM order_lines AS ol
-JOIN orders AS o ON ol.order_id = o.order_id
-GROUP BY o.channel
-ORDER BY revenue_inr DESC, o.channel;</pre></div>
-  <p class="muted">This query also uses a JOIN, explained in the next section: <code>channel</code> lives in <code>orders</code> and the money lives in <code>order_lines</code>.</p>
 
   <h3>WHERE filters rows; HAVING filters groups</h3>
   <figure class="fig scroll">
@@ -765,18 +797,31 @@ ORDER BY revenue_inr DESC, o.channel;</pre></div>
       <path class="ln" d="M120 60 H146" marker-end="url(#m318a)"/><path class="ln" d="M270 60 H296" marker-end="url(#m318a)"/><path class="ln" d="M420 60 H446" marker-end="url(#m318a)"/><path class="ln" d="M570 60 H596" marker-end="url(#m318a)"/>
       <g font-size="12" class="t-mono">
         <text x="150" y="118" class="t-blue">quantity &gt; 0</text>
-        <text x="450" y="118" class="t-violet">sum(…) &gt;= 500</text>
+        <text x="450" y="118" class="t-violet">SUM(…) &gt;= 500</text>
       </g>
       <g font-size="12" class="t-mono">
         <text x="420" y="150">S09 Bandra       590.00</text>
         <text x="420" y="168">S03 Indiranagar  550.00</text>
         <text x="420" y="186">S10 Andheri      540.00</text>
       </g>
-      <text x="10" y="150" class="t-muted" font-size="12">You cannot write WHERE sum(…) &gt;= 500:</text>
+      <text x="10" y="150" class="t-muted" font-size="12">You cannot write WHERE SUM(…) &gt;= 500:</text>
       <text x="10" y="168" class="t-muted" font-size="12">at step 2 the sums do not exist yet.</text>
     </svg>
-    <figcaption><b>Figure 3.18 · WHERE before the piles, HAVING after.</b> Use WHERE to throw away rows you never want counted. Use HAVING to keep only groups whose totals meet a condition. Of Kettle &amp; Co.'s twelve cafés, three took ₹500 or more in our data.</figcaption>
+    <figcaption><b>Figure 3.18 · WHERE before the piles, HAVING after.</b> Use WHERE to throw away rows you never want counted. Use HAVING to keep only groups whose totals meet a condition. Of Kettle &amp; Co.'s twelve cafés, three took ₹500 or more in our data. (<code>quantity &gt; 0</code> removes nothing in clean data; it just shows where a row test goes. You'll write this revenue query yourself in Lab 03, Q8.)</figcaption>
   </figure>
+  <p>Here are both filters in one query you can run on a single table. Which cafés had three or more orders, not counting delivery?</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · WHERE and HAVING together</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT store_id, COUNT(*) AS orders
+FROM orders
+WHERE channel &lt;&gt; 'delivery'   -- row test: before the piles
+GROUP BY store_id
+HAVING COUNT(*) &gt;= 3          -- pile test: after the piles
+ORDER BY store_id;</pre></div>
+  <table class="data-table">
+    <thead><tr><th>store_id</th><th>orders</th></tr></thead>
+    <tbody><tr><td>S01</td><td>3</td></tr><tr><td>S03</td><td>3</td></tr><tr><td>S06</td><td>3</td></tr></tbody>
+  </table>
+  <p class="muted">Remove the WHERE line and S09 joins them: it also has three orders, but one of them is a delivery.</p>
   <p><strong>So, in one line:</strong> GROUP BY makes the piles, aggregates count each pile, WHERE filters rows before piling and HAVING filters piles after.</p>
 </section>
 
@@ -784,10 +829,10 @@ ORDER BY revenue_inr DESC, o.channel;</pre></div>
 <section id="joins">
   <h2><span class="sec-num">03.8</span>Combining tables: joins</h2>
   <p>Why should you care? Because real questions never live in one table. “Revenue by city” needs money from one table and city from another.</p>
-  <p>Normalisation took our data apart into four tables. Now we need a way to put it back together, just for one question. That's what a <strong>join</strong> does. You simply tell the database which column in one table matches which column in the other. Nine times out of ten, that's a foreign key and the primary key it points to. Remember those arrows on the ER diagram? Follow them, and you've written your join.</p>
+  <p>Normalisation took our data apart into four tables. Now we need a way to put it back together, just for one question. That's what a <a href="../glossary.html#join"><strong>join</strong></a> does. You simply tell the database which column in one table matches which column in the other. Nine times out of ten, that's a foreign key and the primary key it points to. Remember those arrows on the ER diagram? Follow them, and you've written your join.</p>
   <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · revenue by city across three tables</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.city,
-       sum(ol.quantity * ol.unit_price_inr) AS revenue_inr
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
 FROM order_lines AS ol
 JOIN orders AS o ON ol.order_id = o.order_id   -- line → its order
 JOIN stores AS s ON o.store_id  = s.store_id   -- order → its store
@@ -797,10 +842,20 @@ ORDER BY revenue_inr DESC;</pre></div>
     <thead><tr><th>city</th><th>revenue_inr</th></tr></thead>
     <tbody><tr><td>Mumbai</td><td>1950.00</td></tr><tr><td>Bengaluru</td><td>1150.00</td></tr><tr><td>Delhi</td><td>720.00</td></tr><tr><td>Pune</td><td>590.00</td></tr></tbody>
   </table>
-  <p>The short names <code>ol</code>, <code>o</code> and <code>s</code> are <strong>table aliases</strong>: they save typing and make it clear which table each column comes from. Lab 02 got the same four numbers by cleaning a CSV on the fly; here the database's design has already done the cleaning.</p>
+  <p>The short names <code>ol</code>, <code>o</code> and <code>s</code> are <strong>table aliases</strong>: they save typing and make it clear which table each column comes from (<code>o.store_id</code> = “the store_id in orders”). And writing just <code>JOIN</code> means <code>INNER JOIN</code>: every JOIN in this chapter's code is an inner join. Lab 02 got the same four numbers by cleaning a CSV on the fly; here the database's design has already done the cleaning.</p>
+  <p>Now we can finish Lin's channel question from <a href="#aggregates">03.7</a> and add the money. Channel lives in <code>orders</code>, the money lives in <code>order_lines</code>, so one join does it:</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · now add the money: revenue by channel</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT o.channel,
+       COUNT(*)                             AS orders,
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
+FROM order_lines AS ol
+JOIN orders AS o ON ol.order_id = o.order_id
+GROUP BY o.channel
+ORDER BY revenue_inr DESC, o.channel;</pre></div>
+  <p class="muted">Result: till 15 orders ₹2,310 · app 8 orders ₹1,050 · delivery 4 orders ₹1,050, exactly the piles in Figure 3.17. App and delivery tie, so <code>o.channel</code> breaks the tie.</p>
 
   <h3>Four kinds of join, drawn as rows</h3>
-  <p>Here's the only thing you really need to remember about join types: they decide what happens to rows that have <em>no</em> match on the other side. Everything else is the same. Take a tiny sample: three orders (one at the non-existent store S13, from the raw file) and three stores (one, Lower Parel, with no order in the sample).</p>
+  <p>Here's the only thing you really need to remember about join types: they decide what happens to rows that have <em>no</em> match on the other side. Everything else is the same. Take a tiny sample: three orders (one at the non-existent store S13, from the raw file) and three stores (one, Lower Parel, with no order in the sample). Before you look at the figure, guess: how many rows will a LEFT JOIN from orders to stores give?</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 400" role="img" aria-label="Sample: orders 10001 at S01, 10003 at S03 and 10023 at S13; stores S01 Pune, S03 Bengaluru, S12 Mumbai. Inner join returns two matched rows. Left join returns all three orders, with an empty city for S13. Right join returns all three stores, with an empty order for S12. Full outer join returns four rows, keeping both unmatched sides.">
       <g font-size="11" class="t-mono">
@@ -844,13 +899,14 @@ ORDER BY revenue_inr DESC;</pre></div>
       </g>
       <text x="14" y="388" font-size="12">“Left” and “right” simply mean the table written before and after the word JOIN.</text>
     </svg>
-    <figcaption><b>Figure 3.19 · Joins as matched rows.</b> INNER keeps only pairs that match. LEFT keeps every row of the left table and fills gaps with NULL; RIGHT does the same for the right table; FULL OUTER keeps everything. In a properly designed database the S13 order could not exist, but in raw files and data lakes it can, and a careless INNER JOIN hides it.</figcaption>
+    <figcaption><b>Figure 3.19 · Joins as matched rows.</b> INNER (what a plain <code>JOIN</code> means) keeps only pairs that match. LEFT keeps every row of the left table and fills gaps with NULL; RIGHT does the same for the right table; FULL OUTER keeps everything. In a properly designed database the S13 order could not exist, but in raw files and data lakes it can, and a careless INNER JOIN hides it.</figcaption>
   </figure>
   <div class="block plain"><div class="bh">In plain words</div>
     <p>Picture a wedding with a guest list at the gate. An INNER JOIN counts only the people who are on the list <em>and</em> actually turned up. A LEFT JOIN counts everyone who turned up, and quietly writes “not on list” next to the gatecrashers. So here's my rule of thumb: when you need to <em>find</em> problems, use a LEFT JOIN and look for the NULLs. The gatecrashers will be standing right there.</p>
   </div>
   <div class="try"><div class="bh">Try it now · 30 seconds</div>
-    <p>Lin asks “which cafés have no orders yet?” Which join, and what would you filter on? <em>Answer: <code>stores LEFT JOIN orders</code>, then <code>WHERE orders.order_id IS NULL</code>. In our clean data every café has at least one order, so the answer would be no rows.</em></p>
+    <p>Lin asks “which cafés have no orders yet?” Which join, and what would you filter on?</p>
+    <details class="reveal"><summary>Show answer</summary><div class="rv"><p><code>stores LEFT JOIN orders</code>, then <code>WHERE orders.order_id IS NULL</code>. In our clean data every café has at least one order, so the answer would be no rows.</p></div></details>
   </div>
   <p><strong>So, in one line:</strong> a join follows the key arrows to put tables back together, and the join type only decides what happens to the rows that don't match.</p>
 </section>
@@ -859,7 +915,7 @@ ORDER BY revenue_inr DESC;</pre></div>
 <section id="dml">
   <h2><span class="sec-num">03.9</span>Changing data safely</h2>
   <p>Why should you care? Because this is where people lose data, and sometimes their weekend. I'd rather you learn the safe way here than the hard way at work.</p>
-  <p>Three statements change rows. And unlike SELECT, their effect is permanent once committed. There's no Ctrl+Z on a database. So here's my request: read each one aloud before you run it. Seriously. Out loud.</p>
+  <p>Three statements change rows. And unlike SELECT, their effect is permanent once committed. Careful with that word: if you didn't type <code>BEGIN TRANSACTION</code>, SQL Server commits each statement the instant it runs. There is no draft, and there's no Ctrl+Z on a database. So here's my request: read each one aloud before you run it. Seriously. Out loud.</p>
   <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · the three change statements</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- INSERT: add a new row (name the columns, then give values in the same order)</span>
 INSERT INTO menu_items (item_id, item_name, category, price_inr, is_veg)
@@ -909,9 +965,9 @@ DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
   </div>
 
   <h3>Constraints: rules the database enforces for you</h3>
-  <p>Think of a <strong>constraint</strong> as a bouncer standing at the table's door. It's a rule attached to the table. Every INSERT and UPDATE is checked against it, and a row that breaks the rule is turned away with an error. Remember the six problems you hunted by hand in <code>orders.csv</code> in Lab 01? That took you a while, didn't it? With the right constraints and data types, the database refuses every one of them at the door, for free, for ever.</p>
+  <p>Think of a <a href="../glossary.html#constraint"><strong>constraint</strong></a> as a bouncer standing at the table's door. It's a rule attached to the table. Every INSERT and UPDATE is checked against it, and a row that breaks the rule is turned away with an error. Remember the six problems you hunted by hand in <code>orders.csv</code> in Lab 01? That took you a while, didn't it? With the right constraints and data types, the database refuses five of them at the door, for free, for ever. The sixth, a date in the wrong format, is sneakier, as you'll see.</p>
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 300" role="img" aria-label="Six bad rows from the raw orders file arrive at a gate. Each is stopped by a different guard: duplicate order 10016 by the primary key, quantity minus two by a check constraint, the odd date by the timestamp data type, the missing price by NOT NULL, store S13 by the foreign key, and payment Upi by a check constraint listing allowed values. A cash order with no customer id passes because the column allows NULL.">
+    <svg viewBox="0 0 720 300" role="img" aria-label="Six bad rows from the raw orders file arrive at a gate. Five are stopped by a guard: duplicate order 10016 by the primary key, quantity minus two by a check constraint, the missing price by NOT NULL, store S13 by the foreign key, and payment Upi by a check constraint listing allowed values on a case-sensitive column. The odd date gets past the timestamp data type and is stored as 11 February. A cash order with no customer id passes because the column allows NULL.">
       <rect class="b-soft" x="250" y="10" width="220" height="284" rx="12"/>
       <text x="360" y="34" text-anchor="middle" class="t-head" font-size="14">The database gate</text>
       <g font-size="11.5">
@@ -929,14 +985,14 @@ DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
         <rect class="b-surface" x="262" y="120" width="196" height="30" rx="6"/><text x="272" y="139"><tspan font-weight="700">Data type</tspan> DATETIME2</text>
         <rect class="b-surface" x="262" y="156" width="196" height="30" rx="6"/><text x="272" y="175"><tspan font-weight="700">NOT NULL</tspan></text>
         <rect class="b-surface" x="262" y="192" width="196" height="30" rx="6"/><text x="272" y="211"><tspan font-weight="700">FOREIGN KEY</tspan> → stores</text>
-        <rect class="b-surface" x="262" y="228" width="196" height="30" rx="6"/><text x="272" y="247"><tspan font-weight="700">CHECK</tspan> IN ('UPI','card','cash')</text>
+        <rect class="b-surface" x="262" y="228" width="196" height="30" rx="6"/><text x="272" y="247"><tspan font-weight="700">CHECK</tspan> (payment_method IN (…))</text>
         <rect class="b-surface" x="262" y="264" width="196" height="26" rx="6"/><text x="272" y="281">NULL allowed here</text>
-        <g class="t-rose" font-weight="700"><text x="484" y="67">✗ rejected</text><text x="484" y="103">✗ rejected</text><text x="484" y="139">✗ cannot convert</text><text x="484" y="175">✗ rejected</text><text x="484" y="211">✗ rejected</text><text x="484" y="247">✗ rejected</text></g>
+        <g class="t-rose" font-weight="700"><text x="484" y="67">✗ rejected</text><text x="484" y="103">✗ rejected</text><text x="484" y="139" class="t-amber">⚠ in, as 11 Feb!</text><text x="484" y="175">✗ rejected</text><text x="484" y="211">✗ rejected</text><text x="484" y="247">✗ rejected</text></g>
         <text x="484" y="281" class="t-green" font-weight="700">✓ accepted</text>
-        <g class="t-muted" font-size="11"><text x="600" y="67">uniqueness</text><text x="600" y="103">validity</text><text x="600" y="139">consistency</text><text x="600" y="175">completeness</text><text x="600" y="211">integrity</text><text x="600" y="247">consistency</text><text x="600" y="281">by design</text></g>
+        <g class="t-muted" font-size="11"><text x="600" y="67">uniqueness</text><text x="600" y="103">validity</text><text x="600" y="139">format, not meaning</text><text x="600" y="175">completeness</text><text x="600" y="211">integrity</text><text x="600" y="247">consistency</text><text x="600" y="281">by design</text></g>
       </g>
     </svg>
-    <figcaption><b>Figure 3.21 · Six problems, six guards.</b> Each data-quality problem from <a href="01-what-is-data.html#quality">Chapter 01</a> maps to a database rule. A <code>UNIQUE</code> constraint (not shown) works like a primary key for other columns that must not repeat, such as a customer's email. Constraints do not make data <em>true</em> (a wrong but valid price still gets in), but they stop a whole class of mistakes for ever.</figcaption>
+    <figcaption><b>Figure 3.21 · Six problems at the gate.</b> Each data-quality problem from <a href="01-what-is-data.html#quality">Chapter 01</a> maps to a database rule. Two need a closer look. Dates are the one problem a data type can't fully stop: <code>'02/11/2026'</code> is a valid date both ways round, so a default SQL Server quietly stores 11 February. Always send ISO <code>yyyy-mm-dd</code>. And <code>'Upi'</code> is only rejected because the column is case-sensitive (its <a href="../glossary.html#collation">collation</a> says so); by default SQL Server treats <code>'Upi'</code> = <code>'UPI'</code>. You'll see both live in <a href="../labs/lab-03.html#ex-3-3">Lab 03</a>, which also shows how to make a column case-sensitive. A <code>UNIQUE</code> constraint (not shown) works like a primary key for other columns that must not repeat, such as a customer's email. Constraints do not make data <em>true</em> (a wrong but valid price still gets in), but they stop a whole class of mistakes for ever.</figcaption>
   </figure>
 </section>
 
@@ -959,7 +1015,7 @@ DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
       <path class="ln-accent" d="M138 85 H210" marker-end="url(#m322a)"/>
       <rect class="b-violet" x="216" y="30" width="270" height="116" rx="12" stroke-dasharray="6 4"/>
       <text x="230" y="54" class="t-head" font-size="14">VIEW v_revenue_by_city</text>
-      <text x="230" y="76" class="t-mono" font-size="10.5">SELECT s.city, sum(…) AS revenue_inr</text>
+      <text x="230" y="76" class="t-mono" font-size="10.5">SELECT s.city, SUM(…) AS revenue_inr</text>
       <text x="230" y="92" class="t-mono" font-size="10.5">FROM order_lines … JOIN orders …</text>
       <text x="230" y="108" class="t-mono" font-size="10.5">  JOIN stores … GROUP BY s.city</text>
       <text x="230" y="132" class="t-muted" font-size="11.5">stores the question, not the answer</text>
@@ -1012,7 +1068,7 @@ DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
       <text x="380" y="190" class="t-muted" font-size="12">Cost: extra storage, and every INSERT</text>
       <text x="380" y="206" class="t-muted" font-size="12">or UPDATE must also update the index.</text>
     </svg>
-    <figcaption><b>Figure 3.23 · Scan versus seek.</b> An <strong>index</strong> is a separate, sorted structure that lets the database find rows by a column's value without reading the whole table. Primary keys are indexed automatically; foreign keys and frequently searched columns are common candidates. Every index slows down writes a little, so OLTP designers add them deliberately, not everywhere.</figcaption>
+    <figcaption><b>Figure 3.23 · Scan versus seek.</b> An <a href="../glossary.html#index"><strong>index</strong></a> is a separate, sorted structure that lets the database find rows by a column's value without reading the whole table. Primary keys are indexed automatically; foreign keys and frequently searched columns are common candidates. Every index slows down writes a little, so OLTP designers add them deliberately, not everywhere.</figcaption>
   </figure>
 
   <div class="table-wrap"><table>
@@ -1021,13 +1077,16 @@ DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
       <tr><td><strong>Table</strong></td><td>Stores rows of data</td><td><code>orders</code></td></tr>
       <tr><td><strong>View</strong></td><td>A stored SELECT that behaves like a read-only table</td><td><code>v_revenue_by_city</code> for Meera's report</td></tr>
       <tr><td><strong>Index</strong></td><td>A sorted lookup structure that speeds up searches on a column</td><td>Index on <code>orders(store_id)</code></td></tr>
-      <tr><td><strong>Stored procedure</strong></td><td>A named, saved set of SQL statements that can take parameters and be run with one call</td><td><code>place_order</code>: inserts an order and its lines in one transaction</td></tr>
+      <tr><td><strong>Stored procedure</strong></td><td>A named, saved set of SQL statements that can take inputs and be run with one call</td><td><code>place_order(store, items)</code>: inserts an order and its lines in one transaction</td></tr>
       <tr><td><strong>Function</strong></td><td>Saved logic that returns a value or a table and can be used inside a query</td><td><code>gst_amount(price)</code></td></tr>
       <tr><td><strong>Schema</strong></td><td>A named container that groups objects, often by owner or purpose, and simplifies permissions</td><td><code>sales.orders</code>, <code>hr.staff</code>; Azure SQL's default schema is <code>dbo</code></td></tr>
     </tbody>
   </table></div>
+  <div class="block trap"><div class="bh">Two meanings of schema</div>
+    <p>Careful: 'schema' has two meanings. In Chapter 01 it was a table's plan; inside SQL Server it is also a named folder of tables (<code>dbo</code> is the default one, short for “database owner”; Lab 01's <code>stg</code> is another). And a <em>star schema</em> is a design shape, as in 03.4.</p>
+  </div>
   <div class="block def"><div class="bh">Definition</div>
-    <p><strong>Stored procedure:</strong> a program saved inside the database, written in its SQL dialect (T-SQL in Azure SQL). Applications call it by name instead of sending raw SQL. That keeps business rules in one place, improves security (users can be allowed to run the procedure without being allowed to change tables directly) and reduces network traffic.</p>
+    <p><strong><a href="../glossary.html#stored-procedure">Stored procedure</a>:</strong> a program saved inside the database, written in its SQL dialect (T-SQL in Azure SQL). Applications call it by name instead of sending raw SQL. That keeps business rules in one place, improves security (users can be allowed to run the procedure without being allowed to change tables directly) and saves trips: the app sends one short call instead of many statements.</p>
   </div>
 
   <div class="card t-accent">
@@ -1078,7 +1137,7 @@ DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
   <div class="selfcheck">
     <details><summary>Name the three anomalies that normalisation prevents, with a Kettle &amp; Co. example of each.</summary><p>Update: renaming Baner café on every row and missing one. Insert: being unable to record a new café until it has an order. Delete: deleting Saket's only order and losing the record that Saket exists.</p></details>
     <details><summary>Why does <code>WHERE customer_id = NULL</code> return nothing?</summary><p>NULL means unknown, and comparing anything with an unknown gives unknown, never true. Use <code>IS NULL</code>.</p></details>
-    <details><summary>What is the difference between WHERE and HAVING?</summary><p>WHERE filters individual rows before grouping. HAVING filters groups after aggregation, so it can test results like <code>sum(…) &gt;= 500</code>.</p></details>
+    <details><summary>What is the difference between WHERE and HAVING?</summary><p>WHERE filters individual rows before grouping. HAVING filters groups after aggregation, so it can test results like <code>SUM(…) &gt;= 500</code>.</p></details>
     <details><summary>Why would an analytics team deliberately denormalise data?</summary><p>To answer questions with fewer joins and faster scans. A star schema repeats descriptive columns such as city on purpose, because analytical data is read far more often than it is changed.</p></details>
     <details><summary>A table has an index on <code>store_id</code>. What gets faster and what gets slower?</summary><p>Searches and joins that filter on store_id get faster (a seek instead of a scan). Inserts, updates and deletes get slightly slower, because the index must be updated too, and the index takes extra storage.</p></details>
   </div>
@@ -1095,7 +1154,7 @@ DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
 
 <nav class="page-nav">
   <a href="../labs/lab-02.html"><small>Previous</small>← Lab 02 · Workloads in Practice</a>
-  <a class="next" href="04-relational-azure.html"><small>Next</small>Chapter 04 · Relational Data on Azure →</a>
+  <a class="next" href="../labs/lab-03.html"><small>Next</small>Lab 03 · Build Kettle &amp; Co.'s Database →</a>
 </nav>
 
 </article>

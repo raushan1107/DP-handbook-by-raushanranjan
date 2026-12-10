@@ -145,7 +145,7 @@
       <tr><td><strong>3 Store</strong></td><td>Land everything as-is in the lake's raw (bronze) area, organised by source and date.</td><td>Dev</td></tr>
       <tr><td><strong>4 Process</strong></td><td>Remove duplicates, fix <code>Upi</code>, drop unknown stores, convert text dates to real timestamps.</td><td>Dev</td></tr>
       <tr><td><strong>5 Model</strong></td><td>Build <code>fact_sales</code> with <code>dim_store</code>, <code>dim_item</code>, <code>dim_date</code>, <code>dim_channel</code>.</td><td>Dev with Meera (an analytics engineer's job in bigger teams)</td></tr>
-      <tr><td><strong>6 Serve</strong></td><td>Expose the model through a SQL endpoint and a Power BI semantic model with agreed measures such as “Revenue”.</td><td>Meera</td></tr>
+      <tr><td><strong>6 Serve</strong></td><td>Expose the model through a SQL <a href="../glossary.html#endpoint">endpoint</a> (an address other tools connect to and ask questions in SQL) and a Power BI <a href="../glossary.html#semantic-model">semantic model</a> (the agreed dictionary Power BI reads: “Revenue = sum of <code>revenue_inr</code>”, defined once, so Anika and Lin both see the same ₹5,91,020).</td><td>Meera</td></tr>
       <tr><td><strong>7 Visualise</strong></td><td>A sales report for Anika and Lin; a fridge alert on Sam's phone.</td><td>Meera (<a href="08-visualising-data.html">Chapter 08</a>)</td></tr>
     </tbody>
   </table></div>
@@ -186,7 +186,7 @@
         </g>
       </g>
     </svg>
-    <figcaption><b>Figure 6.3 · The stages with Microsoft service names.</b> Two ways to build the same platform: assemble separate Azure services, or use Microsoft Fabric, where the stages are workloads inside one product sharing one lake. Sources (Azure SQL, Cosmos DB) were covered in Chapters 04 and 05. One honest warning from me: product names change more often than you'd like. Trust the stage, then check the current name on Microsoft Learn.</figcaption>
+    <figcaption><b>Figure 6.3 · The stages with Microsoft service names.</b> Please don't try to learn this table now! Ignore the names for the moment and just notice the shape: every stage has an Azure option and a Fabric option. I explain each name later in this chapter, and by the end you can come back here and read the whole table like an old friend. Two ways to build the same platform: assemble separate Azure services, or use Microsoft Fabric, where the stages are workloads inside one product sharing one lake. Sources (Azure SQL, Cosmos DB) were covered in Chapters 04 and 05. One honest warning from me: product names change more often than you'd like. Trust the stage, then check the current name on Microsoft Learn.</figcaption>
   </figure>
 
   <div class="block plain"><div class="bh">In plain words</div>
@@ -204,7 +204,7 @@
     <p><strong>Dimensional modelling</strong> is a way of designing analytical tables around business processes: what happened (facts) and the context it happened in (dimensions).</p>
     <p>A <strong>fact table</strong> records measurable events. Each row is one event; its numeric columns (<em>measures</em>) can be added up: quantity, revenue.</p>
     <p>A <strong>dimension table</strong> describes the who, what, where and when of those events: store, item, date, channel. Its columns are used to <em>filter</em> and <em>group</em>.</p>
-    <p>The <strong>grain</strong> is what exactly one row of the fact table represents. Decide it first; everything else follows from it.</p>
+    <p>The <strong><a href="../glossary.html#grain">grain</a></strong> is what exactly one row of the fact table represents. Decide it first; everything else follows from it.</p>
   </div>
 
   <h3>Step 1: choose the grain</h3>
@@ -231,7 +231,7 @@
         <text x="498" y="160">Tiny and fast, but cannot</text><text x="498" y="178">answer “busiest hour” or</text><text x="498" y="196">“top item”. You cannot</text><text x="498" y="214">un-summarise data.</text>
       </g>
     </svg>
-    <figcaption><b>Figure 6.4 · Choosing the grain.</b> The finest grain you can afford is usually right, because you can always build a summary from detail, but you can never get detail back from a summary. You can't un-mix sugar from chai. Kettle chooses grain A: one row per order line. (The figures in grain C are illustrative.)</figcaption>
+    <figcaption><b>Figure 6.4 · Choosing the grain.</b> The finest grain you can afford is usually right, because you can always build a summary from detail, but you can never get detail back from a summary. You can't un-mix sugar from chai. Kettle chooses grain A: one row per order line. (The rows in all three panels are illustrative.) A small confession: in our November file every order happens to hold just one item, so grains A and B look the same there. In the Project Brewery year file a basket has several lines, and that's where the difference really bites.</figcaption>
   </figure>
 
   <h3>Step 2: draw the star</h3>
@@ -348,7 +348,7 @@
   <p>Why should you care? Because real data is messy, and it doesn't all fit into neat tables. A warehouse is excellent for clean tables, but Kettle also has JSON events, XML price lists, review text and, one day, receipt photos. Forcing all of that into warehouse tables up front is slow, and you lose detail on the way. So organisations add a <strong>data lake</strong>: think of it as a big, cheap storeroom that keeps every file exactly as it arrived (<a href="05-non-relational-azure.html#adls">Chapter 05</a> built one in Azure Data Lake Storage Gen2).</p>
 
   <div class="compare">
-    <div class="strong"><h4>What a lake does well</h4><ul><li>Stores any shape and any volume cheaply.</li><li>Keeps raw history, so you can re-process it when rules change.</li><li>Feeds data science and machine learning, which want raw detail.</li></ul></div>
+    <div class="strong"><h4>What a lake does well</h4><ul><li>Stores any shape and any volume cheaply.</li><li>Keeps raw history, so you can re-process it when rules change.</li><li>Feeds data science and machine learning, which want raw detail (say, a model that predicts tomorrow's chai sales per café from two years of raw orders).</li></ul></div>
     <div class="weak"><h4>What goes wrong with a plain lake</h4><ul><li>Files have no transactions: a half-written load leaves half a table.</li><li>No easy way to update or delete a single row.</li><li>Without discipline it becomes a “data swamp”: nobody knows what is current.</li></ul></div>
   </div>
 
@@ -385,12 +385,12 @@
   </figure>
 
   <div class="block def"><div class="bh">Definitions</div>
-    <p><strong>Delta Lake</strong> is an open-source table format that stores data as Parquet files plus a transaction log, adding ACID transactions, row-level changes, versioning (“time travel”) and schema enforcement to a data lake.</p>
+    <p><strong><a href="../glossary.html#delta-lake">Delta Lake</a></strong> is an open-source table format that stores data as Parquet files plus a transaction log, adding ACID transactions, row-level changes, versioning (“time travel”) and schema enforcement to a data lake.</p>
     <p>A <strong>lakehouse</strong> is a data platform that keeps data in open files in lake storage but manages them as tables with warehouse features: transactions, SQL queries, schemas and security. One copy of the data serves engineers, analysts and data scientists.</p>
   </div>
 
   <h3>The medallion architecture</h3>
-  <p>A lakehouse needs order, or it turns into a swamp. Trust me, I've seen lakes where nobody could tell which of five “final” folders was the real one. The most common way to keep things tidy is the <strong>medallion architecture</strong>: three layers named after Olympic medals, each one cleaner and more trusted than the last. Bronze, silver, gold. Easy to remember, right?</p>
+  <p>A lakehouse needs order, or it turns into a swamp. Trust me, I've seen lakes where nobody could tell which of five “final” folders was the real one. The most common way to keep things tidy is the <strong><a href="../glossary.html#medallion-architecture">medallion architecture</a></strong>: three layers named after Olympic medals, each one cleaner and more trusted than the last. Bronze, silver, gold. Easy to remember, right?</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 330" role="img" aria-label="Medallion architecture for Kettle and Co.: bronze holds raw copies of orders.csv, app events and fridge readings exactly as they arrived; silver holds cleaned, typed and de-duplicated tables; gold holds the star schema and summaries ready for reports. Data flows bronze to silver to gold, and reports read only gold.">
       <defs><marker id="f69a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
@@ -420,6 +420,11 @@
     <figcaption><b>Figure 6.9 · Bronze, silver and gold at Kettle &amp; Co.</b> If a cleaning rule turns out to be wrong (say, S13 was a real pop-up café after all), you fix the rule and rebuild silver and gold from bronze. Nothing is lost, because bronze was never edited. That safety net is the whole point. You will build all three layers yourself in <a href="../labs/lab-06.html">Lab 06</a>.</figcaption>
   </figure>
 
+  <div class="try"><div class="bh">Try it now</div>
+    <p>Sort these six into bronze, silver or gold. Say each answer out loud before you peek: <strong>1</strong> <code>orders.csv</code> exactly as the till sent it · <strong>2</strong> <code>fact_sales</code> · <strong>3</strong> orders with <code>Upi</code> fixed to <code>UPI</code> · <strong>4</strong> <code>daily_store_summary</code> · <strong>5</strong> <code>fridge-readings.jsonl</code> as received · <strong>6</strong> <code>dim_item</code>.</p>
+    <details><summary>Show an answer</summary><p>Bronze: 1 and 5 (untouched, as they arrived). Silver: 3 (cleaned and typed, but not yet shaped for questions). Gold: 2, 4 and 6 (modelled for reports). If you got 6 wrong, don't worry: the menu itself is silver, but <code>dim_item</code> is the menu dressed up as a dimension of the star, so it lives in gold.</p></details>
+  </div>
+
   <div class="table-wrap"><table>
     <thead><tr><th></th><th>Data lake</th><th>Data warehouse</th><th>Lakehouse</th></tr></thead>
     <tbody>
@@ -435,7 +440,7 @@
 <!-- 06.5 -->
 <section id="ingest">
   <h2><span class="sec-num">06.5</span>Ingesting and transforming at scale</h2>
-  <p>Why should you care? Because cleaning data once is a hobby; cleaning it every night is a job. In Lab 02 you cleaned 31 rows by typing a query. Nice work. Now picture Dev, who has to do that every night, for every source, while fast asleep, and the data keeps growing. That calls for three things: <strong>pipelines</strong> to orchestrate the work, an engine big enough to process it (<strong>SQL</strong> or <strong>Spark</strong>), and a habit of loading only what is new (<strong>incremental loads</strong>).</p>
+  <p>Why should you care? Because cleaning data once is a hobby; cleaning it every night is a job. In Lab 02 you cleaned 31 rows by typing a query. Nice work. Now picture Dev, who has to do that every night, for every source, while fast asleep, and the data keeps growing. That calls for three things: <strong>pipelines</strong> to orchestrate the work, an engine big enough to process it (<strong>SQL</strong> or <strong>Spark</strong>), and a habit of loading only what is new (<strong><a href="../glossary.html#incremental-load">incremental loads</a></strong>).</p>
 
   <h3>Pipelines: the conductor</h3>
   <p><a href="02-core-concepts.html#pipelines">Chapter 02</a> introduced pipelines and ETL versus ELT. Here's the thing many beginners miss: a pipeline tool doesn't usually do the heavy processing itself. Think of an orchestra conductor. The conductor plays no instrument, but nothing starts without them. A pipeline <strong>orchestrates</strong> in the same way: it runs steps in order, passes results between them, retries failures and sends alerts.</p>
@@ -459,11 +464,11 @@
 
   <div class="grid g2">
     <div class="card t-accent"><h4>Pipelines</h4><p>Orchestrate and copy. Best when you are moving data between systems and chaining steps. Azure Data Factory or Fabric Data Factory pipelines.</p></div>
-    <div class="card t-teal"><h4>Dataflows (low-code transforms)</h4><p>Clean and shape data with a point-and-click editor based on Power Query, the same tool as in Excel and Power BI. Fabric calls them <strong>Dataflow Gen2</strong>. Good for analysts and moderate volumes.</p></div>
+    <div class="card t-teal"><h4>Dataflows (low-code transforms)</h4><p>Clean and shape data with a point-and-click editor based on <strong>Power Query</strong>: a recipe recorder. You click “remove duplicates” or “change type to date”, and it remembers the steps to replay every night. (It also lives in Excel and Power BI.) Fabric calls them <strong>Dataflow Gen2</strong>. Good for analysts and moderate volumes.</p></div>
   </div>
 
   <h3>Apache Spark: many workers, one job</h3>
-  <p>Now, what if one step has to process a billion rows? One computer would chew on it for hours. This is where <strong>Apache Spark</strong> comes in: an open-source engine that splits the work across many computers working at the same time, then combines their answers. Many hands, light work.</p>
+  <p>Now, what if one step has to process a billion rows? One computer would chew on it for hours. This is where <strong><a href="../glossary.html#apache-spark">Apache Spark</a></strong> comes in: an open-source engine that splits the work across many computers working at the same time, then combines their answers. Many hands, light work.</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 290" role="img" aria-label="Apache Spark: a driver receives the job 'revenue by city', splits the data into four partitions, sends each to a worker which computes partial sums, and then combines the partial results into the final answer">
       <defs><marker id="f611a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
@@ -488,7 +493,7 @@
     </svg>
     <figcaption><b>Figure 6.11 · How Spark works, in one picture.</b> The <em>driver</em> divides the data into partitions and sends each to a <em>worker</em> (Spark calls them executors). Each worker computes a partial answer on its slice; the partial answers are combined. Double the workers and a big job runs roughly twice as fast. (Partial figures are illustrative; the total is the real month.)</figcaption>
   </figure>
-  <p>And how do you talk to Spark? Usually from a <strong>notebook</strong>: a web page of cells where each cell holds code (Python via <em>PySpark</em>, Spark SQL, Scala or R) and shows its result underneath. Spark is the engine behind Azure Databricks, Fabric's Data Engineering notebooks and Azure Synapse Spark pools.</p>
+  <p>And how do you talk to Spark? Usually from a <strong>notebook</strong>: a web page of cells where each cell holds code (Python, via <em>PySpark</em>, is most common; SQL works too) and shows its result underneath. Spark is the engine behind Azure Databricks, Fabric's Data Engineering notebooks and Azure Synapse Spark pools.</p>
 
   <div class="block plain"><div class="bh">In plain words</div>
     <p>Counting the coins from one till is a one-person job. Counting the coins from every till in India overnight needs a supervisor who hands a bag to each of a hundred helpers and adds up their totals at the end. Spark is the supervisor plus the helpers.</p>
@@ -496,7 +501,7 @@
   </div>
 
   <h3>ELT with SQL</h3>
-  <p>Don't worry if you're not a Python person yet: Spark is not the only way. Modern warehouses and lakehouses can run large SQL transformations themselves, so many teams do the <em>T</em> of ELT entirely in SQL: <code>CREATE TABLE silver_orders AS SELECT DISTINCT …</code>, exactly the pattern you used in Lab 02. My advice: use whichever your team already knows. The medallion layers look the same either way.</p>
+  <p>Don't worry if you're not a Python person yet: Spark is not the only way. Modern warehouses and lakehouses can run large SQL transformations themselves, so many teams do the <em>T</em> of ELT entirely in SQL: <code>SELECT DISTINCT … INTO silver_orders FROM …</code>, the same <code>SELECT DISTINCT</code> trick you used in Lab 02, with the result saved as a new table. (Cloud warehouses such as Fabric Warehouse also offer <code>CREATE TABLE … AS SELECT</code> for this; your laptop's SQL Server does not.) My advice: use whichever your team already knows. The medallion layers look the same either way.</p>
 
   <h3>Full loads and incremental loads</h3>
   <figure class="fig scroll">
@@ -517,14 +522,14 @@
         <text x="384" y="150">Each night copies only the day's new</text><text x="384" y="170">rows, then moves the watermark on.</text><text x="384" y="190">Same speed on day 1 and day 1,000.</text>
       </g>
     </svg>
-    <figcaption><b>Figure 6.12 · Full versus incremental loads.</b> Why copy the whole register every night when only today's page is new? Large, growing tables such as orders are loaded incrementally using a <em>watermark</em>, usually a timestamp or an ever-increasing id. Small reference tables such as stores and menu are simply reloaded in full. (The watermark shown is the last order in the November file.)</figcaption>
+    <figcaption><b>Figure 6.12 · Full versus incremental loads.</b> Why copy the whole register every night when only today's page is new? Large, growing tables such as orders are loaded incrementally using a <em><a href="../glossary.html#watermark">watermark</a></em>, usually a timestamp or an ever-increasing id. Small reference tables such as stores and menu are simply reloaded in full. (The watermark shown is the last order in the November file.)</figcaption>
   </figure>
 </section>
 
 <!-- 06.6 -->
 <section id="real-time">
   <h2><span class="sec-num">06.6</span>Real-time analytics</h2>
-  <p>Why should you care? Because some answers are worthless if they arrive late. Everything so far ran on a schedule. But on 2 November the fridge at S03 Indiranagar climbed above 5 °C at 09:04 and stayed there for five minutes (you saw it in <a href="../labs/lab-02.html#ex-2-4">Lab 02, Exercise 2.4</a>). A nightly report would tell Sam tomorrow, by which time the milk has gone sour. Sam needs to know <em>now</em>. And that, in simple words, is <strong>real-time analytics</strong>: processing events continuously, seconds after they happen. <a href="02-core-concepts.html#batch-stream">Chapter 02</a> explained batch versus streaming and windows; now let me show you the building blocks.</p>
+  <p>Why should you care? Because some answers are worthless if they arrive late. Everything so far ran on a schedule. But on 2 November the fridge at S03 Indiranagar climbed above 5 °C at 09:04 and stayed there for five minutes (you saw it in <a href="../labs/lab-02.html#ex-2-4">Lab 02, Exercise 2.4</a>). A nightly report would tell the Indiranagar store manager tomorrow, by which time the milk has gone sour. They need to know <em>now</em>. And that, in simple words, is <strong>real-time analytics</strong>: processing events continuously, seconds after they happen. <a href="02-core-concepts.html#batch-stream">Chapter 02</a> explained batch versus streaming and windows; now let me show you the building blocks.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 300" role="img" aria-label="Real-time pipeline: fridge sensors send readings to an event ingestion service, a stream processing query computes one-minute averages per fridge and fires an alert to the store manager's phone when above 5 degrees, while also writing all readings to the lake for later analysis">
@@ -537,7 +542,7 @@
         <path class="ln-accent" d="M120 140 H146" marker-end="url(#f613a)"/><path class="ln-accent" d="M290 140 H316" marker-end="url(#f613a)"/>
         <!-- hot output -->
         <path class="ln-accent" d="M490 120 C 530 120, 530 60, 560 60" marker-end="url(#f613a)"/>
-        <g transform="translate(566,20)"><rect class="b-rose" x="0" y="0" width="146" height="84" rx="10"/><rect class="ill-paper" x="12" y="12" width="34" height="58" rx="6"/><text x="29" y="46" text-anchor="middle" class="t-rose" font-size="16" font-weight="700">!</text><text x="58" y="34" font-weight="600" class="t-rose">Alert Sam</text><text x="58" y="52" class="t-muted" font-size="10.5">S03 fridge 5.4 °C</text><text x="58" y="68" class="t-muted" font-size="10.5">09:04</text></g>
+        <g transform="translate(566,20)"><rect class="b-rose" x="0" y="0" width="146" height="84" rx="10"/><rect class="ill-paper" x="12" y="12" width="34" height="58" rx="6"/><text x="29" y="46" text-anchor="middle" class="t-rose" font-size="16" font-weight="700">!</text><text x="58" y="34" font-weight="600" class="t-rose">Alert store</text><text x="58" y="52" class="t-muted" font-size="10.5">S03 fridge 5.4 °C</text><text x="58" y="68" class="t-muted" font-size="10.5">09:04</text></g>
         <!-- live dashboard -->
         <path class="ln-accent" d="M490 140 H560" marker-end="url(#f613a)"/>
         <g transform="translate(566,112)"><rect class="b-surface" x="0" y="0" width="146" height="60" rx="10"/><path class="ln-accent" d="M12 44 L32 40 L52 42 L72 30 L92 18 L112 24 L132 36" fill="none"/><text x="73" y="54" text-anchor="middle" class="t-muted" font-size="10.5">live dashboard</text></g>
@@ -547,18 +552,27 @@
         <text x="390" y="244" text-anchor="middle" class="t-muted" font-size="11">also store everything for later batch analysis</text>
       </g>
     </svg>
-    <figcaption><b>Figure 6.13 · A real-time pipeline for fridge alerts.</b> Events are <em>ingested</em> by a service built to receive millions of messages, <em>processed</em> by a query that runs continuously over time windows, and sent to an alert, a live dashboard and the lake at the same time.</figcaption>
+    <figcaption><b>Figure 6.13 · A real-time pipeline for fridge alerts.</b> Events are <em>ingested</em> by a service built to receive millions of messages, <em>processed</em> by a query that runs continuously over time windows, and sent to an alert, a live dashboard and the lake at the same time. Here I use a 1-minute window, so the alert fires on the very first warm reading (5.4 °C at 09:04); Chapter 02 used 5-minute windows. Neither is wrong: the window length is a business choice.</figcaption>
   </figure>
 
+  <p>For DP-900 you need just two jobs, and one name for each side:</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Job</th><th>Azure service</th><th>Microsoft Fabric (Real-Time Intelligence)</th></tr></thead>
     <tbody>
-      <tr><td><strong>Receive events</strong> at high volume, keep them briefly, let several readers consume them</td><td><strong>Azure Event Hubs</strong> (also speaks the Apache Kafka protocol)</td><td><strong>Eventstream</strong>: capture, transform and route events without code</td></tr>
-      <tr><td><strong>Process streams</strong> with windows and filters</td><td><strong>Azure Stream Analytics</strong>: SQL-like queries with tumbling, hopping, sliding and session windows</td><td>Eventstream transformations, or queries in an eventhouse</td></tr>
-      <tr><td><strong>Store and query</strong> time-stamped events fast</td><td>Azure Data Explorer</td><td><strong>Eventhouse</strong> with KQL databases, queried in <strong>KQL</strong> (Kusto Query Language)</td></tr>
-      <tr><td><strong>Act and show</strong></td><td>Outputs to Power BI, Azure Functions, storage</td><td>Real-Time dashboards and <strong>Activator</strong> rules that trigger alerts and actions</td></tr>
+      <tr><td><strong>The intake pipe</strong>: receive events at high volume, keep them briefly, let several readers consume them</td><td><strong>Azure Event Hubs</strong></td><td><strong>Eventstream</strong>: capture and route events without code</td></tr>
+      <tr><td><strong>The query that watches</strong>: process streams with windows and filters</td><td><strong>Azure Stream Analytics</strong>: SQL-like queries over tumbling and hopping windows (<a href="02-core-concepts.html#batch-stream">Chapter 02</a>)</td><td>Eventstream transformations</td></tr>
     </tbody>
   </table></div>
+  <details class="reveal"><summary>Advanced names (optional, skip on a first read)</summary><div class="rv">
+    <ul>
+      <li><strong>Azure Data Explorer</strong> and Fabric's <strong>eventhouse</strong>: a store built for time-stamped events, queried in <strong>KQL</strong> (Kusto Query Language). Kettle use: “show me every S03 fridge reading from last week, in a second”.</li>
+      <li><strong>Activator</strong>: a Fabric rule that watches the data and acts. Kettle use: the rule that texts the store manager when a fridge passes 5 °C.</li>
+      <li><strong>Real-Time dashboards</strong>: Fabric dashboards that refresh by themselves every few seconds.</li>
+      <li><strong><a href="../glossary.html#azure-functions">Azure Functions</a></strong>: a small piece of code that wakes up only when something happens, does one job and goes back to sleep. Kettle use: send the SMS when Stream Analytics spots a warm fridge.</li>
+      <li><strong>Apache Kafka</strong>: a popular open-source intake pipe. Event Hubs speaks its language, so Kafka apps can send to Event Hubs unchanged.</li>
+      <li><strong>Sliding and session windows</strong>: two more window shapes Stream Analytics offers, on top of the tumbling and hopping windows you know.</li>
+    </ul>
+  </div></details>
   <p class="muted">A friendly heads-up: Fabric's real-time items have been renamed and regrouped more than once. Treat the right-hand column as “the job it does” and confirm today's item names on Microsoft Learn.</p>
 
   <h3>Hot path and cold path</h3>
@@ -574,18 +588,23 @@
         <path class="ln" d="M480 50 L556 96" marker-end="url(#f614a)"/><path class="ln" d="M480 158 L556 114" marker-end="url(#f614a)"/>
       </g>
     </svg>
-    <figcaption><b>Figure 6.14 · Hot path and cold path.</b> Many platforms send the same events down both: a hot path for immediate alerts and a cold path that later produces the complete, corrected history. This pairing is often called a <em>lambda architecture</em>. Some newer designs process everything as one stream instead (a <em>kappa architecture</em>); for now, you only need to recognise the names.</figcaption>
+    <figcaption><b>Figure 6.14 · Hot path and cold path.</b> Many platforms send the same events down both: a hot path for immediate alerts and a cold path that later produces the complete, corrected history. This pairing is often called a <em>lambda architecture</em>. Some newer designs process everything as one stream instead (a <em>kappa architecture</em>); for now, you only need to recognise the names. My memory hook: <em>lambda = two roads</em> (hot and cold), <em>kappa = one road</em>.</figcaption>
   </figure>
 
   <div class="block trap"><div class="bh">Common trap</div>
     <p>Making everything real-time because it sounds modern. I get it, “real-time” sounds cool in a meeting. But streaming costs more and is harder to run. So ask one simple question: how quickly will someone <em>act</em> on the answer? Sam acts on a warm fridge within minutes: stream it. Lin closes the books monthly: a nightly batch is plenty.</p>
+  </div>
+
+  <div class="try"><div class="bh">Try it now</div>
+    <p>Stream or batch? Go back to Anika's five questions in Figure 6.1 and decide for each one, using the “how quickly will someone act?” rule.</p>
+    <details><summary>Show an answer</summary><p>Batch: which city earned most this month, are weekends busier, which hour needs more staff, and is the new Lower Parel café growing. Nobody acts on those within minutes, so a nightly load is plenty. Stream: is any fridge too warm right now, because someone has to walk over and shut the door before the milk spoils.</p></details>
   </div>
 </section>
 
 <!-- 06.7 -->
 <section id="fabric">
   <h2><span class="sec-num">06.7</span>Microsoft Fabric</h2>
-  <p>Why should you care? Because Fabric is where a lot of Microsoft data jobs are heading, and it's the heart of DP-600 and DP-700. Remember Figure 6.3 showed two ways to build a platform? The Azure way is like buying every kitchen appliance separately and wiring them up yourself. <strong>Microsoft Fabric</strong> is the fitted kitchen: a single <strong>software-as-a-service (SaaS)</strong> analytics product where ingestion, engineering, warehousing, real-time, data science and Power BI are all <em>workloads</em> in one place, sharing one lake and one security model.</p>
+  <p>Why should you care? Because Fabric is where a lot of Microsoft data jobs are heading, and it's the heart of DP-600 and DP-700 (the Fabric analytics-engineer and data-engineer exams; see <a href="09-beyond-dp900.html">Chapter 09</a>). Remember Figure 6.3 showed two ways to build a platform? The Azure way is like buying every kitchen appliance separately and wiring them up yourself. <strong>Microsoft Fabric</strong> is the fitted kitchen: a single <strong>software-as-a-service (SaaS)</strong> analytics product where ingestion, engineering, warehousing, real-time, data science and Power BI are all <em>workloads</em> in one place, sharing one lake and one security model.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 330" role="img" aria-label="Microsoft Fabric: workloads such as Data Factory, Data Engineering, Data Warehouse, Data Science, Real-Time Intelligence, Databases and Power BI sit on top of OneLake, one lake for the whole organisation storing tables in Delta Parquet format, with shortcuts reaching data in Azure Data Lake Storage and other clouds without copying it">
@@ -636,7 +655,7 @@
         <rect class="b-amber" x="384" y="164" width="150" height="28" rx="6"/><text x="459" y="182" text-anchor="middle">real-time dashboard</text></g>
       </g>
     </svg>
-    <figcaption><b>Figure 6.16 · Tenant, capacity, workspace, item.</b> Read it top to bottom like Russian dolls. A <strong>workspace</strong> is a team's folder with roles that control who can do what. Everything you create in it (a lakehouse, a pipeline, a report) is an <strong>item</strong>. Workspaces run on a <strong>capacity</strong>, the pool of compute the organisation pays for.</figcaption>
+    <figcaption><b>Figure 6.16 · Tenant, capacity, workspace, item.</b> Read it top to bottom like Russian dolls. A <strong>workspace</strong> is a team's folder with roles that control who can do what. Everything you create in it (a lakehouse, a pipeline, a report) is an <strong>item</strong>. Workspaces run on a <strong>capacity</strong>, the pool of <a href="../glossary.html#compute">compute</a> (thinking power) the organisation pays for. Think of it as the electricity connection you rent for the whole building: F2, F4, F64 are bigger and bigger connections, and Microsoft calls these sizes <em>SKUs</em>. The four workspace roles, from most to least power: <em>Admin</em> runs the workspace and its members; <em>Member</em> can also share items; <em>Contributor</em> (Dev) builds and edits items; <em>Viewer</em> (Lin) can read reports but can't change them.</figcaption>
   </figure>
 
   <div class="block def"><div class="bh">Definitions</div>
@@ -651,7 +670,7 @@
     <li>A <strong>pipeline</strong> copies orders from Azure SQL each night into the <strong>lakehouse</strong> Files area (bronze).</li>
     <li>A <strong>notebook</strong> cleans them into silver Delta tables and builds the gold star schema.</li>
     <li>The <strong>semantic model</strong> on the gold tables defines Revenue, Orders and Average order value; Meera's <strong>Power BI report</strong> reads it.</li>
-    <li>An <strong>eventstream</strong> receives fridge readings; an <strong>Activator</strong> rule alerts Sam when a fridge passes 5 °C; the readings also land in an <strong>eventhouse</strong> for history.</li>
+    <li>An <strong>eventstream</strong> receives fridge readings; an <strong>Activator</strong> rule texts the store manager when a fridge passes 5 °C; the readings also land in an <strong>eventhouse</strong> for history.</li>
   </ol>
 
   <div class="block tip"><div class="bh">Trying Fabric yourself</div>
@@ -666,10 +685,10 @@
 
   <div class="grid g2">
     <div class="card t-blue"><h4>Azure Databricks</h4>
-      <p>A lakehouse platform built around <strong>Apache Spark</strong> by the company founded by Spark's original creators, offered on Azure as a first-party service. Delta Lake started at Databricks. Strong for large-scale data engineering, machine learning and teams who work mainly in notebooks and code. It also runs on other clouds, which matters to multi-cloud organisations.</p>
+      <p>A lakehouse platform built around <strong>Apache Spark</strong> by the company founded by Spark's original creators, offered as a service inside Azure. Delta Lake started at Databricks. Strong for large-scale data engineering, machine learning and teams who work mainly in notebooks and code. It also runs on other clouds, which matters to companies that also use Amazon's or Google's cloud.</p>
     </div>
     <div class="card t-violet"><h4>Azure Synapse Analytics</h4>
-      <p>Microsoft's earlier integrated analytics service: <strong>dedicated SQL pools</strong> (a massively parallel data warehouse), <strong>serverless SQL pools</strong> (query lake files with SQL), <strong>Spark pools</strong> and pipelines in one studio. Many organisations still run it. For new projects, Microsoft points customers towards Fabric, which carries the same ideas forward as SaaS.</p>
+      <p>Microsoft's earlier integrated analytics service: <strong>dedicated SQL pools</strong> (a “massively parallel” data warehouse: the Spark helpers idea from 06.5, applied to SQL), <strong>serverless SQL pools</strong> (query lake files with SQL), <strong>Spark pools</strong> and pipelines in one studio. Many organisations still run it. For new projects, Microsoft points customers towards Fabric, which carries the same ideas forward as SaaS.</p>
     </div>
   </div>
 
@@ -727,7 +746,7 @@
   <div class="grid g3">
     <div class="card t-accent"><h4>Know your data</h4><p>A catalogue with owners and descriptions, so Meera finds the certified <code>fact_sales</code> instead of building her own from bronze.</p></div>
     <div class="card t-green"><h4>Check it every load</h4><p>Quality rules inside pipelines: row counts, no duplicate keys, no negative quantities, every store known. Fail loudly rather than publish wrong numbers.</p></div>
-    <div class="card t-rose"><h4>Control access</h4><p>Workspace roles, table and row-level security, and labels on sensitive columns, applying least privilege (<a href="04-relational-azure.html#security">Chapter 04</a>) to the whole platform.</p></div>
+    <div class="card t-rose"><h4>Control access</h4><p>Workspace roles, table and <a href="../glossary.html#row-level-security-rls">row-level security</a> (the Pune manager's report only ever shows Pune rows), and labels on sensitive columns, applying <a href="../glossary.html#least-privilege">least privilege</a> (<a href="04-relational-azure.html#security">Chapter 04</a>) to the whole platform.</p></div>
   </div>
 
   <div class="block safe"><div class="bh">Safe practice</div>
@@ -798,7 +817,7 @@
 
 <nav class="page-nav">
   <a href="../labs/lab-05.html"><small>Previous</small>← Lab 05 · Files, Lakes and Documents in Azure</a>
-  <a class="next" href="07-azure-data-services.html"><small>Next</small>Chapter 07 · Azure Data Services, Connected →</a>
+  <a class="next" href="../labs/lab-06.html"><small>Next</small>Lab 06 · Build a Mini Lakehouse →</a>
 </nav>
 
 </article>

@@ -90,14 +90,14 @@
         <li>Explain the difference between data, information, knowledge and a decision.</li>
         <li>Name the main sources of data in any organisation.</li>
         <li>Classify any dataset as structured, semi-structured or unstructured.</li>
-        <li>Read CSV, JSON and XML, and say why Parquet exists.</li>
+        <li>Read CSV, JSON and XML, and say why <a href="../glossary.html#parquet">Parquet</a> exists.</li>
         <li>Spot the six common kinds of data-quality problem.</li>
         <li>Recognise personal and sensitive data and handle it safely.</li>
       </ul>
     </div>
     <div class="card"><h4>Practise it in</h4>
       <p><a href="../labs/lab-01.html">Workbook · Lab 01</a>: sort Kettle &amp; Co.'s eight files, open a CSV two ways, read a JSON document, install SQL Server and ask your first questions in SQL.</p>
-      <p class="muted">No installation is needed to read this chapter. Lab 01 installs one small free tool, and I walk you through it step by step.</p>
+      <p class="muted">No installation is needed to read this chapter. Lab 01 installs two free programs, SQL Server and VS Code (plus Docker on a Mac). Allow about 45 minutes and 10 GB of free disk space, and I walk you through it step by step.</p>
     </div>
   </div>
 </section>
@@ -108,7 +108,7 @@
   <p>Why should you care? Because every data job, from analyst to engineer, exists to help someone make a better decision. And people use the word “data” to mean ten different things. So let me give you the picture I draw on the whiteboard in every first class: a staircase. Data is the bottom step. Each step up adds something: first context, then patterns, then action.</p>
 
   <div class="block def"><div class="bh">Definition</div>
-    <p><strong>Data</strong> is a recorded fact or observation: a number, a word, a date, a reading, an image. On its own it has no meaning. <em>“60”</em> is data.</p>
+    <p><strong><a href="../glossary.html#data">Data</a></strong> is a recorded fact or observation: a number, a word, a date, a reading, an image. On its own it has no meaning. <em>“60”</em> is data.</p>
   </div>
 
   <figure class="fig scroll">
@@ -154,12 +154,12 @@
       <tr><td><strong>Data</strong></td><td>What was recorded?</td><td><code>60</code>, <code>S03</code>, <code>2026-11-02 09:03:58</code></td><td>Systems: tills, apps, sensors</td></tr>
       <tr><td><strong>Information</strong></td><td>What happened?</td><td>Order 10011: 6 masala chais at S03, paid by UPI</td><td>Databases, reports</td></tr>
       <tr><td><strong>Knowledge</strong></td><td>Why, and what usually happens?</td><td>Mornings are the peak in every city</td><td>Data analysts, dashboards</td></tr>
-      <tr><td><strong>Decision</strong></td><td>What should we do?</td><td>Buy five more brewers; add a morning shift</td><td>Managers, using the analysis</td></tr>
+      <tr><td><strong>Decision</strong></td><td>What should we do?</td><td>Add a second chai brewer and a morning shift at the five busiest cafés</td><td>Managers, using the analysis</td></tr>
     </tbody>
   </table></div>
 
   <div class="block plain"><div class="bh">In plain words</div>
-    <p>A shoebox full of till receipts is data. Sorting them by café and hour gives you information. Noticing that every café is busiest before 10 am is knowledge. Hiring an extra person for the morning shift is the decision. Here's the fun part: every tool in this handbook, from a spreadsheet to Microsoft Fabric, is just a faster and more reliable way of doing that sorting and noticing. Fancy names, same shoebox.</p>
+    <p>A shoebox full of till receipts is data. Sorting them by café and hour gives you information. Noticing that every café is busiest before 10 am is knowledge. Adding a second chai brewer and a morning shift at the five busiest cafés is the decision. Here's the fun part: every tool in this handbook, from a spreadsheet to Microsoft Fabric (one of the tools you'll meet in Chapters 06–08), is just a faster and more reliable way of doing that sorting and noticing. Fancy names, same shoebox.</p>
   </div>
 
   <div class="try"><div class="bh">Try it now · 30 seconds</div>
@@ -207,14 +207,14 @@
 
         <rect class="b-rose" x="250" y="268" width="220" height="96" rx="12"/>
         <text x="264" y="292" class="t-mono t-rose" font-size="11">5 · THIRD PARTIES &amp; APIs</text>
-        <text x="264" y="314">delivery partner orders,</text>
-        <text x="264" y="332">weather, maps, open data</text>
+        <text x="264" y="314">supplier price lists, delivery</text>
+        <text x="264" y="332">orders, weather, open data</text>
         <text x="264" y="352" class="t-muted" font-size="11">someone else's data: check terms</text>
 
         <rect class="b-green" x="490" y="268" width="220" height="96" rx="12"/>
         <text x="504" y="292" class="t-mono t-green" font-size="11">6 · FILES &amp; DOCUMENTS</text>
-        <text x="504" y="314">supplier price lists,</text>
-        <text x="504" y="332">invoices (PDF), spreadsheets</text>
+        <text x="504" y="314">invoices (PDF), spreadsheets,</text>
+        <text x="504" y="332">store lists, menus</text>
         <text x="504" y="352" class="t-muted" font-size="11">exports and attachments</text>
       </g>
       <path class="ln-accent" d="M150 116 L290 150" marker-end="url(#f13a)"/>
@@ -240,7 +240,7 @@
   </table></div>
 
   <div class="block def"><div class="bh">Definitions</div>
-    <p><strong>An API</strong> (application programming interface) is a doorway one system offers so another system can ask it for data, for example a weather service that returns tomorrow's forecast for Pune when asked.</p>
+    <p><strong><a href="../glossary.html#api">An API</a></strong> (application programming interface) is a doorway one system offers so another system can ask it for data, for example a weather service that returns tomorrow's forecast for Pune when asked.</p>
     <p><strong>IoT</strong> (Internet of Things) means everyday devices, such as fridges, meters and cameras, that have sensors and send readings over a network.</p>
     <p><strong>A log</strong> is a running diary a system writes about itself: one line per event, such as each visit to a web page.</p>
   </div>
@@ -340,13 +340,13 @@
       <text x="498" y="276" class="t-muted" font-size="11.5">Kettle: reviews, receipt photos,</text>
       <text x="498" y="292" class="t-muted" font-size="11.5">CCTV, PDF invoices</text>
     </svg>
-    <figcaption><b>Figure 1.5 · The same order in three shapes.</b> A row in a table, a labelled document, and a photo plus a sentence all describe order 10011. Only the first can be added up instantly. The second needs a little reading. The third needs a person, or software such as an AI model, to pull the facts out.</figcaption>
+    <figcaption><b>Figure 1.5 · The same order in three shapes.</b> A row in a table, a labelled document, and a photo plus a sentence all describe order 10011. Only the first can be added up instantly. The second needs a little reading. The third needs a person, or software such as an AI model, to pull the facts out. Don't worry about the curly brackets yet; 01.6 teaches them.</figcaption>
   </figure>
 
   <div class="block def"><div class="bh">Definitions</div>
-    <p><strong>Structured data</strong> follows a fixed <em>schema</em>: a set of named columns decided in advance, with the same type of value in each column for every row. Example: an orders table.</p>
-    <p><strong>Semi-structured data</strong> has labels (field names) stored <em>with</em> each record, but records do not all need the same fields and can contain nested lists. Examples: JSON, XML, many log files.</p>
-    <p><strong>Unstructured data</strong> has no predefined fields: free text, images, audio, video, scanned documents. It still contains facts, but they must be extracted.</p>
+    <p><strong><a href="../glossary.html#structured-data">Structured data</a></strong> follows a fixed <em><a href="../glossary.html#schema">schema</a></em>: a set of named columns decided in advance, with the same type of value in each column for every row. Example: an orders table.</p>
+    <p><strong><a href="../glossary.html#semi-structured-data">Semi-structured data</a></strong> has labels (field names) stored <em>with</em> each record, but records do not all need the same fields and can contain lists inside a record (like several items in one cart). Examples: <a href="../glossary.html#json">JSON</a>, XML, many log files.</p>
+    <p><strong><a href="../glossary.html#unstructured-data">Unstructured data</a></strong> has no predefined fields: free text, images, audio, video, scanned documents. It still contains facts, but they must be extracted.</p>
   </div>
 
   <figure class="fig scroll">
@@ -389,6 +389,10 @@
   </div>
   <div class="block tip"><div class="bh">Tip</div>
     <p>You will often read that most of the world's data is unstructured. Most estimates do put it well above half, but the exact figure is hard to verify. What matters for your work is simpler: the structured part is where most business reporting happens today, and the unstructured part is where AI is opening new possibilities.</p>
+  </div>
+  <div class="try"><div class="bh">Try it now · 1 minute</div>
+    <p>Which shape is each of these: (a) a WhatsApp voice note, (b) a bank statement downloaded as CSV, (c) a fitness band's JSON export?</p>
+    <details class="reveal"><summary>Show answer</summary><div class="rv"><p>(a) Unstructured: just sound, no fields. (b) Structured: the same columns on every line. (c) Semi-structured: labelled fields that can nest and differ from record to record.</p></div></details>
   </div>
   <p><strong>So, in one line:</strong> structured fits in neat columns, semi-structured carries its own labels, and unstructured has to be read before it can be counted.</p>
 </section>
@@ -453,7 +457,7 @@
   </table></div>
 
   <div class="block trap"><div class="bh">Common trap</div>
-    <p>A value that <em>looks</em> like a number is not always a number. <code>store_id</code> codes, phone numbers and PIN codes are text: you never add them up, and treating a PIN code such as <code>011001</code> as a number silently drops the leading zero. My simple test, which I repeat in every class: “Would I ever do arithmetic on this?” If not, it is text.</p>
+    <p>A value that <em>looks</em> like a number is not always a number. <code>store_id</code> codes, phone numbers and PIN codes are text: you never add them up, and treating a product code such as <code>007</code> as a number silently drops the leading zeros. My simple test, which I repeat in every class: “Would I ever do arithmetic on this?” If not, it is text.</p>
   </div>
 
   <h3>Ways to describe a column</h3>
@@ -475,19 +479,20 @@
   </figure>
 
   <div class="block def"><div class="bh">Definitions</div>
-    <p><strong>Metadata</strong> is data <em>about</em> data: the file name, its size, when it was created, who owns it, the column names and types, where it came from. A photo's metadata includes the camera, date and sometimes location. Good metadata is how people find and trust data in a large organisation.</p>
-    <p><strong>A key</strong> is a column used to identify or connect rows. A <em>primary key</em> uniquely identifies each row in its own table (<code>order_id</code>). A <em>foreign key</em> points to a row in another table: <code>orders.store_id</code> points to <code>stores.store_id</code>. Chapter 03 builds on this.</p>
+    <p><strong><a href="../glossary.html#metadata">Metadata</a></strong> is data <em>about</em> data: the file name, its size, when it was created, who owns it, the column names and types, where it came from. A photo's metadata includes the camera, date and sometimes location. Good metadata is how people find and trust data in a large organisation.</p>
+    <p><strong>A key</strong> is a column used to identify or connect rows. A <em><a href="../glossary.html#primary-key">primary key</a></em> uniquely identifies each row in its own table (<code>order_id</code>). A <em><a href="../glossary.html#foreign-key">foreign key</a></em> points to a row in another table: the <code>store_id</code> column in the orders table points to the <code>store_id</code> column in the stores table. We write that as <code>orders.store_id</code>: table name, a dot, then column name. Chapter 03 builds on this.</p>
   </div>
 
   <div class="try"><div class="bh">Try it now · 1 minute</div>
-    <p>For each column of <code>stores.csv</code> (<code>store_id, store_name, city, opened_on, seats, has_drive_thru</code>) write its data type and whether it is categorical or numerical. Check: <code>opened_on</code> is a date; <code>seats</code> is a discrete number; <code>has_drive_thru</code> is boolean; the other three are text and categorical.</p>
+    <p>For each column of <code>stores.csv</code> (<code>store_id, store_name, city, opened_on, seats, has_drive_thru</code>) write its data type and whether it is categorical or numerical.</p>
+    <details class="reveal"><summary>Show answer</summary><div class="rv"><p><code>opened_on</code> is a date; <code>seats</code> is a discrete number; <code>has_drive_thru</code> is boolean; the other three are text and categorical.</p></div></details>
   </div>
 </section>
 
 <!-- 01.6 -->
 <section id="formats">
   <h2><span class="sec-num">01.6</span>File formats you will meet</h2>
-  <p>Why should you care? Because the format decides which tool can open the file and how fast. Data has to be saved somehow, and a <strong>file format</strong> is simply the agreed layout of the bytes in a file, so the program reading it knows where each value starts and ends. Good news: a small handful of formats cover almost all the data you will ever touch. Let's meet them.</p>
+  <p>Why should you care? Because the format decides which tool can open the file and how fast. Data has to be saved somehow, and a <strong>file format</strong> is simply the agreed layout of the characters and numbers in a file, so the program reading it knows where each value starts and ends. Good news: a small handful of formats cover almost all the data you will ever touch. Let's meet them.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 330" role="img" aria-label="Orders 10001 and 10002 written three ways. CSV: a header line and two comma-separated lines. JSON: two objects in a list with quoted field names. XML: an orders element containing two order elements with tags around each value.">
@@ -519,7 +524,7 @@
         <text x="259" y="114">  <tspan class="t-amber">"quantity"</tspan>: 2,</text>
         <text x="259" y="128">  <tspan class="t-amber">"payment_method"</tspan>:"UPI"},</text>
         <text x="259" y="142"> {<tspan class="t-amber">"order_id"</tspan>: 10002,</text>
-        <text x="259" y="156">  … },</text>
+        <text x="259" y="156">  … }</text>
         <text x="259" y="170">]</text>
       </g>
       <text x="259" y="206" font-size="12" font-weight="600">JavaScript Object Notation</text>
@@ -598,14 +603,15 @@
       <tr><td><strong>CSV / TSV</strong></td><td>Structured</td><td>Yes</td><td>Exchanging simple tables; spreadsheet exports</td><td>No types; commas inside values; date and decimal formats vary by country</td></tr>
       <tr><td><strong>JSON</strong></td><td>Semi-structured</td><td>Yes</td><td>Apps, APIs, documents with nested parts</td><td>Large when the same labels repeat; deep nesting is hard to tabulate</td></tr>
       <tr><td><strong>JSON Lines</strong></td><td>Semi-structured</td><td>Yes</td><td>Logs, sensor feeds, streams of events</td><td>Each line must be a complete object</td></tr>
-      <tr><td><strong>XML</strong></td><td>Semi-structured</td><td>Yes</td><td>Older enterprise systems, supplier and banking feeds</td><td>Verbose; needs a parser that understands tags and attributes</td></tr>
+      <tr><td><strong>XML</strong></td><td>Semi-structured</td><td>Yes</td><td>Older enterprise systems, supplier and banking feeds</td><td>Verbose; needs a parser (a program that reads the tags and attributes)</td></tr>
       <tr><td><strong>Parquet</strong></td><td>Structured, columnar</td><td>No (binary)</td><td>Analytics on large data in lakes and lakehouses</td><td>Not for editing by hand; small files gain little</td></tr>
-      <tr><td><strong>Avro</strong></td><td>Structured, row-based binary</td><td>No</td><td>Streaming and message systems that need a schema</td><td>Needs a reader that understands Avro</td></tr>
-      <tr><td><strong>ORC</strong></td><td>Structured, columnar</td><td>No</td><td>Mainly the Hadoop/Hive world; similar role to Parquet</td><td>Less common in Azure tooling than Parquet</td></tr>
       <tr><td><strong>Plain text, logs</strong></td><td>Semi or unstructured</td><td>Yes</td><td>Reviews, notes, system diaries</td><td>Must be parsed before counting</td></tr>
-      <tr><td><strong>Images, audio, video, PDF</strong></td><td>Unstructured</td><td>No</td><td>Receipts, CCTV, invoices, recordings</td><td>Facts must be extracted (OCR, AI services)</td></tr>
+      <tr><td><strong>Images, audio, video, PDF</strong></td><td>Unstructured</td><td>No</td><td>Receipts, CCTV, invoices, recordings</td><td>Facts must be extracted (OCR, software that reads text from images, or AI services)</td></tr>
     </tbody>
   </table></div>
+  <details class="reveal"><summary>For the exam: two more formats</summary><div class="rv">
+    <p><strong>Avro</strong> is a binary, row-based format that carries its own schema; streaming and message systems like it. <strong>ORC</strong> is a binary, columnar format with the same job as Parquet, mostly found in older big-data (Hadoop) systems. Neither opens in Notepad, and you won't need either in the labs.</p>
+  </div></details>
 
   <div class="block trap"><div class="bh">Common trap</div>
     <p>This one has burnt many of my students, and honestly, me too in my early days. Double-clicking a CSV opens it in Excel, which quietly guesses types: it may turn <code>02/11/2026</code> into 11 February or 2 November depending on your computer's region, and drop leading zeros from codes. For anything that matters, import with <em>Data › From Text/CSV</em> and check the types. Lab 01 walks you through it.</p>
@@ -618,7 +624,7 @@
   <p>Let's talk size, because sooner or later someone in a meeting will say “it's a few terabytes” and you will want to nod with confidence. Computers store everything as <strong>bits</strong>, each just a 0 or a 1. Eight bits make a <strong>byte</strong>, roughly enough for one letter or digit. From there, each unit is about a thousand times the one before.</p>
 
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 300" role="img" aria-label="A ladder of storage units from byte to petabyte, each about a thousand times bigger, with rough Kettle and Co. equivalents: a byte is one character, a kilobyte is about 16 order lines, a megabyte is about two weeks of all orders, a gigabyte is a year of fridge readings for all cafés, a terabyte is weeks of CCTV video, a petabyte is the scale of very large companies.">
+    <svg viewBox="0 0 720 300" role="img" aria-label="A ladder of storage units from byte to petabyte, each about a thousand times bigger, with rough Kettle and Co. equivalents: a byte is one character, a kilobyte is about 16 order lines, a megabyte is about five months of all orders, a gigabyte is a year of fridge readings for all cafés, a terabyte is weeks of CCTV video, a petabyte is the scale of very large companies.">
       <g font-size="12.5">
         <rect class="b-surface" x="10" y="250" width="110" height="40" rx="8"/><text x="65" y="275" text-anchor="middle" class="t-head" font-size="14">Byte (B)</text>
         <rect class="b-teal" x="128" y="210" width="110" height="80" rx="8"/><text x="183" y="235" text-anchor="middle" class="t-head" font-size="14">Kilobyte</text><text x="183" y="252" text-anchor="middle" class="t-mono t-muted" font-size="10.5">KB · ×1,000</text>
@@ -630,7 +636,7 @@
       <g font-size="11" class="t-muted">
         <text x="65" y="240" text-anchor="middle">one character</text>
         <text x="183" y="272" text-anchor="middle">~16 order</text><text x="183" y="286" text-anchor="middle">lines of CSV</text>
-        <text x="301" y="240" text-anchor="middle">~2 weeks of</text><text x="301" y="254" text-anchor="middle">all 12 cafés'</text><text x="301" y="268" text-anchor="middle">orders</text>
+        <text x="301" y="240" text-anchor="middle">~5 months of</text><text x="301" y="254" text-anchor="middle">all 12 cafés'</text><text x="301" y="268" text-anchor="middle">orders</text>
         <text x="419" y="204" text-anchor="middle">~a year of</text><text x="419" y="218" text-anchor="middle">per-minute fridge</text><text x="419" y="232" text-anchor="middle">readings, all</text><text x="419" y="246" text-anchor="middle">cafés, as JSON</text>
         <text x="537" y="160" text-anchor="middle">weeks of HD</text><text x="537" y="174" text-anchor="middle">CCTV video</text><text x="537" y="188" text-anchor="middle">from all cafés</text>
         <text x="655" y="122" text-anchor="middle">scale of very</text><text x="655" y="136" text-anchor="middle">large online</text><text x="655" y="150" text-anchor="middle">companies</text>
@@ -641,7 +647,7 @@
   </figure>
 
   <h3>The five Vs</h3>
-  <p>Here's a secret: “big data” is not only about size. A small café can have big-data headaches too. The common way to describe what makes data hard to handle is the <strong>five Vs</strong>. Exams love these, so let's learn them properly.</p>
+  <p>Here's a secret: “big data” is not only about size. A small café can have big-data headaches too. The common way to describe what makes data hard to handle is the <strong><a href="../glossary.html#five-vs">five Vs</a></strong>. Exams love these, so let's learn them properly.</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 200" role="img" aria-label="Five cards: volume, how much; velocity, how fast; variety, how many shapes; veracity, how trustworthy; value, is it worth it. Each with a Kettle example.">
       <g font-size="12">
@@ -659,23 +665,25 @@
 <!-- 01.8 -->
 <section id="quality">
   <h2><span class="sec-num">01.8</span>Data quality: is this data fit to use?</h2>
-  <p>Why should you care? Because one wrong number in front of a manager, and they stop trusting every number you show them after that. Let me tell you the truth no brochure tells you: data is never perfect. <strong>Data quality</strong> means how fit the data is for the job you want it to do. Bad data leads to wrong totals, wrong decisions and lost trust. And fixing it usually takes more time than any other part of a data project. Welcome to the real job!</p>
+  <p>Why should you care? Because one wrong number in front of a manager, and they stop trusting every number you show them after that. Let me tell you the truth no brochure tells you: data is never perfect. <strong><a href="../glossary.html#data-quality">Data quality</a></strong> means how fit the data is for the job you want it to do. Bad data leads to wrong totals, wrong decisions and lost trust. And fixing it usually takes more time than any other part of a data project. Welcome to the real job!</p>
 
   <p>Let's play a game. Here is an excerpt from Kettle &amp; Co.'s <code>orders.csv</code>. Before you read on, look carefully, like a detective. How many problems can you spot?</p>
   <div class="table-wrap"><table class="data-table">
     <thead><tr><th>order_id</th><th>order_ts</th><th>store_id</th><th>item_id</th><th>quantity</th><th>unit_price_inr</th><th>payment_method</th><th>customer_id</th></tr></thead>
     <tbody>
       <tr><td>10016</td><td>2026-11-02 09:31:15</td><td>S01</td><td>M06</td><td>1</td><td>140</td><td>card</td><td>C1077</td></tr>
-      <tr><td class="bad">10016</td><td>2026-11-02 09:31:15</td><td>S01</td><td>M06</td><td>1</td><td>140</td><td>card</td><td>C1077</td></tr>
-      <tr><td>10018</td><td>2026-11-02 09:44:52</td><td>S02</td><td>M08</td><td class="bad">-2</td><td>65</td><td>cash</td><td class="ok"></td></tr>
-      <tr><td>10020</td><td class="bad">02/11/2026 09:55</td><td>S06</td><td>M10</td><td>2</td><td>45</td><td>cash</td><td class="ok"></td></tr>
-      <tr><td>10022</td><td>2026-11-02 10:05:46</td><td>S07</td><td>M01</td><td>1</td><td class="bad"></td><td>UPI</td><td>C3316</td></tr>
-      <tr><td>10023</td><td>2026-11-02 10:11:30</td><td class="bad">S13</td><td>M05</td><td>2</td><td>80</td><td>card</td><td>C5001</td></tr>
-      <tr><td>10029</td><td>2026-11-02 10:44:37</td><td>S09</td><td>M08</td><td>2</td><td>65</td><td class="bad">Upi</td><td>C4122</td></tr>
+      <tr><td>10016</td><td>2026-11-02 09:31:15</td><td>S01</td><td>M06</td><td>1</td><td>140</td><td>card</td><td>C1077</td></tr>
+      <tr><td>10018</td><td>2026-11-02 09:44:52</td><td>S02</td><td>M08</td><td>-2</td><td>65</td><td>cash</td><td></td></tr>
+      <tr><td>10020</td><td>02/11/2026 09:55</td><td>S06</td><td>M10</td><td>2</td><td>45</td><td>cash</td><td></td></tr>
+      <tr><td>10022</td><td>2026-11-02 10:05:46</td><td>S07</td><td>M01</td><td>1</td><td></td><td>UPI</td><td>C3316</td></tr>
+      <tr><td>10023</td><td>2026-11-02 10:11:30</td><td>S13</td><td>M05</td><td>2</td><td>80</td><td>card</td><td>C5001</td></tr>
+      <tr><td>10029</td><td>2026-11-02 10:44:37</td><td>S09</td><td>M08</td><td>2</td><td>65</td><td>Upi</td><td>C4122</td></tr>
     </tbody>
   </table></div>
-  <p class="muted">Red cells are problems. Green blank cells are <em>not</em> problems, as explained below. (The <code>channel</code> column is hidden to fit the page.)</p>
+  <p class="muted">The <code>channel</code> column is hidden to fit the page. Write your list down, then open the reveal.</p>
 
+  <details class="reveal"><summary>Reveal the problems</summary><div class="rv">
+  <p>Six problems: 10016 appears twice; 10018 has quantity <code>-2</code>; 10020's date is written <code>02/11/2026 09:55</code>; 10022 has no price; 10023 is at store <code>S13</code>, which doesn't exist; and 10029 says <code>Upi</code> instead of <code>UPI</code>. The blank <code>customer_id</code> on 10018 and 10020 is <em>not</em> a problem, as I explain just below.</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 280" role="img" aria-label="Six data quality dimensions as tiles, each with the problem found in orders.csv: accuracy, store S13 does not exist; completeness, price missing on order 10022; consistency, Upi versus UPI and a different date format; validity, quantity minus two; uniqueness, order 10016 appears twice; timeliness, data arriving too late to be useful.">
       <g font-size="12">
@@ -687,8 +695,9 @@
         <rect class="b-green" x="486" y="146" width="228" height="124" rx="12"/><text x="500" y="172" class="t-mono t-green" font-size="11.5">TIMELINESS</text><text x="500" y="194" font-weight="600">Is it up to date?</text><text x="500" y="220">A fridge alert that arrives</text><text x="500" y="238">an hour late saves nothing.</text>
       </g>
     </svg>
-    <figcaption><b>Figure 1.13 · Six dimensions of data quality, found in one small file.</b> Raw, the file says Kettle &amp; Co. took ₹4,580 that morning. Remove the duplicate, the negative quantity, the row with no price and the sale at a store that does not exist, and the true figure is ₹4,410. See? Small errors change the answer, and that's real money.</figcaption>
+    <figcaption><b>Figure 1.13 · Six dimensions of data quality.</b> Five of them show up in <code>orders.csv</code> (consistency twice); timeliness needs a live feed. Raw, the file says Kettle &amp; Co. took ₹4,580 that morning. Remove the duplicate, the negative quantity, the row with no price and the sale at a store that does not exist, and the true figure is ₹4,410. See? Small errors change the answer, and that's real money.</figcaption>
   </figure>
+  </div></details>
 
   <div class="block plain"><div class="bh">Missing for a reason</div>
     <p>Many cash orders have a blank <code>customer_id</code>. That is <strong>not</strong> a quality problem: someone who walks in and pays cash has no app account, so there is no id to record. Before you “fix” a blank, ask why it is blank. A blank price is an error; a blank customer id on a cash sale is the truth. I once watched a whole class happily “clean” these blanks away, and lose real sales in the process. Don't be that class!</p>
@@ -712,7 +721,7 @@
   <p>Why should you care? Because one careless copy-paste can hurt real people and end careers. Some data is about people, and some is precious to the business. Both need careful hands. And please don't think “that's the security team's job”. Getting this right is <em>your</em> job, from your very first day.</p>
 
   <div class="block def"><div class="bh">Definitions</div>
-    <p><strong>Personal data</strong> is any information about an identifiable person: name, phone number, email, address, a customer id that can be linked back to someone, location, even a photo. Many people also call it <strong>PII</strong> (personally identifiable information).</p>
+    <p><strong>Personal data</strong> is any information about an identifiable person: name, phone number, email, address, a customer id that can be linked back to someone, location, even a photo. Many people also call it <strong><a href="../glossary.html#personal-data-pii">PII</a></strong> (personally identifiable information).</p>
     <p><strong>Sensitive personal data</strong> needs extra care: card and bank details, health information, government ids, passwords, and anything that could cause harm if leaked.</p>
   </div>
 
@@ -750,7 +759,7 @@
       <li><label><input type="checkbox" class="persist-check"><span>Take only the columns you need. If the task does not need names or phone numbers, leave them out.</span></label></li>
       <li><label><input type="checkbox" class="persist-check"><span>Never put passwords, access keys or card numbers in files, emails, chat or code.</span></label></li>
       <li><label><input type="checkbox" class="persist-check"><span>Never paste confidential or personal data into an unapproved website or AI tool.</span></label></li>
-      <li><label><input type="checkbox" class="persist-check"><span>Do not copy production data to your laptop or a test system unless policy allows it.</span></label></li>
+      <li><label><input type="checkbox" class="persist-check"><span>Do not copy production data (the live, real data the business runs on) to your laptop or a test system unless policy allows it.</span></label></li>
       <li><label><input type="checkbox" class="persist-check"><span>When in doubt, ask before you share.</span></label></li>
     </ul>
   </div>
@@ -808,7 +817,7 @@
 
 <nav class="page-nav">
   <a href="00-before-you-begin.html"><small>Previous</small>← Before you begin</a>
-  <a class="next" href="02-core-concepts.html"><small>Next</small>Chapter 02 · Core Data Concepts and Workloads →</a>
+  <a class="next" href="../labs/lab-01.html"><small>Next</small>Lab 01 · Meet Kettle &amp; Co.'s Data →</a>
 </nav>
 
 </article>

@@ -37,14 +37,30 @@
       <li><strong>Blogs and videos</strong> for experience and tips, after checking their date: cloud advice ages fast.</li>
     </ol>
   </div>
+  <p>New to all this? Open the links marked <strong>★ Start here</strong> first. The ones marked <em>Deep dive, for later</em> are formal specs and big references: lovely when you need them, scary on day one. Everything else is for when you reach that chapter.</p>
+</section>
+
+<section id="your-tools">
+  <h2>Chapter 00 · Your tools</h2>
+  <p>The free things you install or sign up for. <a href="modules/00-before-you-begin.html#setup">Chapter 00</a> and <a href="labs/lab-01.html#ex-1-4">Lab 01</a> walk you through each one, step by step.</p>
+  <ul>
+    <li><a href="https://code.visualstudio.com/download" rel="noopener">VS Code download</a> · the free editor we use for every file and every query. <strong>★ Start here.</strong></li>
+    <li><a href="https://www.microsoft.com/sql-server/sql-server-downloads" rel="noopener">SQL Server downloads</a> · pick the free Developer edition (Windows). Lab 01 shows you how. <strong>★ Start here.</strong></li>
+    <li><a href="https://docs.docker.com/desktop/" rel="noopener">Docker Desktop</a> · runs SQL Server on a Mac or Linux laptop, inside a container. <strong>★ Start here.</strong></li>
+    <li><a href="https://learn.microsoft.com/power-bi/fundamentals/desktop-get-the-desktop" rel="noopener">Get Power BI Desktop</a> · free, Windows only, for Lab 08.</li>
+    <li><a href="https://azure.microsoft.com/free/" rel="noopener">Azure free account</a> and <a href="https://azure.microsoft.com/free/students/" rel="noopener">Azure for Students</a> · for Labs 04, 05 and 07 (Part A). Students can usually start with no card.</li>
+    <li><a href="https://learn.microsoft.com/training/courses/dp-900t00" rel="noopener">DP-900 course on Microsoft Learn</a> · Microsoft's own free learning paths for the exam, a great second voice next to this book. <strong>★ Start here.</strong></li>
+    <li><a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial" rel="noopener">Microsoft Fabric trial</a> · optional, for Lab 06 Part B; needs a work or school account.</li>
+  </ul>
 </section>
 
 <section id="certification">
   <h2>Certification and exam preparation</h2>
   <ul>
-    <li><a href="https://learn.microsoft.com/credentials/certifications/azure-data-fundamentals/" rel="noopener">Microsoft Certified: Azure Data Fundamentals (DP-900)</a> · the certification page, with the free learning path, format and booking.</li>
+    <li><a href="https://learn.microsoft.com/credentials/certifications/azure-data-fundamentals/" rel="noopener">Microsoft Certified: Azure Data Fundamentals (DP-900)</a> · the certification page, with the free learning path, format and booking. <strong>★ Start here.</strong></li>
     <li><a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-900" rel="noopener">DP-900 study guide</a> · the official list of skills measured and recent changes.</li>
-    <li><a href="https://learn.microsoft.com/credentials/certifications/practice-assessments-for-microsoft-certifications" rel="noopener">Free practice assessments</a> · official practice questions for many Microsoft exams.</li>
+    <li><a href="https://aka.ms/DP900-PA" rel="noopener">DP-900 practice assessment</a> · Microsoft's free official practice questions for this exact exam. Take it once you have ticked most of the <a href="exam-readiness.html">readiness checklist</a>. <strong>★ Start here.</strong></li>
+    <li><a href="https://learn.microsoft.com/credentials/certifications/practice-assessments-for-microsoft-certifications" rel="noopener">All free practice assessments</a> · the same thing for other Microsoft exams, for after DP-900.</li>
     <li><a href="https://learn.microsoft.com/credentials/" rel="noopener">Microsoft Learn Credentials</a> · browse every current certification, including the paths in <a href="modules/09-beyond-dp900.html#certifications">Chapter 09</a>.</li>
   </ul>
 </section>
@@ -52,10 +68,10 @@
 <section id="ch01">
   <h2>Chapter 01 · What Is Data?</h2>
   <ul>
-    <li><a href="https://www.rfc-editor.org/rfc/rfc4180" rel="noopener">RFC 4180</a> · the common description of the CSV format, including how quotes and commas inside values work.</li>
-    <li><a href="https://www.json.org/" rel="noopener">json.org</a> · the JSON format on one page, with railroad diagrams.</li>
+    <li><a href="https://www.rfc-editor.org/rfc/rfc4180" rel="noopener">RFC 4180</a> · the common description of the CSV format, including how quotes and commas inside values work. <em>Deep dive, for later.</em></li>
+    <li><a href="https://www.json.org/" rel="noopener">json.org</a> · the JSON format on one page, with railroad diagrams (little track drawings showing which character may come next).</li>
     <li><a href="https://jsonlines.org/" rel="noopener">jsonlines.org</a> · JSON Lines, one record per line.</li>
-    <li><a href="https://www.w3.org/XML/" rel="noopener">W3C XML</a> · the XML standard.</li>
+    <li><a href="https://www.w3.org/XML/" rel="noopener">W3C XML</a> · the XML standard. <em>Deep dive, for later.</em></li>
     <li><a href="https://parquet.apache.org/" rel="noopener">Apache Parquet</a> · the columnar file format and how it stores data.</li>
     <li><a href="https://www.meity.gov.in/" rel="noopener">Ministry of Electronics and Information Technology (India)</a> · official source for the Digital Personal Data Protection Act, 2023 and its rules.</li>
     <li><a href="https://commission.europa.eu/law/law-topic/data-protection_en" rel="noopener">European Commission · Data protection</a> · official overview of the GDPR.</li>
@@ -73,13 +89,13 @@
 <section id="ch03">
   <h2>Chapter 03 · Relational Data and SQL</h2>
   <ul>
-    <li><a href="https://www.microsoft.com/sql-server/sql-server-downloads" rel="noopener">SQL Server downloads</a> · the free Developer edition used in the local labs (Labs 01–03, 05–06).</li>
+    <li><a href="https://www.microsoft.com/sql-server/sql-server-downloads" rel="noopener">SQL Server downloads</a> · the free Developer edition used in the local labs (Labs 01–03, 06 and the capstone).</li>
     <li><a href="https://learn.microsoft.com/sql/linux/quickstart-install-connect-docker" rel="noopener">Run SQL Server in a Docker container</a> · the official quickstart, for macOS and Linux.</li>
     <li><a href="https://marketplace.visualstudio.com/items?itemName=ms-mssql.mssql" rel="noopener">SQL Server (mssql) extension for VS Code</a> · the editor we use to run every query, on every operating system.</li>
     <li><a href="https://learn.microsoft.com/sql/tools/sqlcmd/go-sqlcmd-utility" rel="noopener">sqlcmd (go-sqlcmd)</a> · the command-line tool for running scripts.</li>
     <li><a href="https://learn.microsoft.com/ssms/" rel="noopener">SQL Server Management Studio (SSMS)</a> · optional, Windows only, the classic DBA tool.</li>
     <li><a href="https://learn.microsoft.com/sql/t-sql/statements/bulk-insert-transact-sql" rel="noopener">BULK INSERT</a> and <a href="https://learn.microsoft.com/sql/relational-databases/json/json-data-sql-server" rel="noopener">JSON data in SQL Server</a> · how the labs load CSV and JSON files.</li>
-    <li><a href="https://learn.microsoft.com/sql/t-sql/language-reference" rel="noopener">Transact-SQL reference</a> · T-SQL as used by SQL Server and Azure SQL.</li>
+    <li><a href="https://learn.microsoft.com/sql/t-sql/language-reference" rel="noopener">Transact-SQL reference</a> · T-SQL as used by SQL Server and Azure SQL. <em>Deep dive, for later.</em></li>
     <li><a href="https://www.postgresql.org/docs/" rel="noopener">PostgreSQL documentation</a> · a well-written, free explanation of SQL and relational design.</li>
   </ul>
 </section>
@@ -157,8 +173,8 @@
 </section>
 
 <nav class="page-nav">
-  <a href="glossary.html"><small>Also</small>← Glossary</a>
-  <a class="next" href="index.html"><small>Back</small>Handbook home →</a>
+  <a href="index.html"><small>Back</small>← Handbook home</a>
+  <a class="next" href="glossary.html"><small>Also</small>Glossary →</a>
 </nav>
 
 </article>

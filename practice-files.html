@@ -23,8 +23,9 @@
   <div class="crumbs"><a href="index.html">Handbook</a> / <a href="index.html#keep">Part III · Keep</a> / Practice files</div>
   <span class="eyebrow">Part III · Keep</span>
   <h1>Practice Files</h1>
-  <p class="lead">Every lab uses these small files from Kettle &amp; Co., our fictional café chain. The first eight are the raw data; the rest are prepared from them for the later labs. Download them all into <code>Documents/data-decoded/practice-files</code> before you start Lab 01; save <code>kettle-azure-sql.sql</code> in the same folder (<a href="modules/00-before-you-begin.html#step-files">setup step 2</a> explains how). When a lab loads a file into SQL Server, it copies it into the database's own folder, <code>C:\kettle</code> on Windows or <code>~/kettle</code> on macOS, and tells you exactly when.</p>
-  <div class="hero-meta"><span class="chip accent">12 files</span><span class="chip">≈ 210 KB in total</span><span class="chip">All fictional</span><span class="chip">Safe for any tool</span></div>
+  <p class="lead">Every lab uses these small files from Kettle &amp; Co., our fictional café chain. The first eight are the raw data; the rest are prepared from them for the later labs. Save them all straight into your one working folder: <code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS and Linux (<a href="labs/lab-01.html#before">Lab 01, Before you start</a> makes it; SQL Server's container sees it as <code>/kettle</code>). One folder, one copy of each file, and every lab looks there.</p>
+  <div class="actions"><a class="btn primary" href="practice-files/kettle-practice-files.zip" download>Download all (zip, 54 KB)</a></div>
+  <div class="hero-meta"><span class="chip accent">12 files</span><span class="chip">≈ 210 KB in total, 54 KB zipped</span><span class="chip">All fictional</span><span class="chip">Safe for any tool</span></div>
   <hr class="rule">
 </header>
 
@@ -48,7 +49,8 @@
     <figcaption><b>The eight files by shape.</b> Chapter 01 explains these three shapes. Lab 01, Exercise 1.1 asks you to sort the files yourself before you look at this picture too closely.</figcaption>
   </figure>
   <div class="block safe"><div class="bh">All data is fictional</div><p>Kettle &amp; Co., its cafés, people, customers, suppliers and every number are invented for training. IP addresses in the web log come from ranges reserved for documentation. Use the files in any tool you like.</p></div>
-  <div class="block trainer"><div class="bh">Looking for the big files?</div><p>The year-sized datasets for portfolio projects (orders, customers, app events, fridge telemetry and more, about 7 MB compressed) live in <a href="practice-files/datasets/README.md">practice-files/datasets/</a>. Each big file comes as a <code>.zip</code>: double-click to unzip it (Explorer and Finder both can), because SQL Server cannot read compressed files. <a href="projects.html#datasets">Project Brewery</a> explains each one and how to load it into SQL Server.</p></div>
+  <div class="block trainer"><div class="bh">Looking for the big files?</div><p>The year-sized datasets for portfolio projects (orders, customers, app events, fridge telemetry and more, about 7 MB compressed) live in <a href="projects.html#datasets">Project Brewery's datasets table</a>. Each big file comes as a <code>.zip</code>: double-click to unzip it (Explorer and Finder both can), because SQL Server cannot read compressed files. Project Brewery explains each one and how to load it into SQL Server.</p></div>
+  <div class="block tip"><div class="bh">Unzipping the Download-all file</div><p>The zip holds all 12 files, side by side. <strong>Windows:</strong> right-click <code>kettle-practice-files.zip</code> › <strong>Extract All…</strong>, type <code>C:\kettle</code> as the folder and click <strong>Extract</strong>. <strong>macOS:</strong> double-click the zip in Finder, then drag the files out of the new folder into <code>kettle</code> in your home folder. Either way, check that <code>orders.csv</code> sits directly inside <code>kettle</code>, not in a folder inside it.</p></div>
   <div class="block tip"><div class="bh">Opening a file in the browser instead of downloading it?</div><p>Some browsers show text files instead of saving them. Right-click <strong>Download</strong> and choose <strong>Save link as…</strong>, then keep the exact file name.</p></div>
 </section>
 
@@ -56,7 +58,7 @@
 <section id="pf-orders-csv">
   <h2>orders.csv</h2>
   <div class="hero-meta"><span class="chip accent">Structured</span><span class="chip">Source: Tills and the mobile app</span><span class="chip">1,767 bytes</span></div>
-  <p>One row per order line: when, which café, which channel, which item, how many, price, payment, customer. Contains six deliberate data-quality problems for you to find.</p>
+  <p>One row per order line: when, which café, which channel, which item, how many, price, payment, customer. Contains six deliberate data-quality problems for you to find. Spot one now: look at order 10002. Its <code>customer_id</code> is blank, but that is not a problem: it was a walk-in cash sale.</p>
   <div class="doc">
     <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>orders.csv</span><span class="doc-tag">preview</span>
       <a class="doc-dl" href="practice-files/orders.csv" download="orders.csv">Download</a></div>
@@ -223,7 +225,7 @@ Tea was good but I waited 25 minutes on Saturday evening. Only one person at the
 <section id="pf-web-access-log">
   <h2>web-access.log</h2>
   <div class="hero-meta"><span class="chip accent">Semi-structured text</span><span class="chip">Source: Kettle &amp; Co. website server</span><span class="chip">916 bytes</span></div>
-  <p>Seven lines of a web server access log: visitor address, time, page requested, status code, size and browser.</p>
+  <p>Seven lines of a web server access log: visitor address, time, page requested, status code (200 = OK, 404 = page not found, 500 = the server broke), size and browser.</p>
   <div class="doc">
     <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>web-access.log</span><span class="doc-tag">preview</span>
       <a class="doc-dl" href="practice-files/web-access.log" download="web-access.log">Download</a></div>
@@ -323,7 +325,7 @@ CREATE TABLE dbo.orders (
 <section id="pf-app-events-cosmos-json">
   <h2>app-events-cosmos.json</h2>
   <div class="hero-meta"><span class="chip accent">Semi-structured</span><span class="chip">Origin: Prepared from app-events.json</span><span class="chip">3,329 bytes</span></div>
-  <p>The same eight app events with an <code>id</code> property added to each, because Azure Cosmos DB requires one. Upload it with Data Explorer's Upload Item.</p>
+  <p>The same eight app events with an <code>id</code> property added to each, because Azure Cosmos DB requires one. Upload it with Data Explorer's Upload Item (Data Explorer is the Cosmos DB tool in the Azure portal; Lab 05, Exercise 5.6 walks you through it).</p>
   <div class="doc">
     <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>app-events-cosmos.json</span><span class="doc-tag">preview</span>
       <a class="doc-dl" href="practice-files/app-events-cosmos.json" download="app-events-cosmos.json">Download</a></div>
@@ -344,6 +346,19 @@ CREATE TABLE dbo.orders (
 …</pre>
   </div>
   <p class="muted">Used in: Lab 05 · 5.6</p>
+</section>
+
+<section id="helpers">
+  <h2>Helper files</h2>
+  <p>Three small extras that one lab each asks for. Save them in your working folder too.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>File</th><th>What it is</th><th>Used in</th></tr></thead>
+    <tbody>
+      <tr><td><a href="practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a></td><td>A safety net: rebuilds the <code>KettleModel</code> database as it should be after Lab 03, Exercise 3.3, in one run (<a href="labs.html#wb-databases">how to run it</a>). Type it yourself the first time; that's where the learning is.</td><td>Lab 03</td></tr>
+      <tr><td><a href="practice-files/lab07/masala-chai.svg" download><code>masala-chai.svg</code></a></td><td>A menu photo (a small drawing) to upload as a blob, the way the app stores real photos.</td><td>Lab 07</td></tr>
+      <tr><td><a href="practice-files/lab07/vada-pav.svg" download><code>vada-pav.svg</code></a></td><td>A second menu photo for the same exercise.</td><td>Lab 07</td></tr>
+    </tbody>
+  </table></div>
 </section>
 
 <nav class="page-nav">

@@ -79,7 +79,7 @@
     </div>
     <div class="card"><h4>Practise it in</h4>
       <p><a href="../labs/capstone.html">The Capstone</a>: design Kettle &amp; Co.'s full data platform, end to end. It is also your first portfolio piece, so treat it with love.</p>
-      <p class="muted">Keep your learning log from <a href="00-before-you-begin.html#from-the-trainer">Before You Begin</a> open: you will use it in Section 08.4.</p>
+      <p class="muted">Keep your learning log from <a href="00-before-you-begin.html#from-the-trainer">Before You Begin</a> open: you will use it in <a href="#choose">Section 09.4</a>.</p>
     </div>
   </div>
 </section>
@@ -116,13 +116,13 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Role</th><th>An ordinary day</th><th>Output people see</th><th>You may enjoy it if you…</th></tr></thead>
     <tbody>
-      <tr><td><strong>Database administrator</strong><br><span class="muted">Tomás</span></td><td>Checks backups, grants access, tunes a slow till query, plans a failover test.</td><td>A database that never goes down.</td><td>like keeping things running and hate surprises.</td></tr>
+      <tr><td><strong>Database administrator</strong><br><span class="muted">Tomás</span></td><td>Checks backups, grants access, tunes a slow till query, plans a failover test (practising the switch to a standby copy if the main database dies).</td><td>A database that never goes down.</td><td>like keeping things running and hate surprises.</td></tr>
       <tr><td><strong>Data engineer</strong><br><span class="muted">Dev</span></td><td>Fixes a failed nightly load, adds a duplicate check, streams fridge readings, builds silver tables.</td><td>Fresh, clean tables every morning.</td><td>like building systems and automating chores.</td></tr>
-      <tr><td><strong>Analytics engineer</strong></td><td>Turns silver tables into tested gold tables and a shared semantic model with agreed definitions of “revenue”.</td><td>One trusted number everyone uses.</td><td>like both SQL and tidy definitions.</td></tr>
+      <tr><td><strong>Analytics engineer</strong></td><td>Turns silver tables into tested gold tables and a shared <a href="../glossary.html#semantic-model">semantic model</a> with agreed definitions of “revenue”.</td><td>One trusted number everyone uses.</td><td>like both SQL and tidy definitions.</td></tr>
       <tr><td><strong>Data analyst</strong><br><span class="muted">Meera</span></td><td>Meets Anika, explores why Pune dipped, builds a report page, explains it in five sentences.</td><td>An answer someone acts on.</td><td>like puzzles and explaining things to people.</td></tr>
-      <tr><td><strong>BI developer</strong></td><td>Builds and maintains the company's reports and dashboards, row-level security, refresh schedules.</td><td>Reports that load fast and show the right rows to the right people.</td><td>like design, detail and polishing a product.</td></tr>
-      <tr><td><strong>Data scientist</strong></td><td>Builds a model that forecasts milk needed per café next week and measures how wrong it is.</td><td>A prediction with an honest error margin.</td><td>like statistics, experiments and maths.</td></tr>
-      <tr><td><strong>ML / AI engineer</strong></td><td>Puts the forecast model, or an AI assistant over Kettle's menu and policies, into production and keeps it working.</td><td>An AI feature that works for real users.</td><td>like software engineering and new technology.</td></tr>
+      <tr><td><strong>BI developer</strong></td><td>Builds and maintains the company's reports and dashboards, <a href="../glossary.html#row-level-security-rls">row-level security</a>, refresh schedules.</td><td>Reports that load fast and show the right rows to the right people.</td><td>like design, detail and polishing a product.</td></tr>
+      <tr><td><strong>Data scientist</strong></td><td>Builds a model that forecasts milk needed per café next week and measures how wrong it is.</td><td>A prediction with an honest error margin (how far off it usually is).</td><td>like statistics, experiments and maths.</td></tr>
+      <tr><td><strong>ML / AI engineer</strong></td><td>Puts the forecast model, or an AI assistant over Kettle's menu and policies, into production (the live system real customers use) and keeps it working.</td><td>An AI feature that works for real users.</td><td>like software engineering and new technology.</td></tr>
       <tr><td><strong>Data architect</strong></td><td>Decides how the whole platform fits together: which stores, which pipelines, which standards, for the next three years.</td><td>Diagrams and decisions the teams build to.</td><td>like the big picture and trade-offs (usually after years in another role).</td></tr>
       <tr><td><strong>Data steward / governance</strong></td><td>Agrees what “active customer” means, labels phone numbers as sensitive, reviews who can see what.</td><td>Data people can trust and use lawfully.</td><td>like rules, clarity and protecting people.</td></tr>
     </tbody>
@@ -180,33 +180,33 @@
     <svg viewBox="0 0 720 290" role="img" aria-label="A building: the foundation is made of eight shared skills (SQL, data modelling, data quality thinking, Python, Git, cloud basics, communication, security and privacy habits); on top sit specialist floors for each role">
       <g font-size="12.5">
         <rect class="b-soft" x="40" y="20" width="640" height="40" rx="8"/><text x="360" y="45" text-anchor="middle" font-weight="600">Specialist floors: tuning · Spark · semantic models · DAX · statistics · ML ops · architecture …</text>
-        <rect class="b-surface" x="40" y="70" width="640" height="34" rx="6"/><text x="360" y="92" text-anchor="middle" class="t-muted">your first specialism goes here (Section 08.5)</text>
+        <rect class="b-surface" x="40" y="70" width="640" height="34" rx="6"/><text x="360" y="92" text-anchor="middle" class="t-muted">your first specialism goes here (Section 09.5)</text>
       </g>
       <text x="40" y="128" class="t-mono t-accent" font-size="11.5">THE FOUNDATION EVERY ROLE STANDS ON</text>
       <g font-size="12.5" font-weight="600">
         <rect class="b-accent" x="40" y="138" width="155" height="56" rx="6"/><text x="117" y="163" text-anchor="middle">SQL</text><text x="117" y="181" text-anchor="middle" class="t-muted" font-size="11" font-weight="400">Ch 03 · Labs 01–04</text>
-        <rect class="b-teal" x="203" y="138" width="155" height="56" rx="6"/><text x="280" y="163" text-anchor="middle">Data modelling</text><text x="280" y="181" text-anchor="middle" class="t-muted" font-size="11" font-weight="400">Ch 03 · 06 · 07</text>
+        <rect class="b-teal" x="203" y="138" width="155" height="56" rx="6"/><text x="280" y="163" text-anchor="middle">Data modelling</text><text x="280" y="181" text-anchor="middle" class="t-muted" font-size="11" font-weight="400">Ch 03 · 06 · 08</text>
         <rect class="b-amber" x="366" y="138" width="155" height="56" rx="6"/><text x="443" y="163" text-anchor="middle">Quality thinking</text><text x="443" y="181" text-anchor="middle" class="t-muted" font-size="11" font-weight="400">Ch 01 · Lab 01</text>
         <rect class="b-violet" x="529" y="138" width="151" height="56" rx="6"/><text x="604" y="163" text-anchor="middle">Python</text><text x="604" y="181" text-anchor="middle" class="t-muted" font-size="11" font-weight="400">next to learn</text>
-        <rect class="b-blue" x="40" y="202" width="155" height="56" rx="6"/><text x="117" y="227" text-anchor="middle">Git</text><text x="117" y="245" text-anchor="middle" class="t-muted" font-size="11" font-weight="400">Section 08.7</text>
+        <rect class="b-blue" x="40" y="202" width="155" height="56" rx="6"/><text x="117" y="227" text-anchor="middle">Git</text><text x="117" y="245" text-anchor="middle" class="t-muted" font-size="11" font-weight="400">Section 09.7</text>
         <rect class="b-green" x="203" y="202" width="155" height="56" rx="6"/><text x="280" y="227" text-anchor="middle">Cloud basics</text><text x="280" y="245" text-anchor="middle" class="t-muted" font-size="11" font-weight="400">Ch 04 · 05</text>
         <rect class="b-rose" x="366" y="202" width="155" height="56" rx="6"/><text x="443" y="227" text-anchor="middle">Communication</text><text x="443" y="245" text-anchor="middle" class="t-muted" font-size="11" font-weight="400">Ch 08 · Capstone</text>
         <rect class="b-soft" x="529" y="202" width="151" height="56" rx="6"/><text x="604" y="227" text-anchor="middle">Security habits</text><text x="604" y="245" text-anchor="middle" class="t-muted" font-size="11" font-weight="400">Ch 01 · 04</text>
       </g>
       <text x="360" y="282" text-anchor="middle" class="t-muted" font-size="12">A weak foundation shows up later as slow progress in every specialism.</text>
     </svg>
-    <figcaption><b>Figure 9.5 · The shared foundation.</b> Each brick shows where this handbook already started it. Two bricks, Python and Git, are the most common gaps after DP-900; Section 08.7 gives you a reason to learn Git, and the 90-day plan in 08.8 schedules Python.</figcaption>
+    <figcaption><b>Figure 9.5 · The shared foundation.</b> Each brick shows where this handbook already started it. Two bricks, Python and Git, are the most common gaps after DP-900; <a href="#portfolio">Section 09.7</a> gives you a reason to learn Git, and the <a href="#plan">90-day plan in 09.8</a> schedules Python.</figcaption>
   </figure>
 
   <div class="table-wrap"><table>
     <thead><tr><th>Skill</th><th>What “good enough to start” looks like</th><th>Free way to practise</th></tr></thead>
     <tbody>
-      <tr><td><strong>SQL</strong></td><td>You can write joins, GROUP BY with HAVING, and a WITH step without looking them up.</td><td>Re-do Labs 03–04 from a blank file; use the <a href="../sql-cheat-sheet.html">SQL cheat sheet</a> only to check.</td></tr>
-      <tr><td><strong>Data modelling</strong></td><td>You can turn a messy sheet into related tables, and a set of tables into a star schema.</td><td>Model one dataset from your own life (expenses, a club, a hobby).</td></tr>
-      <tr><td><strong>Data quality thinking</strong></td><td>Before trusting a number you ask: duplicates? missing values? wrong types? orphans?</td><td>Run the six checks from <a href="01-what-is-data.html#quality">Chapter 01.8</a> on any public dataset.</td></tr>
-      <tr><td><strong>Python</strong></td><td>You can read a CSV with pandas or Polars, filter, group and save the result.</td><td>Free Python courses on Microsoft Learn; notebooks in VS Code.</td></tr>
-      <tr><td><strong>Git and GitHub</strong></td><td>You can create a repository, commit, push and write a README.</td><td>Put your Capstone in a public repository (Section 08.7).</td></tr>
-      <tr><td><strong>Cloud basics</strong></td><td>You can create, secure and delete resources in a resource group, with a budget set first.</td><td>Repeat Labs 04–05; read the cost section of <a href="04-relational-azure.html#cost">Chapter 04</a> again.</td></tr>
+      <tr><td><strong>SQL</strong></td><td>You can write <a href="../sql-cheat-sheet.html#joins">joins</a>, <a href="../sql-cheat-sheet.html#summarise">GROUP BY with HAVING</a> (a filter on the groups), and a WITH step (a named mini-query you build on) without looking them up.</td><td>Re-do Labs 03–04 from a blank file; use the <a href="../sql-cheat-sheet.html">SQL cheat sheet</a> only to check.</td></tr>
+      <tr><td><strong>Data modelling</strong></td><td>You can turn a messy sheet into related tables, and a set of tables into a <a href="../glossary.html#star-schema">star schema</a>.</td><td>Model one dataset from your own life (expenses, a club, a hobby).</td></tr>
+      <tr><td><strong>Data quality thinking</strong></td><td>Before trusting a number you ask: duplicates? missing values? wrong types? orphans (rows pointing at a missing parent, like an order whose <code>store_id</code> matches no store)?</td><td>Run the six checks from <a href="01-what-is-data.html#quality">Chapter 01.8</a> on any public dataset.</td></tr>
+      <tr><td><strong>Python</strong></td><td>You can read a CSV with pandas (the most-used Python library for tables) or Polars (a newer, faster one), filter, group and save the result.</td><td>Free Python courses on Microsoft Learn; notebooks in VS Code.</td></tr>
+      <tr><td><strong>Git and GitHub</strong></td><td>You can create a repository, commit, push and write a README.</td><td>Put your Capstone in a public repository (<a href="#portfolio">Section 09.7</a>).</td></tr>
+      <tr><td><strong>Cloud basics</strong></td><td>You can create, secure and delete resources in a <a href="../glossary.html#resource-group">resource group</a>, with a budget set first.</td><td>Repeat Labs 04–05; read the cost section of <a href="04-relational-azure.html#cost">Chapter 04</a> again.</td></tr>
       <tr><td><strong>Communication</strong></td><td>You can explain a finding in five sentences to someone who has not seen the data.</td><td>Write a short explanation for each lab and read it to a friend.</td></tr>
       <tr><td><strong>Security and privacy habits</strong></td><td>You never paste real personal data into a tool without permission, and you give the least access that works.</td><td>Apply the checklist in <a href="01-what-is-data.html#sensitive">Chapter 01.9</a> to every dataset you touch.</td></tr>
     </tbody>
@@ -338,13 +338,37 @@
 
   <div class="try"><div class="bh">Try it now · 5 minutes</div>
     <p>Open your learning log. For each lab, write a score from 1 (a chore) to 5 (I lost track of time). Then follow Figure 9.7 from your two highest scores. Write the role you land on at the top of the log. You are allowed to change it later; you are not allowed to skip choosing. (Yes, I'm strict about this one.)</p>
+    <p>Your favourite lab isn't on the figure? Use this table instead:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>If you loved…</th><th>Look at</th></tr></thead>
+      <tbody>
+        <tr><td>Lab 01 · Meet Kettle &amp; Co.'s data (spotting quality problems)</td><td>Data analyst · data steward</td></tr>
+        <tr><td>Lab 02 · Workloads in practice</td><td>Data engineer · analytics engineer</td></tr>
+        <tr><td>Lab 03 · Build the database</td><td>Database administrator · data engineer</td></tr>
+        <tr><td>Lab 04 · Azure SQL Database</td><td>Database administrator (DP-300)</td></tr>
+        <tr><td>Lab 05 · Files, lakes and documents</td><td>Data engineer · Cosmos DB developer (DP-420)</td></tr>
+        <tr><td>Lab 06 · Mini lakehouse</td><td>Data engineer (DP-700) · analytics engineer (DP-600)</td></tr>
+        <tr><td>Lab 07 · The Architect's Desk</td><td>Data engineer now · data architect later</td></tr>
+        <tr><td>Lab 08 · Power BI report</td><td>Data analyst (PL-300) · analytics engineer (DP-600)</td></tr>
+      </tbody>
+    </table></div>
   </div>
 </section>
 
 <!-- 08.5 -->
 <section id="certifications">
   <h2><span class="sec-num">09.5</span>The certification paths after DP-900</h2>
-  <p>Why should you care? Because the right next certification gives your learning a shape and a deadline. Let me explain how Microsoft organises them first. Microsoft groups its certifications in levels. <strong>Fundamentals</strong> (like DP-900) check that you understand the ideas. <strong>Associate</strong> certifications check that you can do a specific job. <strong>Specialty</strong> certifications go deep on one product. None of the ones below requires DP-900 first, but DP-900 makes each of them much easier to start. You're not starting from scratch; you're starting from a solid floor.</p>
+  <p>Why should you care? Because the right next certification gives your learning a shape and a deadline. Let me explain how Microsoft organises them first. Think of a ladder:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Level</th><th>In plain words</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Fundamentals</strong></td><td>“I understand the ideas.”</td><td>DP-900, where you are now.</td></tr>
+      <tr><td><strong>Associate</strong></td><td>“I can do this job's daily tasks.” Each one is built around one job role, which is why Microsoft calls them <em>role-based</em>. A step up from Fundamentals.</td><td>DP-300 for Tomás's DBA job.</td></tr>
+      <tr><td><strong>Expert</strong></td><td>The rung above Associate, for some roles (mostly architects and senior engineers). Not needed for a first data job.</td><td>None in this chapter.</td></tr>
+      <tr><td><strong>Specialty</strong></td><td>Sits to the side of the ladder: one product, in depth.</td><td>DP-420 for Cosmos DB.</td></tr>
+    </tbody>
+  </table></div>
+  <p>None of the ones below requires DP-900 first, but DP-900 makes each of them much easier to start. You're not starting from scratch; you're starting from a solid floor.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 330" role="img" aria-label="Roadmap: DP-900 Azure Data Fundamentals on the left branches to five associate certifications, DP-300 database administrator, DP-700 Fabric data engineer, DP-600 Fabric analytics engineer, PL-300 Power BI data analyst, DP-100 Azure data scientist, and to one specialty, DP-420 Azure Cosmos DB developer. A note shows DP-203 was retired in 2025 and replaced in practice by DP-700.">
@@ -392,10 +416,10 @@
       <path class="ln-dash" d="M640 172 C 640 196, 465 196, 465 174" marker-end="url(#f810a)"/>
       <text x="552" y="196" text-anchor="middle" class="t-muted" font-size="11">repeat each year</text>
     </svg>
-    <figcaption><b>Figure 9.10 · How long certifications last.</b> Fundamentals do not expire. Associate and specialty certifications must be renewed yearly with a free online assessment on Microsoft Learn, which checks what changed in the product. The renewal rules can change: check <a href="https://learn.microsoft.com/credentials/certifications/renew-your-microsoft-certification" rel="noopener">Renew your Microsoft Certification</a>.</figcaption>
+    <figcaption><b>Figure 9.10 · How long certifications last.</b> Fundamentals do not expire. Associate and specialty certifications must be <a href="../glossary.html#certification-renewal">renewed</a> yearly with a free online assessment on Microsoft Learn, which checks what changed in the product. The renewal window opens six months before the expiry date, and Microsoft emails you. Pass the free, unproctored (nobody watches you) assessment and you get another year. Miss it, and the certification expires: you would have to pass the paid exam again. The renewal rules can change: check <a href="https://learn.microsoft.com/credentials/certifications/renew-your-microsoft-certification" rel="noopener">Renew your Microsoft Certification</a>.</figcaption>
   </figure>
 
-  <p>Now let's go through them one by one. Each card below gives the role, what the exam covers in plain words (from the official study guides at the time of writing; no weights, because they change), what you should already be comfortable with, which chapters of this handbook prepared you, and a realistic first project to prove the skill.</p>
+  <p>Now let's go through them one by one. Each card below gives the role, what the exam covers in plain words (from the official study guides at the time of writing; no weights, because they change), what you should already be comfortable with, which chapters of this handbook prepared you, and a realistic first project to prove the skill. In the “Be comfortable with” lists, <strong>✓</strong> means this handbook already started it, and <strong>✱</strong> means new ground to learn next. Don't panic at the ✱ items; every expert met them for the first time once.</p>
 
   <h3 id="cert-dp300">DP-300 · Azure Database Administrator Associate</h3>
   <div class="grid g2">
@@ -410,7 +434,7 @@
       </ul>
     </div>
     <div class="card"><h4>Be comfortable with</h4>
-      <ul><li>T-SQL beyond SELECT: indexes, permissions, transactions.</li><li>The Azure portal and resource groups.</li><li>Backups, restores and what RPO/RTO mean.</li></ul>
+      <ul><li>✓ T-SQL beyond SELECT: indexes, permissions, transactions.</li><li>✓ The Azure portal and resource groups.</li><li>✓ Backups, restores and what RPO/RTO mean.</li></ul>
       <h4>This handbook prepared you in</h4>
       <p><a href="03-relational-sql.html">Chapter 03</a>, <a href="04-relational-azure.html">Chapter 04</a>, <a href="../labs/lab-04.html">Lab 04</a>.</p>
       <h4>First project</h4>
@@ -421,7 +445,7 @@
   <h3 id="cert-dp700">DP-700 · Fabric Data Engineer Associate</h3>
   <div class="grid g2">
     <div class="card t-amber"><h4>The role and the exam</h4>
-      <p>For people who build data pipelines in Microsoft Fabric: Dev's job. The successor in practice to the retired DP-203. In plain words it covers:</p>
+      <p>For people who build data pipelines in <a href="../glossary.html#microsoft-fabric">Microsoft Fabric</a>: Dev's job. The successor in practice to the retired DP-203. In plain words it covers:</p>
       <ul>
         <li>setting up and managing an analytics solution (workspaces, security, version control, deployment);</li>
         <li>ingesting and transforming data in batch and in real time (pipelines, dataflows, notebooks with Spark, eventstreams);</li>
@@ -429,7 +453,7 @@
       </ul>
     </div>
     <div class="card"><h4>Be comfortable with</h4>
-      <ul><li>SQL, and enough Python to read and change a notebook (PySpark).</li><li>Lakehouse and medallion ideas.</li><li>KQL basics help for the real-time part.</li></ul>
+      <ul><li>✓ SQL.</li><li>✱ Enough Python to read and change a notebook (PySpark, Python for Spark).</li><li>✓ Lakehouse and <a href="../glossary.html#medallion-architecture">medallion</a> ideas.</li><li>✱ <a href="../glossary.html#kql-kusto-query-language">KQL</a> basics help for the real-time part.</li></ul>
       <h4>This handbook prepared you in</h4>
       <p><a href="02-core-concepts.html#pipelines">Chapter 02</a>, <a href="05-non-relational-azure.html">Chapter 05</a>, <a href="06-analytics.html">Chapter 06</a>, <a href="../labs/lab-06.html">Lab 06</a>, <a href="07-azure-data-services.html#workflow-coldchain">Chapter 07</a>, <a href="../labs/lab-07.html">Lab 07</a>.</p>
       <h4>First project</h4>
@@ -448,7 +472,7 @@
       </ul>
     </div>
     <div class="card"><h4>Be comfortable with</h4>
-      <ul><li>SQL and star-schema modelling.</li><li>DAX measures beyond SUM.</li><li>Power BI Desktop.</li></ul>
+      <ul><li>✓ SQL and star-schema modelling.</li><li>✓ DAX measures beyond SUM.</li><li>✓ Power BI Desktop.</li></ul>
       <h4>This handbook prepared you in</h4>
       <p><a href="03-relational-sql.html#normalisation">Chapter 03</a>, <a href="06-analytics.html">Chapter 06</a>, <a href="08-visualising-data.html">Chapter 08</a>, <a href="../labs/lab-08.html">Lab 08</a>.</p>
       <h4>First project</h4>
@@ -468,7 +492,7 @@
       </ul>
     </div>
     <div class="card"><h4>Be comfortable with</h4>
-      <ul><li>Excel-level comfort with numbers.</li><li>The star schema idea.</li><li>Explaining a chart in plain words.</li></ul>
+      <ul><li>✱ Excel-level comfort with numbers.</li><li>✓ The star schema idea.</li><li>✓ Explaining a chart in plain words.</li></ul>
       <h4>This handbook prepared you in</h4>
       <p><a href="01-what-is-data.html">Chapter 01</a>, <a href="03-relational-sql.html">Chapter 03</a>, <a href="08-visualising-data.html">Chapter 08</a>, <a href="../labs/lab-08.html">Lab 08</a>.</p>
       <h4>First project</h4>
@@ -488,7 +512,7 @@
       </ul>
     </div>
     <div class="card"><h4>Be comfortable with</h4>
-      <ul><li>Python with pandas and a notebook.</li><li>Basic statistics: mean, variance, train/test split, overfitting.</li><li>The ideas of regression and classification.</li></ul>
+      <ul><li>✱ Python with pandas and a notebook.</li><li>✱ Basic statistics: mean, variance, train/test split, overfitting.</li><li>✱ The ideas of regression (predicting a number) and classification (predicting a category).</li></ul>
       <h4>This handbook prepared you in</h4>
       <p><a href="01-what-is-data.html">Chapter 01</a>, <a href="06-analytics.html">Chapter 06</a>. Python and statistics are new ground: allow extra time.</p>
       <h4>First project</h4>
@@ -508,7 +532,7 @@
       </ul>
     </div>
     <div class="card"><h4>Be comfortable with</h4>
-      <ul><li>One programming language (C#, Java, Python or JavaScript) and its Cosmos DB SDK.</li><li>JSON documents.</li><li>Partition keys and request units.</li></ul>
+      <ul><li>✱ One programming language (C#, Java, Python or JavaScript) and its Cosmos DB SDK (the library your code uses to talk to Cosmos DB).</li><li>✓ JSON documents.</li><li>✓ <a href="../glossary.html#partition-key">Partition keys</a> and <a href="../glossary.html#request-unit-ru">request units</a>.</li></ul>
       <h4>This handbook prepared you in</h4>
       <p><a href="05-non-relational-azure.html#cosmos">Chapter 05</a>, <a href="../labs/lab-05.html">Lab 05</a>, <a href="07-azure-data-services.html#workflow-order">Chapter 07</a>.</p>
       <h4>First project</h4>
@@ -520,14 +544,18 @@
     <p>Microsoft also offers certifications for AI engineering and AI fundamentals. They change especially often as the technology moves, so this handbook does not name their codes. If the ML / AI engineer road appeals, browse the current AI certifications on <a href="https://learn.microsoft.com/credentials/browse/" rel="noopener">Microsoft Learn Credentials</a>; the data foundation you have built is exactly what AI applications sit on.</p>
   </div>
   <div class="block plain"><div class="bh">In plain words</div>
-    <p>A certification proves you have studied a body of knowledge and passed a test on it. It does not prove you can do the job, and trust me, employers know that. The winning combination is one relevant certification <em>plus</em> one or two projects that show you doing the work. Section 08.7 is all about the projects.</p>
+    <p>A certification proves you have studied a body of knowledge and passed a test on it. It does not prove you can do the job, and trust me, employers know that. The winning combination is one relevant certification <em>plus</em> one or two projects that show you doing the work. <a href="#portfolio">Section 09.7</a> is all about the projects.</p>
   </div>
 </section>
 
 <!-- 08.6 -->
 <section id="prepare">
   <h2><span class="sec-num">09.6</span>How to prepare for any Microsoft exam</h2>
-  <p>Why should you care? Because I've watched too many good people waste money on shortcuts. The same honest method works for every exam in Section 08.5, and it is free apart from the exam itself. No paid magic needed.</p>
+  <div class="block next">
+    <div><strong>Your very next step: DP-900 itself.</strong> Haven't taken it yet? Start here, not with an associate exam. Work through the handbook's own readiness checklist, then the free practice assessment, and book the exam only when your practice scores are comfortable.</div>
+    <a class="btn primary" href="../exam-readiness.html">Open the DP-900 readiness checklist →</a>
+  </div>
+  <p>Why should you care? Because I've watched too many good people waste money on shortcuts. The same honest method works for every exam in <a href="#certifications">Section 09.5</a>, and it is free apart from the exam itself. No paid magic needed.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 300" role="img" aria-label="A preparation loop in six steps: read the official study guide, learn with the free Microsoft Learn path, do hands-on labs, take the free practice assessment, find your gaps and revise them, then repeat until you score comfortably, and only then book the exam">
@@ -556,8 +584,8 @@
     <thead><tr><th>Resource</th><th>What it is</th><th>Where</th></tr></thead>
     <tbody>
       <tr><td><strong>Study guide</strong></td><td>The official list of skills measured, with recent changes. Your syllabus.</td><td>Linked from each certification page on <a href="https://learn.microsoft.com/credentials/" rel="noopener">Microsoft Learn Credentials</a>.</td></tr>
-      <tr><td><strong>Learning paths</strong></td><td>Free self-paced modules, many with exercises.</td><td>“Prepare for the exam” section of the certification page.</td></tr>
-      <tr><td><strong>Practice assessment</strong></td><td>Free sample questions in the style of the exam, with explanations.</td><td>On the certification page, where available.</td></tr>
+      <tr><td><strong>Learning paths</strong></td><td>Free self-paced modules, many with exercises. People often call one a “Learn path”.</td><td>“Prepare for the exam” section of the certification page.</td></tr>
+      <tr><td><strong>Practice assessment</strong></td><td>Free sample questions in the style of the exam, with explanations.</td><td>On the certification page: scroll to “Prepare for the exam” and look for the <em>Practice assessment</em> link, where available.</td></tr>
       <tr><td><strong>Exam sandbox</strong></td><td>A demo of the exam interface and question types, so nothing on the day is a surprise.</td><td><a href="https://aka.ms/examdemo" rel="noopener">aka.ms/examdemo</a></td></tr>
       <tr><td><strong>Hands-on</strong></td><td>Labs in this handbook, Learn sandboxes, your free or student Azure account, the Fabric trial.</td><td>Always with a budget alert set first.</td></tr>
       <tr><td><strong>Accommodations</strong></td><td>Extra time, assistive technology and other adjustments for people who need them.</td><td><a href="https://learn.microsoft.com/credentials/certifications/request-accommodations" rel="noopener">Request accommodations</a></td></tr>
@@ -580,10 +608,10 @@
 
   <h3>On the day</h3>
   <ul>
-    <li><strong>Online or test centre.</strong> Most Microsoft exams can be taken online with a proctor watching by webcam, or at a test centre. Online needs a quiet private room, a clear desk and a system check beforehand; read the current rules on the exam booking pages.</li>
+    <li><strong>Online or test centre.</strong> Most Microsoft exams can be taken online with a proctor (an exam supervisor) watching you through your webcam, or at a test centre. Online needs a quiet private room, a clear desk and a system check beforehand; read the current rules on the exam booking pages.</li>
     <li><strong>Identity.</strong> Bring or show the identity documents the booking page lists, with a name that matches your certification profile exactly.</li>
     <li><strong>Reading questions.</strong> Many questions are scenarios. Underline the constraint that decides the answer (“lowest cost”, “minimal administration”, “must support transactions”): it is usually one phrase.</li>
-    <li><strong>Scores.</strong> Microsoft reports scores on a scale where 700 or more out of 1000 is a pass for its role-based exams; check the current scoring page for your exam.</li>
+    <li><strong>Scores.</strong> Microsoft reports scores on a scale where 700 or more out of 1000 is a pass for its role-based exams (a scaled score, not a percentage of questions); check the current scoring page for your exam.</li>
   </ul>
 
   <div class="block trap"><div class="bh">Never use exam dumps</div>
@@ -617,7 +645,7 @@
 <!-- 08.7 -->
 <section id="portfolio">
   <h2><span class="sec-num">09.7</span>Build proof, not just certificates</h2>
-  <p>Why should you care? Because this is the section that gets people hired. A portfolio is simply a small set of public projects that show you doing the work. For a first data job it often matters more than any certificate, because an interviewer can open it, point at something and ask “why did you do it this way?”. And when you can answer that confidently, the room changes.</p>
+  <p>Why should you care? Because this is the section that gets people hired. A <a href="../glossary.html#portfolio-project">portfolio</a> is simply a small set of public projects that show you doing the work. For a first data job it often matters more than any certificate, because an interviewer can open it, point at something and ask “why did you do it this way?”. And when you can answer that confidently, the room changes.</p>
 
   <div class="block tip"><div class="bh">Your project menu: Project Brewery</div>
     <p>Not sure what to build? I've done the thinking for you. <a href="../projects.html">Project Brewery</a> has <strong>a full menu of project briefs</strong> at three levels (Mini, Minor and Major), each written as a real business problem from someone at Kettle &amp; Co., with big, realistic datasets to download, milestones with hints, “done when” checks, a suggested repo layout and resume bullets. The datasets even hide real stories for you to discover, just like data at work.</p>
@@ -660,6 +688,16 @@
     </div>
   </div>
 
+  <details class="reveal"><summary>Never used GitHub? Your first repo in four steps</summary><div class="rv">
+    <p>A <a href="../glossary.html#github-repository">GitHub repository</a> (repo) is a project folder that lives online, with every change remembered. Think of it as Kettle's recipe binder that also remembers every old version of every recipe.</p>
+    <ol>
+      <li>Sign up free at <a href="https://github.com/" rel="noopener">github.com</a> (an email and a password, about two minutes). Pick a professional username: recruiters will see it.</li>
+      <li>Click <strong>New</strong> (repository), type a name such as <code>kettle-data-platform</code>, choose <strong>Public</strong> (anyone can view it; only you can change it) and tick <strong>Add a README file</strong>.</li>
+      <li>Click <strong>Create repository</strong>, then <strong>Add file → Upload files</strong> and drag your files in.</li>
+      <li>Type a short message such as “Add capstone design” and click <strong>Commit changes</strong>.</li>
+    </ol>
+    <p>Two words you'll hear: a <strong>commit</strong> is one saved snapshot of your changes, with a message saying what changed; a <strong>push</strong> sends commits from your own computer up to GitHub. The browser upload above does both for you. The <a href="../labs/capstone.html#ex-c-9">Capstone's last part</a> walks through this same simple route.</p>
+  </div></details>
   <h3>How to lay out the repository</h3>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 280" role="img" aria-label="A drawn file tree of a portfolio repository named kettle-data-platform with a README, a data folder with a raw subfolder and a note about where data comes from, a sql folder with numbered scripts, a notebooks folder, a reports folder with a screenshot, a docs folder with the architecture diagram, and a licence file">
@@ -693,7 +731,8 @@ Which cafés and channels drive revenue, and when should Kettle &amp; Co. add st
 
 ## The result
 - Mumbai earned the most revenue in November (₹2,21,240 of ₹5,91,020).
-- The app's share of orders rose from 24% in the first week to 31% by the fourth.
+- The app's share of orders rose from 24% in the first week to 31% by the fourth
+  (share of orders; its share of revenue rose 25% → 34%, Chapter 08 Figure 8.16).
 - (one screenshot of the report)
 
 ## The data
@@ -813,6 +852,9 @@ Two or three honest improvements and what I learnt.</pre></div>
     <details><summary>You are a career changer from hospital administration. Where should you aim first, and why?</summary><p>At analysis roles in healthcare, or data work in your own organisation. Your knowledge of how hospitals really work tells you which questions matter, which is hard for an outsider to learn.</p></details>
   </div>
 
+  <div class="try"><div class="bh">Try it now · My plan</div>
+    <p>Last one, and it's about you. At the top of your learning log, fill in four lines: <strong>My role:</strong> … <strong>My next exam:</strong> … <strong>My first project:</strong> … <strong>Start date:</strong> … Then tell one person. Saying it out loud makes it real.</p>
+  </div>
   <div class="block takeaway"><div class="bh">Mindset takeaway</div>
     <p>My last words to every batch: choose a direction from what you enjoyed, strengthen the shared foundation, build something public, then certify. Proof of work opens doors; certificates help them open faster.</p>
   </div>

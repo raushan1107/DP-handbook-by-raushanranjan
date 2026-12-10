@@ -35,7 +35,7 @@
 <!-- 07.1 -->
 <section id="outcomes">
   <h2><span class="sec-num">08.1</span>What this chapter gives you</h2>
-  <p>In <a href="06-analytics.html">Chapter 06</a> you shaped Kettle &amp; Co.'s orders into an analytical model. That model now holds a whole month: <strong>3,466 orders</strong> worth <strong>₹5,91,020</strong> from <code>orders-nov-2026.csv</code>. Now be honest: would you read 3,466 rows? Nobody would. Nobody can. A chart lets a person see the answer in seconds, and a report puts the right charts in front of the right people. Why should you care? Because the best analysis in the world is useless if nobody understands it.</p>
+  <p>In <a href="06-analytics.html">Chapter 06</a> you shaped Kettle &amp; Co.'s orders into an analytical model. That model now holds a whole month: <strong>3,466 orders</strong> worth <strong>₹5,91,020</strong> from <code>orders-nov-2026.csv</code>. (That is 5.91 lakh rupees. Indian numbers group digits in lakhs: 1 lakh = 1,00,000 = 100,000. So when you see ₹5.9L on a chart, read “5.9 lakh”.) Now be honest: would you read 3,466 rows? Nobody would. Nobody can. A chart lets a person see the answer in seconds, and a report puts the right charts in front of the right people. Why should you care? Because the best analysis in the world is useless if nobody understands it.</p>
   <figure class="fig scene scroll">
 <svg viewBox="0 0 720 250" role="img" aria-label="A table of 3,466 order rows turns into a bar chart of revenue by city, and Anika reads it and decides to put extra staff in Mumbai at weekends.">
 <defs><marker id="f71a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
@@ -43,7 +43,7 @@
   <rect class="ill-paper" x="0" y="0" width="200" height="170" rx="8"/>
   <rect class="b-accent" x="0" y="0" width="200" height="24" rx="8"/>
   <text x="10" y="16" class="t-mono" font-size="9.5">order_id · order_ts · store_id · …</text>
-  <text x="10" y="44" class="t-mono t-muted" font-size="9.5">20001 · 2026-11-01 · S01 · …</text><text x="10" y="61" class="t-mono t-muted" font-size="9.5">20498 · 2026-11-05 · S06 · …</text><text x="10" y="78" class="t-mono t-muted" font-size="9.5">20995 · 2026-11-09 · S11 · …</text><text x="10" y="95" class="t-mono t-muted" font-size="9.5">21492 · 2026-11-13 · S04 · …</text><text x="10" y="112" class="t-mono t-muted" font-size="9.5">21989 · 2026-11-17 · S09 · …</text><text x="10" y="129" class="t-mono t-muted" font-size="9.5">22486 · 2026-11-21 · S02 · …</text><text x="10" y="146" class="t-mono t-muted" font-size="9.5">22983 · 2026-11-25 · S07 · …</text>
+  <text x="10" y="44" class="t-mono t-muted" font-size="9.5">20001 · 2026-11-01 · S08 · …</text><text x="10" y="61" class="t-mono t-muted" font-size="9.5">20498 · 2026-11-05 · S06 · …</text><text x="10" y="78" class="t-mono t-muted" font-size="9.5">20995 · 2026-11-09 · S03 · …</text><text x="10" y="95" class="t-mono t-muted" font-size="9.5">21492 · 2026-11-14 · S12 · …</text><text x="10" y="112" class="t-mono t-muted" font-size="9.5">21989 · 2026-11-18 · S07 · …</text><text x="10" y="129" class="t-mono t-muted" font-size="9.5">22486 · 2026-11-22 · S06 · …</text><text x="10" y="146" class="t-mono t-muted" font-size="9.5">22983 · 2026-11-27 · S09 · …</text>
   <text x="100" y="190" text-anchor="middle" class="t-muted" font-size="12">3,466 rows: true, but silent</text>
 </g>
 <path class="ln-accent" d="M222 112 H262" marker-end="url(#f71a)"/>
@@ -109,7 +109,7 @@
 </figure>
   <div class="block def"><div class="bh">Definitions</div>
     <p><strong>Data visualisation</strong> is the representation of data as graphics (position, length, area, colour, shape) so that patterns, comparisons and outliers can be seen and understood quickly.</p>
-    <p><strong>Pre-attentive attributes</strong> are visual properties the brain processes almost instantly, without deliberate attention, such as position, length, colour hue and size.</p>
+    <p><strong><a href="../glossary.html#pre-attentive-attributes">Pre-attentive attributes</a></strong> are visual properties the brain processes almost instantly, without deliberate attention, such as position, length, colour hue and size.</p>
   </div>
   <h3>Summary numbers can hide the story</h3>
   <p>There's a famous lesson in statistics: very different datasets can share exactly the same averages. Kettle &amp; Co. has its own version of this, and I love showing it in class: two cafés that look like twins in a summary table, but are living very different lives.</p>
@@ -237,9 +237,10 @@
 <svg viewBox="0 0 720 150" role="img" aria-label="Four KPI cards: revenue 5,91,020 rupees, 3466 orders, average order 170.52 rupees, weekend share 35.2 percent.">
 <g transform="translate(10,20)"><rect class="b-surface" x="0" y="0" width="164" height="110" rx="12"/><text x="14" y="26" class="t-mono t-muted" font-size="10.5">REVENUE</text><text x="14" y="66" class="t-head t-accent" font-size="26">₹5,91,020</text><text x="14" y="92" class="t-muted" font-size="11.5">November 2026</text></g><g transform="translate(188,20)"><rect class="b-surface" x="0" y="0" width="164" height="110" rx="12"/><text x="14" y="26" class="t-mono t-muted" font-size="10.5">ORDERS</text><text x="14" y="66" class="t-head t-accent" font-size="26">3,466</text><text x="14" y="92" class="t-muted" font-size="11.5">one line each</text></g><g transform="translate(366,20)"><rect class="b-surface" x="0" y="0" width="164" height="110" rx="12"/><text x="14" y="26" class="t-mono t-muted" font-size="10.5">AVERAGE ORDER</text><text x="14" y="66" class="t-head t-accent" font-size="26">₹170.52</text><text x="14" y="92" class="t-muted" font-size="11.5">revenue ÷ orders</text></g><g transform="translate(544,20)"><rect class="b-surface" x="0" y="0" width="164" height="110" rx="12"/><text x="14" y="26" class="t-mono t-muted" font-size="10.5">WEEKEND SHARE</text><text x="14" y="66" class="t-head t-accent" font-size="26">35.2%</text><text x="14" y="92" class="t-muted" font-size="11.5">9 weekend days of 30</text></g>
 </svg>
-<figcaption><b>Figure 8.12 · The headline numbers.</b> Cards answer “how much?” at a glance and sit at the top of most report pages. A KPI visual adds a target or the previous period so the number has context: “₹5.9 lakh” means little until you know what was expected.</figcaption>
+<figcaption><b>Figure 8.12 · The headline numbers.</b> Cards answer “how much?” at a glance and sit at the top of most report pages. A <a href="../glossary.html#kpi">KPI</a> (key performance indicator: a number the business watches against a target, like daily revenue) visual adds a target or the previous period so the number has context: “₹5.9 lakh” means little until you know what was expected.</figcaption>
 </figure>
-  <div class="try"><div class="bh">Try it now</div><p>Your turn. Cover the answers and name the chart for each question: (a) Which menu item sold most units? (b) Did app orders grow week by week? (c) Are most deliveries above or below ₹300? <em>Answers: (a) sorted bar, (b) line, (c) histogram.</em></p></div>
+  <div class="try"><div class="bh">Try it now</div><p>Your turn. Name the chart for each question before you peek: (a) Which menu item sold most units? (b) Did app orders grow week by week? (c) Are most deliveries above or below ₹300?</p>
+    <details class="reveal"><summary>Show answer</summary><div class="rv"><p>(a) A sorted bar chart (comparison). (b) A line chart (change over time). (c) A histogram (how values are spread out).</p></div></details></div>
 </section>
 
 <!-- 07.4 -->
@@ -301,7 +302,7 @@
 <text x="410.0" y="173.7" text-anchor="middle" class="t-mono" font-size="9.5">25.3%</text><text x="503.3" y="174.4" text-anchor="middle" class="t-mono" font-size="9.5">24.6%</text><text x="596.7" y="168.1" text-anchor="middle" class="t-mono" font-size="9.5">29.9%</text><text x="690.0" y="162.7" text-anchor="middle" class="t-mono" font-size="9.5">34.4%</text>
 <text x="550" y="236" text-anchor="middle" class="t-green" font-size="11.5" font-weight="600">Revenue steady; customers moving to the app.</text>
 </svg>
-<figcaption><b>Figure 8.16 · Dual axes.</b> Two series on two different vertical scales can be made to cross, diverge or move together just by changing the scales. Use separate panels (small multiples) with honest axes instead.</figcaption>
+<figcaption><b>Figure 8.16 · Dual axes.</b> Two series on two different vertical scales can be made to cross, diverge or move together just by changing the scales. Use separate panels (small multiples) with honest axes instead. (Adding the four weeks yourself? Weeks 1–4 are 1–28 November; days 29–30 are not shown, so they sum to ₹5,45,975, not the month's ₹5,91,020.)</figcaption>
 </figure>
   <div class="table-wrap"><table>
     <thead><tr><th>Trick</th><th>What it does to the reader</th><th>The honest alternative</th></tr></thead>
@@ -319,7 +320,7 @@
 <!-- 07.5 -->
 <section id="powerbi">
   <h2><span class="sec-num">08.5</span>Power BI in one picture</h2>
-  <p><strong>Power BI</strong> is Microsoft's business-intelligence tool: it connects to data, models it, calculates measures and presents interactive reports. Good news for your exam: DP-900 expects you to know its parts and the flow between them, not to be an expert user. So relax, and let's look at the big picture first.</p>
+  <p><strong><a href="../glossary.html#power-bi">Power BI</a></strong> is Microsoft's business-intelligence tool. Business intelligence (BI) simply means turning a company's data into reports people use to decide, like Anika's Monday sales view. Power BI connects to data, models it, calculates measures and presents interactive reports. Good news for your exam: DP-900 expects you to know its parts and the flow between them, not to be an expert user. So relax, and let's look at the big picture first.</p>
   <figure class="fig scroll">
 <svg viewBox="0 0 720 230" role="img" aria-label="The Power BI flow: get data from files and databases, transform it in Power Query, build a model with relationships, add DAX measures, design a report, publish it to the Power BI service, and share it as a dashboard or app.">
 <defs><marker id="f7pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
@@ -353,16 +354,16 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Part</th><th>What it is</th><th>At Kettle &amp; Co.</th></tr></thead>
     <tbody>
-      <tr><td><strong>Power Query</strong></td><td>The data-preparation step: connect, change types, filter, merge, reshape. Records every step so it repeats on refresh.</td><td>Meera sets <code>order_ts</code> to Date/Time and removes blank rows.</td></tr>
-      <tr><td><strong>Semantic model</strong></td><td>The tables, relationships and measures behind a report (older name: dataset).</td><td>orders, stores, menu, Date.</td></tr>
+      <tr><td><strong><a href="../glossary.html#power-query">Power Query</a></strong></td><td>The data-preparation step: connect, change types, filter, merge, reshape. Records every step so it repeats on <strong>refresh</strong> (re-running those steps to pull in the latest data, say every morning at 6).</td><td>Meera sets <code>order_ts</code> to Date/Time and removes blank rows.</td></tr>
+      <tr><td><strong><a href="../glossary.html#semantic-model">Semantic model</a></strong></td><td>The tables, relationships and measures behind a report (older name: dataset).</td><td>orders, stores, menu, Date.</td></tr>
       <tr><td><strong>Report</strong></td><td>One or more pages of interactive visuals built on one semantic model.</td><td>“November sales”, three pages.</td></tr>
-      <tr><td><strong>Dashboard</strong></td><td>A single page in the service with tiles pinned from one or more reports.</td><td>Anika's morning view.</td></tr>
-      <tr><td><strong>Workspace and app</strong></td><td>A workspace is where a team keeps its content; an app packages it for readers.</td><td>“Kettle Analytics” workspace, “Café Sales” app.</td></tr>
+      <tr><td><strong>Dashboard</strong></td><td>A single page in the service with tiles pinned from one or more reports. <em>Pinning</em> copies one visual from a report onto a dashboard as a <em>tile</em>, like sticking a photo onto a noticeboard.</td><td>Anika's morning view.</td></tr>
+      <tr><td><strong>Workspace and app</strong></td><td>A <a href="../glossary.html#workspace-fabric-power-bi">workspace</a> is where a team keeps its content; an app packages it for readers.</td><td>“Kettle Analytics” workspace, “Café Sales” app.</td></tr>
     </tbody>
   </table></div>
-  <div class="block def"><div class="bh">Licences, in one paragraph</div>
+  <details class="reveal"><summary>Licences, in one paragraph (optional for now)</summary><div class="rv">
     <p>Power BI Desktop is free to download and use. Publishing to the service and sharing with others normally needs paid licences (such as Power BI Pro or Premium Per User) or content in a Microsoft Fabric capacity, depending on how your organisation is set up. Licensing changes, so check the current <a href="https://learn.microsoft.com/power-bi/fundamentals/service-features-license-type" rel="noopener">Power BI licensing page</a> before you plan anything that involves sharing.</p>
-  </div>
+  </div></details>
   <div class="block plain"><div class="bh">In plain words</div>
     <p>Power BI is also one of the workloads inside Microsoft Fabric (<a href="06-analytics.html#fabric">Chapter 06</a>). A report can read straight from a Fabric lakehouse or warehouse, so the data Dev prepares and the charts Meera builds live in one platform. One kitchen, one menu.</p>
   </div>
@@ -391,16 +392,28 @@
 <figcaption><b>Figure 8.19 · The Kettle &amp; Co. model.</b> This star shape is what Power BI works best with. Each dimension has one row per thing (store, item, day) and a unique key; the fact table has many rows that point at those keys.</figcaption>
 </figure>
   <div class="grid g2">
-    <div class="card t-accent"><h4>Relationships</h4><p>Most relationships are <strong>one-to-many</strong>: one row in <code>stores</code> matches many rows in <code>orders</code>. The <strong>filter direction</strong> normally runs from the “one” side to the “many” side, so choosing a city in <code>stores</code> filters <code>orders</code>. Keep it single-direction unless you have a clear reason.</p></div>
-    <div class="card t-violet"><h4>Why a date table?</h4><p><code>orders</code> has a timestamp, but a report needs days, weekdays, weekends, weeks and months, with <em>every</em> date present even if nothing sold. A separate <code>Date</code> table, one row per day, marked as the model's date table, gives that, and makes time calculations reliable.</p></div>
+    <div class="card t-accent"><h4>Relationships</h4><p>A relationship joins two tables on a shared column, like <code>store_id</code>. Most relationships are <strong>one-to-many</strong>: one row in <code>stores</code> matches many rows in <code>orders</code>. Filters travel along the line from the “one” side to the “many” side, so choosing a city in <code>stores</code> filters <code>orders</code>.</p></div>
+    <div class="card t-violet"><h4>Why a date table?</h4><p><code>orders</code> has a timestamp, but a report needs days, weekdays, weekends, weeks and months, with <em>every</em> date present even if nothing sold. A separate <a href="../glossary.html#date-table">date table</a>, one row per day, gives that. You then <strong>mark it as the date table</strong>: that tells Power BI “this is the official calendar”, so time functions (month-to-date, same day last year) use it, and Power BI stops building its own hidden date tables.</p></div>
   </div>
-  <div class="block trap"><div class="bh">Common trap</div><p>Loading one huge flat table with everything repeated on every row. I did this myself in my early days. It works beautifully for the first chart, then breaks: totals double-count, filters behave strangely and the file balloons. Split it into a star, as <a href="03-relational-sql.html#normalisation">Chapter 03</a> taught for different reasons.</p></div>
+  <div class="block def"><div class="bh">Three relationship words Lab 08 will ask you for</div>
+    <p><strong><a href="../glossary.html#cardinality">Cardinality</a></strong> says how many rows match on each side. One store, many orders, so it is one-to-many. Careful: Power BI's menu shows it from the table you start at. Start at <code>orders</code> and the same relationship reads <em>Many to one (*:1)</em>. Same thing, two names.</p>
+    <p><strong><a href="../glossary.html#cross-filter-direction">Cross-filter direction</a></strong> says which way a click travels along the line. <em>Single</em>: stores → orders only (pick Mumbai, you see Mumbai's orders). <em>Both</em>: it also travels back, orders → stores. Keep it Single; you will rarely need Both, and it can make totals confusing.</p>
+    <p><strong>Active or inactive.</strong> Only one path between two tables can be <em>active</em> at a time. An inactive relationship is drawn as a dotted line and is ignored unless a formula switches it on.</p>
+  </div>
+  <h3>Hierarchies: drill from big to small</h3>
+  <p>A <strong>hierarchy</strong> is a set of columns stacked from big to small, so a reader can start at the top and drill down. Kettle has two natural ones: City → Store (<code>stores[city]</code> → <code>stores[store_name]</code>) and Year → Month → Day. Power BI even builds a date hierarchy for you automatically (Year → Quarter → Month → Day). Handy, but in Lab 08 you'll switch it off on one chart, because we want plain days.</p>
+  <div class="output"><div class="out-bar">Drilling down a hierarchy</div>
+<pre>Mumbai                    ₹2,21,240
+  └ Kettle &amp; Co. Andheri     ₹78,895
+  └ Kettle &amp; Co. Bandra      ₹68,690
+  └ …</pre></div>
+  <div class="block trap"><div class="bh">Common trap</div><p>Loading one huge flat table with everything repeated on every row. I did this myself in my early days. It works beautifully for the first chart, then breaks: totals double-count, filters behave strangely and the file balloons. Here's the double-count: put each café's monthly rent on every order row, and summing rent gives rent × number of orders, not rent. Split it into a star, as <a href="03-relational-sql.html#normalisation">Chapter 03</a> taught for different reasons.</p></div>
 </section>
 
 <!-- 07.7 -->
 <section id="dax">
   <h2><span class="sec-num">08.7</span>Measures and DAX basics</h2>
-  <p><strong>DAX</strong> (Data Analysis Expressions) is the formula language of Power BI. If you've ever written an Excel formula, you're already halfway there; the difference is that DAX works on whole tables and columns, not single cells. Don't be scared of it. You will use it in just two ways: calculated columns and measures.</p>
+  <p><strong><a href="../glossary.html#dax">DAX</a></strong> (Data Analysis Expressions) is the formula language of Power BI. If you've ever written an Excel formula, you're already halfway there; the difference is that DAX works on whole tables and columns, not single cells. Don't be scared of it. You will use it in just two ways: <a href="../glossary.html#calculated-column">calculated columns</a> and <a href="../glossary.html#measure">measures</a>.</p>
   <figure class="fig scroll">
 <svg viewBox="0 0 720 250" role="img" aria-label="A calculated column adds a stored value to every row, such as Order Date for each of 3,466 orders. A measure stores only a formula and calculates one answer for whatever is currently filtered, such as Total Revenue for Mumbai.">
 <g transform="translate(14,16)"><text x="0" y="12" class="t-mono t-teal" font-size="11">CALCULATED COLUMN · one value per row, stored</text>
@@ -419,7 +432,7 @@
 <figcaption><b>Figure 8.20 · Calculated column versus measure.</b> A calculated column is worked out once per row when data loads, and stored. A measure is worked out at the moment a visual needs it, for exactly the rows that visual is showing. Think of a column as chai made in advance in a flask, and a measure as chai brewed fresh to order.</figcaption>
 </figure>
   <h3>Filter context: why one measure gives many answers</h3>
-  <p>This is the idea that makes DAX click, so stay with me for a minute. Every number in a visual is calculated under a set of filters: from the row and column it sits in, from slicers, and from anything the reader clicked. That set is the cell's <strong>filter context</strong>. You write <code>Total Revenue</code> once; Power BI evaluates it once per cell, each time with a different filter context. One recipe, many cups, each cup made for a different customer.</p>
+  <p>This is the idea that makes DAX click, so stay with me for a minute. Every number in a visual is calculated under a set of filters: from the row and column it sits in, from <a href="../glossary.html#slicer">slicers</a> (a slicer is an on-page list of buttons, say the four cities, that filters the whole page), and from anything the reader clicked. That set is the cell's <strong><a href="../glossary.html#filter-context">filter context</a></strong>. You write <code>Total Revenue</code> once; Power BI evaluates it once per cell, each time with a different filter context. One recipe, many cups, each cup made for a different customer.</p>
   <figure class="fig scroll">
 <svg viewBox="0 0 720 260" role="img" aria-label="A matrix of Total Revenue with cities as rows and channels as columns. Every cell runs the same measure, but each cell's filter context is different: the highlighted Mumbai and app cell only sees Mumbai app orders, 59,090 rupees.">
 <defs><marker id="f7fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
@@ -440,6 +453,13 @@
 <figcaption><b>Figure 8.21 · One measure, many filter contexts.</b> Every cell runs the same formula. The highlighted cell is filtered to Mumbai (row) and app (column), so it only sums those orders. The Total row and column have fewer filters, so they see more rows.</figcaption>
 </figure>
   <h3>The five functions you need first</h3>
+  <div class="block plain"><div class="bh">How to read DAX</div>
+    <ul>
+      <li><code>orders[quantity]</code> is the <code>quantity</code> column of the <code>orders</code> table: table name, then column in square brackets.</li>
+      <li><code>[Total Revenue]</code>, in brackets with no table name, is a measure used by its name.</li>
+      <li><code>'Date'</code> has single quotes because DATE is also a function name; the quotes say “I mean the table”. <code>TRUE()</code> is simply the value True.</li>
+    </ul>
+  </div>
   <div class="table-wrap"><table>
     <thead><tr><th>Function</th><th>What it does</th><th>Kettle example</th></tr></thead>
     <tbody>
@@ -447,7 +467,7 @@
       <tr><td><code>SUMX</code></td><td>Calculates an expression for each row of a table, then adds the results</td><td><code>SUMX(orders, orders[quantity] * orders[unit_price_inr])</code></td></tr>
       <tr><td><code>COUNTROWS</code></td><td>Counts the rows of a table (after filters)</td><td><code>Orders = COUNTROWS(orders)</code></td></tr>
       <tr><td><code>DIVIDE</code></td><td>Divides safely: returns blank instead of an error when dividing by zero</td><td><code>DIVIDE([Total Revenue], [Orders])</code></td></tr>
-      <tr><td><code>CALCULATE</code></td><td>Evaluates a measure with a filter added or changed</td><td><code>CALCULATE([Total Revenue], 'Date'[Is Weekend] = TRUE())</code></td></tr>
+      <tr><td><code>CALCULATE</code></td><td>Works out a measure with one filter added or changed, keeping all the others (worked example below)</td><td><code>CALCULATE([Total Revenue], 'Date'[Is Weekend] = TRUE())</code></td></tr>
     </tbody>
   </table></div>
   <p>Now let's write some real ones together. Here are Kettle &amp; Co.'s four core measures, and what they return for the whole of November:</p>
@@ -461,6 +481,12 @@ Weekend Revenue = CALCULATE([Total Revenue], 'Date'[Is Weekend] = TRUE())</pre><
 Orders              3466
 Avg Order Value   170.52     (591020 ÷ 3466 = 170.519…)
 Weekend Revenue   208060     (9 weekend days: Sat 7, 14, 21, 28 · Sun 1, 8, 15, 22, 29)</pre></div>
+  <h3>CALCULATE, worked through one cell</h3>
+  <p><code>CALCULATE</code> is the one people find hardest, so let's walk it through slowly. It takes the filters the cell already has, <strong>keeps them</strong>, and adds (or swaps) the one you give it. Take the Mumbai × app cell from Figure 8.21 and put <code>Weekend Revenue</code> in it:</p>
+  <div class="output"><div class="out-bar">Weekend Revenue in the Mumbai × app cell</div>
+<pre>Filters the cell already has:  city = Mumbai, channel = app   → Total Revenue  59090  (341 orders)
+CALCULATE keeps both and adds:  Is Weekend = True              → Weekend Revenue 17535  (110 orders)</pre></div>
+  <p>So the answer is Mumbai's app orders on weekends only. CALCULATE did not throw away Mumbai or app; it just added one more filter on top. Same recipe, one more condition: “Mumbai, app, but only Saturday and Sunday cups, please.”</p>
   <div class="block tip"><div class="bh">Tip</div><p>Here's the habit I want you to build: create every other measure from these few. <code>Weekend Share = DIVIDE([Weekend Revenue], [Total Revenue])</code> gives 35.2% for the month. Measures that reuse measures stay consistent: fix <code>Total Revenue</code> once and every report updates.</p></div>
   <div class="block trap"><div class="bh">Common trap</div><p>Using a calculated column where a measure belongs. Everyone does this at least once. A column called “Revenue” per row is fine; a column that tries to hold “average order value” will be wrong the moment someone filters, because it was calculated once, before the filter existed.</p></div>
 </section>
@@ -469,6 +495,7 @@ Weekend Revenue   208060     (9 weekend days: Sat 7, 14, 21, 28 · Sun 1, 8, 15,
 <section id="reports">
   <h2><span class="sec-num">08.8</span>Reports, dashboards and sharing</h2>
   <p>Why should you care? Because a report nobody can open, or everybody can open, is a problem either way. Let's start with the basics. A <strong>report</strong> is a set of pages. Each page holds <strong>visuals</strong> (charts, cards, tables, maps), <strong>slicers</strong> (on-page filters a reader can click) and filters set by the author. Visuals on a page <strong>interact</strong>: clicking Mumbai in one chart cross-filters or highlights the others. The first time students see this, there's always a little “ooh” in the room.</p>
+  <p>What's the difference? Say you click Mumbai and look at the category chart. <strong>Filter</strong>: the bars shrink to Mumbai's numbers only (Snacks drops from ₹2,08,170 to ₹81,040). <strong>Highlight</strong>: the full bars stay, faded, and Mumbai's part of each bar is darkened inside them, so you see the part against the whole. Lab 08 lets you pick filter, highlight or none for each visual.</p>
   <figure class="fig scroll">
 <svg viewBox="0 0 720 300" role="img" aria-label="Anatomy of a Power BI report page: a title, a city slicer on the left, four KPI cards across the top, a line chart of daily revenue, a bar chart by category and a channel donut, with page tabs along the bottom.">
 <rect class="ill-paper" x="10" y="10" width="700" height="280" rx="10"/>
@@ -489,7 +516,7 @@ Weekend Revenue   208060     (9 weekend days: Sat 7, 14, 21, 28 · Sun 1, 8, 15,
     <div class="card t-green"><h4>App</h4><p>A packaged, read-only bundle of reports and dashboards from a workspace, shared with an audience.</p></div>
   </div>
   <h3>Row-level security</h3>
-  <p>Here's a real-life problem. Kettle &amp; Co. wants one sales report for everyone, but each store manager should see only their own café. A separate copy of the report for every café? Painful to maintain. <strong>Row-level security (RLS)</strong> does that: the author defines a role with a filter rule (for example on <code>stores[store_id]</code>), and when a person in that role opens the report, the model hides every other row. The visuals are the same; the data behind them is not. Same menu card for everyone; each manager just sees their own café's orders on it.</p>
+  <p>Here's a real-life problem. Kettle &amp; Co. wants one sales report for everyone, but each store manager should see only their own café. A separate copy of the report for every café? Painful to maintain. <strong><a href="../glossary.html#row-level-security-rls">Row-level security (RLS)</a></strong> does that: the author defines a role with a filter rule (for example on <code>stores[store_id]</code>), and when a person in that role opens the report, the model hides every other row. The visuals are the same; the data behind them is not. Same menu card for everyone; each manager just sees their own café's orders on it.</p>
   <figure class="fig scroll">
 <svg viewBox="0 0 720 230" role="img" aria-label="Row-level security: one published report and one model, but a rule on the stores table means Sam, manager of S02 Baner, sees only S02's rows, while Anika in operations sees all twelve cafés.">
 <defs><marker id="f7ra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
@@ -564,7 +591,15 @@ Weekend Revenue   208060     (9 weekend days: Sat 7, 14, 21, 28 · Sun 1, 8, 15,
     <button class="quiz-option" data-correct="true" data-why="Row-level security filters the model's rows by role when each person opens the report.">Row-level security roles</button>
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
+  <div class="quiz">
+    <p class="q">You want “Average order value” to change when a reader picks a city. Column or measure?</p>
+    <button class="quiz-option" data-correct="false" data-why="A calculated column is worked out once per row when data loads, before any city is picked, so it cannot react to the choice.">A calculated column</button>
+    <button class="quiz-option" data-correct="true" data-why="A measure is worked out at the moment the visual asks, under the current filter context, so it follows the city the reader picked.">A measure</button>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
   <div class="selfcheck">
+    <details><summary>Sort these four into column or measure: Order Date, Total Revenue, Is Weekend, Weekend Share.</summary><p>Columns: Order Date and Is Weekend (a value on every row, used to slice, group or join). Measures: Total Revenue and Weekend Share (totals and ratios that must follow the filters).</p></details>
+    <details><summary>A reader picks Mumbai in a city slicer. Which way does the filter travel along the stores–orders relationship?</summary><p>From the “one” side to the “many” side: stores → orders. That is Single cross-filter direction, the default you keep.</p></details>
     <details><summary>Why should a bar chart's axis start at zero?</summary><p>Because readers compare bar lengths. If the axis starts higher, lengths stop being proportional to values and small differences look large (Figure 8.13).</p></details>
     <details><summary>What is the difference between a report and a dashboard in Power BI?</summary><p>A report is interactive, can have many pages and is built on one semantic model. A dashboard is a single page in the Power BI service made of tiles pinned from one or more reports, used for monitoring.</p></details>
     <details><summary>Why does a Power BI model need a separate date table?</summary><p>To have one row for every date (even days with no sales), with columns such as weekday and weekend for slicing, and to make time calculations reliable. Mark it as the date table.</p></details>

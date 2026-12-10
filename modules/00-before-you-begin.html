@@ -23,9 +23,9 @@
   <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../index.html#read">Part I · Read</a> / Before you begin</div>
   <span class="eyebrow">Start here</span>
   <h1>Before You Begin</h1>
-  <p class="lead">Hello, and welcome to my class! Give me twenty minutes here and I promise it will save you hours later. I will tell you who this handbook is for and how it works, introduce you to the café chain whose data we will play with all the way through, help you set up four free tools step by step, teach you the only five terminal commands you need, and show you what the DP-900 exam really covers. Grab a chai. Let's begin.</p>
+  <p class="lead">Hello, and welcome to my class! Give me about 45 minutes here, installs included, and I promise it will save you hours later. I will tell you who this handbook is for and how it works, introduce you to the café chain whose data we will play with all the way through, help you set up four free tools step by step, teach you the only five terminal commands you need, and show you what the DP-900 exam really covers. Grab a chai. Let's begin.</p>
   <div class="hero-meta">
-    <span class="chip accent">Orientation</span><span class="chip">Setup, step by step</span><span class="chip">Terminal basics</span><span class="chip">DP-900 overview</span><span class="chip">≈ 20–40 minutes</span>
+    <span class="chip accent">Orientation</span><span class="chip">Setup, step by step</span><span class="chip">Terminal basics</span><span class="chip">DP-900 overview</span><span class="chip">≈ 45 minutes</span>
   </div>
   <hr class="rule">
 </header>
@@ -36,7 +36,7 @@
 <section id="who">
   <h2><span class="sec-num">00.1</span>Who this handbook is for</h2>
   <p>Why should you care? Because data work is not only for “data people” any more. Look around. A marketing executive reads campaign numbers. A nurse types in patient readings. A developer saves app events. A store manager checks yesterday's sales. Every one of them works with data, whether they call it that or not.</p>
-  <p>So I wrote this handbook for anyone who wants to understand that work properly, starting from zero. When I teach this in a room, I always ask on day one, “Who here has never written a line of SQL?” Half the hands go up, a little nervously. By the end, those same people are the ones asking the sharpest questions. You can be one of them.</p>
+  <p>So I wrote this handbook for anyone who wants to understand that work properly, starting from zero. When I teach this in a room, I always ask on day one, “Who here has never written a line of SQL?” (<a href="../glossary.html#sql">SQL</a> is the language for asking a database questions.) Half the hands go up, a little nervously. By the end, those same people are the ones asking the sharpest questions. You can be one of them.</p>
 
   <figure class="fig scene scroll">
     <svg viewBox="0 0 720 250" role="img" aria-label="Three readers: a college student who has never handled real data, a fresh graduate preparing for a first data job, and a working professional moving towards data. All three arrive at the same starting line.">
@@ -79,8 +79,8 @@
     <div class="card t-accent"><h4>You will need</h4>
       <ul>
         <li>A laptop or desktop running Windows 10/11, macOS or Linux. A phone is fine for reading, not for the labs.</li>
-        <li>About 500 MB of free disk space for the tools.</li>
-        <li>Permission to install software. On a company laptop you may need IT's help; the <a href="#setup">setup section</a> says what to ask for.</li>
+        <li>About 10 GB of free disk space. SQL Server, the database you install in Lab 01, takes most of it (or Docker, on a Mac).</li>
+        <li>Administrator rights to install software, and an internet connection. On a company laptop you may need IT's help; the <a href="#step-editor">“Can't install software?” tip</a> says exactly what to ask for.</li>
         <li>Curiosity. Honestly, that is all. The rest I will give you.</li>
       </ul>
     </div>
@@ -95,7 +95,7 @@
   </div>
 
   <h3>Students and career-switchers: you will leave with projects, not just notes</h3>
-  <p>If you are a student, or you are switching into data from another field, here is something I want you to know early. Certificates help, but recruiters love proof. So every lab in this handbook ends with a short section called <strong>“Turn this lab into a portfolio project”</strong>. It shows you how to polish what you just built into a GitHub repo you can put on your resume.</p>
+  <p>If you are a student, or you are switching into data from another field, here is something I want you to know early. Certificates help, but recruiters love proof. So every lab in this handbook ends with a short section called <strong>“Turn this lab into a portfolio project”</strong>. It shows you how to polish what you just built into a <a href="../glossary.html#github-repository">GitHub repo</a> (a free public folder for your work online) you can put on your resume.</p>
   <p>And when you want something bigger, head to <a href="../projects.html">Project Brewery</a>. That is where I keep mini, minor and major project ideas, each one a real business problem from Kettle &amp; Co., with large practice datasets, hints and a checklist that tells you when you are done. Think of it as your project kitchen: the labs teach you the recipe, Project Brewery is where you cook your own dish.</p>
   <p><strong>So, in one line:</strong> no experience needed, just a laptop and curiosity, and you will finish with skills <em>and</em> projects to show for them.</p>
 </section>
@@ -182,7 +182,7 @@
   </figure>
 
   <h3>How to read a command block</h3>
-  <p>This one trips up almost every beginner, so let me slow down. Commands are shown in dark boxes like the one below. The coloured text at the start of a line (<code>PS&gt;</code> on Windows, <code>$</code> on macOS and Linux, <code>1&gt;</code> inside <code>sqlcmd</code>, SQL Server's command-line tool) is the <strong>prompt</strong>: the computer shows it to say it is ready. <strong>You do not type the prompt.</strong> Grey italic lines starting with <code>#</code> are comments for you to read. The <strong>Copy</strong> button copies only the commands.</p>
+  <p>This one trips up almost every beginner, so let me slow down. Commands are shown in dark boxes like the one below. The coloured text at the start of a line (<code>PS&gt;</code> on Windows, <code>$</code> on macOS and Linux) is the <strong>prompt</strong> of a <a href="../glossary.html#terminal">terminal</a> (you'll open one in section 00.6): the computer shows it to say it is ready. <strong>You do not type the prompt.</strong> Grey italic lines starting with <code>#</code> are comments for you to read. In SQL boxes, comments start with <code>--</code> instead. The <strong>Copy</strong> button copies only the commands.</p>
   <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Example · PowerShell</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c"># This line is a comment. Read it, do not type it.</span>
 <span class="p">PS&gt; </span>echo "Hello, data"
@@ -216,8 +216,8 @@
       <g font-size="12.5">
         <rect class="b-surface" x="14" y="24" width="200" height="54" rx="10"/><text x="28" y="46" font-weight="600">Tills (point of sale)</text><text x="28" y="66" class="t-muted" font-size="11.5">every order → orders.csv</text>
         <rect class="b-surface" x="14" y="96" width="200" height="54" rx="10"/><text x="28" y="118" font-weight="600">Mobile app</text><text x="28" y="138" class="t-muted" font-size="11.5">every tap → app-events.json</text>
-        <rect class="b-surface" x="14" y="168" width="200" height="54" rx="10"/><text x="28" y="190" font-weight="600">Fridge sensors</text><text x="28" y="210" class="t-muted" font-size="11.5">every minute → .jsonl</text>
-        <rect class="b-surface" x="506" y="24" width="200" height="54" rx="10"/><text x="520" y="46" font-weight="600">Customer reviews</text><text x="520" y="66" class="t-muted" font-size="11.5">free text → reviews.txt</text>
+        <rect class="b-surface" x="14" y="168" width="200" height="54" rx="10"/><text x="28" y="190" font-weight="600">Fridge sensors</text><text x="28" y="210" class="t-muted" font-size="11.5">→ fridge-readings.jsonl</text>
+        <rect class="b-surface" x="506" y="24" width="200" height="54" rx="10"/><text x="520" y="46" font-weight="600">Customer reviews</text><text x="520" y="66" class="t-muted" font-size="11.5">→ customer-reviews.txt</text>
         <rect class="b-surface" x="506" y="96" width="200" height="54" rx="10"/><text x="520" y="118" font-weight="600">Supplier price lists</text><text x="520" y="138" class="t-muted" font-size="11.5">→ supplier-prices.xml</text>
         <rect class="b-surface" x="506" y="168" width="200" height="54" rx="10"/><text x="520" y="190" font-weight="600">Website</text><text x="520" y="210" class="t-muted" font-size="11.5">every visit → web-access.log</text>
       </g>
@@ -237,7 +237,7 @@
         <g transform="translate(610,250)"><circle class="ill-skin" cx="16" cy="12" r="10"/><path class="ill-skin" d="M0 52q0-22 16-22t16 22z"/><text x="40" y="22" font-weight="600">Sam</text><text x="40" y="38" class="t-muted" font-size="11">store, Pune</text></g>
       </g>
     </svg>
-    <figcaption><b>Figure 0.3 · Kettle &amp; Co. and the data it produces.</b> Look how much one small business produces: neat tables from the tills, flexible event records from the app, a nonstop stream from the fridge sensors, and free text from customers. That's every kind of data this handbook covers, all under one roof. It is all fictional, so you can break it as much as you like.</figcaption>
+    <figcaption><b>Figure 0.3 · Kettle &amp; Co. and the data it produces.</b> Look how much one small business produces: neat tables from the tills, flexible event records from the app, a nonstop stream from the fridge sensors, and free text from customers. Add <code>stores.csv</code> and <code>menu.csv</code> from head office and you have the eight practice files. That's every kind of data this handbook covers, all under one roof. It is all fictional, so you can break it as much as you like.</figcaption>
   </figure>
 
   <div class="table-wrap"><table>
@@ -263,7 +263,7 @@
     <svg viewBox="0 0 720 150" role="img" aria-label="Setup in four steps: make a folder, download the practice files into it, install a text editor, check you have a spreadsheet app. SQL Server, the database for the labs, is installed later in Lab 01.">
       <defs><marker id="f05a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
       <g font-size="13">
-        <g transform="translate(10,20)"><rect class="b-amber" x="0" y="0" width="150" height="84" rx="12"/><path class="solid-amber" d="M16 24h22l6 6h28v26H16z" opacity=".8"/><text x="84" y="40" font-weight="600">1 · Folder</text><text x="84" y="58" class="t-muted" font-size="11">data-decoded</text></g>
+        <g transform="translate(10,20)"><rect class="b-amber" x="0" y="0" width="150" height="84" rx="12"/><path class="solid-amber" d="M16 24h22l6 6h28v26H16z" opacity=".8"/><text x="84" y="40" font-weight="600">1 · Folder</text><text x="84" y="58" class="t-muted" font-size="11">kettle</text></g>
         <g transform="translate(190,20)"><rect class="b-teal" x="0" y="0" width="150" height="84" rx="12"/><path class="ill-paper" d="M16 16h24l10 10v34H16z"/><path class="ln-accent" d="M33 30v18M27 42l6 6 6-6"/><text x="62" y="40" font-weight="600">2 · Files</text><text x="62" y="58" class="t-muted" font-size="11">8 practice files</text></g>
         <g transform="translate(370,20)"><rect class="b-blue" x="0" y="0" width="150" height="84" rx="12"/><rect x="14" y="16" width="44" height="44" rx="6" style="fill:var(--code-bg)"/><path d="M24 30l8 8-8 8M36 48h12" stroke="#9ad8ee" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="68" y="40" font-weight="600">3 · Editor</text><text x="68" y="58" class="t-muted" font-size="11">VS Code</text></g>
         <g transform="translate(550,20)"><rect class="b-green" x="0" y="0" width="160" height="84" rx="12"/><rect class="ill-paper" x="14" y="16" width="44" height="44" rx="4"/><path class="ill-line" d="M14 30h44M14 44h44M29 16v44M44 16v44"/><text x="68" y="40" font-weight="600">4 · Sheet</text><text x="68" y="58" class="t-muted" font-size="11">Excel / Calc / Sheets</text></g>
@@ -275,47 +275,47 @@
   </figure>
 
   <h3 id="step-folder">Step 1 · Make a working folder</h3>
-  <p>First, one home for everything. Keep all your handbook work in one folder, so the labs can always find the files and you never hunt through Downloads at midnight. We will call it <code>data-decoded</code> and put it in your <strong>Documents</strong> folder.</p>
+  <p>First, one home for everything. Keep every practice file in one folder, so the labs can always find them and you never hunt through Downloads at midnight. We'll call it <code>kettle</code> and put it right at the top: <code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS and Linux (<code>~</code> means your home folder). Why not Documents? The database we install in Lab 01 runs as a background service, a bit like a chef who isn't allowed into your bedroom, and it often can't read your Documents folder. A short, simple path keeps it happy. This is the only folder the labs ever use.</p>
   <div class="routes">
     <div role="tablist" aria-label="Operating system">
       <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button>
     </div>
     <div role="tabpanel"><ol>
       <li>Press <kbd>Windows</kbd> + <kbd>E</kbd> to open <strong>File Explorer</strong>.</li>
-      <li>In the left panel, click <strong>Documents</strong>.</li>
+      <li>In the left panel, click <strong>This PC</strong>, then double-click <strong>Local Disk (C:)</strong>.</li>
       <li>Right-click an empty area on the right, choose <strong>New → Folder</strong>.</li>
-      <li>Type <code>data-decoded</code> and press <kbd>Enter</kbd>.</li>
-      <li>Double-click the new folder to open it, then create another folder inside it called <code>practice-files</code>.</li>
+      <li>Type <code>kettle</code> (all lower case) and press <kbd>Enter</kbd>. If Windows says you need administrator permission, click <strong>Continue</strong>.</li>
+      <li>Check: open the folder and click the address bar. It should read <code>C:\kettle</code>.</li>
     </ol></div>
     <div role="tabpanel" hidden><ol>
       <li>Click the <strong>Finder</strong> icon in the Dock.</li>
-      <li>In the sidebar, click <strong>Documents</strong>. (If you do not see it: Finder menu → <strong>Settings → Sidebar</strong>, tick Documents.)</li>
-      <li>Press <kbd>Shift</kbd> + <kbd>Cmd</kbd> + <kbd>N</kbd> for a new folder, type <code>data-decoded</code>, press <kbd>Return</kbd>.</li>
-      <li>Open it and create a folder inside called <code>practice-files</code> the same way.</li>
+      <li>Choose <strong>Go → Home</strong> (<kbd>Shift</kbd> + <kbd>Cmd</kbd> + <kbd>H</kbd>). The window shows your user name, with a little house icon.</li>
+      <li>Press <kbd>Shift</kbd> + <kbd>Cmd</kbd> + <kbd>N</kbd> for a new folder, type <code>kettle</code> (all lower case), press <kbd>Return</kbd>.</li>
+      <li>Check: <code>kettle</code> sits next to <em>Desktop</em>, <em>Documents</em> and <em>Downloads</em>, not inside any of them.</li>
     </ol></div>
     <div role="tabpanel" hidden><ol>
-      <li>Open your file manager (Files, Dolphin, Thunar…) and go to <strong>Documents</strong>, or use the terminal: <code>mkdir -p ~/Documents/data-decoded/practice-files</code></li>
+      <li>Open your file manager (Files, Dolphin, Thunar…), go to your home folder and make a folder called <code>kettle</code>. Or use the terminal (see 00.6): <code>mkdir -p ~/kettle</code></li>
     </ol></div>
   </div>
   <figure class="fig inline scroll">
-    <svg viewBox="0 0 720 150" role="img" aria-label="Drawn file explorer window showing Documents, then data-decoded, then practice-files">
+    <svg viewBox="0 0 720 150" role="img" aria-label="Drawn file explorer window showing Local Disk C: with the kettle folder at the top level">
       <rect class="ill-paper" x="10" y="10" width="700" height="130" rx="10"/>
       <rect class="b-soft" x="10" y="10" width="700" height="30" rx="10"/>
       <circle cx="30" cy="25" r="5" style="fill:#f08097"/><circle cx="46" cy="25" r="5" style="fill:#f0b44c"/><circle cx="62" cy="25" r="5" style="fill:#77c77b"/>
-      <text x="90" y="30" class="t-mono t-muted" font-size="12">Documents › data-decoded</text>
+      <text x="90" y="30" class="t-mono t-muted" font-size="12">This PC › Local Disk (C:)</text>
       <rect class="b-surface" x="10" y="40" width="150" height="100"/>
-      <text x="26" y="64" class="t-muted" font-size="12.5">Desktop</text><text x="26" y="86" font-size="12.5" font-weight="600">Documents</text><text x="26" y="108" class="t-muted" font-size="12.5">Downloads</text>
-      <path class="solid-amber" d="M190 60h26l6 6h34v34h-66z"/><text x="224" y="122" text-anchor="middle" font-size="12">practice-files</text>
-      <text x="320" y="88" class="t-muted" font-size="13">← your working folder now contains one sub-folder</text>
+      <text x="26" y="64" class="t-muted" font-size="12.5">Desktop</text><text x="26" y="86" font-size="12.5" font-weight="600">Local Disk (C:)</text><text x="26" y="108" class="t-muted" font-size="12.5">Downloads</text>
+      <path class="solid-amber" d="M190 60h26l6 6h34v34h-66z"/><text x="224" y="122" text-anchor="middle" font-size="12">kettle</text>
+      <text x="320" y="88" class="t-muted" font-size="13">← your one working folder, right at the top of C:</text>
     </svg>
-    <figcaption><b>Figure 0.5 · What you should see.</b> The path at the top reads <em>Documents › data-decoded</em>, and inside it is one folder, <em>practice-files</em>.</figcaption>
+    <figcaption><b>Figure 0.5 · What you should see (Windows).</b> The path at the top reads <em>This PC › Local Disk (C:)</em>, and <em>kettle</em> sits right there. On a Mac or Linux, <em>kettle</em> sits in your home folder, next to Desktop and Documents.</figcaption>
   </figure>
 
   <h3 id="step-files">Step 2 · Download the practice files</h3>
   <ol class="steps">
     <li>Open the <a href="../practice-files.html">Practice Files</a> page (it opens in this site).</li>
-    <li>For each of the eight files, click <strong>Download</strong>. Your browser saves it in your <strong>Downloads</strong> folder.</li>
-    <li>Move all eight files from Downloads into <code>Documents/data-decoded/practice-files</code>. (Select them, drag them across, or cut and paste.)</li>
+    <li>Download these eight files: <code>orders.csv</code>, <code>stores.csv</code>, <code>menu.csv</code>, <code>app-events.json</code>, <code>fridge-readings.jsonl</code>, <code>supplier-prices.xml</code>, <code>customer-reviews.txt</code> and <code>web-access.log</code>. (The page has a few more files; ignore them for now, later labs tell you when you need them.) Your browser saves them in your <strong>Downloads</strong> folder.</li>
+    <li>Move all eight files from Downloads straight into <code>kettle</code>. (Select them, drag them across, or cut and paste.) No sub-folders: the files sit directly in <code>kettle</code>.</li>
     <li>Check the file names are exactly as on the Practice Files page. Some browsers add <code>(1)</code> to a name if you download twice: rename it back.</li>
   </ol>
   <div class="block trap"><div class="bh">Common trap: the hidden “.txt”</div>
@@ -323,22 +323,22 @@
   </div>
 
   <h3 id="step-editor">Step 3 · Install a text editor (VS Code)</h3>
-  <p>Why not just double-click the file? Because you want to see the <em>truth</em>. A <strong>text editor</strong> shows a file exactly as it is stored, character by character, with nothing added and nothing hidden. That honesty is exactly what you want when you inspect data. Word processors like Word are not text editors: they quietly hide things and add things. Lovely for letters, terrible for data.</p>
+  <p>Why not just double-click the file? Because you want to see the <em>truth</em>. A <strong>text editor</strong> such as <a href="../glossary.html#vs-code">VS Code</a> shows a file exactly as it is stored, character by character, with nothing added and nothing hidden. That honesty is exactly what you want when you inspect data. Word processors like Word are not text editors: they quietly hide things and add things. Lovely for letters, terrible for data.</p>
   <ol class="steps">
     <li>Go to <a href="https://code.visualstudio.com/" rel="noopener">code.visualstudio.com</a> and click the download button for your system.</li>
     <li>Run the downloaded installer and accept the defaults. On Windows, also tick <strong>“Add ‘Open with Code’ action to Windows Explorer file context menu”</strong> when offered: it lets you right-click any file and open it in VS Code.</li>
-    <li>Start VS Code. Choose <strong>File → Open Folder…</strong> and pick <code>Documents/data-decoded</code>. If asked “Do you trust the authors of the files in this folder?”, choose <strong>Yes, I trust the authors</strong> (they are your own files).</li>
-    <li>In the left panel, expand <code>practice-files</code> and click <code>orders.csv</code>. You should see plain lines of text separated by commas.</li>
+    <li>Start VS Code. Choose <strong>File → Open Folder…</strong> and pick your <code>kettle</code> folder. If asked “Do you trust the authors of the files in this folder?”, choose <strong>Yes, I trust the authors</strong> (they are your own files).</li>
+    <li>In the left panel, click <code>orders.csv</code>. You should see plain lines of text separated by commas. That's what <a href="../glossary.html#csv">CSV</a> means: comma-separated values.</li>
   </ol>
   <figure class="fig inline scroll">
     <svg viewBox="0 0 720 210" role="img" aria-label="Drawn VS Code window: the explorer on the left lists the practice files, and orders.csv is open on the right showing comma-separated lines with line numbers">
       <rect x="10" y="10" width="700" height="190" rx="10" style="fill:#1e1e1e"/>
       <rect x="10" y="10" width="700" height="26" rx="10" style="fill:#2d2d2d"/>
-      <text x="360" y="28" text-anchor="middle" class="t-mono" font-size="11" style="fill:#c8c8c8">orders.csv — data-decoded — Visual Studio Code</text>
+      <text x="360" y="28" text-anchor="middle" class="t-mono" font-size="11" style="fill:#c8c8c8">orders.csv — kettle — Visual Studio Code</text>
       <rect x="10" y="36" width="170" height="164" style="fill:#252526"/>
       <g class="t-mono" font-size="11" style="fill:#c8c8c8">
         <text x="20" y="54" style="fill:#8a8a8a">EXPLORER</text>
-        <text x="20" y="74">▾ DATA-DECODED</text><text x="32" y="92">▾ practice-files</text>
+        <text x="32" y="92">▾ KETTLE</text>
         <text x="46" y="110">app-events.json</text><text x="46" y="126">customer-reviews.txt</text><text x="46" y="142">fridge-readings.jsonl</text><text x="46" y="158">menu.csv</text>
         <rect x="12" y="163" width="166" height="17" style="fill:#37373d"/><text x="46" y="175" style="fill:#fff">orders.csv</text><text x="46" y="192">stores.csv …</text>
       </g>
@@ -353,7 +353,12 @@
     </svg>
     <figcaption><b>Figure 0.6 · What you should see in VS Code.</b> The left panel lists your files; the right shows <code>orders.csv</code> as plain text. Line 1 holds the column names, and every line after that is one order. Don't worry if it looks like alphabet soup right now; I will teach you to read it properly in Chapter 01.</figcaption>
   </figure>
-  <div class="block tip"><div class="bh">Can't install software?</div><p>Notepad (Windows) or TextEdit (macOS, choose <strong>Format → Make Plain Text</strong>) will do for opening files in the first exercises. Ask IT for VS Code before <a href="../labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>, where you connect to SQL Server with it; it is a standard, free Microsoft tool most companies already approve.</p></div>
+  <div class="block tip"><div class="bh">Can't install software?</div><p>Notepad (Windows) or TextEdit (macOS, choose <strong>Format → Make Plain Text</strong>) will do for opening files in the first exercises. Before <a href="../labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>, ask IT for three things:</p>
+    <ul>
+      <li><strong>VS Code</strong>: a standard, free Microsoft tool most companies already approve.</li>
+      <li><strong>SQL Server Developer edition</strong>: free, but the installer needs administrator rights.</li>
+      <li><strong>On a Mac, Docker Desktop</strong>: check your company's licence, because it is not free for staff at larger companies.</li>
+    </ul></div>
 
   <h3 id="step-sheet">Step 4 · Check you have a spreadsheet app</h3>
   <p>You probably have one already. Any one of these works for the labs:</p>
@@ -364,24 +369,18 @@
   </div>
 
   <h3 id="step-sql">Coming up in Lab 01 · Your own SQL Server</h3>
-  <p>Here's a little preview so nothing surprises you later. From Lab 01 onwards you will practise SQL on a real <strong>SQL Server</strong> running on your own laptop. Why SQL Server? Because it is the same database engine that sits underneath <strong>Azure SQL</strong>, which DP-900 tests you on, and which thousands of companies run every single day. What you type on your laptop is what you will type at work. That is a big deal for your confidence and your résumé.</p>
-  <div class="grid g2">
-    <div class="card t-blue"><h4>On Windows</h4><p>You install the free <strong>SQL Server Developer edition</strong> directly. It is the full product, free for learning and testing (just not for running a real business on it). You connect to it as <code>localhost</code> with your normal Windows login.</p></div>
-    <div class="card t-teal"><h4>On macOS (or Linux)</h4><p>SQL Server does not install natively on a Mac, so we run it inside <strong>Docker Desktop</strong>: think of Docker as a lunch box that carries a ready-made Linux kitchen with SQL Server already cooking inside. You connect to <code>localhost,1433</code> as the <code>sa</code> user.</p></div>
-  </div>
-  <p>On every system you talk to the database through <strong>VS Code</strong> with Microsoft's free <strong>SQL Server (mssql)</strong> extension, the same editor you just installed. There is also a small command-line tool called <code>sqlcmd</code> for when we want to type commands in the terminal.</p>
-  <div class="block tip"><div class="bh">Why a second folder for SQL Server?</div><p>SQL Server runs as its own background service, a bit like a chef who isn't allowed into your bedroom. It often cannot read files inside your personal <strong>Documents</strong> folder. So in Lab 01 we will make a short, simple folder just for files the database loads: <code>C:\kettle</code> on Windows and <code>~/kettle</code> on macOS (which Docker shows to SQL Server as <code>/kettle</code>). Your <code>data-decoded</code> folder stays your main home; <code>kettle</code> is the database's pantry.</p></div>
+  <p>Here's a little preview so nothing surprises you later. In Lab 01 you'll install a free database called <strong>SQL Server</strong> (on a Mac, inside a helper app called <a href="../glossary.html#docker-container">Docker</a>: think of it as a lunch box that carries a tiny ready-made computer with SQL Server already cooking inside). I'll explain every word then. Why SQL Server? Because it is the same engine that sits underneath <strong>Azure SQL</strong>, so what you type on your laptop is what you will type at work. Allow about 45 minutes and 10 GB of disk space for it.</p>
   <p class="muted">Nothing to do yet. <a href="../labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> walks you through the install click by click when you first need it.</p>
 
   <h3 id="step-azure">Later · A free Azure account (from Chapter 04)</h3>
-  <p>From Chapter 04 (and Lab 04) you will create real databases in Microsoft Azure, which is a fun moment. But you do <em>not</em> need an account now, so don't sign up early and let a free trial tick away unused. When the time comes:</p>
+  <p>From Chapter 04 (and Lab 04) you will create real databases in <a href="../glossary.html#microsoft-azure">Microsoft Azure</a> (Microsoft's cloud), which is a fun moment. But you do <em>not</em> need an account now, so don't sign up early and let a free trial tick away unused. When the time comes:</p>
   <ul>
     <li><strong>Students</strong> can usually sign up for <a href="https://azure.microsoft.com/free/students/" rel="noopener">Azure for Students</a> with a university email address. It normally needs no credit card.</li>
     <li><strong>Everyone else</strong> can use the <a href="https://azure.microsoft.com/free/" rel="noopener">Azure free account</a>, which gives a time-limited credit and some always-free services. It asks for a card to verify identity.</li>
     <li>Some Microsoft Learn modules provide a free temporary <strong>sandbox</strong> where you can try a service with no account of your own.</li>
   </ul>
   <p class="muted">Offers, amounts and eligibility change. Read the current terms on the linked pages before signing up, and <a href="../labs/lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> shows you how to set a budget alert so you are never charged by surprise.</p>
-  <p><strong>So, in one line:</strong> one folder, eight files, one editor, one spreadsheet, and you are ready for Chapter 01.</p>
+  <p><strong>So, in one line:</strong> one <code>kettle</code> folder, eight files, one editor, one spreadsheet, and you are ready for Chapter 01.</p>
 </section>
 
 <!-- 00.6 -->
@@ -389,7 +388,7 @@
   <h2><span class="sec-num">00.6</span>The terminal in five commands</h2>
   <p>Okay, deep breath. Some labs use a <strong>terminal</strong>: a window where you type commands instead of clicking. I know, it looks like something from a hacker film, and a student once told me it made them want to close the laptop and walk away. But here's the secret: you only need five commands. Five! And every lab tells you exactly what to type.</p>
 
-  <div class="block imagine"><div class="bh">Imagine this</div><p>File Explorer and Finder are like walking around a building and opening doors. The terminal is like standing at reception and saying “take me to Documents, then data-decoded, and show me what's in the room.” Same building, different way of getting around.</p></div>
+  <div class="block imagine"><div class="bh">Imagine this</div><p>File Explorer and Finder are like walking around a building and opening doors. The terminal is like standing at reception and saying “take me to the kettle folder and show me what's in the room.” Same building, different way of getting around.</p></div>
 
   <h3>Open a terminal</h3>
   <div class="routes">
@@ -399,12 +398,12 @@
     <div role="tabpanel"><ol>
       <li>Press the <kbd>Windows</kbd> key, type <code>Terminal</code>, and press <kbd>Enter</kbd>. (On Windows 10 without Terminal, type <code>PowerShell</code> instead.)</li>
       <li>A window opens with a line ending in <code>&gt;</code>, such as <code>PS C:\Users\you&gt;</code>. That is the prompt. The terminal is waiting for you.</li>
-      <li><strong>Faster way:</strong> open your <code>data-decoded</code> folder in File Explorer, right-click an empty area and choose <strong>Open in Terminal</strong>. The terminal starts already inside that folder.</li>
+      <li><strong>Faster way:</strong> open your <code>kettle</code> folder in File Explorer, right-click an empty area and choose <strong>Open in Terminal</strong>. The terminal starts already inside that folder.</li>
     </ol></div>
     <div role="tabpanel" hidden><ol>
       <li>Press <kbd>Cmd</kbd> + <kbd>Space</kbd>, type <code>Terminal</code>, press <kbd>Return</kbd>.</li>
       <li>A window opens with a line ending in <code>%</code> or <code>$</code>. That is the prompt.</li>
-      <li><strong>Faster way:</strong> in Finder, right-click the <code>data-decoded</code> folder and choose <strong>Services → New Terminal at Folder</strong>. (If it is missing, enable it in System Settings → Keyboard → Keyboard Shortcuts → Services.)</li>
+      <li><strong>Faster way:</strong> in Finder, right-click the <code>kettle</code> folder and choose <strong>Services → New Terminal at Folder</strong>. (If it is missing, enable it in System Settings → Keyboard → Keyboard Shortcuts → Services.)</li>
     </ol></div>
     <div role="tabpanel" hidden><ol>
       <li>Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd> on most desktops, or find <strong>Terminal</strong> in your applications menu.</li>
@@ -417,7 +416,7 @@
     <tbody>
       <tr><td>See where you are</td><td><code>pwd</code></td><td><code>pwd</code></td><td><em>print working directory</em></td></tr>
       <tr><td>List what is here</td><td><code>ls</code> (or <code>dir</code>)</td><td><code>ls -l</code></td><td><em>list</em></td></tr>
-      <tr><td>Go into a folder</td><td><code>cd practice-files</code></td><td><code>cd practice-files</code></td><td><em>change directory</em></td></tr>
+      <tr><td>Go into a folder</td><td><code>cd kettle</code></td><td><code>cd kettle</code></td><td><em>change directory</em></td></tr>
       <tr><td>Go up one level</td><td><code>cd ..</code></td><td><code>cd ..</code></td><td><code>..</code> means “the folder above”</td></tr>
       <tr><td>Show a file's text</td><td><code>Get-Content menu.csv</code> (or <code>cat</code>)</td><td><code>cat menu.csv</code></td><td>print the file on screen</td></tr>
     </tbody>
@@ -430,8 +429,8 @@
     </div>
     <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy all</button></span></div>
-<pre><span class="c"># 1. Go to your working folder (~ means your user folder)</span>
-<span class="p">PS&gt; </span>cd ~\Documents\data-decoded\practice-files
+<pre><span class="c"># 1. Go to your working folder</span>
+<span class="p">PS&gt; </span>cd C:\kettle
 <span class="c"># 2. Confirm where you are</span>
 <span class="p">PS&gt; </span>pwd
 <span class="c"># 3. List the files</span>
@@ -442,7 +441,7 @@
     <div role="tabpanel" hidden>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS / Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy all</button></span></div>
 <pre><span class="c"># 1. Go to your working folder (~ means your home folder)</span>
-<span class="p">$ </span>cd ~/Documents/data-decoded/practice-files
+<span class="p">$ </span>cd ~/kettle
 <span class="c"># 2. Confirm where you are</span>
 <span class="p">$ </span>pwd
 <span class="c"># 3. List the files</span>
@@ -466,12 +465,13 @@ M10,Bun Maska,Snacks,45,true</pre></div>
 
   <div class="block trap"><div class="bh">If something goes wrong</div>
     <ul>
-      <li><strong>“Cannot find path” / “No such file or directory”</strong>: the folder name or location differs. Run <code>pwd</code> to see where you are, then <code>ls</code> to see what is there, and <code>cd</code> one folder at a time. On Windows with OneDrive, Documents may be at <code>~\OneDrive\Documents</code>.</li>
+      <li><strong>“Cannot find path” / “No such file or directory”</strong>: the folder name or location differs. Run <code>pwd</code> to see where you are, then <code>ls</code> to see what is there, and <code>cd</code> one folder at a time. Check that you made <code>kettle</code> at the top of <code>C:</code> (or in your home folder), not inside Documents.</li>
       <li><strong>The file prints nothing or is not found</strong>: check Step 2. The file may still be in Downloads, or be named <code>menu (1).csv</code>.</li>
       <li><strong>A space in a folder name</strong>: put the path in quotes, for example <code>cd "My Documents"</code>.</li>
       <li><strong>Tip</strong>: type the first few letters of a name and press <kbd>Tab</kbd>. The terminal completes it for you and saves you from typos. I use it all day.</li>
     </ul>
   </div>
+  <div class="try"><div class="bh">Try it now · 1 minute</div><p>Run <code>cd ..</code>, then <code>pwd</code>. What changed? Now go back with <code>cd kettle</code> and run <code>pwd</code> again.</p></div>
   <p><strong>So, in one line:</strong> <code>pwd</code> to see where you are, <code>ls</code> to look around, <code>cd</code> to move, and <code>cat</code> to read. That's the whole toolkit.</p>
 </section>
 
@@ -542,7 +542,7 @@ M10,Bun Maska,Snacks,45,true</pre></div>
     </tbody>
   </table></div>
   <ul class="checklist">
-    <li><label><input type="checkbox" class="persist-check"><span>I have a <code>data-decoded/practice-files</code> folder with all eight files.</span></label></li>
+    <li><label><input type="checkbox" class="persist-check"><span>I have a <code>kettle</code> folder (<code>C:\kettle</code> or <code>~/kettle</code>) with all eight files in it.</span></label></li>
     <li><label><input type="checkbox" class="persist-check"><span>File name extensions are visible on my computer.</span></label></li>
     <li><label><input type="checkbox" class="persist-check"><span>I can open <code>orders.csv</code> in a text editor.</span></label></li>
     <li><label><input type="checkbox" class="persist-check"><span>I have a spreadsheet app.</span></label></li>
@@ -556,12 +556,11 @@ M10,Bun Maska,Snacks,45,true</pre></div>
   <h2>From the trainer</h2>
   <div class="block voice"><div class="voice-head"><span class="avatar" aria-hidden="true">RR</span><div><b>From the trainer · Raushan Ranjan (MCT)</b><span>The one habit I ask every group to build</span></div></div>
     <p>In every data class I run, the first half hour is the same: we open a file and just look at it. Not a slide about data, an actual file. People are always surprised how much a plain CSV tells you: who made it, what they cared about, where they were careless.</p>
-    <p>So my one request before Chapter 01: keep a <strong>learning log</strong>. A plain text file called <code>log.txt</code> in your <code>data-decoded</code> folder is enough. After each lab, write three lines: <em>what I did</em>, <em>what surprised me</em>, <em>what I still don't get</em>. By the end of the book that file will be the best revision notes you own, and the third line of each entry tells you exactly what to re-read.</p>
+    <p>So my one request before Chapter 01: keep a <strong>learning log</strong>. A plain text file called <code>log.txt</code> is enough. Keep it in a separate folder called <code>data-decoded</code> inside Documents: that folder is for your notes only, never for practice files. After each lab, write three lines: <em>what I did</em>, <em>what surprised me</em>, <em>what I still don't get</em>. By the end of the book that file will be the best revision notes you own, and the third line of each entry tells you exactly what to re-read.</p>
   </div>
 
   <div class="block takeaway"><div class="bh">Ready?</div>
-    <p>One more thing I want you to know now: <a href="07-azure-data-services.html">Chapter 07 · Azure Data Services, Connected</a> is the chapter where everything clicks. It takes one Kettle &amp; Co. order from login to delivered chai and shows every Azure data service working behind the scenes. Keep going; it is worth the walk.</p>
-    <p>Look at you! A folder, the files, an editor, a spreadsheet and a working terminal. That is everything you need for the first chapters, except SQL Server, which we will install together the moment we need it.</p>
+    <p>Look at you! A folder, the files, an editor, a spreadsheet and a working terminal. That is everything you need for the first chapters, except SQL Server, which we will install together the moment we need it. Next, you'll learn what data actually is.</p>
   </div>
   <div class="block next">
     <div><strong>Next: Chapter 01 · What Is Data?</strong> We start from the very ground together: what data is, where it comes from and the shapes it takes.</div>

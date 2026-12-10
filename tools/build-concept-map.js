@@ -5,7 +5,19 @@ const fams = require('./concept-map-data.js');
 const G = Object.fromEntries(JSON.parse(fs.readFileSync('tools/glossary-terms.json', 'utf8')).map(t => [t[0], t]));
 const slug = s => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const esc = s => s.replace(/&(?!amp;|lt;|gt;|#)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const sectionLabel = href => { const m = href.match(/(\d\d)-[^#]*\.html#(.+)$/); return m ? `Chapter ${m[1]} · ${m[2].replace(/-/g, ' ')}` : 'Where it is taught'; };
+// Link label: the section's own number and title, read from the target page (e.g. "01.2 · Data, information, knowledge, decision").
+const sectionLabel = href => {
+  const [file, id] = href.split('#'); if (file.includes('capstone')) return 'Capstone'; if (!id || !fs.existsSync(file)) return 'Where it is taught';
+  const s = fs.readFileSync(file, 'utf8'), at = s.indexOf(`id="${id}"`); if (at < 0) return 'Where it is taught';
+  const near = s.slice(s.lastIndexOf('<', at), at + 600);
+  const h = near.match(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/) || near.match(/<span class="ex-num">([\s\S]*?)<\/span>/);
+  if (!h) return 'Where it is taught';
+  const num = (h[1].match(/<span class="sec-num">([^<]*)<\/span>/) || [])[1];
+  const title = h[1].replace(/<span class="sec-num">[^<]*<\/span>/, '').replace(/<[^>]+>/g, '').trim();
+  const m = file.match(/(?:modules\/(\d\d)|labs\/lab-(\d\d))-?/);
+  const where = /^\d\d\./.test(num || '') ? '' : m && m[2] ? `Lab ${m[2]} · ` : m && m[1] ? `Chapter ${m[1]} · ` : file.includes('cheat') ? 'SQL cheat sheet · ' : file === 'labs.html' ? 'Workbench · ' : '';
+  return where + (num && /^\d\d\./.test(num) ? `${num} · ` : '') + title;
+};
 let total = 0; const missing = [];
 const icon = { green: '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 12h4M11.5 12l5-5M11.5 12l5 5"/>', blue: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/>', teal: '<path d="M4 6h5v5H4zM15 13h5v5h-5zM9 8.5h3a2 2 0 0 1 2 2V13"/>', violet: '<path d="M3 6h18M3 12h18M3 18h18M9 6v12"/>', accent: '<path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-1 9z"/>', amber: '<path d="M8 3H6a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2M16 3h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2"/>', rose: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' };
 const tone = t => `--tone:var(--${t});--tone-soft:var(--${t}-soft)`;
@@ -95,7 +107,7 @@ const tpl = `<!doctype html>
 <section id="family">
   <span class="sec-num">Map 1</span>
   <h2 style="margin-top:.2em">The family tree</h2>
-  <p>Read left to right: first the data itself, then what organisations do with it, then where it is stored (relational, then non-relational), and finally how it becomes decisions.</p>
+  <p>Read left to right: first the data itself, then what organisations do with it, then where it is stored (relational, then non-relational), and finally how it becomes decisions. One thing to know: I put Chapter 07 right after 04 and 05 because it connects their stores, but please read it after Chapter 06. Map 3 shows the reading order.</p>
   <figure class="big-figure" style="overflow-x:auto">
     <svg viewBox="0 0 ${W} ${famH}" role="img" aria-label="Family tree: seven families of concepts from data itself to analytics, including how Azure data services connect in a real app, each with its groups" style="min-width:820px;width:100%;height:auto;display:block">
 ${fam}
@@ -141,8 +153,8 @@ ${sq}
 </section>
 
 <nav class="page-nav" style="max-width:1100px;margin:30px auto">
-  <a href="glossary.html"><small>Also</small>← Glossary</a>
-  <a class="next" href="index.html"><small>Back</small>Handbook home →</a>
+  <a href="index.html"><small>Back</small>← Handbook home</a>
+  <a class="next" href="glossary.html"><small>Also</small>Glossary →</a>
 </nav>
 </main>
 <div id="site-footer"></div>

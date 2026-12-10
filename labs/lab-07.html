@@ -23,7 +23,7 @@
   <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../labs.html">Workbook</a> / Lab 07</div>
   <span class="eyebrow">Workbook · Lab 07</span>
   <h1>The Architect’s Desk</h1>
-  <p class="lead">This is the hands-on side of <a href="../modules/07-azure-data-services.html">Chapter 07</a>, and it is a different kind of lab. First we build a small piece of Azure for real, so the words subscription, resource group and App Service plan turn into things you have clicked. Then we put the keyboard down and think like architects: trace one chai order through every service, solve twelve real-looking scenarios, and design an app of your own. In my classes, this is the lab where people suddenly say, “Oh! <em>Now</em> I see how it all connects.”</p>
+  <p class="lead">This is the hands-on side of <a href="../modules/07-azure-data-services.html">Chapter 07</a>, and it is a different kind of lab. First we build a small piece of Azure for real, so the words <a href="../glossary.html#subscription">subscription</a>, <a href="../glossary.html#resource-group">resource group</a> and <a href="../glossary.html#app-service-plan">App Service plan</a> turn into things you have clicked. Then we put the keyboard down and think like architects: trace one chai order through every service, solve twelve real-looking scenarios, and design an app of your own. In my classes, this is the lab where people suddenly say, “Oh! <em>Now</em> I see how it all connects.”</p>
   <div class="hero-meta"><span class="chip accent">8 exercises</span><span class="chip">Part A · Azure portal, 45 minutes</span><span class="chip">Part B · Activity packs, 90 minutes</span><span class="chip">Part C · Your own design</span><span class="chip">Model answers for every scenario</span></div>
   <hr class="rule">
 </header>
@@ -87,14 +87,14 @@
   <div class="files-box"><div class="bh">Files for this lab</div>
     <div class="file-row"><div><code>masala-chai.svg</code><p>A fictional “menu photo” · new · uploaded to Blob Storage in 7.1</p></div>
       <a class="btn small" href="../practice-files/lab07/masala-chai.svg" download>Download</a></div>
-    <div class="file-row"><div><code>samosa.svg</code><p>Its partner · new · 7.1 too</p></div>
-      <a class="btn small" href="../practice-files/lab07/samosa.svg" download>Download</a></div>
+    <div class="file-row"><div><code>vada-pav.svg</code><p>Its partner · new · 7.1 too</p></div>
+      <a class="btn small" href="../practice-files/lab07/vada-pav.svg" download>Download</a></div>
     <div class="file-row"><div><code>decision-card.txt</code><p>The blank card for 7.5–7.8 · printed in Part B, with a Copy text button</p></div>
       <a class="btn small" href="#part-b">Go to it</a></div>
   </div>
   <div class="block plain"><div class="bh">How to work through Parts B and C</div>
     <ol>
-      <li><strong>What to produce.</strong> One answer per scenario, in writing. For Exercise 7.4, a filled-in table (12 rows). For Exercises 7.5–7.7, one filled decision card per scenario (12 cards in all), each saved in one text file per pack, for example <code>pack-a.txt</code>, with the scenario id (A1, A2…) on the card's <em>Scenario</em> line. For Exercise 7.8, one picture and three Markdown files.</li>
+      <li><strong>What to produce.</strong> One answer per scenario, in writing. For Exercise 7.4, a filled-in table (12 rows). For Exercises 7.5–7.7, one filled decision card per scenario (12 cards in all), each saved in one text file per pack, for example <code>pack-a.txt</code>, with the scenario id (A1, A2…) on the card's <em>Scenario</em> line. For Exercise 7.8, one picture and three <a href="../glossary.html#markdown">Markdown</a> files (plain text with a <code>.md</code> ending; Exercise 7.8 shows you how).</li>
       <li><strong>Answer first, then open the model answer.</strong> Each scenario's model answer is in a closed box under <strong>5 · Expected result</strong>. Open it only after your card is complete.</li>
       <li><strong>Mark yourself in three checks.</strong> (1) <em>Service</em>: your choice matches my answer or is listed under “Other good answers”. (2) <em>Reason</em>: your reasoning names the same requirement or data shape that mine does (for example “exact”, “temporary”, “files”, “within two minutes”). (3) <em>Why not</em>: at least one of your rejected alternatives appears in my “Why not” line. Write the score (0–3) on each card. Two or three out of three is a good answer, even if the service differs; one or zero means re-read the linked Chapter 07 section and redo the card.</li>
     </ol>
@@ -138,7 +138,7 @@
         <rect class="b-surface" x="54" y="124" width="250" height="80" rx="8"/>
         <text x="66" y="142" class="t-mono" font-size="11">container: menu-photos</text>
         <rect class="b-amber" x="66" y="152" width="110" height="40" rx="6"/><text x="121" y="176" text-anchor="middle" class="t-mono" font-size="10">masala-chai.svg</text>
-        <rect class="b-amber" x="184" y="152" width="110" height="40" rx="6"/><text x="239" y="176" text-anchor="middle" class="t-mono" font-size="10">samosa.svg</text>
+        <rect class="b-amber" x="184" y="152" width="110" height="40" rx="6"/><text x="239" y="176" text-anchor="middle" class="t-mono" font-size="10">vada-pav.svg</text>
         <text x="320" y="146" class="t-muted" font-size="10.5">access level:</text><text x="320" y="164" font-weight="600" font-size="11">Private</text><text x="320" y="182" class="t-muted" font-size="10.5">(no anonymous</text><text x="320" y="198" class="t-muted" font-size="10.5">access)</text>
         <text x="476" y="64" class="t-mono t-muted" font-size="10.5">MANAGEMENT ADDRESS (resource ID)</text>
         <text x="476" y="84" class="t-mono" font-size="9.5">/subscriptions/&lt;id&gt;</text>
@@ -160,7 +160,7 @@
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>masala-chai.svg</code> and <code>samosa.svg</code>, saved from the links in <a href="#before">Before you start</a>. They are small drawings, not real photos, so they upload in a blink.</p>
+      <p><code>masala-chai.svg</code> and <code>vada-pav.svg</code>, saved from the links in <a href="#before">Before you start</a>. They are small drawings, not real photos, so they upload in a blink.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
@@ -191,7 +191,7 @@
       <ol start="14">
         <li><strong>Proof 1 · The address of a resource.</strong> Go back to the storage account's <strong>Overview</strong> (click the account name in the breadcrumb at the top, then <strong>Overview</strong> in the left menu) and select <strong>JSON View</strong> (a small link at the top right of the <em>Essentials</em> section). A panel opens with the <strong>Resource ID</strong> at the top and a copy icon next to it. Copy it into a note (a text file called <code>lab07-notes.txt</code> is perfect). Read it slowly: subscription, resource group, provider, account. That is the hierarchy from Chapter 07, written as a path.</li>
         <li><strong>Proof 2 · A stranger gets refused.</strong> Open <strong>Data storage › Containers › menu-photos</strong> again and select <code>masala-chai.svg</code>. A blob panel opens; on its <strong>Overview</strong> tab, copy the <strong>URL</strong> with the copy icon next to it. Open a <strong>private / incognito</strong> browser window (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> in Chrome, Edge and Safari, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> in Firefox; on a Mac use <kbd>Cmd</kbd> instead of <kbd>Ctrl</kbd>), where you are not signed in to Azure, and paste it into the address bar. You should <em>not</em> see the photo.</li>
-        <li><strong>Proof 3 · A time-limited key.</strong> Back in the portal, on the same blob, open <strong>Generate SAS</strong> (a tab on the blob panel, or in the <strong>…</strong> menu next to the blob in the list). Leave <strong>Signing method</strong> as <strong>Account key</strong> and <strong>Allowed protocols</strong> as <strong>HTTPS only</strong>. Keep <strong>Permissions</strong> = <strong>Read</strong>, set the <strong>Expiry</strong> date and time to one hour from now (check the time zone shown next to it), and select <strong>Generate SAS token and URL</strong>. Two boxes appear underneath. Copy the second one, <strong>Blob SAS URL</strong>, and paste it into the private window. Now the chai appears.</li>
+        <li><strong>Proof 3 · A time-limited key.</strong> Back in the portal, on the same blob, open <strong>Generate <a href="../glossary.html#shared-access-signature-sas">SAS</a></strong> (a tab on the blob panel, or in the <strong>…</strong> menu next to the blob in the list). Leave <strong>Signing method</strong> as <strong>Account key</strong> (the storage account's master key; never share it, which is exactly why we hand out a SAS instead) and <strong>Allowed protocols</strong> as <strong>HTTPS only</strong>. Keep <strong>Permissions</strong> = <strong>Read</strong>, set the <strong>Expiry</strong> date and time to one hour from now (check the time zone shown next to it), and select <strong>Generate SAS token and URL</strong>. Two boxes appear underneath. Copy the second one, <strong>Blob SAS URL</strong>, and paste it into the private window. Now the chai appears.</li>
       </ol>
     </div></div>
 
@@ -209,12 +209,12 @@
 <span class="c"># 3. A private container, then the two photos (run from the folder that holds them)</span>
 <span class="p">$ </span>az storage container create --account-name stkettle07rr482 --name menu-photos --auth-mode key
 <span class="p">$ </span>az storage blob upload --account-name stkettle07rr482 --container-name menu-photos --name masala-chai.svg --file masala-chai.svg --auth-mode key
-<span class="p">$ </span>az storage blob upload --account-name stkettle07rr482 --container-name menu-photos --name samosa.svg --file samosa.svg --auth-mode key
+<span class="p">$ </span>az storage blob upload --account-name stkettle07rr482 --container-name menu-photos --name vada-pav.svg --file vada-pav.svg --auth-mode key
 <span class="c"># 4. Proof 1: the resource ID</span>
 <span class="p">$ </span>az storage account show --name stkettle07rr482 --resource-group rg-kettle-lab07 --query id --output tsv
 <span class="c"># 5. Proof 3: a read-only link that expires (set the date to tomorrow, in UTC)</span>
 <span class="p">$ </span>az storage blob generate-sas --account-name stkettle07rr482 --container-name menu-photos --name masala-chai.svg --permissions r --expiry 2026-12-31T00:00Z --auth-mode key --full-uri --output tsv</pre></div>
-      <p class="muted">Cloud Shell has no copy of your photos. Use its <strong>Manage files › Upload</strong> button first, or run the commands on your own laptop. <code>--auth-mode key</code> uses the account's access key, which is fine for a practice account. In a real app we would give the app a <strong>managed identity</strong> and a data role instead, so no key is ever passed around: that is exactly what <a href="../modules/07-azure-data-services.html#how-they-talk">How the services talk</a> explains.</p>
+      <p class="muted">Cloud Shell has no copy of your photos. Use its <strong>Manage files › Upload</strong> button first, or run the commands on your own laptop. <code>--auth-mode key</code> uses the account's access key, which is fine for a practice account. In a real app we would give the app a <strong><a href="../glossary.html#managed-identity">managed identity</a></strong> and a data <a href="../glossary.html#rbac">role</a> instead, so no key is ever passed around: that is exactly what <a href="../modules/07-azure-data-services.html#how-they-talk">How the services talk</a> explains.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -241,7 +241,7 @@
       <ul>
         <li><strong>“The storage account named … is already taken”</strong> or a red cross on the name: someone in the world has it. Change the digits.</li>
         <li><strong>Name rejected</strong>: you used a capital letter or a dash. Lowercase letters and numbers only.</li>
-        <li><strong>On upload: “You do not have permissions to list the data using your user account with Microsoft Entra ID”</strong>: being the subscription owner lets you <em>manage</em> the account, not automatically <em>read the data</em>. Select <strong>Switch to Access key</strong> above the list (or change <strong>Authentication method</strong> to <strong>Access key</strong>) for this lab. A real team would grant the <strong>Storage Blob Data Contributor</strong> role instead.</li>
+        <li><strong>On upload: “You do not have permissions to list the data using your user account with Microsoft Entra ID”</strong>: being the subscription owner lets you <em>manage</em> the account, not automatically <em>read the data</em>. Select <strong>Switch to Access key</strong> above the list (or change <strong>Authentication method</strong> to <strong>Access key</strong>) for this lab. A real team would grant the <strong>Storage Blob Data Contributor</strong> role instead (roles are explained in <a href="../modules/07-azure-data-services.html#how-they-talk">Chapter 07.3</a>).</li>
         <li><strong>The SAS link also fails</strong>: check the clock. Expiry times are in UTC, and if you set “one hour” in a different time zone the link may already be expired. Generate a new one with a later expiry.</li>
         <li><strong>The photo downloads instead of showing</strong>: your browser chose to download the SVG. That still proves access works. Open the downloaded file to see it.</li>
       </ul>
@@ -303,9 +303,9 @@
       <ol start="5">
         <li>In the top search bar, type <strong>App Services</strong>, open it, select <strong>+ Create</strong> and choose <strong>Web App</strong> from the small menu. The <strong>Create Web App</strong> page opens on its <strong>Basics</strong> tab.</li>
         <li><strong>Subscription</strong>: as before. <strong>Resource group</strong>: <code>rg-kettle-lab07</code>. <strong>Name</strong>: <code>app-kettle-lab07-</code> + your initials. Like the storage account, the name becomes part of a web address, so it must be unique; a green tick means it is free. If you see a <strong>Secure unique default hostname</strong> option, leave it as it is: it only adds a random part to the address (see the expected result).</li>
-        <li><strong>Publish</strong>: <strong>Code</strong>. <strong>Runtime stack</strong>: any LTS option offered, for example <strong>Node 22 LTS</strong>. We will not write code, so the choice doesn't matter today. <strong>Operating System</strong>: <strong>Linux</strong>. <strong>Region</strong>: the same as your plan (if regions differ, your plan will not appear in the list).</li>
+        <li><strong>Publish</strong>: <strong>Code</strong>. <strong>Runtime stack</strong>: any LTS option offered (LTS = long-term support, the stable version), for example <strong>Node 22 LTS</strong>. We will not write code, so the choice doesn't matter today. <strong>Operating System</strong>: <strong>Linux</strong>. <strong>Region</strong>: the same as your plan (if regions differ, your plan will not appear in the list).</li>
         <li>Under <strong>Linux Plan</strong>, choose <code>asp-kettle-lab07</code>. The pricing box should now show <strong>Free F1</strong>. That is the moment the cook joins the kitchen.</li>
-        <li>If there is a <strong>Monitoring</strong> tab, you may switch <strong>Application Insights</strong> off to keep the group small. Leave everything else. Select <strong>Review + create</strong>, then <strong>Create</strong>, then <strong>Go to resource</strong>.</li>
+        <li>If there is a <strong>Monitoring</strong> tab, you may switch <strong>Application Insights</strong> (a monitoring tool; not needed today) off to keep the group small. Leave everything else. Select <strong>Review + create</strong>, then <strong>Create</strong>, then <strong>Go to resource</strong>.</li>
         <li>On the app's <strong>Overview</strong>, select the <strong>Default domain</strong> link (it ends in <code>azurewebsites.net</code>). The first load on F1 can take a minute because the free kitchen has to warm up. Be patient, pour some chai.</li>
       </ol>
       <h4>C · See the whole picture</h4>
@@ -431,7 +431,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>Delete fails with a “lock” message</strong>: someone (maybe you, in a later lab) added a delete lock. Remove it under <strong>Settings › Locks</strong>, then delete.</li>
+        <li><strong>Delete fails with a “lock” message</strong>: someone (maybe you, in a later lab) added a delete lock (a “do not delete” sticker on a resource group). Remove it under <strong>Settings › Locks</strong>, then delete.</li>
         <li><strong>It is still “Deleting” after ten minutes</strong>: that happens sometimes. Refresh later; you are not billed for things being deleted.</li>
         <li><strong>Deleted the wrong group?</strong> Deletion cannot be undone. This is exactly why we tag and name groups clearly, and why production groups get locks.</li>
       </ul>
@@ -458,7 +458,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
       <path class="ln" d="M112 60 H122" marker-end="url(#l7d)"/><path class="ln" d="M234 60 H244" marker-end="url(#l7d)"/><path class="ln" d="M356 60 H366" marker-end="url(#l7d)"/><path class="ln" d="M478 60 H488" marker-end="url(#l7d)"/><path class="ln" d="M600 60 H610" marker-end="url(#l7d)"/>
       <text x="360" y="128" text-anchor="middle" class="t-muted" font-size="12">The most common mistake I see: starting at “Service” because you like the product. Start on the left.</text>
     </svg>
-    <figcaption><b>Figure L7.1 · The decision card.</b> Six boxes, always in this order. If you can fill the last box (“why not the alternatives”), you truly understand your choice.</figcaption>
+    <figcaption><b>Figure L7.1 · The decision card.</b> Six boxes, always in this order; the card adds a seventh line, Risks, at the end. If you can fill the “why not” box (“why not the alternatives”), you truly understand your choice.</figcaption>
   </figure>
   <div class="doc">
     <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>decision-card.txt</span><button class="doc-copy" type="button">Copy text</button></div>
@@ -482,7 +482,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
   <div class="ex-head">
     <span class="ex-num">Exercise 7.4 · Worksheet</span>
     <h2>Trace one chai order, moment by moment</h2>
-    <p class="muted">A customer in Pune orders two masala chai and a samosa on the Kettle &amp; Co. app. Behind those few taps, half a dozen data services wake up. Let's find every one.</p>
+    <p class="muted">A customer in Pune orders two masala chai and a vada pav on the Kettle &amp; Co. app. Behind those few taps, half a dozen data services wake up. Let's find every one.</p>
     <div class="hero-meta"><span class="chip">Printable</span><span class="chip">25 minutes</span><span class="chip">Chapter 07 · Order workflow</span></div>
   </div>
   <div class="ex-body">
@@ -533,7 +533,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
           <tr><td>3</td><td>Enters the 6-digit OTP; the app logs them in and remembers them.</td><td></td><td></td><td></td></tr>
           <tr><td>4</td><td>Picks the Koregaon Park café in Pune and sees its menu.</td><td></td><td></td><td></td></tr>
           <tr><td>5</td><td>Searches for “masla” (with a typo) and still finds masala chai.</td><td></td><td></td><td></td></tr>
-          <tr><td>6</td><td>Adds 2 masala chai and 1 samosa to the cart, removes one, adds it back.</td><td></td><td></td><td></td></tr>
+          <tr><td>6</td><td>Adds 2 masala chai and 1 vada pav to the cart, removes one, adds it back.</td><td></td><td></td><td></td></tr>
           <tr><td>7</td><td>Applies promo code <code>CHAI20</code> (once per customer).</td><td></td><td></td><td></td></tr>
           <tr><td>8</td><td>Pays by UPI; the order is confirmed and loyalty points are added.</td><td></td><td></td><td></td></tr>
           <tr><td>9</td><td>The tablet in the café kitchen shows the new order.</td><td></td><td></td><td></td></tr>
@@ -562,13 +562,13 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
             <tr><td>7</td><td><strong>Azure SQL Database</strong></td><td>Reads <code>promotions</code>, counts earlier uses by this customer</td><td>Rules, exact counting and joins: relational territory.</td></tr>
             <tr><td>8</td><td><strong>Azure SQL Database</strong>, one <strong>transaction</strong></td><td>Inserts <code>orders</code>, <code>order_lines</code>, <code>payments</code>; updates loyalty points</td><td>All or nothing: money taken, order created, points added. No “money gone, no chai”. ACID is the whole point.</td></tr>
             <tr><td>9</td><td>A message service (<strong>Azure Service Bus</strong> queue, or an <strong>Event Hubs</strong> event) read by the kitchen app</td><td>Writes an “order placed” message</td><td>The kitchen gets the order reliably even if its tablet is slow or briefly offline. The app and the kitchen don't wait for each other.</td></tr>
-            <tr><td>10</td><td><strong>Event Hubs</strong> (rider GPS events) → <strong>Stream Analytics</strong> → <strong>Cosmos DB</strong> (latest position per order)</td><td>Thousands of tiny events per minute; one small document per order</td><td>A stream, not a table: handled as it flows, and only the latest location is kept for the app to read.</td></tr>
+            <tr><td>10</td><td><strong>Event Hubs</strong> (rider GPS events) → <strong>Stream Analytics</strong> (or a small Function, as in Chapter 07) → <strong>Cosmos DB</strong> (latest position per order)</td><td>Thousands of tiny events per minute; one small document per order</td><td>A stream, not a table: handled as it flows, and only the latest location is kept for the app to read.</td></tr>
             <tr><td>11</td><td><strong>Azure SQL Database</strong> (status) + an <strong>Azure Functions</strong> job that writes the PDF to <strong>Blob Storage</strong></td><td>Updates the order; writes a file</td><td>Status is part of the order record. A PDF is a file, so it belongs in object storage; later it can move to a cooler, cheaper tier.</td></tr>
             <tr><td>12</td><td><strong>Cosmos DB</strong> (review text, stars, optional photo link); copied to the lakehouse in <strong>Microsoft Fabric / OneLake</strong> (or ADLS Gen2) by <strong>mirroring</strong> or a <strong>Data Factory</strong> pipeline; shown in <strong>Power BI</strong></td><td>Writes a review document; overnight or continuous copy for analytics</td><td>Reviews are semi-structured. Analytics must never slow down the live app, so the data is copied to an analytics store first.</td></tr>
           </tbody>
         </table></div>
         <div class="block tip"><div class="bh">Other good answers</div>
-          <p>Cart in Cosmos DB with a TTL instead of Redis: fine. Menu in Azure SQL with JSON columns: fine for a small chain. Service Bus vs Event Hubs for the kitchen: both work; Service Bus is the classic choice for “each message must be processed once”. Azure Database for PostgreSQL instead of Azure SQL for accounts and orders: absolutely fine. What would <em>not</em> be fine: OTPs in the orders database, photos inside SQL tables, or dashboards querying the live order database at 9 am when everyone is ordering chai.</p>
+          <p>Cart in Cosmos DB with a TTL instead of Redis: fine. Menu in Azure SQL with JSON columns: fine for a small chain. Service Bus vs Event Hubs for the kitchen: both work; Service Bus is the classic choice for “each message goes to one receiver and is retried until it's done”. Azure Database for PostgreSQL instead of Azure SQL for accounts and orders: absolutely fine. What would <em>not</em> be fine: OTPs in the orders database, photos inside SQL tables, or dashboards querying the live order database at 9 am when everyone is ordering chai.</p>
         </div>
       </div></details>
     </div></div>
@@ -616,7 +616,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
         <p><strong>Answer:</strong> where should the files live, and where does the information <em>about</em> each file (which item, alt text) live? What do you tell the designer?</p>
       </div>
       <div class="card t-blue"><h4>A3 · A menu that is different in every café</h4>
-        <p><em>Memo from Dev (data engineer):</em> “Each café has its own menu. Chai has milk type and sugar level, combos contain other items, the Hyderabad cafés have Irani chai with extra fields, and seasonal items come and go. The app reads menus millions of times a day, and we may open in another country next year.”</p>
+        <p><em>Memo from Dev (data engineer):</em> “Each café has its own menu. Chai has milk type and sugar level, combos contain other items, when we open in Hyderabad next year, Irani chai arrives with extra fields, and seasonal items come and go. The app reads menus millions of times a day, and we may open in another country next year.”</p>
         <p><strong>Answer:</strong> which service and why? If it is Cosmos DB, what would you choose as the partition key?</p>
       </div>
       <div class="card t-violet"><h4>A4 · OTP codes and login sessions</h4>
@@ -639,7 +639,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
           <tr><th>Service</th><td><strong>Azure SQL Database</strong> (or Azure Database for PostgreSQL).</td></tr>
           <tr><th>Why not</th><td>Cosmos DB: possible, but cross-customer reports and joins to orders are harder, and auditors love SQL. Blob files: no transactions, no constraints.</td></tr>
         </tbody></table></div>
-        <p><strong>My reasoning:</strong> the magic word in Lin's memo is <em>exact</em>. Never store a balance alone: store every movement as a row, and the balance is a <code>SUM</code>. Two orders at the same second? A transaction with the right isolation makes them queue politely instead of losing points. This is what relational databases were born for.</p>
+        <p><strong>My reasoning:</strong> the magic word in Lin's memo is <em>exact</em>. Never store a balance alone: store every movement as a row, and the balance is a <code>SUM</code>. Two orders at the same second? A transaction with the right isolation (the I in <a href="../glossary.html#acid">ACID</a>) makes them queue politely instead of losing points. This is what relational databases were born for.</p>
         <p><strong>Other good answers:</strong> SQL Managed Instance if Kettle already runs SQL Server features the app needs; a ledger table feature for tamper-evidence is a nice stretch idea.</p>
       </div></details>
       <details class="reveal expected"><summary>A2 · Menu photos and promo videos</summary><div class="rv">
@@ -664,7 +664,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
           <tr><th>Why not</th><td>Azure SQL: works, but every new attribute means a schema change or a JSON column, and global distribution is not its natural strength. Table storage: key-value only, no rich queries on nested items.</td></tr>
         </tbody></table></div>
         <p><strong>My reasoning:</strong> “different fields for different items” is the classic sign of semi-structured data, and “millions of reads, maybe another country” is the classic sign of Cosmos DB. Why <code>/storeId</code>? Because the app almost always asks “give me <em>this café's</em> menu”, so every read hits one partition. A good partition key matches your most common question.</p>
-        <p><strong>Other good answers:</strong> for a 15-café chain that will stay in India, Azure SQL with a JSON column is a perfectly sensible, cheaper start. Say so in an interview: it shows judgement, not just product knowledge.</p>
+        <p><strong>Other good answers:</strong> for a 12-café chain that will stay in India, Azure SQL with a JSON column is a perfectly sensible, cheaper start. Say so in an interview: it shows judgement, not just product knowledge.</p>
       </div></details>
       <details class="reveal expected"><summary>A4 · OTP codes and login sessions</summary><div class="rv">
         <div class="table-wrap"><table><tbody>
@@ -739,7 +739,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
         <p><strong>Answer:</strong> how does the data get from Azure SQL to the report? Give two options and say which you prefer.</p>
       </div>
       <div class="card t-rose"><h4>B2 · The warm fridge</h4>
-        <p><em>Memo from Sam (store manager):</em> “Each café has two fridges with sensors sending a temperature every minute. If a fridge stays above 5 °C for more than two minutes, my phone must buzz. Last summer we threw away a whole day's milk.”</p>
+        <p><em>Memo from Sam (Pune store manager):</em> “Each café has two fridges with sensors sending a temperature every minute. If a fridge's average goes above 5 °C over a five-minute window, my phone must buzz within two minutes. Last summer we threw away a whole day's milk.”</p>
         <p><strong>Answer:</strong> which services take the readings in, check the rule, and send the alert? Where do readings go for later analysis?</p>
       </div>
       <div class="card t-teal"><h4>B3 · Heavy questions on live app data</h4>
@@ -763,9 +763,9 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
         <p><strong>Why not:</strong> Stream Analytics (nobody needs sales every second); querying Azure SQL directly from Power BI at 8 am (the 1 pm problem all over again).</p>
       </div></details>
       <details class="reveal expected"><summary>B2 · The warm fridge</summary><div class="rv">
-        <p><strong>Pattern:</strong> stream. <strong>Ingest:</strong> <strong>IoT Hub</strong> (it knows each device, can send commands back, and handles device security) or <strong>Event Hubs</strong> for a simple event stream. <strong>Process:</strong> <strong>Stream Analytics</strong> with a two-minute window: “average temperature per fridge over 2 minutes &gt; 5”. <strong>Alert:</strong> output to an Azure Function or Logic App that sends the push notification or SMS. <strong>Keep for later:</strong> a second output writes all readings to the lake (ADLS Gen2 / OneLake) for monthly analysis.</p>
+        <p><strong>Pattern:</strong> stream. <strong>Ingest:</strong> <strong>IoT Hub</strong> (it knows each device, can send commands back, and handles device security) or <strong>Event Hubs</strong> for a simple event stream. <strong>Process:</strong> <strong>Stream Analytics</strong> with a five-minute window: “average temperature per fridge over 5 minutes &gt; 5”. <strong>Alert:</strong> output to an Azure Function or Logic App that sends the push notification or SMS. <strong>Keep for later:</strong> a second output writes all readings to the lake (ADLS Gen2 / OneLake) for monthly analysis.</p>
         <p><strong>My reasoning:</strong> “within two minutes” rules out any nightly batch. The habit I want: <em>one stream, two outputs</em>. A fast path for the alert, a slow path for history. In Fabric, the same idea is an <strong>eventstream</strong> feeding an eventhouse, with an alert rule (Activator) on top.</p>
-        <p><strong>Why not:</strong> writing every reading into Azure SQL and polling it every minute (works for 2 fridges, painful for 30 cafés × 2 fridges × 1,440 readings a day); Data Factory (built for scheduled batches, not seconds).</p>
+        <p><strong>Why not:</strong> writing every reading into Azure SQL and polling it every minute (works for 2 fridges, painful for 12 cafés × 2 fridges × 1,440 = 34,560 readings a day); Data Factory (built for scheduled batches, not seconds).</p>
       </div></details>
       <details class="reveal expected"><summary>B3 · Heavy questions on live app data</summary><div class="rv">
         <p><strong>Pattern:</strong> mirror / link. <strong>Azure Synapse Link for Azure Cosmos DB</strong> keeps an <em>analytical store</em> (a column-oriented copy) that analytics engines query without using the app's throughput. For <strong>new projects</strong>, Microsoft now points people to <strong>mirroring Azure Cosmos DB into Microsoft Fabric</strong>, which lands the copy in OneLake; check the current guidance in the docs before you choose.</p>
@@ -813,6 +813,16 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
         <li>Under line 7, answer the <strong>Answer:</strong> questions, splitting C1 into “today” and “next time”.</li>
         <li>Open the model answers and score each card. For this pack the “service” point means: at least one of my named features appears on your card.</li>
       </ol>
+      <div class="block plain"><div class="bh">Your security toolbox (read this first)</div>
+        <p>Chapter 07 gave you managed identity and Key Vault. Pack C needs a few more tools, so here they are, one café picture each:</p>
+        <ul>
+          <li><strong>Entra group</strong>: a badge colour for a whole team. Give the analytics team's colour read access once; add or remove people from the group, not from every database.</li>
+          <li><strong>Dynamic data masking</strong>: the till shows <code>98•••••10</code>. The number is still stored, but this reader only sees the curtain.</li>
+          <li><strong>Column-level permissions</strong>: this reader simply isn't allowed to look at the phone-number column at all.</li>
+          <li><strong><a href="../glossary.html#row-level-security-rls">Row-level security</a></strong>: the Pune manager only ever sees Pune rows.</li>
+          <li><strong>Not copying it</strong>: the safest drawer is an empty one. If analytics never receives phone numbers, nobody can leak them from there.</li>
+        </ul>
+      </div>
       <div class="card t-rose"><h4>C1 · The password in GitHub</h4>
         <p><em>Memo from Tomás:</em> “I found our Azure SQL connection string, with the password, in a settings file in our GitHub repository. The web app on App Service uses it to reach the database. It has been there for three months.”</p>
         <p><strong>Answer:</strong> what do you do today, and how do you design it so there is no password to leak next time?</p>
@@ -838,6 +848,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
       <h3>Expected result: model answers</h3>
       <details class="reveal expected"><summary>C1 · The password in GitHub</summary><div class="rv">
         <p><strong>Today:</strong> treat the password as stolen. <strong>Rotate it</strong> (change it) immediately, check the database's audit logs for strange sign-ins, and remove the file from the repository, remembering that Git history still holds the old value. Turn on secret scanning in the repository.</p>
+        <p class="muted">New to Git? A <a href="../glossary.html#github-repository">GitHub repository</a> keeps every old version of every file (its “history”), so deleting today's copy doesn't delete the password. <em>Secret scanning</em> is GitHub's guard that shouts when a password-like string is pushed.</p>
         <p><strong>Next time:</strong> give the web app a <strong>managed identity</strong> and let it sign in to Azure SQL with <strong>Microsoft Entra authentication</strong>. No password exists, so none can leak. For secrets that truly must exist (say, a payment provider's API key), store them in <strong>Azure Key Vault</strong> and let App Service read them through a Key Vault reference, again using the managed identity.</p>
         <p><strong>My reasoning:</strong> the best password is the one that doesn't exist. A managed identity is like a staff ID badge the building recognises: nobody has to write the door code on a sticky note.</p>
       </div></details>
@@ -953,7 +964,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <p>No terminal commands, but here is the ADR template to copy. Save each record as its own Markdown file: <code>adr-001-transactional-database.md</code> and so on.</p>
+      <p>No terminal commands, but here is the ADR template to copy. Save each record as its own Markdown file: <code>adr-001-transactional-database.md</code> and so on. Markdown is just plain text where <code>#</code> makes a heading and <code>-</code> makes a bullet; type it in any text editor and save with the ending <code>.md</code>.</p>
       <div class="prompt"><div class="prompt-bar"><span>ADR template · Markdown</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre># ADR-001: [Short title, e.g. "Store accounts and orders in Azure SQL Database"]
 

@@ -33,7 +33,7 @@
   <span class="eyebrow">Part III · Keep</span>
   <h1>Glossary</h1>
   <p class="lead">Every term in the handbook, in plain words. Type in the box to find one in a second, then follow the link to the section that teaches it, or to the labs where you get to use it. Met a word you don't know in a lab? This is the place.</p>
-  <div class="hero-meta"><span class="chip accent">157 terms</span><span class="chip">Linked to chapters and labs</span><span class="chip">Search as you type</span></div>
+  <div class="hero-meta"><span class="chip accent">224 terms</span><span class="chip">Linked to chapters and labs</span><span class="chip">Search as you type</span></div>
   <nav class="letters" aria-label="Jump to letter"><a href="#letter-a">A</a><a href="#letter-b">B</a><a href="#letter-c">C</a><a href="#letter-d">D</a><a href="#letter-e">E</a><a href="#letter-f">F</a><a href="#letter-g">G</a><a href="#letter-h">H</a><a href="#letter-i">I</a><a href="#letter-j">J</a><a href="#letter-k">K</a><a href="#letter-l">L</a><a href="#letter-m">M</a><a href="#letter-n">N</a><a href="#letter-o">O</a><a href="#letter-p">P</a><a href="#letter-q">Q</a><a href="#letter-r">R</a><a href="#letter-s">S</a><a href="#letter-t">T</a><a href="#letter-u">U</a><a href="#letter-v">V</a><a href="#letter-w">W</a><a href="#letter-x">X</a></nav>
   <hr class="rule">
 </header>
@@ -46,58 +46,70 @@
 <section id="letter-a">
   <h2>A</h2>
   <dl class="gloss">
+    <dt id="access-key-storage">Access key (storage)</dt>
+    <dd>One of the two master passwords of an Azure storage account. Whoever holds one can read and delete everything in it, so never paste it into code or a chat; hand out a SAS link instead. <a href="modules/05-non-relational-azure.html#blob">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="access-tier">Access tier</dt>
-    <dd>Hot, cool, cold or archive: storage pricing levels that trade a lower cost to store data against a higher cost or delay to read it. <a href="modules/05-non-relational-azure.html#blob">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>Hot, cool, cold or archive: storage pricing levels that trade a lower cost to store data against a higher cost or delay to read it. <a href="modules/05-non-relational-azure.html#blob">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="acid">ACID</dt>
-    <dd>The four guarantees of a reliable transaction: Atomicity (all or nothing), Consistency (rules always hold), Isolation (transactions do not trip over each other), Durability (once saved, it stays saved). <a href="modules/02-core-concepts.html#oltp">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>The four guarantees of a reliable transaction: Atomicity (all or nothing), Consistency (rules always hold), Isolation (transactions do not trip over each other), Durability (once saved, it stays saved). <a href="modules/02-core-concepts.html#oltp">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="aggregate">Aggregate</dt>
-    <dd>A calculation that turns many rows into one value, such as SUM, COUNT, AVG, MIN or MAX. “Total revenue by city” is an aggregate. <a href="modules/02-core-concepts.html#olap">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A calculation that turns many rows into one value, such as SUM, COUNT, AVG, MIN or MAX. “Total revenue by city” is an aggregate. <a href="modules/02-core-concepts.html#olap">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="analytical-workload-olap">Analytical workload (OLAP)</dt>
-    <dd>Work that reads lots of historical data to answer questions, such as “revenue by city last month”. Few users, big scans, read-mostly. OLAP stands for online analytical processing. <a href="modules/02-core-concepts.html#olap">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a></span></dd>
+    <dd>Work that reads lots of historical data to answer questions, such as “revenue by city last month”. Few users, big scans, read-mostly. OLAP stands for online analytical processing. <a href="modules/02-core-concepts.html#olap">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a></span></dd>
     <dt id="apache-spark">Apache Spark</dt>
-    <dd>An open-source engine that processes large data in parallel by splitting work across many machines. Used in Fabric, Databricks and Synapse. <a href="modules/06-analytics.html#ingest">Where it is taught →</a></dd>
+    <dd>An open-source engine that processes large data in parallel by splitting work across many machines. Used in Fabric, Databricks and Synapse. <a href="modules/06-analytics.html#ingest">Taught in Chapter 06 →</a></dd>
+    <dt id="api">API</dt>
+    <dd>Application programming interface: the menu of requests one program can make to another. Kettle’s phone app never touches the database; it asks the API (“my orders, please”) and the API fetches them. <a href="modules/07-azure-data-services.html#how-they-talk">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="app-service-plan">App Service plan</dt>
-    <dd>The set of virtual machines (size, region, price tier) that hosts one or more App Service apps. You pay for the plan, not per app, so several small apps can share one plan. <a href="modules/07-azure-data-services.html#hierarchy">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>The set of virtual machines (size, region, price tier) that hosts one or more App Service apps. You pay for the plan, not per app, so several small apps can share one plan. <a href="modules/07-azure-data-services.html#hierarchy">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="associate-certification">Associate certification</dt>
+    <dd>A role-based Microsoft certification that says “I can do this job’s daily tasks”, one step above Fundamentals such as DP-900. Example: DP-300 for Tomás’s database-administrator work. <a href="modules/09-beyond-dp900.html#certifications">Taught in Chapter 09 →</a></dd>
+    <dt id="authentication-and-authorisation">Authentication and authorisation</dt>
+    <dd>Authentication checks who you are (your ID at the gate); authorisation decides what you may do once inside (which room keys you get). <a href="modules/04-relational-azure.html#security">Taught in Chapter 04 →</a></dd>
     <dt id="availability-zone">Availability zone</dt>
-    <dd>A physically separate datacentre location within an Azure region, with its own power and network, used for resilience. <a href="modules/04-relational-azure.html#cloud-basics">Where it is taught →</a></dd>
+    <dd>A physically separate datacentre location within an Azure region, with its own power and network, used for resilience. <a href="modules/04-relational-azure.html#cloud-basics">Taught in Chapter 04 →</a></dd>
     <dt id="azure-ai-search">Azure AI Search</dt>
-    <dd>A managed search service that indexes your data (for example the menu in Cosmos DB) so users can search by keyword, with typo tolerance and filters. <a href="modules/07-azure-data-services.html#workflow-order">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>A managed search service that indexes your data (for example the menu in Cosmos DB) so users can search by keyword, with typo tolerance and filters. <a href="modules/07-azure-data-services.html#workflow-order">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="azure-app-service">Azure App Service</dt>
-    <dd>Microsoft’s managed service for running web apps and APIs: you deploy your code and Azure runs the servers, patching and scaling. It always runs on an App Service plan. <a href="modules/07-azure-data-services.html#hierarchy">Where it is taught →</a></dd>
+    <dd>Microsoft’s managed service for running web apps and APIs: you deploy your code and Azure runs the servers, patching and scaling. It always runs on an App Service plan. <a href="modules/07-azure-data-services.html#hierarchy">Taught in Chapter 07 →</a></dd>
     <dt id="azure-cache-for-redis">Azure Cache for Redis</dt>
-    <dd>Microsoft’s managed Redis service: an in-memory key-value store for caching, sessions and short-lived data such as one-time passwords. Microsoft is moving customers to its successor, Azure Managed Redis; check the current documentation. <a href="modules/07-azure-data-services.html#workflow-order">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>Microsoft’s managed Redis service: an in-memory key-value store for caching, sessions and short-lived data such as one-time passwords. Microsoft is moving customers to its successor, Azure Managed Redis; check the current documentation. <a href="modules/07-azure-data-services.html#workflow-order">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="azure-cosmos-db">Azure Cosmos DB</dt>
-    <dd>Azure’s globally distributed, multi-model NoSQL database service, with several APIs. <a href="modules/05-non-relational-azure.html#cosmos">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Azure’s globally distributed, multi-model NoSQL database service, with several APIs. <a href="modules/05-non-relational-azure.html#cosmos">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="azure-data-factory">Azure Data Factory</dt>
-    <dd>Azure’s cloud service for building, scheduling and monitoring data pipelines between many sources and destinations. <a href="modules/06-analytics.html#ingest">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Azure’s cloud service for building, scheduling and monitoring data pipelines between many sources and destinations. <a href="modules/06-analytics.html#ingest">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="azure-data-lake-storage-gen2">Azure Data Lake Storage Gen2</dt>
-    <dd>Azure Blob Storage with a hierarchical namespace, designed as the storage layer for data lakes and analytics. <a href="modules/05-non-relational-azure.html#adls">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Azure Blob Storage with a hierarchical namespace, designed as the storage layer for data lakes and analytics. <a href="modules/05-non-relational-azure.html#adls">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="azure-databricks">Azure Databricks</dt>
-    <dd>A Spark-based analytics and lakehouse platform offered as an Azure service. <a href="modules/06-analytics.html#databricks-synapse">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A Spark-based analytics and lakehouse platform offered as an Azure service. <a href="modules/06-analytics.html#databricks-synapse">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="azure-event-hubs">Azure Event Hubs</dt>
-    <dd>An Azure service that receives very large volumes of events per second from apps and devices for streaming pipelines. <a href="modules/06-analytics.html#real-time">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>An Azure service that receives very large volumes of events per second from apps and devices for streaming pipelines. <a href="modules/06-analytics.html#real-time">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="azure-files">Azure Files</dt>
-    <dd>Fully managed file shares in Azure that computers can connect to as a network drive. <a href="modules/05-non-relational-azure.html#files-tables">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>Fully managed file shares in Azure that computers can connect to as a network drive. <a href="modules/05-non-relational-azure.html#files-tables">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="azure-front-door">Azure Front Door</dt>
-    <dd>A global entry point for web traffic that also caches content close to users, like a content delivery network (CDN), so menu images load quickly everywhere. <a href="modules/07-azure-data-services.html#workflow-order">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>A global entry point for web traffic that also caches content close to users, like a content delivery network (CDN), so menu images load quickly everywhere. <a href="modules/07-azure-data-services.html#workflow-order">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="azure-functions">Azure Functions</dt>
+    <dd>Small pieces of code that wake up only when something happens (a payment arrives, a fridge alert fires), do one job and go back to sleep. Like a helper called in when the doorbell rings. <a href="modules/07-azure-data-services.html#service-map">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="azure-iot-hub">Azure IoT Hub</dt>
-    <dd>A managed service that connects, authenticates and manages millions of devices such as fridge sensors, and receives their telemetry. Unlike Event Hubs, it knows each device and can send commands back. <a href="modules/07-azure-data-services.html#workflow-coldchain">Where it is taught →</a></dd>
+    <dd>A managed service that connects, authenticates and manages millions of devices such as fridge sensors, and receives their telemetry. Unlike Event Hubs, it knows each device and can send commands back. <a href="modules/07-azure-data-services.html#workflow-coldchain">Taught in Chapter 07 →</a></dd>
     <dt id="azure-key-vault">Azure Key Vault</dt>
-    <dd>A secure safe for secrets, keys and certificates. Apps read connection strings and passwords from Key Vault at run time instead of keeping them in code. <a href="modules/07-azure-data-services.html#how-they-talk">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>A secure safe for secrets, keys and certificates. Apps read connection strings and passwords from Key Vault at run time instead of keeping them in code. <a href="modules/07-azure-data-services.html#how-they-talk">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="azure-portal">Azure portal</dt>
+    <dd>The website (portal.azure.com) where you create, look at and delete Azure resources by clicking. Labs 04, 05 and 07 use it. <a href="modules/04-relational-azure.html#cloud-basics">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="azure-service-bus">Azure Service Bus</dt>
-    <dd>A managed message broker: one part of an app drops a message (“order 1042 is paid”) in a queue or topic and another part picks it up reliably, even if it was busy or offline. <a href="modules/07-azure-data-services.html#confusing-pairs">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>A managed message broker: one part of an app drops a message (“order 1042 is paid”) in a queue or topic and another part picks it up reliably, even if it was busy or offline. <a href="modules/07-azure-data-services.html#confusing-pairs">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="azure-sql-database">Azure SQL Database</dt>
-    <dd>A fully managed (PaaS) relational database service in Azure based on the SQL Server engine. <a href="modules/04-relational-azure.html#azure-sql">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A fully managed (PaaS) relational database service in Azure based on the SQL Server engine. <a href="modules/04-relational-azure.html#azure-sql">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="azure-sql-managed-instance">Azure SQL Managed Instance</dt>
-    <dd>A managed SQL Server instance in Azure with near-complete SQL Server compatibility, suited to moving existing applications. <a href="modules/04-relational-azure.html#azure-sql">Where it is taught →</a></dd>
+    <dd>A managed SQL Server instance in Azure with near-complete SQL Server compatibility, suited to moving existing applications. <a href="modules/04-relational-azure.html#azure-sql">Taught in Chapter 04 →</a></dd>
     <dt id="azure-stream-analytics">Azure Stream Analytics</dt>
-    <dd>An Azure service that runs continuous SQL-like queries over streaming data, with time windows and outputs. <a href="modules/06-analytics.html#real-time">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>An Azure service that runs continuous SQL-like queries over streaming data, with time windows and outputs. <a href="modules/06-analytics.html#real-time">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="azure-synapse-analytics">Azure Synapse Analytics</dt>
-    <dd>An Azure analytics service combining data warehousing and Spark. Microsoft points new analytics projects towards Fabric. <a href="modules/06-analytics.html#databricks-synapse">Where it is taught →</a></dd>
+    <dd>An Azure analytics service combining data warehousing and Spark. Microsoft points new analytics projects towards Fabric. <a href="modules/06-analytics.html#databricks-synapse">Taught in Chapter 06 →</a></dd>
     <dt id="azure-synapse-link">Azure Synapse Link</dt>
-    <dd>A feature that copies operational data (from Azure Cosmos DB, for example) into an analytical store automatically and in near real time, so analysts can query it without slowing the app down. <a href="modules/07-azure-data-services.html#confusing-pairs">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>A feature that copies operational data (from Azure Cosmos DB, for example) into an analytical store automatically and in near real time, so analysts can query it without slowing the app down. <a href="modules/07-azure-data-services.html#confusing-pairs">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="azure-table-storage">Azure Table storage</dt>
-    <dd>A simple, low-cost key-value store for structured, schemaless entities, addressed by PartitionKey and RowKey. <a href="modules/05-non-relational-azure.html#files-tables">Where it is taught →</a></dd>
+    <dd>A simple, low-cost key-value store for structured, schemaless entities, addressed by PartitionKey and RowKey. <a href="modules/05-non-relational-azure.html#files-tables">Taught in Chapter 05 →</a></dd>
   </dl>
 </section>
 
@@ -105,13 +117,13 @@
   <h2>B</h2>
   <dl class="gloss">
     <dt id="batch-processing">Batch processing</dt>
-    <dd>Collecting data over a period and processing it together at a set time, for example loading yesterday’s sales every night. <a href="modules/02-core-concepts.html#batch-stream">Where it is taught →</a></dd>
+    <dd>Collecting data over a period and processing it together at a set time, for example loading yesterday’s sales every night. <a href="modules/02-core-concepts.html#batch-stream">Taught in Chapter 02 →</a></dd>
     <dt id="blob">Blob</dt>
-    <dd>A file of any kind stored as an object in Azure Blob Storage, inside a container. <a href="modules/05-non-relational-azure.html#blob">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A file of any kind stored as an object in Azure Blob Storage, inside a container. <a href="modules/05-non-relational-azure.html#blob">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="boolean">Boolean</dt>
-    <dd>A data type with only two values: true or false. <code>has_drive_thru</code> in <code>stores.csv</code> is a Boolean. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a></dd>
+    <dd>A data type with only two values: true or false. <code>has_drive_thru</code> in <code>stores.csv</code> is a Boolean. <a href="modules/01-what-is-data.html#inside">Taught in Chapter 01 →</a></dd>
     <dt id="budget-azure">Budget (Azure)</dt>
-    <dd>A spending limit you set in Cost Management that sends alerts as costs approach it. It warns; it does not stop resources. <a href="modules/04-relational-azure.html#cost">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A spending limit you set in Cost Management that sends alerts as costs approach it. It warns; it does not stop resources. <a href="modules/04-relational-azure.html#cost">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="bulk-insert">BULK INSERT</dt>
     <dd>The T-SQL statement that loads a whole file, such as a CSV, into a table in one go. The file is read by the database server, so the server must be able to see the path. <a href="sql-cheat-sheet.html#load">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a></span></dd>
   </dl>
@@ -121,29 +133,45 @@
   <h2>C</h2>
   <dl class="gloss">
     <dt id="cache">Cache</dt>
-    <dd>A small, very fast store that keeps a copy of data you need again soon, such as a menu or a session, so the main database is not asked the same question a thousand times. <a href="modules/07-azure-data-services.html#workflow-order">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>A small, very fast store that keeps a copy of data you need again soon, such as a menu or a session, so the main database is not asked the same question a thousand times. <a href="modules/07-azure-data-services.html#workflow-order">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="calculated-column">Calculated column</dt>
-    <dd>A column added to a table with a formula worked out row by row when data is refreshed, then stored. <a href="modules/08-visualising-data.html#dax">Where it is taught →</a></dd>
+    <dd>A column added to a table with a formula worked out row by row when data is refreshed, then stored. <a href="modules/08-visualising-data.html#dax">Taught in Chapter 08 →</a></dd>
+    <dt id="capacity-fabric">Capacity (Fabric)</dt>
+    <dd>The computing power you rent for Microsoft Fabric, shared by all its workspaces, like the electricity connection for a whole building. F2, F4 and F64 are sizes (Microsoft calls sizes SKUs). <a href="modules/06-analytics.html#fabric">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="cardinality">Cardinality</dt>
+    <dd>How many rows match on each side of a relationship. One store has many orders: one-to-many, which Power BI shows from the orders side as “Many to one (*:1)”. <a href="modules/08-visualising-data.html#model">Taught in Chapter 08 →</a><span class="used-in">Used in: <a href="labs/lab-08.html">Lab 08</a></span></dd>
+    <dt id="cdn">CDN</dt>
+    <dd>Content delivery network: copies of files such as menu photos kept in cupboards near each city, so they load fast wherever the customer is. <a href="modules/07-azure-data-services.html#workflow-order">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="certification-renewal">Certification renewal</dt>
-    <dd>Microsoft role-based and specialty certifications are renewed each year with a free online assessment; Fundamentals certifications do not expire. <a href="modules/09-beyond-dp900.html#certifications">Where it is taught →</a></dd>
+    <dd>Microsoft role-based and specialty certifications are renewed each year with a free online assessment; Fundamentals certifications do not expire. <a href="modules/09-beyond-dp900.html#certifications">Taught in Chapter 09 →</a></dd>
+    <dt id="cloud">Cloud</dt>
+    <dd>Renting storage and computers in someone else’s data centre over the internet, paying only for what you use, like taking a cab instead of owning a car. Microsoft’s cloud is Azure. <a href="modules/04-relational-azure.html#cloud-basics">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="collation">Collation</dt>
+    <dd>The rules SQL Server uses to compare and sort text, such as whether capitals count. With the usual collation, <code>Upi</code> and <code>UPI</code> count as equal. <a href="labs/lab-01.html#ex-1-4">Taught in Lab 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-03.html">Lab 03</a></span></dd>
     <dt id="column-field-attribute">Column (field, attribute)</dt>
-    <dd>One named property recorded for every row, such as <code>store_id</code> or <code>quantity</code>. All values in a column should have the same data type. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>One named property recorded for every row, such as <code>store_id</code> or <code>quantity</code>. All values in a column should have the same data type. <a href="modules/01-what-is-data.html#inside">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="column-family-database">Column-family database</dt>
-    <dd>A NoSQL model (also called wide-column) that stores rows with flexible sets of columns grouped into families, built for very large scale. <a href="modules/05-non-relational-azure.html#models">Where it is taught →</a></dd>
+    <dd>A NoSQL model (also called wide-column) that stores rows with flexible sets of columns grouped into families, built for very large scale. <a href="modules/05-non-relational-azure.html#models">Taught in Chapter 05 →</a></dd>
     <dt id="column-oriented-storage">Column-oriented storage</dt>
-    <dd>Storing a table column by column instead of row by row, so a query that needs only two columns reads only those two. Parquet works this way, which is why it suits analytics. <a href="modules/01-what-is-data.html#formats">Where it is taught →</a></dd>
+    <dd>Storing a table column by column instead of row by row, so a query that needs only two columns reads only those two. Parquet works this way, which is why it suits analytics. <a href="modules/01-what-is-data.html#formats">Taught in Chapter 01 →</a></dd>
+    <dt id="common-table-expression-cte">Common table expression (CTE)</dt>
+    <dd>A named step inside one query, written <code>WITH name AS (…)</code>, so a long query reads as a recipe: first get the distinct orders, then total them. <a href="labs/lab-02.html#ex-2-3">Taught in Lab 02 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="composite-key">Composite key</dt>
-    <dd>A primary key made of two or more columns together, such as <code>(order_id, line_no)</code> in <code>order_lines</code>. <a href="modules/03-relational-sql.html#tables-keys">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-03.html">Lab 03</a></span></dd>
+    <dd>A primary key made of two or more columns together, such as <code>(order_id, line_no)</code> in <code>order_lines</code>. <a href="modules/03-relational-sql.html#tables-keys">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-03.html">Lab 03</a></span></dd>
+    <dt id="compute">Compute</dt>
+    <dd>The processing power that does the work (runs your queries), as opposed to storage, which keeps the data. In a café: staff versus shelf space. <a href="modules/04-relational-azure.html#pricing">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="connection-string">Connection string</dt>
-    <dd>The text an application uses to reach a database: server address, port, database name and how to authenticate. <a href="modules/04-relational-azure.html#tools">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>The one line of text an application uses to reach a database: the server address, the port (door number, 1433 for SQL Server), the database name and how to sign in. <a href="modules/04-relational-azure.html#tools">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="consistency-level">Consistency level</dt>
-    <dd>How up to date a read from Azure Cosmos DB is guaranteed to be across replicas, from strong to eventual (five levels). <a href="modules/05-non-relational-azure.html#cosmos">Where it is taught →</a></dd>
+    <dd>How fresh a read from Azure Cosmos DB is guaranteed to be when the data has copies (replicas) in several places. Five levels, from strong (always the latest, like one price board everyone reads) to eventual (copies catch up a moment later). <a href="modules/05-non-relational-azure.html#cosmos">Taught in Chapter 05 →</a></dd>
     <dt id="constraint">Constraint</dt>
-    <dd>A rule the database enforces on every row, such as <code>NOT NULL</code>, <code>CHECK</code>, <code>UNIQUE</code>, a primary key or a foreign key. <a href="modules/03-relational-sql.html#dml">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A rule the database enforces on every row, such as <code>NOT NULL</code>, <code>CHECK</code>, <code>UNIQUE</code>, a primary key or a foreign key. <a href="modules/03-relational-sql.html#dml">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="container-cosmos-db">Container (Cosmos DB)</dt>
-    <dd>The unit in Azure Cosmos DB that holds items and has a partition key and throughput setting. <a href="modules/05-non-relational-azure.html#cosmos">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>The box in Azure Cosmos DB that holds your JSON items (other databases call it a collection). Each one has a partition key and a throughput setting, such as Kettle’s <code>appEvents</code> container. Not the same as a blob container or a Docker container. <a href="modules/05-non-relational-azure.html#cosmos">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="cross-filter-direction">Cross-filter direction</dt>
+    <dd>Which way a filter travels along a relationship in Power BI. Single: clicking a store filters its orders. Both: filters also flow back; rarely needed. <a href="modules/08-visualising-data.html#model">Taught in Chapter 08 →</a><span class="used-in">Used in: <a href="labs/lab-08.html">Lab 08</a></span></dd>
     <dt id="csv">CSV</dt>
-    <dd>Comma-separated values. A plain-text file where each line is a row and commas separate the columns. The first line usually holds the column names. <a href="modules/01-what-is-data.html#formats">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Comma-separated values. A plain-text file where each line is a row and commas separate the columns. The first line usually holds the column names. <a href="modules/01-what-is-data.html#formats">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
   </dl>
 </section>
 
@@ -151,49 +179,55 @@
   <h2>D</h2>
   <dl class="gloss">
     <dt id="data">Data</dt>
-    <dd>Recorded facts: numbers, text, dates, images, sounds or signals captured about something. On its own, data has no meaning until it is given context. <a href="modules/01-what-is-data.html#dikw">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Recorded facts: numbers, text, dates, images, sounds or signals captured about something. On its own, data has no meaning until it is given context. <a href="modules/01-what-is-data.html#dikw">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="data-analyst">Data analyst</dt>
-    <dd>The role that explores, cleans, models and visualises data to answer business questions. At Kettle &amp; Co. this is Meera. <a href="modules/02-core-concepts.html#roles">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a></span></dd>
+    <dd>The role that explores, cleans, models and visualises data to answer business questions. At Kettle &amp; Co. this is Meera. <a href="modules/02-core-concepts.html#roles">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a></span></dd>
     <dt id="data-engineer">Data engineer</dt>
-    <dd>The role that builds and runs the pipelines that collect, move, transform and store data so others can use it. At Kettle &amp; Co. this is Dev. <a href="modules/02-core-concepts.html#roles">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>The role that builds and runs the pipelines that collect, move, transform and store data so others can use it. At Kettle &amp; Co. this is Dev. <a href="modules/02-core-concepts.html#roles">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="data-lake">Data lake</dt>
-    <dd>A large, low-cost store that keeps data of every shape in its original files, to be processed later. <a href="modules/06-analytics.html#lakehouse">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A large, low-cost store that keeps data of every shape in its original files, to be processed later. Kettle’s receipts, app events and fridge readings all land in one. First met in Chapter 02; Chapter 05 builds one on Azure. <a href="modules/06-analytics.html#lakehouse">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="data-lifecycle">Data lifecycle</dt>
-    <dd>The stages data goes through: generated, ingested, stored, prepared, modelled, served and visualised, governed, and finally archived or deleted. <a href="modules/02-core-concepts.html#lifecycle">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a></span></dd>
+    <dd>The stages data goes through: generated, ingested, stored, prepared, modelled, served and visualised, governed, and finally archived or deleted. <a href="modules/02-core-concepts.html#lifecycle">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a></span></dd>
     <dt id="data-lineage">Data lineage</dt>
-    <dd>A record of where data came from and every step that changed it on the way to a report. <a href="modules/06-analytics.html#governance">Where it is taught →</a></dd>
+    <dd>A record of where data came from and every step that changed it on the way to a report. <a href="modules/06-analytics.html#governance">Taught in Chapter 06 →</a></dd>
     <dt id="data-quality">Data quality</dt>
-    <dd>How fit data is for its purpose, judged on dimensions such as accuracy, completeness, consistency, validity, uniqueness and timeliness. <a href="modules/01-what-is-data.html#quality">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a></span></dd>
+    <dd>How fit data is for its purpose, judged on dimensions such as accuracy, completeness, consistency, validity, uniqueness and timeliness. <a href="modules/01-what-is-data.html#quality">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a></span></dd>
     <dt id="data-source">Data source</dt>
-    <dd>Where data comes from: people, transactions, machines and sensors, applications and logs, third parties and files. <a href="modules/01-what-is-data.html#sources">Where it is taught →</a><span class="used-in">Used in: <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Where data comes from: people, transactions, machines and sensors, applications and logs, third parties and files. <a href="modules/01-what-is-data.html#sources">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="data-type">Data type</dt>
-    <dd>The kind of value a column holds, such as integer, decimal, text, date/time or Boolean. It decides which operations make sense: you can add numbers but not names. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-08.html">Lab 08</a></span></dd>
+    <dd>The kind of value a column holds, such as integer, decimal, text, date/time or Boolean. It decides which operations make sense: you can add numbers but not names. <a href="modules/01-what-is-data.html#inside">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-08.html">Lab 08</a></span></dd>
     <dt id="data-warehouse">Data warehouse</dt>
-    <dd>A database designed for analysis that holds cleaned, integrated, historical data from many sources, organised for fast questions. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a></dd>
+    <dd>A database designed for analysis that holds cleaned, integrated, historical data from many sources, organised for fast questions such as “revenue by city by month”. First met in Chapter 02. <a href="modules/06-analytics.html#warehouse">Taught in Chapter 06 →</a></dd>
     <dt id="database">Database</dt>
-    <dd>An organised collection of data stored so it can be searched, added to and changed efficiently, usually managed by a database management system. <a href="modules/02-core-concepts.html#stores">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>An organised collection of data stored so it can be searched, added to and changed efficiently, usually managed by a database management system. <a href="modules/02-core-concepts.html#stores">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="database-administrator-dba">Database administrator (DBA)</dt>
-    <dd>The role that keeps databases available, secure, backed up and fast. At Kettle &amp; Co. this is Tomás. <a href="modules/02-core-concepts.html#roles">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>The role that keeps databases available, secure, backed up and fast. At Kettle &amp; Co. this is Tomás. <a href="modules/02-core-concepts.html#roles">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="database-management-system-dbms">Database management system (DBMS)</dt>
-    <dd>The software that stores a database and lets people and applications query and change it safely, for example SQL Server, PostgreSQL or Azure Cosmos DB. <a href="modules/02-core-concepts.html#stores">Where it is taught →</a></dd>
+    <dd>The software that stores a database and lets people and applications query and change it safely, for example SQL Server, PostgreSQL or Azure Cosmos DB. <a href="modules/02-core-concepts.html#stores">Taught in Chapter 02 →</a></dd>
+    <dt id="date-table">Date table</dt>
+    <dd>A table with one row per day (and columns like month and weekday) that a Power BI model uses as its official calendar. Marking it lets time calculations work properly. <a href="modules/08-visualising-data.html#model">Taught in Chapter 08 →</a><span class="used-in">Used in: <a href="labs/lab-08.html">Lab 08</a></span></dd>
     <dt id="dax">DAX</dt>
-    <dd>Data Analysis Expressions: the formula language for measures and calculated columns in Power BI. <a href="modules/08-visualising-data.html#dax">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-08.html">Lab 08</a></span></dd>
+    <dd>Data Analysis Expressions: the formula language for measures and calculated columns in Power BI. <a href="modules/08-visualising-data.html#dax">Taught in Chapter 08 →</a><span class="used-in">Used in: <a href="labs/lab-08.html">Lab 08</a></span></dd>
     <dt id="dcl">DCL</dt>
-    <dd>Data control language: SQL statements that grant or remove permissions, such as <code>GRANT</code> and <code>REVOKE</code>. <a href="modules/03-relational-sql.html#sql-intro">Where it is taught →</a></dd>
+    <dd>Data control language: SQL statements that grant or remove permissions, such as <code>GRANT</code> and <code>REVOKE</code>. <a href="modules/03-relational-sql.html#sql-intro">Taught in Chapter 03 →</a></dd>
     <dt id="ddl">DDL</dt>
-    <dd>Data definition language: SQL statements that define structure, such as <code>CREATE</code>, <code>ALTER</code> and <code>DROP</code>. <a href="modules/03-relational-sql.html#sql-intro">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-03.html">Lab 03</a></span></dd>
+    <dd>Data definition language: SQL statements that define structure, such as <code>CREATE</code>, <code>ALTER</code> and <code>DROP</code>. <a href="modules/03-relational-sql.html#sql-intro">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-03.html">Lab 03</a></span></dd>
     <dt id="delta-lake">Delta Lake</dt>
-    <dd>An open table format that stores data as Parquet files plus a transaction log, adding ACID transactions and versioning to a data lake. <a href="modules/06-analytics.html#lakehouse">Where it is taught →</a></dd>
+    <dd>An open table format that stores data as Parquet files plus a transaction log, adding ACID transactions and versioning to a data lake. <a href="modules/06-analytics.html#lakehouse">Taught in Chapter 06 →</a></dd>
     <dt id="denormalisation">Denormalisation</dt>
-    <dd>Deliberately repeating data across tables to make reading faster, typically in analytical models such as star schemas. <a href="modules/03-relational-sql.html#normalisation">Where it is taught →</a></dd>
+    <dd>Deliberately repeating data across tables to make reading faster, typically in analytical models such as star schemas. <a href="modules/03-relational-sql.html#normalisation">Taught in Chapter 03 →</a></dd>
+    <dt id="deploy">Deploy</dt>
+    <dd>Copying your code onto the machine that runs it, as when Dev puts the Kettle API onto Azure App Service. <a href="modules/07-azure-data-services.html#hierarchy">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="dimension">Dimension</dt>
-    <dd>In analytics, a table of descriptive context used to slice facts, such as store, product or date. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>In analytics, a table of descriptive context used to slice facts, such as store, product or date. <a href="modules/06-analytics.html#warehouse">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="dml">DML</dt>
-    <dd>Data manipulation language: SQL statements that read or change rows, such as <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code>. <a href="modules/03-relational-sql.html#sql-intro">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-03.html">Lab 03</a></span></dd>
+    <dd>Data manipulation language: SQL statements that read or change rows, such as <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code>. <a href="modules/03-relational-sql.html#sql-intro">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-03.html">Lab 03</a></span></dd>
     <dt id="docker-container">Docker container</dt>
-    <dd>A packaged, ready-to-run copy of a program and everything it needs, started with one command. On a Mac we run SQL Server inside a container because it does not install natively on macOS. <a href="modules/00-before-you-begin.html#step-sql">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-08.html">Lab 08</a></span></dd>
+    <dd>A packaged, ready-to-run copy of a program and everything it needs, started with one command. On a Mac we run SQL Server inside a container because it does not install natively on macOS. <a href="modules/00-before-you-begin.html#step-sql">Taught in Chapter 00 →</a><span class="used-in">Used in: <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-08.html">Lab 08</a></span></dd>
     <dt id="document-database">Document database</dt>
-    <dd>A NoSQL model that stores self-describing records, usually JSON, which can differ from one another and be nested. <a href="modules/05-non-relational-azure.html#models">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a></span></dd>
+    <dd>A NoSQL model that stores self-describing records, usually JSON, which can differ from one another and be nested. <a href="modules/05-non-relational-azure.html#models">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a></span></dd>
+    <dt id="dynamic-data-masking">Dynamic data masking</dt>
+    <dd>Showing a hidden version of sensitive values to people who don’t need the real thing: the till screen shows 98•••••10 instead of the full phone number. <a href="modules/04-relational-azure.html#security">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
   </dl>
 </section>
 
@@ -201,13 +235,17 @@
   <h2>E</h2>
   <dl class="gloss">
     <dt id="elastic-pool">Elastic pool</dt>
-    <dd>A shared set of compute resources used by several Azure SQL databases whose busy times differ. <a href="modules/04-relational-azure.html#azure-sql">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a></span></dd>
+    <dd>A shared pot of computing power (compute) used by several Azure SQL databases whose busy times differ, like cafés sharing one delivery rider. <a href="modules/04-relational-azure.html#azure-sql">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a></span></dd>
     <dt id="elt">ELT</dt>
-    <dd>Extract, load, transform: copy raw data into the target store first, then transform it there using the store’s own processing power. <a href="modules/02-core-concepts.html#pipelines">Where it is taught →</a></dd>
+    <dd>Extract, load, transform: copy raw data into the target store first, then transform it there using the store’s own processing power. <a href="modules/02-core-concepts.html#pipelines">Taught in Chapter 02 →</a></dd>
+    <dt id="encryption">Encryption</dt>
+    <dd>Scrambling data so only someone with the key can read it. “In transit” protects data moving over the network (the browser padlock); “at rest” protects it stored on disk. <a href="modules/04-relational-azure.html#security">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="endpoint">Endpoint</dt>
+    <dd>The address a program uses to reach a service. A public endpoint can be reached over the internet (the firewall still turns away strangers); a private endpoint only from your own network. <a href="modules/04-relational-azure.html#security">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="entity-relationship-er-diagram">Entity-relationship (ER) diagram</dt>
-    <dd>A drawing of tables (entities) and how they relate: one-to-one, one-to-many or many-to-many. <a href="modules/03-relational-sql.html#relationships">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-03.html">Lab 03</a></span></dd>
+    <dd>A drawing of tables (entities) and how they relate: one-to-one, one-to-many or many-to-many. <a href="modules/03-relational-sql.html#relationships">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-03.html">Lab 03</a></span></dd>
     <dt id="etl">ETL</dt>
-    <dd>Extract, transform, load: take data from sources, clean and reshape it on the way, then load it into the target store. <a href="modules/02-core-concepts.html#pipelines">Where it is taught →</a></dd>
+    <dd>Extract, transform, load: take data from sources, clean and reshape it on the way, then load it into the target store. <a href="modules/02-core-concepts.html#pipelines">Taught in Chapter 02 →</a></dd>
   </dl>
 </section>
 
@@ -215,15 +253,15 @@
   <h2>F</h2>
   <dl class="gloss">
     <dt id="fact">Fact</dt>
-    <dd>In analytics, a table of measurable events, such as one row per order line with quantity and amount. Facts are analysed by dimensions. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>In analytics, a table of measurable events, such as one row per order line with quantity and amount. Facts are analysed by dimensions. <a href="modules/06-analytics.html#warehouse">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="filter-context">Filter context</dt>
-    <dd>The set of filters (from slicers, visuals and rows) active when a measure is calculated. It is why the same measure shows different numbers in different places. <a href="modules/08-visualising-data.html#dax">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-08.html">Lab 08</a></span></dd>
+    <dd>The set of filters (from slicers, visuals and rows) active when a measure is calculated. It is why the same measure shows different numbers in different places. <a href="modules/08-visualising-data.html#dax">Taught in Chapter 08 →</a><span class="used-in">Used in: <a href="labs/lab-08.html">Lab 08</a></span></dd>
     <dt id="firewall-rule">Firewall rule</dt>
-    <dd>A rule on a database server that allows connections only from listed IP addresses. <a href="modules/04-relational-azure.html#security">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A rule on a database server that lets in connections only from listed IP addresses (an IP address is a computer’s number on the internet, like a phone number). Everyone else is turned away at the door. <a href="modules/04-relational-azure.html#security">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="five-vs">Five Vs</dt>
-    <dd>Volume, velocity, variety, veracity and value: five ways to describe what makes data “big” or hard to handle. <a href="modules/01-what-is-data.html#scale">Where it is taught →</a><span class="used-in">Used in: <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Volume, velocity, variety, veracity and value: five ways to describe what makes data “big” or hard to handle. <a href="modules/01-what-is-data.html#scale">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="foreign-key">Foreign key</dt>
-    <dd>A column whose values must match a primary key in another table, which links the two. <code>orders.store_id</code> must exist in <code>stores.store_id</code>. <a href="modules/03-relational-sql.html#tables-keys">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a></span></dd>
+    <dd>A column whose values must match a primary key in another table, which links the two. <code>orders.store_id</code> must exist in <code>stores.store_id</code>. <a href="modules/03-relational-sql.html#tables-keys">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a></span></dd>
   </dl>
 </section>
 
@@ -231,21 +269,29 @@
   <h2>G</h2>
   <dl class="gloss">
     <dt id="geo-replication">Geo-replication</dt>
-    <dd>Keeping a readable copy of a database in another region so you can fail over if a region is lost. <a href="modules/04-relational-azure.html#availability">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>Keeping a readable copy of a database in another region so you can switch to that copy (fail over) if a whole region is lost. <a href="modules/04-relational-azure.html#availability">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="github-repository">GitHub repository</dt>
+    <dd>A free online folder for a project on github.com (a “repo”). It keeps every version of every file; a commit saves a version, a push sends it online. <a href="modules/09-beyond-dp900.html#portfolio">Taught in Chapter 09 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="grain">Grain</dt>
-    <dd>What one row of a fact table represents, such as “one order line”. Decide it before anything else. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>What one row of a fact table represents, such as “one order line”. Decide it before anything else. <a href="modules/06-analytics.html#warehouse">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="graph-database">Graph database</dt>
-    <dd>A NoSQL model that stores entities as nodes and relationships as edges, for questions about connections. <a href="modules/05-non-relational-azure.html#models">Where it is taught →</a></dd>
+    <dd>A NoSQL model that stores entities as nodes and relationships as edges, for questions about connections. <a href="modules/05-non-relational-azure.html#models">Taught in Chapter 05 →</a></dd>
     <dt id="group-by">GROUP BY</dt>
-    <dd>The SQL clause that sorts rows into groups so an aggregate can be calculated for each group. <a href="modules/03-relational-sql.html#aggregates">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>The SQL clause that sorts rows into groups so an aggregate can be calculated for each group. <a href="modules/03-relational-sql.html#aggregates">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
   </dl>
 </section>
 
 <section id="letter-h">
   <h2>H</h2>
   <dl class="gloss">
+    <dt id="hash">Hash</dt>
+    <dd>A one-way scramble: the same input always gives the same gibberish, but the gibberish can’t be turned back. Apps store a hash of a code or password, never the real thing. <a href="modules/07-azure-data-services.html#workflow-order">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="hierarchical-namespace">Hierarchical namespace</dt>
-    <dd>The storage account setting that turns Blob Storage into Azure Data Lake Storage Gen2, with real folders and folder-level permissions. <a href="modules/05-non-relational-azure.html#adls">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a></span></dd>
+    <dd>The storage account setting that turns Blob Storage into Azure Data Lake Storage Gen2, with real folders and folder-level permissions. <a href="modules/05-non-relational-azure.html#adls">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a></span></dd>
+    <dt id="hierarchy">Hierarchy</dt>
+    <dd>Columns stacked from big to small so a report reader can drill down: City → Store, or Year → Month → Day. <a href="modules/08-visualising-data.html#model">Taught in Chapter 08 →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a></span></dd>
+    <dt id="high-availability">High availability</dt>
+    <dd>Keeping a service running when a machine fails, usually with a spare copy ready to take over automatically (failover). <a href="modules/04-relational-azure.html#availability">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a></span></dd>
   </dl>
 </section>
 
@@ -253,11 +299,17 @@
   <h2>I</h2>
   <dl class="gloss">
     <dt id="iaas-paas-saas">IaaS, PaaS, SaaS</dt>
-    <dd>Infrastructure, platform and software as a service: how much of the stack the provider manages for you, from just the hardware (IaaS) to the whole application (SaaS). <a href="modules/04-relational-azure.html#service-models">Where it is taught →</a></dd>
+    <dd>Infrastructure, platform and software as a service: how much the provider looks after for you. Like pizza: make it at home with a rented oven (IaaS: SQL Server on a VM), takeaway (PaaS: Azure SQL Database), or eat out (SaaS: Power BI). <a href="modules/04-relational-azure.html#service-models">Taught in Chapter 04 →</a></dd>
+    <dt id="idempotent">Idempotent</dt>
+    <dd>Safe to run again: running it twice gives the same result as running it once. Re-loading January’s orders should not double January’s revenue. <a href="modules/06-analytics.html#ingest">Taught in Chapter 06 →</a></dd>
+    <dt id="incremental-load">Incremental load</dt>
+    <dd>Loading only the new or changed rows since last time (after the watermark), instead of reloading everything (a full load). <a href="modules/06-analytics.html#ingest">Taught in Chapter 06 →</a></dd>
     <dt id="index">Index</dt>
-    <dd>An extra structure that lets the database find rows by a column’s value without reading the whole table, like the index at the back of a book. <a href="modules/03-relational-sql.html#objects">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>An extra structure that lets the database find rows by a column’s value without reading the whole table, like the index at the back of a book. <a href="modules/03-relational-sql.html#objects">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="information">Information</dt>
-    <dd>Data that has been organised and given context so it answers a question, for example “S03 sold six chais between 9 and 10 am”. <a href="modules/01-what-is-data.html#dikw">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>Data that has been organised and given context so it answers a question, for example “S03 sold six chais between 9 and 10 am”. <a href="modules/01-what-is-data.html#dikw">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="instance">Instance</dt>
+    <dd>One installed, running copy of SQL Server. One instance can hold many databases. Your laptop’s default instance is reached simply as <code>localhost</code>. <a href="modules/04-relational-azure.html#azure-sql">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
   </dl>
 </section>
 
@@ -265,13 +317,13 @@
   <h2>J</h2>
   <dl class="gloss">
     <dt id="join">Join</dt>
-    <dd>Combining rows from two tables where a condition matches, usually a foreign key equal to a primary key. Inner joins keep only matches; outer joins keep unmatched rows too. <a href="modules/03-relational-sql.html#joins">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Combining rows from two tables where a condition matches, usually a foreign key equal to a primary key. Inner joins keep only matches; outer joins keep unmatched rows too. <a href="modules/03-relational-sql.html#joins">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="json">JSON</dt>
-    <dd>JavaScript Object Notation. A text format of name–value pairs in curly braces, with lists in square brackets. Records can be nested and can differ from one another. <a href="modules/01-what-is-data.html#formats">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>JavaScript Object Notation. A text format of name–value pairs in curly braces, with lists in square brackets. Records can be nested and can differ from one another. <a href="modules/01-what-is-data.html#formats">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="json-lines-jsonl">JSON Lines (JSONL)</dt>
-    <dd>A text file with one complete JSON object per line. Popular for logs and streaming data because new records are simply appended. <a href="modules/01-what-is-data.html#formats">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A text file with one complete JSON object per line. Popular for logs and streaming data because new records are simply appended. <a href="modules/01-what-is-data.html#formats">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="junction-table">Junction table</dt>
-    <dd>A table that turns a many-to-many relationship into two one-to-many relationships. <code>order_lines</code> links orders and menu items. <a href="modules/03-relational-sql.html#relationships">Where it is taught →</a></dd>
+    <dd>A table that turns a many-to-many relationship into two one-to-many relationships. <code>order_lines</code> links orders and menu items. <a href="modules/03-relational-sql.html#relationships">Taught in Chapter 03 →</a></dd>
   </dl>
 </section>
 
@@ -279,9 +331,11 @@
   <h2>K</h2>
   <dl class="gloss">
     <dt id="key-value-store">Key-value store</dt>
-    <dd>A NoSQL model that stores each value under a unique key and looks it up by that key only. <a href="modules/05-non-relational-azure.html#models">Where it is taught →</a></dd>
+    <dd>A NoSQL model that stores each value under a unique key and looks it up by that key only. <a href="modules/05-non-relational-azure.html#models">Taught in Chapter 05 →</a></dd>
+    <dt id="kpi">KPI</dt>
+    <dd>Key performance indicator: a number the business watches against a target, such as “average order value, target ₹180”. <a href="modules/08-visualising-data.html#choose">Taught in Chapter 08 →</a><span class="used-in">Used in: <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="kql-kusto-query-language">KQL (Kusto Query Language)</dt>
-    <dd>A query language designed for fast exploration of large volumes of log, event and time-series data. <a href="modules/06-analytics.html#real-time">Where it is taught →</a></dd>
+    <dd>A query language designed for fast exploration of large volumes of log, event and time-series data. <a href="modules/06-analytics.html#real-time">Taught in Chapter 06 →</a></dd>
   </dl>
 </section>
 
@@ -289,7 +343,17 @@
   <h2>L</h2>
   <dl class="gloss">
     <dt id="lakehouse">Lakehouse</dt>
-    <dd>A data platform that keeps data as open files in a lake but adds warehouse features such as tables, transactions and SQL. <a href="modules/06-analytics.html#lakehouse">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A data platform that keeps data as open files in a lake but adds warehouse features such as tables, transactions and SQL. <a href="modules/06-analytics.html#lakehouse">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="latency">Latency</dt>
+    <dd>The wait between asking and getting the answer, like the time between ordering and your chai arriving. Low latency means fast replies. <a href="modules/05-non-relational-azure.html#cosmos">Taught in Chapter 05 →</a></dd>
+    <dt id="least-privilege">Least privilege</dt>
+    <dd>Giving each person or app only the access it needs and nothing more. The reporting app can read orders; it cannot delete them. <a href="modules/04-relational-azure.html#security">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="localhost">localhost</dt>
+    <dd>The name a computer uses for itself: “this computer”. Connecting to <code>localhost</code> means connecting to the SQL Server on your own laptop. <a href="labs.html#wb-connect">Explained in the Workbook →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-08.html">Lab 08</a></span></dd>
+    <dt id="logic-app">Logic App</dt>
+    <dd>An Azure no-code “if this happens, then do that” flow, such as “if a fridge alert arrives, text the store manager”. <a href="modules/07-azure-data-services.html#workflow-coldchain">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="logical-server">Logical server</dt>
+    <dd>In Azure SQL Database, not a machine you can sign in to but a named front desk for your databases: it holds the address, the firewall rules and the logins. The portal lists it as a “SQL server”. <a href="modules/04-relational-azure.html#azure-sql">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a></span></dd>
   </dl>
 </section>
 
@@ -297,47 +361,61 @@
   <h2>M</h2>
   <dl class="gloss">
     <dt id="managed-identity">Managed identity</dt>
-    <dd>An identity in Microsoft Entra ID that Azure gives to a service, such as a web app, so it can sign in to a database or Key Vault without any password stored in code or configuration. <a href="modules/07-azure-data-services.html#how-they-talk">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>An identity in Microsoft Entra ID that Azure gives to a service, such as a web app, so it can sign in to a database or Key Vault without any password stored in code or configuration. <a href="modules/07-azure-data-services.html#how-they-talk">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="managed-service">Managed service</dt>
+    <dd>A cloud service where the provider does the chores (hardware, patching, backups) for you. Like eating at a restaurant instead of cooking: Azure SQL Database is managed; SQL Server on your own VM is not. <a href="modules/04-relational-azure.html#service-models">Taught in Chapter 04 →</a></dd>
     <dt id="management-group">Management group</dt>
-    <dd>A folder above subscriptions in Azure. Policies and access set on a management group flow down to every subscription inside it, which is how big companies keep many subscriptions under the same rules. <a href="modules/07-azure-data-services.html#hierarchy">Where it is taught →</a></dd>
+    <dd>A folder above subscriptions in Azure. Policies and access set on a management group flow down to every subscription inside it, which is how big companies keep many subscriptions under the same rules. <a href="modules/07-azure-data-services.html#hierarchy">Taught in Chapter 07 →</a></dd>
+    <dt id="markdown">Markdown</dt>
+    <dd>Plain text with a few symbols for formatting: <code>#</code> makes a heading, <code>-</code> a bullet. Files end in <code>.md</code> and GitHub shows them nicely formatted. <a href="modules/09-beyond-dp900.html#portfolio">Taught in Chapter 09 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="measure">Measure</dt>
-    <dd>A calculation evaluated when a visual is drawn, using whatever filters apply at that moment, such as Total Revenue. <a href="modules/08-visualising-data.html#dax">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A calculation evaluated when a visual is drawn, using whatever filters apply at that moment, such as Total Revenue. <a href="modules/08-visualising-data.html#dax">Taught in Chapter 08 →</a><span class="used-in">Used in: <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="medallion-architecture">Medallion architecture</dt>
-    <dd>Organising a lake in layers: bronze (raw, as received), silver (cleaned and conformed), gold (modelled for business use). <a href="modules/06-analytics.html#lakehouse">Where it is taught →</a></dd>
+    <dd>Organising a lake in layers: bronze (raw, as received), silver (cleaned and conformed), gold (modelled for business use). <a href="modules/06-analytics.html#lakehouse">Taught in Chapter 06 →</a></dd>
     <dt id="metadata">Metadata</dt>
-    <dd>Data about data: column names, types, file size, who created a file and when, what a column means. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>Data about data: column names, types, file size, who created a file and when, what a column means. <a href="modules/01-what-is-data.html#inside">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="microsoft-azure">Microsoft Azure</dt>
+    <dd>Microsoft’s cloud: hundreds of services (databases, storage, analytics) you rent by the minute. Kettle & Co. uses it from Chapter 04 onwards. <a href="modules/04-relational-azure.html#cloud-basics">Taught in Chapter 04 →</a></dd>
     <dt id="microsoft-entra-id">Microsoft Entra ID</dt>
-    <dd>Microsoft’s cloud identity service (formerly Azure Active Directory), used to sign in to Azure and to databases. <a href="modules/04-relational-azure.html#security">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Microsoft’s cloud identity service (formerly Azure Active Directory), used to sign in to Azure and to databases. <a href="modules/04-relational-azure.html#security">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="microsoft-fabric">Microsoft Fabric</dt>
-    <dd>Microsoft’s software-as-a-service analytics platform that brings data integration, engineering, warehousing, real-time analytics, data science and Power BI together on one lake. <a href="modules/06-analytics.html#fabric">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Microsoft’s software-as-a-service analytics platform that brings data integration, engineering, warehousing, real-time analytics, data science and Power BI together on one lake. <a href="modules/06-analytics.html#fabric">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="microsoft-purview">Microsoft Purview</dt>
-    <dd>Microsoft’s data governance service: it catalogues data, shows lineage and classifies sensitive information. <a href="modules/06-analytics.html#governance">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Microsoft’s data governance service: it catalogues data, shows lineage and classifies sensitive information. <a href="modules/06-analytics.html#governance">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="mirroring-microsoft-fabric">Mirroring (Microsoft Fabric)</dt>
-    <dd>A Fabric feature that continuously replicates a database (such as Azure SQL Database or Cosmos DB) into OneLake as Delta tables, ready for analytics, without building a pipeline. <a href="modules/07-azure-data-services.html#confusing-pairs">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A Fabric feature that continuously replicates a database (such as Azure SQL Database or Cosmos DB) into OneLake as Delta tables, ready for analytics, without building a pipeline. <a href="modules/07-azure-data-services.html#confusing-pairs">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
   </dl>
 </section>
 
 <section id="letter-n">
   <h2>N</h2>
   <dl class="gloss">
+    <dt id="namespace">Namespace</dt>
+    <dd>The system of names for files. Flat: every file has one long name with slashes in it. Hierarchical: real folders inside folders, which is what Azure Data Lake Storage Gen2 switches on. <a href="modules/05-non-relational-azure.html#adls">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a></span></dd>
     <dt id="non-relational-nosql-data">Non-relational (NoSQL) data</dt>
-    <dd>Data stored in models other than related tables: documents, key–value pairs, column families or graphs. Chosen for flexibility, scale or speed. <a href="modules/05-non-relational-azure.html#why-nosql">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Data stored in models other than related tables: documents, key–value pairs, column families or graphs. Chosen for flexibility, scale or speed. <a href="modules/05-non-relational-azure.html#why-nosql">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="normalisation">Normalisation</dt>
-    <dd>Organising relational tables so each fact is stored once, removing the duplication that causes update, insert and delete anomalies. Usually taken to third normal form (3NF). <a href="modules/03-relational-sql.html#normalisation">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a></span></dd>
+    <dd>Organising relational tables so each fact is stored once, removing the duplication that causes update, insert and delete anomalies. Usually taken to third normal form (3NF). <a href="modules/03-relational-sql.html#normalisation">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a></span></dd>
     <dt id="notebook">Notebook</dt>
-    <dd>An interactive document that mixes code cells, results and notes, used for exploring and transforming data. <a href="modules/06-analytics.html#ingest">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a></span></dd>
+    <dd>An interactive document that mixes code cells, results and notes, used for exploring and transforming data. <a href="modules/06-analytics.html#ingest">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a></span></dd>
     <dt id="null">NULL</dt>
-    <dd>A marker for a missing or not-applicable value. It is not zero or empty text, and comparisons with it are never simply true: use <code>IS NULL</code>. <a href="modules/03-relational-sql.html#tables-keys">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a></span></dd>
+    <dd>A marker for a missing or not-applicable value. It is not zero or empty text, and comparisons with it are never simply true: use <code>IS NULL</code>. <a href="modules/03-relational-sql.html#tables-keys">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a></span></dd>
   </dl>
 </section>
 
 <section id="letter-o">
   <h2>O</h2>
   <dl class="gloss">
+    <dt id="olap">OLAP</dt>
+    <dd>See Analytical workload (OLAP). <a href="#analytical-workload-olap">Go to the entry →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a></span></dd>
+    <dt id="oltp">OLTP</dt>
+    <dd>See Transactional workload (OLTP). <a href="#transactional-workload-oltp">Go to the entry →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a></span></dd>
+    <dt id="on-premises">On-premises</dt>
+    <dd>Keeping your own servers in your own building (people say “on-prem”), as Kettle did with the back-office server before moving to Azure. <a href="modules/04-relational-azure.html#cloud-basics">Taught in Chapter 04 →</a></dd>
     <dt id="onelake">OneLake</dt>
-    <dd>The single logical data lake behind Microsoft Fabric, shared by every workspace in an organisation. <a href="modules/06-analytics.html#fabric">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>The single logical data lake behind Microsoft Fabric, shared by every workspace in an organisation. <a href="modules/06-analytics.html#fabric">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="orchestration">Orchestration</dt>
-    <dd>Scheduling and coordinating the steps of data pipelines, including dependencies, retries and alerts. <a href="modules/06-analytics.html#ingest">Where it is taught →</a></dd>
+    <dd>Scheduling and coordinating the steps of data pipelines, including dependencies, retries and alerts. <a href="modules/06-analytics.html#ingest">Taught in Chapter 06 →</a></dd>
   </dl>
 </section>
 
@@ -345,27 +423,35 @@
   <h2>P</h2>
   <dl class="gloss">
     <dt id="parquet">Parquet</dt>
-    <dd>An open, compressed, column-oriented file format designed for analytics on large data. Not human-readable in a text editor. <a href="modules/01-what-is-data.html#formats">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a></span></dd>
+    <dd>An open, compressed, column-oriented file format designed for analytics on large data. Not human-readable in a text editor. <a href="modules/01-what-is-data.html#formats">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a></span></dd>
     <dt id="partition-key">Partition key</dt>
-    <dd>The property Azure Cosmos DB uses to spread items across partitions. A good one has many distinct values used evenly. <a href="modules/05-non-relational-azure.html#cosmos">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>The property Azure Cosmos DB uses to sort items into groups, like a post office sorting letters into pigeonholes by customer. Each pigeonhole stays small and quick. A good key has many values used evenly, such as <code>/user/customer_id</code> for app events. <a href="modules/05-non-relational-azure.html#cosmos">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="personal-data-pii">Personal data (PII)</dt>
-    <dd>Information that identifies a living person directly or indirectly, such as name, phone number, email address or a customer id linked to them. Must be protected and handled lawfully. <a href="modules/01-what-is-data.html#sensitive">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Information that identifies a living person directly or indirectly, such as name, phone number, email address or a customer id linked to them. Must be protected and handled lawfully. <a href="modules/01-what-is-data.html#sensitive">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="pii">PII</dt>
+    <dd>See Personal data (PII). <a href="#personal-data-pii">Go to the entry →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a></span></dd>
     <dt id="pipeline">Pipeline</dt>
-    <dd>An automated series of steps that moves data from sources to a destination and transforms it on the way. <a href="modules/02-core-concepts.html#pipelines">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>An automated series of steps that moves data from sources to a destination and transforms it on the way. <a href="modules/02-core-concepts.html#pipelines">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="point-in-time-restore">Point-in-time restore</dt>
-    <dd>Restoring a database to any moment within its backup retention period, as a new database. <a href="modules/04-relational-azure.html#availability">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Restoring a database to any moment within its backup retention period, as a new database. <a href="modules/04-relational-azure.html#availability">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="port">Port</dt>
+    <dd>A numbered door on a computer that a program listens at. SQL Server listens at door 1433; secure web pages use 443. <a href="labs.html#wb-connect">Explained in the Workbook →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="portfolio-project">Portfolio project</dt>
-    <dd>A small, complete piece of work you publish, such as a repository with data, code, a write-up and a report, that shows what you can do. <a href="modules/09-beyond-dp900.html#portfolio">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A small, complete piece of work you publish, such as a repository with data, code, a write-up and a report, that shows what you can do. <a href="modules/09-beyond-dp900.html#portfolio">Taught in Chapter 09 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="power-bi">Power BI</dt>
-    <dd>Microsoft’s business intelligence product for connecting to data, modelling it and building interactive reports and dashboards. <a href="modules/08-visualising-data.html#powerbi">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Microsoft’s business intelligence product for connecting to data, modelling it and building interactive reports and dashboards. <a href="modules/08-visualising-data.html#powerbi">Taught in Chapter 08 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="power-query">Power Query</dt>
-    <dd>The data-preparation tool inside Power BI and Excel that connects to sources and cleans and shapes data with recorded steps. <a href="modules/08-visualising-data.html#powerbi">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-08.html">Lab 08</a></span></dd>
+    <dd>The data-preparation tool inside Power BI and Excel that connects to sources and cleans and shapes data with recorded steps. <a href="modules/08-visualising-data.html#powerbi">Taught in Chapter 08 →</a><span class="used-in">Used in: <a href="labs/lab-08.html">Lab 08</a></span></dd>
     <dt id="pre-attentive-attributes">Pre-attentive attributes</dt>
-    <dd>Visual properties the eye notices before conscious thought, such as position, length and colour. Good charts use them for the most important comparison. <a href="modules/08-visualising-data.html#why">Where it is taught →</a></dd>
+    <dd>Visual properties the eye notices before conscious thought, such as position, length and colour. Good charts use them for the most important comparison. <a href="modules/08-visualising-data.html#why">Taught in Chapter 08 →</a></dd>
     <dt id="primary-key">Primary key</dt>
-    <dd>A column, or set of columns, whose value identifies each row uniquely and is never empty, such as <code>order_id</code>. <a href="modules/03-relational-sql.html#tables-keys">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a></span></dd>
+    <dd>A column, or set of columns, whose value identifies each row uniquely and is never empty, such as <code>order_id</code>. <a href="modules/03-relational-sql.html#tables-keys">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a></span></dd>
     <dt id="private-endpoint">Private endpoint</dt>
-    <dd>A private IP address inside your virtual network that connects to an Azure service, so traffic never crosses the public internet. <a href="modules/04-relational-azure.html#security">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A private address inside your own Azure network (virtual network) that connects to an Azure service, so traffic never crosses the public internet. Like a door that opens only onto your company’s private corridor. <a href="modules/04-relational-azure.html#security">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="proctor">Proctor</dt>
+    <dd>An exam supervisor who watches you through your webcam during an online exam. <a href="modules/09-beyond-dp900.html#prepare">Taught in Chapter 09 →</a></dd>
+    <dt id="pseudonymisation">Pseudonymisation</dt>
+    <dd>Replacing an identifier with a code, so the same customer always gets the same code (C3499 → a7f3…) but the code doesn’t reveal who they are. <a href="modules/01-what-is-data.html#sensitive">Taught in Chapter 01 →</a></dd>
   </dl>
 </section>
 
@@ -373,81 +459,109 @@
   <h2>Q</h2>
   <dl class="gloss">
     <dt id="qualitative-data">Qualitative data</dt>
-    <dd>Descriptive data expressed in words or categories, such as a review or a payment method. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a></dd>
+    <dd>Descriptive data expressed in words or categories, such as a review or a payment method. <a href="modules/01-what-is-data.html#inside">Taught in Chapter 01 →</a></dd>
     <dt id="quantitative-data">Quantitative data</dt>
-    <dd>Data measured as numbers you can calculate with, such as quantity or temperature. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a></dd>
+    <dd>Data measured as numbers you can calculate with, such as quantity or temperature. <a href="modules/01-what-is-data.html#inside">Taught in Chapter 01 →</a></dd>
+    <dt id="query">Query</dt>
+    <dd>A question you ask a database, written in a language such as SQL. <code>SELECT COUNT(*) FROM orders;</code> is a query that asks “how many orders?”. <a href="modules/03-relational-sql.html#sql-intro">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
   </dl>
 </section>
 
 <section id="letter-r">
   <h2>R</h2>
   <dl class="gloss">
+    <dt id="rbac">RBAC</dt>
+    <dd>Role-based access control: Azure gives rights as named roles, such as Reader, Contributor or Owner, or data roles like Storage Blob Data Reader. Owning the cupboard isn’t the same as holding the key to the boxes inside. <a href="modules/07-azure-data-services.html#hierarchy">Taught in Chapter 07 →</a></dd>
     <dt id="real-time-intelligence">Real-Time Intelligence</dt>
-    <dd>The Microsoft Fabric workload for streaming data: eventstreams to capture it, eventhouses to store it and KQL to query it. <a href="modules/06-analytics.html#real-time">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a></span></dd>
+    <dd>The Microsoft Fabric tools for live data: an eventstream catches events as they arrive, an eventhouse stores them, and KQL queries them. Fabric’s live-stream room. <a href="modules/06-analytics.html#real-time">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a></span></dd>
     <dt id="redundancy-lrs-zrs-grs-gzrs">Redundancy (LRS, ZRS, GRS, GZRS)</dt>
-    <dd>How many copies Azure Storage keeps and where: within one datacentre, across zones, in a second region, or both. <a href="modules/05-non-relational-azure.html#storage-account">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>How many copies Azure Storage keeps and where: within one datacentre, across zones, in a second region, or both. <a href="modules/05-non-relational-azure.html#storage-account">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="refresh-power-bi">Refresh (Power BI)</dt>
+    <dd>Re-running a report’s Power Query steps to pull in the latest data, such as Kettle’s orders every morning at 6. <a href="modules/08-visualising-data.html#powerbi">Taught in Chapter 08 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="region">Region</dt>
-    <dd>A set of Azure datacentres in one geographic area, such as Central India. You choose a region for every resource. <a href="modules/04-relational-azure.html#cloud-basics">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a></span></dd>
+    <dd>A set of Azure datacentres in one geographic area, such as Central India. You choose a region for every resource. <a href="modules/04-relational-azure.html#cloud-basics">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a></span></dd>
     <dt id="relational-data">Relational data</dt>
-    <dd>Data organised in tables of rows and columns, with relationships between tables expressed through keys. <a href="modules/03-relational-sql.html#tables-keys">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>Data organised in tables of rows and columns, with relationships between tables expressed through keys. <a href="modules/03-relational-sql.html#tables-keys">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="replica">Replica</dt>
+    <dd>An extra copy of data kept in sync with the original, so a read can be served nearby or a failure doesn’t lose anything. <a href="modules/04-relational-azure.html#availability">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="report-and-dashboard">Report and dashboard</dt>
-    <dd>In Power BI, a report is one or more interactive pages built on one model; a dashboard is a single page of pinned tiles that can come from several reports. <a href="modules/08-visualising-data.html#reports">Where it is taught →</a></dd>
+    <dd>In Power BI, a report is one or more interactive pages built on one model; a dashboard is a single page of pinned tiles that can come from several reports. <a href="modules/08-visualising-data.html#reports">Taught in Chapter 08 →</a></dd>
     <dt id="request-unit-ru">Request unit (RU)</dt>
-    <dd>The currency of work in Azure Cosmos DB: every read, write and query costs a number of RUs. <a href="modules/05-non-relational-azure.html#cosmos">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>The currency of work in Azure Cosmos DB: every read, write and query costs a number of RUs. <a href="modules/05-non-relational-azure.html#cosmos">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="resource-group">Resource group</dt>
-    <dd>A container for related Azure resources that share a lifecycle. Deleting the group deletes everything in it. <a href="modules/04-relational-azure.html#cloud-basics">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A container for related Azure resources that share a lifecycle. Deleting the group deletes everything in it. <a href="modules/04-relational-azure.html#cloud-basics">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="retention-policy">Retention policy</dt>
+    <dd>A rule for how long data is kept before it is archived or deleted, such as “keep raw app events for 90 days”. <a href="modules/02-core-concepts.html#lifecycle">Taught in Chapter 02 →</a></dd>
+    <dt id="rls">RLS</dt>
+    <dd>See Row-level security (RLS). <a href="#row-level-security-rls">Go to the entry →</a><span class="used-in">Used in: <a href="labs/lab-08.html">Lab 08</a></span></dd>
     <dt id="row-record">Row (record)</dt>
-    <dd>One complete entry in a table, such as one order. Every row has a value (possibly empty) for every column. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>One complete entry in a table, such as one order. Every row has a value (possibly empty) for every column. <a href="modules/01-what-is-data.html#inside">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="row-level-security-rls">Row-level security (RLS)</dt>
-    <dd>Rules that filter which rows each user can see in a model, so a store manager sees only their own café. <a href="modules/08-visualising-data.html#reports">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Rules that filter which rows each user can see in a model, so a store manager sees only their own café. <a href="modules/08-visualising-data.html#reports">Taught in Chapter 08 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="rpo-and-rto">RPO and RTO</dt>
-    <dd>Recovery point objective (how much data you can afford to lose) and recovery time objective (how long you can afford to be down). <a href="modules/04-relational-azure.html#availability">Where it is taught →</a></dd>
+    <dd>Recovery point objective (how much data you can afford to lose) and recovery time objective (how long you can afford to be down). <a href="modules/04-relational-azure.html#availability">Taught in Chapter 04 →</a></dd>
+    <dt id="ru">RU</dt>
+    <dd>See Request unit (RU). <a href="#request-unit-ru">Go to the entry →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a></span></dd>
+    <dt id="runbook">Runbook</dt>
+    <dd>A short “what to do when” card for a known problem, like the fire-drill notice on a café wall: step 1 check this, step 2 do that, step 3 tell this person. <a href="labs/capstone.html">Taught in the Capstone →</a><span class="used-in">Used in: <a href="labs/capstone.html">Capstone</a></span></dd>
   </dl>
 </section>
 
 <section id="letter-s">
   <h2>S</h2>
   <dl class="gloss">
+    <dt id="sas">SAS</dt>
+    <dd>See Shared access signature (SAS). <a href="#shared-access-signature-sas">Go to the entry →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="schema">Schema</dt>
-    <dd>The structure of a dataset: its columns, their data types and the rules they follow. <a href="modules/01-what-is-data.html#inside">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>1. The structure of a dataset: its columns, their data types and the rules they follow (the “plan” of <code>orders.csv</code>). 2. Inside SQL Server, also a named folder that groups tables in a database: <code>dbo</code> is the default one, and the labs add <code>stg</code> and <code>bronze</code>. Same word, two ideas; the context tells you which. <a href="modules/01-what-is-data.html#inside">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="schema-on-read">Schema-on-read</dt>
-    <dd>Storing data without a fixed structure and applying a structure only when it is read. The opposite, schema-on-write, checks structure when data is saved. <a href="modules/05-non-relational-azure.html#why-nosql">Where it is taught →</a></dd>
+    <dd>Storing data without a fixed structure and applying a structure only when it is read. The opposite, schema-on-write, checks structure when data is saved. <a href="modules/05-non-relational-azure.html#why-nosql">Taught in Chapter 05 →</a></dd>
     <dt id="semantic-model">Semantic model</dt>
-    <dd>The tables, relationships and measures behind a Power BI report (earlier called a dataset). <a href="modules/08-visualising-data.html#model">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>The tables, relationships and measures behind a Power BI report (earlier called a dataset). <a href="modules/08-visualising-data.html#model">Taught in Chapter 08 →</a><span class="used-in">Used in: <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="semi-structured-data">Semi-structured data</dt>
-    <dd>Data with labels and some organisation, but without a fixed table shape: records can have different or nested fields. JSON, XML and most logs are semi-structured. <a href="modules/01-what-is-data.html#shapes">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>Data with labels and some organisation, but without a fixed table shape: records can have different or nested fields. JSON, XML and most logs are semi-structured. <a href="modules/01-what-is-data.html#shapes">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="server">Server</dt>
+    <dd>A computer, or a program on one, that serves others. In this book it usually means SQL Server, the database program, running on your laptop or in Azure. See also Instance and Logical server. <a href="modules/04-relational-azure.html#azure-sql">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="serverless-compute-tier">Serverless (compute tier)</dt>
-    <dd>An Azure SQL Database option that scales compute automatically and can pause when idle, so you pay mainly for what you use. <a href="modules/04-relational-azure.html#pricing">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>An Azure SQL Database option that scales compute automatically and can pause when idle, so you pay mainly for what you use. <a href="modules/04-relational-azure.html#pricing">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="service-tier-and-compute-tier">Service tier and compute tier</dt>
+    <dd>The two menus for Azure SQL Database. Service tier: how much power and safety (General Purpose, Business Critical, Hyperscale). Compute tier: always on (provisioned) or pausing when idle (serverless). <a href="modules/04-relational-azure.html#pricing">Taught in Chapter 04 →</a></dd>
     <dt id="shared-access-signature-sas">Shared access signature (SAS)</dt>
-    <dd>A signed link that grants limited, time-bound access to storage without sharing the account key. <a href="modules/05-non-relational-azure.html#blob">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>A signed link that gives limited, time-bound access to storage, like a visitor pass that expires, without sharing the storage account’s master password (its access key). <a href="modules/05-non-relational-azure.html#blob">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="slicer">Slicer</dt>
+    <dd>An on-page list of buttons in a Power BI report (for example the four cities) that filters every visual on the page when you click one. <a href="modules/08-visualising-data.html#reports">Taught in Chapter 08 →</a><span class="used-in">Used in: <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="slowly-changing-dimension">Slowly changing dimension</dt>
-    <dd>A dimension whose attributes change over time, such as a café moving city. Type 1 overwrites the old value; type 2 keeps history as a new row. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a></dd>
+    <dd>A dimension whose attributes change over time, such as a café moving city. Type 1 overwrites the old value; type 2 keeps history as a new row. <a href="modules/06-analytics.html#warehouse">Taught in Chapter 06 →</a></dd>
     <dt id="snowflake-schema">Snowflake schema</dt>
-    <dd>A star schema whose dimensions are further normalised into sub-tables, such as store → city → region. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a></dd>
+    <dd>A star schema whose dimensions are further normalised into sub-tables, such as store → city → region. <a href="modules/06-analytics.html#warehouse">Taught in Chapter 06 →</a></dd>
     <dt id="sql">SQL</dt>
-    <dd>Structured Query Language: the standard language for asking questions of, and changing, relational data. Used in the labs from Lab 01. <a href="modules/03-relational-sql.html#sql-intro">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Structured Query Language: the standard language for asking questions of, and changing, relational data. Used in the labs from Lab 01. <a href="modules/03-relational-sql.html#sql-intro">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="sql-server-agent">SQL Server Agent</dt>
+    <dd>The database’s alarm clock: it runs saved jobs on a schedule, such as Tomás’s Sunday-night “rebuild the sales summary” job. Available in SQL Server and Managed Instance, not in Azure SQL Database. <a href="modules/04-relational-azure.html#azure-sql">Taught in Chapter 04 →</a></dd>
     <dt id="sql-server-developer-edition">SQL Server Developer edition</dt>
-    <dd>The free edition of Microsoft SQL Server with every feature switched on, licensed for learning, development and testing but not for running a real business. The local labs use it: installed directly on Windows, or in a Docker container on macOS. <a href="labs/lab-01.html#ex-1-4">Where it is taught →</a></dd>
+    <dd>The free edition of Microsoft SQL Server with every feature switched on, licensed for learning, development and testing but not for running a real business. The local labs use it: installed directly on Windows, or in a Docker container on macOS. <a href="labs/lab-01.html#ex-1-4">Taught in Lab 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a></span></dd>
     <dt id="sql-server-on-azure-virtual-machines">SQL Server on Azure Virtual Machines</dt>
-    <dd>SQL Server installed on a virtual machine you manage (IaaS), for full control of the operating system and engine. <a href="modules/04-relational-azure.html#azure-sql">Where it is taught →</a></dd>
+    <dd>SQL Server installed on a virtual machine you manage (IaaS), for full control of the operating system and engine. <a href="modules/04-relational-azure.html#azure-sql">Taught in Chapter 04 →</a></dd>
     <dt id="sqlcmd">sqlcmd</dt>
     <dd>Microsoft’s command-line tool for SQL Server and Azure SQL. You can type queries (ending each batch with <code>GO</code>) or run a whole script file with <code>-i build.sql</code>. <a href="sql-cheat-sheet.html#around">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-06.html">Lab 06</a></span></dd>
     <dt id="staging-table">Staging table</dt>
     <dd>A temporary landing table, usually with every column stored as plain text, where raw data is loaded first so nothing is rejected. You then clean it into a properly typed table. <a href="sql-cheat-sheet.html#load">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-05.html">Lab 05</a></span></dd>
     <dt id="star-schema">Star schema</dt>
-    <dd>An analytical model with one central fact table joined to several dimension tables, drawn like a star. Simple to query and fast to summarise. <a href="modules/06-analytics.html#warehouse">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>An analytical model with one central fact table joined to several dimension tables, drawn like a star. Simple to query and fast to summarise. <a href="modules/06-analytics.html#warehouse">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="storage-account">Storage account</dt>
-    <dd>The Azure resource that holds Blob, File, Queue and Table data under one name and set of settings. <a href="modules/05-non-relational-azure.html#storage-account">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>The Azure resource that holds Blob, File, Queue and Table data under one name and set of settings. <a href="modules/05-non-relational-azure.html#storage-account">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="stored-procedure">Stored procedure</dt>
-    <dd>A named set of SQL statements saved in the database and run on request, often with parameters. <a href="modules/03-relational-sql.html#objects">Where it is taught →</a></dd>
+    <dd>A named set of SQL statements saved in the database and run on request, often with parameters. <a href="modules/03-relational-sql.html#objects">Taught in Chapter 03 →</a></dd>
     <dt id="streaming">Streaming</dt>
-    <dd>Processing data continuously, record by record or in small windows, as it arrives, for example fridge temperatures every minute. <a href="modules/02-core-concepts.html#batch-stream">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Processing data continuously, record by record or in small windows, as it arrives, for example fridge temperatures every minute. <a href="modules/02-core-concepts.html#batch-stream">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="structured-data">Structured data</dt>
-    <dd>Data that fits a fixed table of rows and columns where every row has the same fields of the same types, such as <code>orders.csv</code>. <a href="modules/01-what-is-data.html#shapes">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>Data that fits a fixed table of rows and columns where every row has the same fields of the same types, such as <code>orders.csv</code>. <a href="modules/01-what-is-data.html#shapes">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="subnet">Subnet</dt>
+    <dd>One section of a virtual network, like one corridor on one floor of an office. A private address such as 10.1.2.4 is a room number that works only inside the building. <a href="modules/07-azure-data-services.html#hierarchy">Taught in Chapter 07 →</a></dd>
     <dt id="subscription">Subscription</dt>
-    <dd>The Azure billing and access boundary. Every resource belongs to exactly one subscription. <a href="modules/04-relational-azure.html#cloud-basics">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dd>The Azure billing and access boundary. Every resource belongs to exactly one subscription. <a href="modules/04-relational-azure.html#cloud-basics">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="surrogate-key">Surrogate key</dt>
-    <dd>An artificial identifier with no business meaning, such as an auto-numbered id, used as a primary key instead of a natural value like an email address. <a href="modules/03-relational-sql.html#tables-keys">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-06.html">Lab 06</a></span></dd>
+    <dd>An artificial identifier with no business meaning, such as an auto-numbered id, used as a primary key instead of a natural value like an email address. <a href="modules/03-relational-sql.html#tables-keys">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-06.html">Lab 06</a></span></dd>
   </dl>
 </section>
 
@@ -455,13 +569,23 @@
   <h2>T</h2>
   <dl class="gloss">
     <dt id="t-sql-transact-sql">T-SQL (Transact-SQL)</dt>
-    <dd>Microsoft’s dialect of SQL, used by SQL Server, Azure SQL Database and Azure SQL Managed Instance. <a href="modules/03-relational-sql.html#sql-intro">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Microsoft’s dialect of SQL, used by SQL Server, Azure SQL Database and Azure SQL Managed Instance. <a href="modules/03-relational-sql.html#sql-intro">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="tde">TDE</dt>
+    <dd>See Transparent data encryption (TDE). <a href="#transparent-data-encryption-tde">Go to the entry →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a></span></dd>
+    <dt id="tenant">Tenant</dt>
+    <dd>Your organisation’s directory in Microsoft Entra ID: the reception desk that keeps the list of people and checks their ID. Sign up on your own and Azure makes a personal one for you. <a href="modules/04-relational-azure.html#cloud-basics">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="terminal">Terminal</dt>
+    <dd>A window where you type commands to the computer instead of clicking: PowerShell on Windows, Terminal on macOS. Like the reception desk where you ask for things by name. <a href="modules/00-before-you-begin.html#terminal">Taught in Chapter 00 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="throughput">Throughput</dt>
+    <dd>How much work per second you have reserved. In Azure Cosmos DB it is counted in request units per second (RU/s): think arcade tokens, 400 RU/s is 400 fresh tokens every second. <a href="modules/05-non-relational-azure.html#cosmos">Taught in Chapter 05 →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
+    <dt id="token">Token</dt>
+    <dd>A stamped visitor pass with an expiry time. Microsoft Entra ID stamps it; services like Key Vault or SQL check the stamp instead of asking for a password. <a href="modules/07-azure-data-services.html#hierarchy">Taught in Chapter 07 →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
     <dt id="transaction">Transaction</dt>
-    <dd>A group of changes treated as one unit: either all of them succeed or none of them do. <a href="modules/02-core-concepts.html#oltp">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A group of changes treated as one unit: either all of them succeed or none of them do. <a href="modules/02-core-concepts.html#oltp">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="transactional-workload-oltp">Transactional workload (OLTP)</dt>
-    <dd>Work that records day-to-day business events quickly and reliably: many users, many small reads and writes. OLTP stands for online transaction processing. <a href="modules/02-core-concepts.html#oltp">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a></span></dd>
+    <dd>Work that records day-to-day business events quickly and reliably: many users, many small reads and writes. OLTP stands for online transaction processing. <a href="modules/02-core-concepts.html#oltp">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a></span></dd>
     <dt id="transparent-data-encryption-tde">Transparent data encryption (TDE)</dt>
-    <dd>Encryption of a database’s files at rest, switched on by default in Azure SQL Database. <a href="modules/04-relational-azure.html#security">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a></span></dd>
+    <dd>Encryption of a database’s files while they are stored on disk (“at rest”), switched on by default in Azure SQL Database. “Transparent” means you don’t notice it: your SQL doesn’t change. <a href="modules/04-relational-azure.html#security">Taught in Chapter 04 →</a><span class="used-in">Used in: <a href="labs/lab-04.html">Lab 04</a></span></dd>
   </dl>
 </section>
 
@@ -469,7 +593,9 @@
   <h2>U</h2>
   <dl class="gloss">
     <dt id="unstructured-data">Unstructured data</dt>
-    <dd>Data with no predefined fields, such as free text, images, audio, video and PDFs. Meaning has to be extracted before it can be analysed. <a href="modules/01-what-is-data.html#shapes">Where it is taught →</a></dd>
+    <dd>Data with no predefined fields, such as free text, images, audio, video and PDFs. Meaning has to be extracted before it can be analysed. <a href="modules/01-what-is-data.html#shapes">Taught in Chapter 01 →</a></dd>
+    <dt id="utc">UTC</dt>
+    <dd>Coordinated Universal Time: the world’s reference clock. India is 5 h 30 min ahead. Times ending in Z, like those in <code>fridge-readings.jsonl</code>, are in UTC. <a href="labs/lab-02.html#ex-2-4">Taught in Lab 02 →</a><span class="used-in">Used in: <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a></span></dd>
   </dl>
 </section>
 
@@ -477,19 +603,27 @@
   <h2>V</h2>
   <dl class="gloss">
     <dt id="vcore-and-dtu">vCore and DTU</dt>
-    <dd>The two purchasing models for Azure SQL Database: vCore lets you choose processors and memory separately; DTU bundles them into a single measure. <a href="modules/04-relational-azure.html#pricing">Where it is taught →</a></dd>
+    <dd>The two ways to buy Azure SQL Database power. vCore: choose virtual processor cores (think baristas: 2 vCores is two baristas) and memory separately. DTU: a set meal that bundles them into one number. <a href="modules/04-relational-azure.html#pricing">Taught in Chapter 04 →</a></dd>
     <dt id="view">View</dt>
-    <dd>A saved query that can be used like a table. It stores the question, not a copy of the data. <a href="modules/03-relational-sql.html#objects">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A saved query that can be used like a table. It stores the question, not a copy of the data. <a href="modules/03-relational-sql.html#objects">Taught in Chapter 03 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="virtual-machine-vm">Virtual machine (VM)</dt>
+    <dd>A whole computer you rent inside a cloud data centre and look after yourself. SQL Server on an Azure VM is the “empty kitchen”: you cook and clean. <a href="modules/02-core-concepts.html#stores">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a></span></dd>
+    <dt id="vs-code">VS Code</dt>
+    <dd>Visual Studio Code: a free code editor from Microsoft. With the SQL Server (mssql) extension it is where you write and run SQL in the labs. <a href="modules/00-before-you-begin.html#setup">Taught in Chapter 00 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
   </dl>
 </section>
 
 <section id="letter-w">
   <h2>W</h2>
   <dl class="gloss">
+    <dt id="watermark">Watermark</dt>
+    <dd>The latest point already loaded, such as the newest order time, so the next incremental load picks up only what came after it. <a href="modules/06-analytics.html#ingest">Taught in Chapter 06 →</a></dd>
     <dt id="window-in-streaming">Window (in streaming)</dt>
-    <dd>A slice of time over which streaming data is grouped, such as “every five minutes”. A tumbling window is a fixed, non-overlapping slice. <a href="modules/02-core-concepts.html#batch-stream">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A slice of time over which streaming data is grouped, such as “every five minutes”. A tumbling window is a fixed, non-overlapping slice. <a href="modules/02-core-concepts.html#batch-stream">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-03.html">Lab 03</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dt id="workload">Workload</dt>
+    <dd>The kind of work a system does with its data all day. The till’s workload is recording sales (OLTP); Anika’s monthly reports are an analytical workload (OLAP). <a href="modules/02-core-concepts.html#outcomes">Taught in Chapter 02 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-04.html">Lab 04</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
     <dt id="workspace-fabric-power-bi">Workspace (Fabric / Power BI)</dt>
-    <dd>A shared area where a team keeps its Fabric items and reports and controls who can access them. <a href="modules/06-analytics.html#fabric">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>A shared area where a team keeps its Fabric items and reports and controls who can access them. <a href="modules/06-analytics.html#fabric">Taught in Chapter 06 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-02.html">Lab 02</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/lab-06.html">Lab 06</a>, <a href="labs/lab-07.html">Lab 07</a>, <a href="labs/lab-08.html">Lab 08</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
   </dl>
 </section>
 
@@ -497,7 +631,7 @@
   <h2>X</h2>
   <dl class="gloss">
     <dt id="xml">XML</dt>
-    <dd>Extensible Markup Language. A text format that labels data with opening and closing tags, like <code>&lt;price&gt;420.00&lt;/price&gt;</code>, and can carry attributes. <a href="modules/01-what-is-data.html#formats">Where it is taught →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
+    <dd>Extensible Markup Language. A text format that labels data with opening and closing tags, like <code>&lt;price&gt;420.00&lt;/price&gt;</code>, and can carry attributes. <a href="modules/01-what-is-data.html#formats">Taught in Chapter 01 →</a><span class="used-in">Used in: <a href="labs/lab-01.html">Lab 01</a>, <a href="labs/lab-05.html">Lab 05</a>, <a href="labs/capstone.html">Capstone</a></span></dd>
   </dl>
 </section>
 

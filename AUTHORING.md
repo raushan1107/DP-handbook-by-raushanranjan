@@ -267,3 +267,22 @@ Every lab and Project Brewery brief must work for a reader who lands on it direc
 - **Length budget**: a lab's always-visible text should stay within about 25% of a plain step list. Before adding a callout, ask whether a step can say it in one clause instead.
 - **Tick-off and progress** are automatic: `site.js` appends "I have finished Exercise N" to every `section.ex` on `data-page="practise"` pages and a progress chip to the header (localStorage key `dd-done:<lab-file>:<exercise-id>`). `labs.html` reads the same keys: when you add or rename an exercise id, update that lab's `data-exercises` list there.
 - **Glossary**: `node tools/build-glossary.js` rebuilds it with a live search box and "Used in: Lab NN" links found by scanning the labs' text. Re-run it after editing labs.
+
+## Fresher rules and fixed facts (December 2026)
+
+From the full fresher review, which was read as a complete beginner. Keep every page consistent with these:
+
+- **One working folder.** Use `C:\kettle` on Windows and `~/kettle` on macOS and Linux. Inside Docker it appears as `/kettle`. Every practice file goes there. `Documents/data-decoded` is only for the learning log.
+- **Setup promise.** Say about 10 GB free disk space, administrator rights, an internet connection and about 45 minutes for the Lab 01 installs. Readers run their first SQL in Lab 01; Chapter 03 then teaches SQL properly.
+- **Kettle facts:**
+  - There are 12 cafés (S01–S12), each with 2 fridges, so 24 fridges.
+  - Project Brewery's 2026 dataset grows the chain to 15 cafés.
+  - The fridge alert is "average above 5 °C over a 5-minute window". Where a figure's numbers need another window length, say "the window length is a business choice".
+  - Sam is the Pune store manager. S03 alerts go to the Indiranagar store manager.
+  - Priya orders from S01 Koregaon Park.
+  - There is no samosa on the menu.
+- **Define at first use.** Give one plain sentence and one Kettle picture, and link the first use of the term to `glossary.html#slug`. If a word has two meanings (schema, consistency, server, container, partition), say so where the second meaning first appears.
+- **Never show an answer next to its question.** Put it in a `details.reveal`. Every key concept gets one short sort or predict check.
+- **Split SQL boxes.** A box introduces two or three new ideas at most, and each run has its own expected message.
+- **Navigation order.** A chapter's "Next" goes to its own lab. A lab's "Next" goes to the following chapter.
+- **Generated pages.** These are built by scripts: `glossary.html`, `practice-files.html`, `concept-map.html` and `exam-readiness.html`. Edit the script or its data in `tools/` and rebuild. Never edit the HTML directly.

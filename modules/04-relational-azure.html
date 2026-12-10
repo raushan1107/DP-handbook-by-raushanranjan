@@ -35,7 +35,7 @@
 <!-- 04.1 -->
 <section id="outcomes">
   <h2><span class="sec-num">04.1</span>What this chapter gives you</h2>
-  <p>Kettle &amp; Co.'s orders database started life on a small server in the back office of the Koregaon Park café. Tomás, the database administrator, patches it on Sunday nights, copies a backup to a USB drive every Friday, and worries every monsoon about the power. When the business grew to twelve cafés and an app, Anika asked a simple question: <em>can someone else worry about the server, so Tomás can worry about the data?</em> That question is what this chapter answers.</p>
+  <p>Kettle &amp; Co.'s orders database started life on a small server in the back office of the Koregaon Park café. Tomás, the database administrator, patches it on Sunday nights (<em>patching</em> means installing the maker's fixes and security updates, like the updates on your phone), copies a backup to a USB drive every Friday, and worries every monsoon about the power. When the business grew to twelve cafés and an app, Anika asked a simple question: <em>can someone else worry about the server, so Tomás can worry about the data?</em> That question is what this chapter answers.</p>
 
   <figure class="fig scene scroll">
     <svg viewBox="0 0 720 260" role="img" aria-label="Before and after. Before: an orders database on a single server in a café back office, with Tomás patching it, a USB backup and a power cut warning. After: the same database in an Azure region, with automatic backups, patching and a standby copy, and Tomás working only on the data.">
@@ -99,7 +99,7 @@
   <p>Here's the good news. You don't need to be a cloud engineer to use a cloud database. You need just five words: <strong>cloud</strong>, <strong>region</strong>, <strong>subscription</strong>, <strong>resource group</strong> and <strong>resource</strong>. Learn these five, and the cockpit turns back into a normal website.</p>
 
   <h3>What “the cloud” actually is</h3>
-  <p>Let me take the magic out of it. The cloud is simply other people's computers, rented by the minute. They sit in very large, very well-guarded buildings called <strong>datacentres</strong>. Instead of buying a server, waiting weeks for it to arrive and installing it, you ask for one (or for a ready-made database) through a website, and it exists a few minutes later. And when you no longer need it? You delete it and stop paying. Like booking a cab instead of buying a car.</p>
+  <p>Let me take the magic out of it. The <a href="../glossary.html#cloud">cloud</a> is simply other people's computers, rented by the minute. <a href="../glossary.html#microsoft-azure">Microsoft Azure</a> is Microsoft's cloud. The computers sit in very large, very well-guarded buildings called <strong>datacentres</strong>. Instead of buying a server, waiting weeks for it to arrive and installing it, you ask for one (or for a ready-made database) through a website, and it exists a few minutes later. And when you no longer need it? You delete it and stop paying. Like booking a cab instead of buying a car. Keeping your own servers in your own building is called <a href="../glossary.html#on-premises"><em>on-premises</em></a> (people say “on-prem”).</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 240" role="img" aria-label="Owning versus renting. Owning a server means buying hardware, waiting weeks, installing, paying even when idle and fixing it yourself. Renting from the cloud means asking online, having it in minutes, paying for what you use and deleting it when done.">
@@ -152,7 +152,7 @@
   </figure>
 
   <h3>Subscriptions, resource groups and resources</h3>
-  <p>When I teach this, I draw a set of boxes inside boxes. Everything you create in Azure (a database, a storage account, a virtual machine) is a <strong>resource</strong>. Resources live in a <strong>resource group</strong>, which is just a folder you create to keep related things together. Resource groups live in a <strong>subscription</strong>, which is the billing account: every charge lands on a subscription. Above that sits your organisation's directory, called a <strong>Microsoft Entra tenant</strong>, which knows who you are.</p>
+  <p>When I teach this, I draw a set of boxes inside boxes. Everything you create in Azure (a database, a storage account, a virtual machine) is a <strong>resource</strong>. Resources live in a <strong>resource group</strong>, which is just a folder you create to keep related things together. Resource groups live in a <a href="../glossary.html#subscription"><strong>subscription</strong></a>, which is the billing account: every charge lands on a subscription. Think of it as a mobile phone plan: every call (resource) is charged to it, and it has its own credit or card on file. Student offers are like a prepaid plan that stops when the credit runs out. Above that sits your organisation's directory, called a <a href="../glossary.html#tenant"><strong>Microsoft Entra tenant</strong></a>, which knows who you are. Picture the security gate of an office park: it keeps the list of people allowed in and checks their ID badge. A company has one for all its staff. When you sign up on your own, Azure quietly creates a personal one for you (often called <em>Default Directory</em>), so you never have to set it up.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 300" role="img" aria-label="Hierarchy: a Microsoft Entra tenant contains subscriptions; a subscription contains resource groups; the resource group rg-data-decoded contains a logical SQL server, the kettledb database and later a storage account.">
@@ -186,7 +186,7 @@
   </div>
 
   <h3>A tour of the Azure portal</h3>
-  <p>The <strong>Azure portal</strong> at <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a> is the website where you create and manage resources by clicking. Yes, professionals also use command-line tools and scripts. But for learning, I always start with the portal, because you can <em>see</em> everything you create.</p>
+  <p>The <a href="../glossary.html#azure-portal"><strong>Azure portal</strong></a> at <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a> is the website where you create and manage resources by clicking. Yes, professionals also use command-line tools and scripts. But for learning, I always start with the portal, because you can <em>see</em> everything you create.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 320" role="img" aria-label="Drawn Azure portal: a top bar with the search box, Cloud Shell and account icons; a left menu with Home, Create a resource and All resources; the main area showing a resource group overview with its resources listed and command buttons such as Create and Delete resource group.">
@@ -213,7 +213,7 @@
     <figcaption><b>Figure 4.5 · The Azure portal, drawn.</b> The search box at the top finds any service or resource by name: it is the fastest way around. The left menu holds shortcuts. Each resource opens on its own page (people often call it a <em>blade</em>) with its own menu down the left. Microsoft redesigns the portal from time to time, so look for the same words if the layout differs.</figcaption>
   </figure>
 
-  <div class="try"><div class="bh">Try it now</div><p>Without an account you cannot sign in, but you can still read the portal's map: open <a href="https://azure.microsoft.com/explore/global-infrastructure/geographies/" rel="noopener">Azure geographies</a> and find the region closest to you. Note its name; you will choose it in Lab 04.</p></div>
+  <div class="try"><div class="bh">Try it now</div><p>Without an account you cannot sign in, but you can still see Azure's world map: open <a href="https://azure.microsoft.com/explore/global-infrastructure/geographies/" rel="noopener">Azure geographies</a> and find the region closest to you. Note its name; you will choose it in Lab 04.</p></div>
   <p><strong>So, in one line:</strong> a resource lives in a resource group, which lives in a subscription that pays the bill, all in a region you choose.</p>
 </section>
 
@@ -266,19 +266,23 @@
       <rect class="b-teal" x="656" y="88" width="18" height="18" rx="4"/><text x="680" y="102" font-size="11">Azure</text>
       <text x="330" y="350" text-anchor="middle" class="t-muted" font-size="12.5">Moving right, the provider takes more layers. Your data and who may see it are always yours.</text>
     </svg>
-    <figcaption><b>Figure 4.6 · Who looks after which layer.</b> This is called the <em>shared responsibility model</em>. Note the top row: in every option, including SaaS, deciding who can see the data is your job. The cloud never takes that off you.</figcaption>
+    <figcaption><b>Figure 4.6 · Who looks after which layer.</b> This is called the <em>shared responsibility model</em>. “HA” is <a href="../glossary.html#high-availability">high availability</a>: a spare copy kept ready to take over (more in <a href="#availability">04.9</a>). Note the top row: in every option, including SaaS, deciding who can see the data is your job. The cloud never takes that off you.</figcaption>
   </figure>
 
   <div class="table-wrap"><table>
     <thead><tr><th>Model</th><th>You rent…</th><th>Database example on Azure</th><th>Kettle &amp; Co. would use it if…</th></tr></thead>
     <tbody>
       <tr><td><strong>IaaS</strong><br><span class="muted">Infrastructure as a service</span></td><td>A virtual machine: a computer in the cloud. You install and run everything on it.</td><td>SQL Server on Azure Virtual Machines</td><td>The till vendor's software insists on a specific old SQL Server setting that only a full server allows.</td></tr>
-      <tr><td><strong>PaaS</strong><br><span class="muted">Platform as a service</span></td><td>A ready database. You create tables and run SQL; Azure runs the server, patches, backups and failover.</td><td>Azure SQL Database, Azure SQL Managed Instance, Azure Database for PostgreSQL / MySQL</td><td>It just wants a reliable orders database without Sunday-night patching. (This is the usual answer.)</td></tr>
+      <tr><td><strong>PaaS</strong><br><span class="muted">Platform as a service</span></td><td>A ready database. You create tables and run SQL; Azure runs the server, patches, backups and failover (switching to a spare copy automatically when something breaks).</td><td>Azure SQL Database, Azure SQL Managed Instance, Azure Database for PostgreSQL / MySQL</td><td>It just wants a reliable orders database without Sunday-night patching. (This is the usual answer.)</td></tr>
       <tr><td><strong>SaaS</strong><br><span class="muted">Software as a service</span></td><td>A finished application. The database is hidden inside it.</td><td>Microsoft 365, Dynamics 365, a hosted point-of-sale service</td><td>It bought a complete cloud till system and never touches the database at all.</td></tr>
     </tbody>
   </table></div>
 
   <div class="block imagine"><div class="bh">Imagine this</div><p>You want chai. <strong>On-premises</strong>: grow the tea, buy the stove, make it. <strong>IaaS</strong>: rent a kitchen with a stove; bring your own tea, pots and skills. <strong>PaaS</strong>: a chai stall where you choose the recipe and they brew it. <strong>SaaS</strong>: order a cup from Kettle &amp; Co. and drink it. This is my favourite way to explain it, and in years of teaching nobody has forgotten it.</p></div>
+  <div class="try"><div class="bh">Try it now · sort these</div>
+    <p>IaaS, PaaS or SaaS? (a) Gmail. (b) SQL Server installed on an Azure virtual machine. (c) Azure SQL Database. (d) Microsoft 365. (e) Azure Database for PostgreSQL flexible server.</p>
+    <details class="reveal"><summary>Show answer</summary><div class="rv"><p>(a) SaaS. (b) IaaS: you run everything above the hardware. (c) PaaS. (d) SaaS. (e) PaaS: a ready database, just a different engine.</p></div></details>
+  </div>
   <p><strong>So, in one line:</strong> IaaS rents you a machine, PaaS rents you a ready database, SaaS rents you a finished app, and who-can-see-the-data stays your job in all three.</p>
 </section>
 
@@ -323,10 +327,14 @@
   <p>A <strong>virtual machine (VM)</strong> is a computer that exists as software on Azure's hardware. You pick its size, sign in as an administrator, and SQL Server runs on it exactly as it would in your office. Azure images can come with SQL Server already installed, and an Azure extension can automate some patching and backups, but you are still responsible for the operating system and the database server. Choose it when you need something only a full server allows: a specific SQL Server version, access to the operating system, or other software that must run on the same machine.</p>
 
   <h3>Azure SQL Managed Instance (PaaS)</h3>
-  <p>A <strong>managed instance</strong> gives you a whole SQL Server <em>instance</em> (a server that can hold many databases) without the machine. Microsoft runs the operating system, patching, backups and high availability, but you keep almost all SQL Server features: <strong>SQL Server Agent</strong> scheduled jobs, queries that join across databases on the same instance, Database Mail and more. It is designed for <strong>lift-and-shift</strong>: moving an existing on-premises SQL Server to the cloud with few or no code changes. It is deployed into your own private network in Azure (a virtual network).</p>
+  <p>A <strong>managed instance</strong> gives you a whole SQL Server <a href="../glossary.html#instance"><em>instance</em></a> (a server that can hold many databases) without the machine. Microsoft runs the operating system, patching, backups and high availability, but you keep almost all SQL Server features: <strong>SQL Server Agent</strong> scheduled jobs, queries that join across databases on the same instance, Database Mail and more. SQL Server Agent is the database's alarm clock: it runs saved jobs on a schedule, such as “rebuild the sales summary every night at 2 a.m.”. Tomás's Sunday-night jobs are Agent jobs. It is designed for <strong>lift-and-shift</strong>: moving an existing on-premises SQL Server to the cloud with few or no code changes. It is deployed into your own private network in Azure (a virtual network).</p>
 
   <h3>Azure SQL Database (PaaS)</h3>
-  <p><strong>Azure SQL Database</strong> is a single, fully managed database. You get a database, a connection address and T-SQL; everything else is Microsoft's job. It is the usual choice for <strong>new applications built for the cloud</strong>, and it is what you will create in Lab 04. Every Azure SQL Database belongs to a <strong>logical server</strong>: not a machine you can sign in to, but a named gateway that holds the login, firewall rules and connection address for one or more databases.</p>
+  <p><strong>Azure SQL Database</strong> is a single, fully managed database. You get a database, a connection address and T-SQL; everything else is Microsoft's job. It is the usual choice for <strong>new applications built for the cloud</strong>, and it is what you will create in Lab 04. Every Azure SQL Database belongs to a <a href="../glossary.html#logical-server"><strong>logical server</strong></a>: not a machine you can sign in to, but a named gateway that holds the login, firewall rules and connection address for one or more databases.</p>
+
+  <div class="block trap"><div class="bh">Careful: four things called “server”</div>
+    <p>By now “server” means four different things. (1) <strong>SQL Server</strong>, capital S: the product, the database engine on your laptop. (2) <strong>A VM</strong>: a whole rented computer. (3) <strong>An instance</strong>: one installed copy of SQL Server that holds many databases. (4) <strong>A logical server</strong>: just a name tag and front desk for your databases. Picture the reception desk of an office building: it has the address, the visitor list (firewall) and the sign-in book (logins); the databases are the offices behind it. The portal lists it as type “SQL server”, and that's the one you create and delete in Lab 04.</p>
+  </div>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 290" role="img" aria-label="Four ways to run Azure SQL Database: a single database with its own resources; an elastic pool where several databases share one pool of resources; the serverless compute tier that scales with load and pauses when idle; and the Hyperscale tier for very large databases with storage that grows independently.">
@@ -364,8 +372,9 @@
         <text x="564" y="262" class="t-muted" font-size="11">tens of TB and more</text>
       </g>
     </svg>
-    <figcaption><b>Figure 4.8 · Ways to run Azure SQL Database.</b> These are options inside the same service, chosen when you create the database and changeable later. <em>Single database</em> and <em>elastic pool</em> are deployment choices; <em>serverless</em> is a compute tier; <em>Hyperscale</em> is a service tier for very large data. Exact limits change, so check the current documentation.</figcaption>
+    <figcaption><b>Figure 4.8 · Ways to run Azure SQL Database.</b> These are options inside the same service, chosen when you create the database and changeable later. Exact limits change, so check the current documentation.</figcaption>
   </figure>
+  <p>You'll hear the word <strong>tier</strong> a lot. A tier is just a level on a menu, like small, medium and large. Azure SQL has two menus: the <strong>service tier</strong> (how much power and safety: General Purpose, Business Critical, Hyperscale) and the <strong>compute tier</strong> (always-on <em>provisioned</em>, or <em>serverless</em> that pauses). <a href="#pricing">04.7</a> explains both.</p>
 
   <div class="table-wrap"><table>
     <thead><tr><th></th><th>SQL Server on Azure VMs</th><th>Azure SQL Managed Instance</th><th>Azure SQL Database</th></tr></thead>
@@ -415,7 +424,7 @@
         </g>
       </g>
     </svg>
-    <figcaption><b>Figure 4.9 · Choosing a member of the Azure SQL family.</b> If none of the questions in step 3 applies, a single database on the provisioned compute tier is the plain, sensible default. Real migrations also weigh cost, licences you already own and the team's skills, but this path gets the right answer most of the time.</figcaption>
+    <figcaption><b>Figure 4.9 · Choosing a member of the Azure SQL family.</b> If none of the questions in step 3 applies, a single database on the provisioned (always-on) compute tier is the plain, sensible default. Real migrations also weigh cost, licences you already own and the team's skills, but this path gets the right answer most of the time.</figcaption>
   </figure>
 
   <h3>Kettle &amp; Co. scenarios</h3>
@@ -475,6 +484,7 @@
     <li><strong>Skills and ecosystem.</strong> The team knows Postgres, or needs one of its extensions (for example for maps and locations).</li>
   </ul>
 
+  <details class="reveal"><summary>If you also meet AWS or Google Cloud</summary><div class="rv">
   <div class="table-wrap"><table>
     <thead><tr><th>Azure service</th><th>Engine</th><th>The general idea, and what others call it</th></tr></thead>
     <tbody>
@@ -483,9 +493,10 @@
       <tr><td><strong>Azure Database for MySQL flexible server</strong></td><td>MySQL</td><td>Managed MySQL; Amazon RDS / Aurora for MySQL, Google Cloud SQL for MySQL</td></tr>
     </tbody>
   </table></div>
+  </div></details>
 
   <div class="block tip"><div class="bh">Retired options you may still read about</div>
-    <p><strong>Azure Database for MariaDB</strong> (MariaDB is a close relative of MySQL) was retired in September 2025; MariaDB workloads move to Azure Database for MySQL. The older <em>single server</em> versions of the PostgreSQL and MySQL services were also retired, so always choose <strong>flexible server</strong>. Older blog posts and practice questions may still mention them.</p>
+    <p><strong>Azure Database for MariaDB</strong> (MariaDB is a close relative of MySQL) was retired in September 2025; MariaDB workloads move to Azure Database for MySQL. The older <em>single server</em> versions of the PostgreSQL and MySQL services were also retired, so always choose <strong>flexible server</strong>. “Flexible server” is just the name of the current version: think of it as the product name, not a setting you need to understand. Older blog posts and practice questions may still mention them.</p>
   </div>
 </section>
 
@@ -493,7 +504,7 @@
 <section id="pricing">
   <h2><span class="sec-num">04.7</span>Paying for it: compute, storage and the free offer</h2>
   <p>Why should you care? Because nothing ruins a love for the cloud faster than a surprise bill. Let's make sure that never happens to you.</p>
-  <p>A cloud database bill has two main parts, a bit like a café's costs: the staff doing the work and the shelf space. In cloud words, <strong>compute</strong> (the processing power and memory that run your queries) and <strong>storage</strong> (the space your data and backups take). Azure SQL Database lets you buy compute in two ways, called <strong>purchasing models</strong>.</p>
+  <p>A cloud database bill has two main parts, a bit like a café's costs: the staff doing the work and the shelf space. In cloud words, <a href="../glossary.html#compute"><strong>compute</strong></a> (the processing power and memory that run your queries) and <strong>storage</strong> (the space your data and backups take). Azure SQL Database lets you buy compute in two ways, called <strong>purchasing models</strong>.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 260" role="img" aria-label="Two purchasing models. DTU: a fixed bundle of compute, memory and input-output sold in sizes like a set meal, in Basic, Standard and Premium tiers. vCore: choose the number of virtual CPU cores and the service tier separately, like ordering à la carte, in General Purpose, Business Critical and Hyperscale tiers.">
@@ -522,15 +533,17 @@
       <text x="548" y="102" font-size="12.5" font-weight="600">part separately</text>
       <text x="548" y="128" class="t-muted" font-size="11.5">serverless lives</text>
       <text x="548" y="144" class="t-muted" font-size="11.5">here</text>
-      <text x="388" y="190" font-size="12.5">Flexible; maps to on-premises cores.</text>
+      <text x="388" y="190" font-size="12.5">Flexible: you pick each part.</text>
       <text x="388" y="210" class="t-muted" font-size="12">Most new databases use vCore.</text>
       <text x="388" y="232" class="t-muted" font-size="11">GP General Purpose · BC Business Critical · HS Hyperscale</text>
     </svg>
-    <figcaption><b>Figure 4.11 · DTU versus vCore.</b> A <em>DTU</em> (database transaction unit) is a blended measure of CPU, memory and reads and writes sold as one bundle. A <em>vCore</em> is a virtual processor core you choose directly, along with memory and storage options. Same database, two ways of buying the engine that runs it.</figcaption>
+    <figcaption><b>Figure 4.11 · DTU versus vCore.</b> A <em>DTU</em> (database transaction unit) is a blended measure of CPU, memory and reads and writes sold as one bundle. A <em>vCore</em> is one virtual core, and a core is one worker inside the computer's processor: more cores, more work at the same time. In Kettle terms, a vCore is one barista: 2 vCores is two baristas behind the counter, 8 is eight. Same database, two ways of buying the engine that runs it.</figcaption>
   </figure>
+  <p>The three vCore service tiers in plain words: <strong>General Purpose</strong> is the everyday choice. <strong>Business Critical</strong> has faster storage and more standby copies, for the busiest systems. <strong>Hyperscale</strong> is for very large databases.</p>
 
   <h3>Provisioned or serverless</h3>
   <p>Within the vCore model you choose a <strong>compute tier</strong>. <strong>Provisioned</strong> means you reserve a fixed amount of compute and pay for it every hour, busy or not: right for a database that is used all day. <strong>Serverless</strong> means Azure adds and removes compute as the load changes and bills per second of use. It can also <strong>auto-pause</strong> after a period of no activity, when you pay only for storage, and resume automatically on the next connection (the first query after a pause waits a little while the database wakes up).</p>
+  <p>And no, “serverless” doesn't mean there's no server. It means you never have to think about one. Provisioned is renting a car by the month: yours all day, paid all month. Serverless is a metered taxi that waits for free while you're not riding (that's the auto-pause).</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 230" role="img" aria-label="A day of Dev's test database on serverless: compute rises during morning testing, falls, then the database auto-pauses overnight and resumes when the next connection arrives. Billing follows the compute line; during the pause only storage is charged.">
@@ -551,7 +564,7 @@
   </figure>
 
   <h3>The Azure SQL Database free offer</h3>
-  <p>For learning, Microsoft offers a <strong>free Azure SQL Database</strong>: a monthly allowance of compute (measured in vCore seconds) and a small amount of storage for each free database, with a limited number of free databases per subscription. When you create it you choose what happens if the monthly allowance runs out: pause the database until the next month (no charge), or keep it running and pay for the extra. The allowance renews each month. Lab 04 uses this offer.</p>
+  <p>For learning, Microsoft offers a <strong>free Azure SQL Database</strong>: a monthly allowance of compute (measured in vCore seconds: one vCore second is one barista working for one second, so 100,000 of them would be one vCore busy for about 28 hours, plenty for a learning database that sleeps most of the time) and a small amount of storage for each free database, with a limited number of free databases per subscription. When you create it you choose what happens if the monthly allowance runs out: pause the database until the next month (no charge), or keep it running and pay for the extra. The allowance renews each month. Lab 04 uses this offer.</p>
   <p class="muted">The allowance, the number of free databases and the eligible subscription types change from time to time. Check the current details on the <a href="https://learn.microsoft.com/azure/azure-sql/database/free-offer" rel="noopener">Azure SQL Database free offer</a> page before you rely on it.</p>
 
   <div class="block trap"><div class="bh">Common trap: “I only created it for a test”</div><p>A database you forgot about bills every hour, whether anyone uses it or not (unless it is free-offer or paused serverless). Real costs are rarely the database you are using; they are the ones you forgot. That is why <a href="#cost">04.11</a> and every Azure lab end with clean-up.</p></div>
@@ -582,7 +595,7 @@
   </figure>
 
   <h3>1 · Network: who can even knock on the door?</h3>
-  <p>Here's something reassuring: a new Azure SQL Database server refuses every connection until you allow one. Locked by default. With a <strong>public endpoint</strong>, you add <strong>firewall rules</strong>: lists of IP addresses (the internet addresses of computers or offices) that may connect. Everyone else is turned away before they can try a password. For production, organisations often use a <strong>private endpoint</strong> instead, which gives the database an address inside their own private Azure network so it is not reachable from the internet at all.</p>
+  <p>Here's something reassuring: a new Azure SQL Database server refuses every connection until you allow one. Locked by default. An <a href="../glossary.html#endpoint"><strong>endpoint</strong></a> is the address a program uses to reach the database. A <strong>public endpoint</strong> means that address can be reached over the internet, but the firewall still turns away everyone you haven't listed: a shop door on the street that is kept locked. With a public endpoint, you add <a href="../glossary.html#firewall-rule"><strong>firewall rules</strong></a>: lists of IP addresses (the internet addresses of computers or offices) that may connect. Everyone else is turned away before they can try a password. For production, organisations often use a <strong>private endpoint</strong> instead, which gives the database an address inside their own private Azure network so it is not reachable from the internet at all: the door only opens onto the company's private corridor.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 220" role="img" aria-label="Server firewall: a request from Meera's laptop at IP 203.0.113.24, which is on the allowed list, passes through to the database. A request from an unknown address 198.51.100.99 is blocked at the firewall before any password is checked.">
@@ -607,19 +620,19 @@
   </figure>
 
   <h3>2 · Identity: prove who you are</h3>
-  <p><strong>Authentication</strong> checks identity. Azure SQL supports two kinds of login:</p>
+  <p><a href="../glossary.html#authentication-and-authorisation"><strong>Authentication</strong></a> checks identity. Azure SQL supports two kinds of login:</p>
   <ul>
-    <li><strong>Microsoft Entra authentication</strong> (Microsoft Entra ID was previously called Azure Active Directory): people sign in with their organisation account, with the organisation's password rules and multi-factor authentication. When someone leaves, disabling their one account removes their database access too. This is the recommended choice for organisations.</li>
+    <li><strong>Microsoft Entra authentication</strong> (Microsoft Entra ID was previously called Azure Active Directory): people sign in with their organisation account, with the organisation's password rules and multi-factor authentication (your password plus a code or a tap on your phone, like a bank OTP). When someone leaves, disabling their one account removes their database access too. This is the recommended choice for organisations.</li>
     <li><strong>SQL authentication</strong>: a username and password stored in the database server itself, such as the <code>kettleadmin</code> login you create in Lab 04. Simple, works from any tool, but every password is one more secret to manage.</li>
   </ul>
 
   <h3>3 · Permissions: what may you do?</h3>
-  <p><strong>Authorisation</strong> decides what an authenticated person may do. Database permissions are usually granted through <strong>roles</strong>, such as a role that may only read data. The rule is <strong>least privilege</strong>: give each person the smallest set of permissions their job needs. Meera, the analyst, needs to <em>read</em> orders, not delete them; the mobile app needs to insert orders, not drop tables. The administrator login you create in the lab can do everything, which is exactly why it should not be used day to day. You don't hand the master key of the café to every new barista, do you?</p>
+  <p><strong>Authorisation</strong> decides what an authenticated person may do. Database permissions are usually granted through <strong>roles</strong>, such as a role that may only read data. The rule is <a href="../glossary.html#least-privilege"><strong>least privilege</strong></a>: give each person the smallest set of permissions their job needs. Meera, the analyst, needs to <em>read</em> orders, not delete them; the mobile app needs to insert orders, not drop tables. The administrator login you create in the lab can do everything, which is exactly why it should not be used day to day. You don't hand the master key of the café to every new barista, do you?</p>
 
   <h3>4 · Encryption: unreadable if stolen</h3>
   <div class="grid g3">
     <div class="card t-teal"><h4>In transit · TLS</h4><p>Data travelling between your app and the database is encrypted with TLS, the same technology as the padlock in your browser. Azure SQL requires encrypted connections.</p></div>
-    <div class="card t-accent"><h4>At rest · TDE</h4><p><strong>Transparent data encryption</strong> encrypts the database files and backups on disk. It is switched on by default for new Azure SQL databases and needs no change to your SQL.</p></div>
+    <div class="card t-accent"><h4>At rest · TDE</h4><p><strong>Transparent data encryption</strong> encrypts the database files and backups on disk. It is switched on by default for new Azure SQL databases and needs no change to your SQL. “Transparent” here means <em>you don't notice it</em>.</p></div>
     <div class="card t-violet"><h4>Chosen columns · Always Encrypted</h4><p>Encrypts specific sensitive columns so that even database administrators see only scrambled values; only the application holding the key can read them.</p></div>
   </div>
 
@@ -645,7 +658,7 @@
   </table></div>
 
   <h3>Automated backups and point-in-time restore</h3>
-  <p>Remember Tomás and his Friday USB drive? Here's the relief: Azure SQL Database backs itself up automatically: periodic full backups, more frequent differential backups, and transaction log backups every few minutes. Together they let you <strong>restore the database to any moment</strong> within the retention period (seven days by default, adjustable). A restore creates a <strong>new database</strong> next to the old one; you then copy back what you need, or switch the application over.</p>
+  <p>Remember Tomás and his Friday USB drive? Here's the relief: Azure SQL Database backs itself up automatically: periodic full backups, more frequent differential backups, and transaction log backups every few minutes. Think of a notebook: a full backup photocopies the whole notebook, a differential photocopies only the pages changed since, and the log writes down every single line as it's written. Together they let you <strong>restore the database to any moment</strong> within the retention period (seven days by default, adjustable). A restore creates a <strong>new database</strong> next to the old one; you then copy back what you need, or switch the application over.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 230" role="img" aria-label="Timeline of backups: full backups weekly, differential backups more often, log backups every few minutes. Dev's mistaken delete happens at 10:15. A point-in-time restore to 10:14 creates a new database kettledb-restored containing the orders as they were one minute before the mistake.">
@@ -696,7 +709,9 @@
     <p><strong>RPO, recovery point objective</strong>: the most data you can afford to lose, measured in time. “RPO of five minutes” means losing at most the last five minutes of orders.</p>
     <p><strong>RTO, recovery time objective</strong>: the longest you can afford to be down. “RTO of one hour” means the tills must be taking orders again within an hour.</p>
   </div>
-  <div class="try"><div class="bh">Try it now</div><p>Decide for Kettle &amp; Co.: the orders database, or the monthly marketing report database. Which needs the smaller RPO and RTO, and therefore which deserves geo-replication? <em>(The orders database: every lost minute is lost revenue. The report can be rebuilt.)</em></p></div>
+  <div class="try"><div class="bh">Try it now</div><p>Decide for Kettle &amp; Co.: the orders database, or the monthly marketing report database. Which needs the smaller RPO and RTO, and therefore which deserves geo-replication?</p>
+    <details class="reveal"><summary>Show answer</summary><div class="rv"><p>The orders database: every lost minute is lost revenue. The report can be rebuilt.</p></div></details>
+  </div>
   <p><strong>So, in one line:</strong> backups fix human mistakes, high availability survives broken machines, and disaster recovery survives losing a whole region.</p>
 </section>
 
@@ -748,7 +763,7 @@
     </tbody>
   </table></div>
   <div class="block tip"><div class="bh">Azure Data Studio was retired</div><p>Older tutorials (and older exam material) use <strong>Azure Data Studio</strong>. Microsoft retired it on 28 February 2026 and recommends VS Code with the mssql extension instead. If a guide tells you to install Azure Data Studio, do the same steps in VS Code.</p></div>
-  <p>Applications connect through <strong>drivers</strong>, small libraries for each programming language (for example ADO.NET or Microsoft.Data.SqlClient for .NET, JDBC for Java, ODBC for many languages including Python) that know how to speak to SQL Server. Developers paste a connection string from the portal into their configuration, keeping the password out of the code.</p>
+  <p>Applications connect through <strong>drivers</strong>: a translator per programming language that knows how to speak to SQL Server (developers will meet names like ODBC and JDBC). Developers paste a connection string from the portal into their configuration, keeping the password out of the code.</p>
 </section>
 
 <!-- 04.11 -->
@@ -774,7 +789,7 @@
           <text x="16" y="138">Delete the group</text><text x="16" y="156">when finished</text><text x="16" y="182" class="t-muted" font-size="11">charges stop</text></g>
       </g>
     </svg>
-    <figcaption><b>Figure 4.19 · Four habits that keep cloud learning free.</b> A <em>budget</em> does not stop spending; it emails you when spending reaches a level you chose, so you notice in time. Deleting the resource group is what actually stops the charges.</figcaption>
+    <figcaption><b>Figure 4.19 · Four habits that keep cloud learning free.</b> A <em>budget</em> does not stop spending; it emails you when spending reaches a level you chose, so you notice in time. Deleting the resource group is what actually stops the charges. The <a href="../labs.html#wb-azure">workbook's Azure habits</a> are the same ideas plus two lab-specific ones.</figcaption>
   </figure>
 
   <div class="grid g2">
@@ -849,7 +864,7 @@
 
 <nav class="page-nav">
   <a href="../labs/lab-03.html"><small>Previous</small>← Lab 03 · Build Kettle &amp; Co.'s Database</a>
-  <a class="next" href="05-non-relational-azure.html"><small>Next</small>Chapter 05 · Non-Relational Data on Azure →</a>
+  <a class="next" href="../labs/lab-04.html"><small>Next</small>Lab 04 · Kettle &amp; Co. in Azure SQL Database →</a>
 </nav>
 
 </article>

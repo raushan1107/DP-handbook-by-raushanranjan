@@ -29,6 +29,7 @@
 <header class="topbar"><div class="topbar-inner">
   <a class="brand" href="${base}/index.html"><span class="brand-mark">DD</span><span class="brand-text"><b>${TITLE}</b><span>${AUTHOR}</span></span></a>
   <nav>${links.map(([t, h, k, c]) => `<a class="hide-sm${c ? ' ' + c : ''}" href="${h}"${c ? ' title="A little gift: Project Brewery, portfolio projects for your résumé"' : ''}${current === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+    <details class="toolkit hide-sm"><summary>Toolkit</summary><div class="toolkit-menu"><a href="${base}/practice-files.html">Practice files</a><a href="${base}/sql-cheat-sheet.html">SQL cheat sheet</a><a href="${base}/concept-map.html">Concept map</a><a href="${base}/exam-readiness.html">DP-900 readiness</a><a href="${base}/references.html">References</a></div></details>
     <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </nav>
@@ -41,9 +42,11 @@
   <a href="${base}/concept-map.html">Concept map</a>
   <a href="${base}/sql-cheat-sheet.html">SQL cheat sheet</a>
   <a href="${base}/exam-readiness.html">DP-900 readiness</a>
+  <a href="${base}/references.html">References</a>
   <a href="${LINKEDIN}" rel="author me noopener">About the author ↗</a>
 </nav></header>`;
   }
+  document.addEventListener('click', e => { const tk = document.querySelector('details.toolkit'); if (tk && tk.open && !tk.contains(e.target)) tk.open = false; });
   const menuBtn = document.querySelector('.menu-btn');
   const mobileNav = document.querySelector('#mobile-nav');
   const setMenu = (open) => {
@@ -154,6 +157,8 @@
   }));
 
   /* ---- route tabs (paste / upload / Copilot) ---- */
+  const osOf = s => { const m = /\b(windows|macos|mac|linux)\b/i.exec(s || ''); return m ? (m[1].toLowerCase() === 'mac' ? 'macos' : m[1].toLowerCase()) : null; };
+  let userClick = true;
   document.querySelectorAll('.routes').forEach((box, bi) => {
     const tabs = [...box.querySelectorAll('[role="tab"]')];
     const panels = [...box.querySelectorAll('[role="tabpanel"]')];
@@ -161,11 +166,14 @@
       t.id = t.id || `rt-${bi}-${i}`; panels[i]?.setAttribute('aria-labelledby', t.id);
       t.addEventListener('click', () => {
         tabs.forEach((x, j) => { x.setAttribute('aria-selected', String(j === i)); if (panels[j]) panels[j].hidden = j !== i; });
-        store.set('dd-route', String(i));
+        /* remember only an operating-system choice; choice tabs (clean-up, account, route) always open on the first tab */
+        const os = osOf(t.textContent);
+        if (os && userClick) store.set('dd-os', os);
       });
     });
-    const pref = Number(store.get('dd-route') || 0);
-    tabs[pref < tabs.length ? pref : 0]?.click();
+    const pref = store.get('dd-os');
+    const match = pref ? tabs.find(t => osOf(t.textContent) === pref) : null;
+    userClick = false; (match || tabs[0])?.click(); userClick = true;
   });
 
   /* ---- quizzes ---- */
@@ -234,13 +242,17 @@
 
   /* ---- persistent checklists ---- */
   document.querySelectorAll('.persist-check').forEach((box, i) => {
-    const key = `dd-check-${location.pathname}-${i}`;
+    const key = box.dataset.key ? `dd-check:${box.dataset.key}` : `dd-check-${location.pathname}-${i}`;
+    const oldKey = `dd-check-${location.pathname}-${i}`; /* ticks saved before data-keys existed */
+    if (box.dataset.key && store.get(key) == null && store.get(oldKey) != null) store.set(key, store.get(oldKey));
     box.checked = store.get(key) === '1';
     box.addEventListener('change', () => store.set(key, box.checked ? '1' : '0'));
   });
   /* ---- workbook: tick off each exercise, see progress per lab (saved in this browser only) ---- */
   const labSlug = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   const doneKey = (lab, id) => `dd-done:${lab}:${id}`;
+  /* Lab 08 exercises were renamed ex-7-N → ex-8-N (December 2026): carry old ticks over once */
+  for (let n = 1; n <= 7; n++) { const o = store.get(`dd-done:lab-08:ex-7-${n}`); if (o != null && store.get(`dd-done:lab-08:ex-8-${n}`) == null) store.set(`dd-done:lab-08:ex-8-${n}`, o); }
   const exercises = current === 'practise' ? [...document.querySelectorAll('section.ex[id]')] : [];
   if (exercises.length) {
     const meta = document.querySelector('.chapter-head .hero-meta');
@@ -272,6 +284,17 @@
     const n = ids.filter(id => store.get(doneKey(m.dataset.lab, id)) === '1').length;
     m.innerHTML = `<span>${n ? (n === ids.length ? 'Finished ✓' : `${n} of ${ids.length} exercises done`) : `${ids.length} exercises · not started`}</span><div class="bar"><i style="width:${ids.length ? Math.round(100 * n / ids.length) : 0}%"></i></div>`;
   });
+  /* labs hub: "Continue where you left off" goes to the first unticked exercise, once anything is ticked */
+  const cont = document.querySelector('[data-continue]');
+  if (cont) {
+    const meters = [...document.querySelectorAll('.lab-meter[data-lab]')];
+    const all = meters.flatMap(m => (m.dataset.exercises || '').split(/\s+/).filter(Boolean).map(id => [m.dataset.lab, id]));
+    const next = all.find(([lab, id]) => store.get(doneKey(lab, id)) !== '1');
+    if (next && all.some(([lab, id]) => store.get(doneKey(lab, id)) === '1')) {
+      cont.href = `${base}/labs/${next[0]}.html#${next[1]}`;
+      cont.hidden = false;
+    }
+  }
 
   /* ---- glossary: live search ---- */
   const glossInput = document.querySelector('[data-gloss-filter]');

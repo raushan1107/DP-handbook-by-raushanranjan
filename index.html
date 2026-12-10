@@ -43,10 +43,10 @@
 <section class="home-hero">
  <div class="hero-grid">
  <div>
-  <span class="eyebrow">A free, open handbook · by <a href="https://www.linkedin.com/in/raushanranjan/" rel="author me noopener" style="color:inherit">Raushan Ranjan (MCT)</a></span>
+  <span class="eyebrow">A free, open handbook · by <a href="https://www.linkedin.com/in/raushanranjan/" rel="author me noopener" style="color:inherit">Raushan Ranjan (MCT, Microsoft Certified Trainer)</a></span>
   <h1>Data, Decoded<span class="h1-sub">The Practical Data Fundamentals Handbook: what data is, where it lives, and how to turn it into decisions</span></h1>
   <p class="tagline">Every app tap, till receipt and sensor beep is data. Learn to read it, store it and ask it questions.</p>
-  <p class="lead">Whatever brought you here (plain curiosity, a new role, an exam, an app to build or a team to lead), this handbook gives you the same thing: a real, working understanding of data. We start from “what is data?” and build, one idea at a time, to designing a data platform for a whole business. You will read short chapters with a picture for every idea, then do it yourself in labs that show you exactly what you should see. I use Microsoft Azure as the worked example, so it also covers the DP-900 exam if you want the certificate, but the ideas work anywhere.</p>
+  <p class="lead">Whatever brought you here (plain curiosity, a new role, an exam, an app to build or a team to lead), this handbook gives you the same thing: a real, working understanding of data. We start from “what is data?” and build, one idea at a time, to designing a data platform for a whole business. You will read short chapters with a picture for every idea, then do it yourself in labs that show you exactly what you should see. I use Microsoft Azure (Microsoft&#39;s cloud) as the worked example, so it also covers the DP-900 exam (Microsoft&#39;s entry-level data exam) if you want the certificate, but the ideas work anywhere.</p>
   <div class="hero-meta">
     <span class="chip accent">Free · no sign-up</span>
     <span class="chip">No prior knowledge needed</span>
@@ -143,7 +143,7 @@
   </div>
   <div class="facts">
     <div><b>10</b>short chapters, from zero</div>
-    <div><b>8 + 1</b>hands-on labs plus a capstone</div>
+    <div><b>8</b>hands-on labs plus a capstone</div>
     <div><b>≈ 14 h</b>of guided practice</div>
     <div><b>157</b>terms in plain words</div>
     <div><b>Free</b>every chapter, tool and file</div>
@@ -199,9 +199,9 @@
     </div>
   </div>
   <div class="grid g4">
-    <div class="card"><h4>A computer</h4><p>Windows, macOS or Linux, with about 500 MB free and permission to install software. A phone is fine for reading.</p></div>
+    <div class="card"><h4>A computer</h4><p>Windows, macOS or Linux, with about 10 GB free disk space, administrator rights to install software, and an internet connection. SQL Server (or Docker on a Mac) takes most of that space. A phone is fine for reading.</p></div>
     <div class="card"><h4>No background</h4><p>No programming, no SQL, no cloud experience. If you can add up a till receipt, you have the maths.</p></div>
-    <div class="card"><h4>Time, at your pace</h4><p>About 14 hours of labs plus 6–10 for the capstone. Chapter 00 takes 20–40 minutes. There is no deadline.</p></div>
+    <div class="card"><h4>Time, at your pace</h4><p>About 14 hours of labs plus 6–10 for the capstone. Chapter 00 takes about 45 minutes, and the Lab 01 installs about another 45. There is no deadline.</p></div>
     <div class="card"><h4>Money: none</h4><p>Labs 01–03, 06 and 08 run on your computer. The Azure labs use free offers, a budget alert and a clean-up step.</p></div>
   </div>
 
@@ -278,6 +278,7 @@
   <div class="section-head" id="read">
     <h2>Part I · Read</h2>
     <p>The explanations, in order. Each chapter ends with a self-check and a link to its lab.</p>
+    <p>Don&#39;t know words like ETL, normalisation or star schema yet? Good. I explain each one when you reach it, and the <a href="glossary.html">glossary</a> is there whenever you want a quick look.</p>
   </div>
   <div class="module-grid">
     <a class="module-card" href="modules/00-before-you-begin.html">
@@ -351,7 +352,7 @@
     <a class="module-card" href="labs/lab-01.html">
       <div class="mc-top"><span class="badge practise">Lab 01</span><span class="mc-num">for Chapter 01</span></div>
       <h4>Meet Kettle &amp; Co.'s Data</h4>
-      <p>Sort eight files by type, open a CSV two ways, take apart a JSON event, install SQL Server and find six data-quality problems with SQL.</p>
+      <p>Sort eight files by type, open a CSV two ways, take apart a JSON event, install SQL Server and find six data-quality problems with SQL. Includes a guided install of about 45 minutes, and you need permission to install software.</p>
       <div class="mc-tags"><span>CSV</span><span>JSON</span><span>SQL Server</span><span>T-SQL</span></div>
     </a>
     <a class="module-card" href="labs/lab-02.html">
@@ -469,9 +470,9 @@
     <p>The short, honest answers.</p>
   </div>
   <details class="reveal"><summary>Do I have to take the DP-900 exam?</summary><div class="rv"><p>Not at all. The book teaches data fundamentals for their own sake. It simply happens to cover everything DP-900 asks, so if you do want the certificate, you are ready for it with no extra book. The <a href="exam-readiness.html">readiness checklist</a> is there if you need it.</p></div></details>
-  <details class="reveal"><summary>I have never written code. Can I still do this?</summary><div class="rv"><p>Yes. No programming is assumed. You learn SQL from your very first <code>SELECT</code> in <a href="modules/03-relational-sql.html">Chapter 03</a>, and <a href="modules/00-before-you-begin.html">Chapter 00</a> teaches the only five terminal commands you need. Every command is shown in full, with a Copy button and the output you should see.</p></div></details>
+  <details class="reveal"><summary>I have never written code. Can I still do this?</summary><div class="rv"><p>Yes. No programming is assumed. You run your first SQL in <a href="labs/lab-01.html">Lab 01</a>, copying it with an explanation under each line, and <a href="modules/03-relational-sql.html">Chapter 03</a> then teaches it properly. <a href="modules/00-before-you-begin.html">Chapter 00</a> teaches the only five terminal commands you need. Every command is shown in full, with a Copy button and the output you should see.</p></div></details>
   <details class="reveal"><summary>Will the cloud labs cost me money?</summary><div class="rv"><p>They are designed to cost nothing. Labs 04, 05 and part of 07 use a free Azure account and free offers; we set a budget alert before creating anything, and every Azure lab ends with a clean-up step. Students can usually use Azure for Students with no card; the standard free account asks for a card to verify you. Microsoft sets and changes these offers, so the labs link to the current terms.</p></div></details>
-  <details class="reveal"><summary>I use a Mac or Linux. Will everything work?</summary><div class="rv"><p>Almost everything. SQL Server runs in Docker on macOS and Linux, and the labs walk you through it. The one exception is Power BI Desktop in <a href="labs/lab-08.html">Lab 08</a>, which runs only on Windows; that lab gives you the alternatives.</p></div></details>
+  <details class="reveal"><summary>I use a Mac or Linux. Will everything work?</summary><div class="rv"><p>Almost everything. On macOS and Linux, SQL Server runs inside a free helper app called Docker, and <a href="labs/lab-01.html">Lab 01</a> walks you through it. The one exception is Power BI Desktop in <a href="labs/lab-08.html">Lab 08</a>, which runs only on Windows; that lab gives you the alternatives.</p></div></details>
   <details class="reveal"><summary>Do I have to read it in order?</summary><div class="rv"><p>I recommend it, because nothing is used before it is explained. But if you already know a topic, use the routes in <a href="#start">Start where you are</a>, the <a href="concept-map.html">concept map</a> and the <a href="glossary.html">glossary</a> to find exactly where each idea is taught and jump ahead.</p></div></details>
   <details class="reveal"><summary>Is the data real?</summary><div class="rv"><p>No. Kettle &amp; Co. and every number in it are invented, but shaped like real business data, messy bits included. So you can break it, delete it and start again as often as you like.</p></div></details>
 

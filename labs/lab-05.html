@@ -91,7 +91,7 @@
   <div class="ex-head">
     <span class="ex-num">Exercise 5.1 · Azure portal</span>
     <h2>Create a storage account with Data Lake Storage Gen2</h2>
-    <p class="muted">We create one storage account for Kettle &amp; Co.'s lake, and switch on the hierarchical namespace so it gets real folders.</p>
+    <p class="muted">We create one storage account for Kettle &amp; Co.'s lake, and switch on the <a href="../glossary.html#hierarchical-namespace">hierarchical namespace</a> so it gets real folders.</p>
     <div class="hero-meta"><span class="chip">rg-data-decoded</span><span class="chip">10 minutes</span><span class="chip">Chapter 05.4, 05.6</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
@@ -105,7 +105,7 @@
         <rect class="b-green" x="380" y="52" width="300" height="48" rx="24"/>
         <circle class="solid-green" cx="404" cy="76" r="10"/><text x="424" y="81" font-size="12.5" font-weight="600">Hierarchical namespace: Enabled</text>
       </svg></div>
-      <p>A storage account is the container for all of Azure Storage's services (<a href="../modules/05-non-relational-azure.html#storage-account">Chapter 05.4</a>). Turning on the hierarchical namespace makes it Data Lake Storage Gen2 (<a href="../modules/05-non-relational-azure.html#adls">05.6</a>). One thing to remember: you choose this setting when you create the account, so we get it right the first time.</p>
+      <p>A <a href="../glossary.html#storage-account">storage account</a> is the named home for all of Azure Storage's services (<a href="../modules/05-non-relational-azure.html#storage-account">Chapter 05.4</a>). Turning on the hierarchical namespace makes it Data Lake Storage Gen2 (<a href="../modules/05-non-relational-azure.html#adls">05.6</a>). One thing to remember: you choose this setting when you create the account, so we get it right the first time.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
@@ -171,7 +171,8 @@ Performance            Standard
 Replication            Locally-redundant storage (LRS)
 Account kind           StorageV2 (general purpose v2)
 Hierarchical namespace Enabled</pre></div>
-        <p>In the left menu, under <strong>Settings → Endpoints</strong>, you will find addresses like <code>https://kettlelakerr2601.blob.core.windows.net/</code> and <code>https://kettlelakerr2601.dfs.core.windows.net/</code>. The <code>dfs</code> one exists because the hierarchical namespace is on: compare Figure 5.9.</p>
+        <p class="muted">StorageV2 is the normal modern account type.</p>
+        <p>In the left menu, under <strong>Settings → Endpoints</strong> (<a href="../glossary.html#endpoint">endpoints</a> = the addresses of each service), you will find addresses like <code>https://kettlelakerr2601.blob.core.windows.net/</code> and <code>https://kettlelakerr2601.dfs.core.windows.net/</code>. The <code>dfs</code> one exists because the hierarchical namespace is on: compare Figure 5.9.</p>
       </div></details>
     </div></div>
 
@@ -221,7 +222,7 @@ Hierarchical namespace Enabled</pre></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>orders.csv</code>, <code>app-events.json</code>, <code>fridge-readings.jsonl</code>, <code>customer-reviews.txt</code> from your <code>practice-files</code> folder (your working folder, <code>C:\kettle</code> or <code>~/kettle</code>). All four are the files you first met in Lab 01; if any are missing, use the download buttons in <a href="#before">Files for this lab</a>.</p>
+      <p><code>orders.csv</code>, <code>app-events.json</code>, <code>fridge-readings.jsonl</code>, <code>customer-reviews.txt</code> from your working folder (<code>C:\kettle</code> or <code>~/kettle</code>). All four are the files you first met in Lab 01; if any are missing, use the download buttons in <a href="#before">Files for this lab</a>.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
@@ -289,6 +290,7 @@ Size          1.73 KiB
 Content type  text/csv  (may show application/vnd.ms-excel or application/octet-stream)
 Access tier   Hot (Inferred)
 Blob type     Block blob</pre></div>
+        <p class="muted">Content type is a label telling browsers what kind of file it is; any of the three shown is fine.</p>
         <p>The private browser window does <strong>not</strong> download the file. Instead it shows a short XML error page. The exact code depends on your settings, typically:</p>
         <div class="output"><div class="out-bar">Browser, not signed in</div>
 <pre>&lt;Error&gt;
@@ -305,11 +307,23 @@ Blob type     Block blob</pre></div>
         <thead><tr><th>You see</th><th>Do this</th></tr></thead>
         <tbody>
           <tr><td>No <strong>+ Add Directory</strong> button</td><td>The hierarchical namespace is off. Check the Overview (Exercise 5.1, step 5). In a plain Blob account you can still type a path such as <code>sales/2026/11/02</code> under <em>Upload → Advanced → Upload to folder</em>, but the folders are only part of the name.</td></tr>
-          <tr><td>“This request is not authorized to perform this operation” when listing or uploading</td><td>Your sign-in lacks a <em>data</em> role. Either switch the authentication method link at the top of the browser to <strong>Access key</strong>, or give yourself the <strong>Storage Blob Data Contributor</strong> role on the account (<strong>Access control (IAM) → + Add → Add role assignment</strong>) and wait a few minutes.</td></tr>
+          <tr><td>“This request is not authorized to perform this operation” when listing or uploading</td><td>Your sign-in lacks a <em>data</em> role. Either switch the authentication method link at the top of the browser to <strong>Access key</strong>, or give yourself the <strong>Storage Blob Data Contributor</strong> role: follow <a href="#role-assign">Give yourself the data role</a> below.</td></tr>
           <tr><td>The file uploads into the wrong folder</td><td>Select it, choose <strong>Delete</strong>, open the right folder and upload again. With the hierarchical namespace you can also <strong>Rename</strong> a folder in one step.</td></tr>
           <tr><td>The browser downloads the file instead of showing an error</td><td>Anonymous access is enabled on the container. Set the container's access level back to <strong>Private</strong>.</td></tr>
         </tbody>
       </table></div>
+      <details class="reveal" id="role-assign"><summary>Give yourself the data role (Storage Blob Data Contributor)</summary><div class="rv">
+        <p>Why do you need this when you created the account? Being the owner lets you <em>manage</em> the account; reading the files inside needs a separate <em>data</em> permission. Like owning a building but still needing a key to each flat.</p>
+        <ol>
+          <li>Open your storage account. In its left menu select <strong>Access control (IAM)</strong> (IAM = who may do what; Azure's <a href="../glossary.html#rbac">role-based access control</a>).</li>
+          <li>Select <strong>+ Add</strong> → <strong>Add role assignment</strong>.</li>
+          <li>On the <strong>Role</strong> tab, type <code>Storage Blob Data Contributor</code> in the search box, click that row, then <strong>Next</strong>.</li>
+          <li>On the <strong>Members</strong> tab, leave <em>User, group, or service principal</em> selected and click <strong>+ Select members</strong>.</li>
+          <li>In the pane that opens, type your email, click your name, then click <strong>Select</strong>.</li>
+          <li>Click <strong>Review + assign</strong>, then <strong>Review + assign</strong> again.</li>
+          <li>Wait about 5 minutes (roles take a little while to arrive), then refresh the Storage browser and try again.</li>
+        </ol>
+      </div></details>
     </div></div>
   </div>
 </section>
@@ -349,12 +363,13 @@ Blob type     Block blob</pre></div>
       <ol>
         <li>In your storage account's left menu select <strong>Storage browser</strong> → <strong>Blob containers</strong> → <code>raw</code>, then open <code>reviews</code>. Tick the box next to <code>customer-reviews.txt</code>.</li>
         <li>Select <strong>Change tier</strong> (it may be under <strong>…</strong> on the row or toolbar). Choose <strong>Cool</strong>, then <strong>Save</strong>.</li>
-        <li>Look at the <em>Access tier</em> column. Now open the tier list again <em>without saving</em> and read the options. Note that choosing <strong>Archive</strong> would make the file unreadable until rehydrated. Select <strong>Cancel</strong>.</li>
+        <li>Check the <em>Access tier</em> column now says <strong>Cool</strong>.</li>
+        <li>Curious? Open <strong>Change tier</strong> again just to read the options. Don't pick <strong>Archive</strong>: it would make the file unreadable until rehydrated. Select <strong>Cancel</strong>.</li>
       </ol>
       <p><strong>B · Draft a lifecycle rule</strong> <span class="muted">(intent: automate tiering and deletion for everything in raw/)</span></p>
-      <ol start="4">
+      <ol start="5">
         <li>In the storage account's left menu, select <strong>Data management → Lifecycle management</strong>, then <strong>+ Add a rule</strong>.</li>
-        <li><strong>Details</strong> tab: <strong>Rule name</strong> <code>raw-tiering</code>. <strong>Rule scope</strong>: <em>Limit blobs with filters</em>. <strong>Blob type</strong>: <em>Block blobs</em>. <strong>Blob subtype</strong>: <em>Base blobs</em>. Select <strong>Next</strong>.</li>
+        <li><strong>Details</strong> tab: <strong>Rule name</strong> <code>raw-tiering</code>. <strong>Rule scope</strong>: <em>Limit blobs with filters</em>. <strong>Blob type</strong>: <em>Block blobs</em>. <strong>Blob subtype</strong>: <em>Base blobs</em> (the current file itself, not older saved versions of it). Select <strong>Next</strong>.</li>
         <li><strong>Base blobs</strong> tab: <em>If</em> <strong>Last modified</strong>, <em>More than (days ago)</em> <code>30</code>, <em>Then</em> <strong>Move to cool storage</strong>.</li>
         <li>Select <strong>+ Add conditions</strong>: <strong>Last modified</strong>, <code>365</code> days, <strong>Delete the blob</strong>.</li>
         <li><strong>Filter set</strong> tab: <strong>Blob prefix</strong> <code>raw/</code> (the container name followed by a slash).</li>
@@ -419,7 +434,7 @@ After 365 days without modification  → delete</pre></div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>menu.csv</code> from your <code>practice-files</code> folder (your working folder, <code>C:\kettle</code> or <code>~/kettle</code>). It's the menu file from Lab 01; if you don't have it, download it from <a href="#before">Files for this lab</a>. You also need the storage account and the <code>raw/sales/2026/11/02</code> folder from Exercises 5.1 and 5.2.</p>
+      <p><code>menu.csv</code> from your working folder (<code>C:\kettle</code> or <code>~/kettle</code>). It's the menu file from Lab 01; if you don't have it, download it from <a href="#before">Files for this lab</a>. You also need the storage account and the <code>raw/sales/2026/11/02</code> folder from Exercises 5.1 and 5.2.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
@@ -436,12 +451,16 @@ After 365 days without modification  → delete</pre></div>
         <div role="tabpanel" hidden><ol>
           <li>Download AzCopy for your system from <a href="https://learn.microsoft.com/azure/storage/common/storage-use-azcopy-v10" rel="noopener">Get started with AzCopy</a> and unzip it. It is a single program; no installer.</li>
           <li>Open a terminal in the unzipped folder. Windows: open the folder in File Explorer, click the address bar, type <code>powershell</code> and press <kbd>Enter</kbd>. macOS: right-click the folder in Finder → <strong>New Terminal at Folder</strong>.</li>
-          <li>Sign in with <code>azcopy login</code> and follow the browser prompt. Inside the unzipped folder, PowerShell needs <code>.\azcopy</code> and macOS needs <code>./azcopy</code> instead of plain <code>azcopy</code>. (You need the <em>Storage Blob Data Contributor</em> role from Exercise 5.2's troubleshooting table.)</li>
-          <li>Copy a file, replacing the path and account name with yours. If you keep your files in the Lab 01 working folder, the first path is simply <code>C:\kettle\menu.csv</code> (macOS: <code>~/kettle/menu.csv</code>):</li>
+          <li>First give yourself the <em>Storage Blob Data Contributor</em> role if you haven't yet: <a href="#role-assign">the steps are in Exercise 5.2</a>. AzCopy can't copy without it.</li>
+          <li>Sign in: type <code>.\azcopy login</code> (Windows) or <code>./azcopy login</code> (macOS) and follow the browser prompt. The <code>.\</code> or <code>./</code> means “the program in this folder”.</li>
+          <li>Copy the file with the line for your system. Change only <code>kettlelakerr2601</code> to your account name. Don't type a <code>&gt;</code> in front: paste the line as it is.</li>
         </ol>
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · AzCopy</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c"># Copy menu.csv into the dated sales folder (use your own path and account name)</span>
-<span class="p">&gt; </span>azcopy copy "C:\Users\you\Documents\data-decoded\practice-files\menu.csv" "https://kettlelakerr2601.blob.core.windows.net/raw/sales/2026/11/02/menu.csv"</pre></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · Windows · AzCopy</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># Copy menu.csv from C:\kettle into the dated sales folder</span>
+.\azcopy copy "C:\kettle\menu.csv" "https://kettlelakerr2601.blob.core.windows.net/raw/sales/2026/11/02/menu.csv"</pre></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS or Linux · AzCopy</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># Copy menu.csv from ~/kettle into the dated sales folder</span>
+./azcopy copy ~/kettle/menu.csv "https://kettlelakerr2601.blob.core.windows.net/raw/sales/2026/11/02/menu.csv"</pre></div>
         </div>
       </div>
     </div></div>
@@ -511,7 +530,7 @@ After 365 days without modification  → delete</pre></div>
         <div role="tabpanel" hidden><ol>
           <li>Go to <a href="https://learn.microsoft.com/azure/cosmos-db/try-free" rel="noopener">Try Azure Cosmos DB free</a> and follow its link to start a trial.</li>
           <li>Choose <strong>NoSQL</strong> as the API and sign in with a Microsoft account when asked.</li>
-          <li>When the account is ready, open it in the portal or the Data Explorer as instructed on screen. You are then at the start of Exercise 5.6.</li>
+          <li>When the account is ready, you see a page with buttons to open it (for example <em>Open in Azure Portal</em> and <em>Open in Data Explorer</em>). Choose <strong>Data Explorer</strong>. If a sample database is already there, ignore it and still create <code>kettle</code> / <code>appEvents</code> as in Exercise 5.6.</li>
           <li>Note the expiry date shown: the account and its data are removed when the trial ends.</li>
         </ol></div>
       </div>
@@ -542,7 +561,7 @@ After 365 days without modification  → delete</pre></div>
           <tr><td>Resource Group</td><td><code>rg-data-decoded</code></td><td>Deleted together at the end.</td></tr>
           <tr><td>Account Name</td><td>e.g. <code>kettle-cosmos-rr2601</code></td><td>Becomes <code>https://kettle-cosmos-rr2601.documents.azure.com</code>.</td></tr>
           <tr><td>Location</td><td>same region as before (the resource group's and the storage account's)</td><td>Keep resources together.</td></tr>
-          <tr><td>Capacity mode</td><td><strong>Provisioned throughput</strong></td><td>The free tier applies to provisioned throughput. (If the free tier is not available to you, <strong>Serverless</strong> is the cheapest choice for a tiny lab: you pay only per RU used.)</td></tr>
+          <tr><td>Capacity mode</td><td><strong>Provisioned throughput</strong></td><td>Provisioned <a href="../glossary.html#throughput">throughput</a> (<a href="../modules/05-non-relational-azure.html#throughput">Chapter 05</a>) = a fixed number of RU “arcade tokens” per second, reserved for you. The free tier applies to it. (If the free tier is not available to you, <strong>Serverless</strong> is the cheapest choice for a tiny lab: you pay only per RU used.)</td></tr>
           <tr><td>Apply Free Tier Discount</td><td><strong>Apply</strong> (if offered)</td><td>One free-tier account per subscription. Check the current allowance on the <a href="https://learn.microsoft.com/azure/cosmos-db/free-tier" rel="noopener">free tier page</a>.</td></tr>
           <tr><td>Limit total account throughput</td><td><strong>ticked</strong></td><td>Prevents accidentally provisioning more than the free amount.</td></tr>
           <tr><td>Global Distribution · Geo-Redundancy / Multi-region Writes</td><td><strong>Disable</strong> / <strong>Disable</strong></td><td>One region only, for cost.</td></tr>
@@ -560,6 +579,7 @@ URI               https://kettle-cosmos-rr2601.documents.azure.com:443/
 Read Locations    (your region)
 Write Locations   (your region)
 Free Tier         On        (Route B with the discount applied)</pre></div>
+        <p class="muted">The <code>:443</code> is the standard secure web door, like 1433 was for SQL.</p>
         <p>On the left menu, <strong>Settings → Default consistency</strong> shows <strong>Session</strong> selected: the default from Figure 5.22. Leave it.</p>
       </div></details>
     </div></div>
@@ -619,7 +639,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
         <li>Select <strong>+ New Container</strong> (it may be under a drop-down next to <em>New Container</em>). A panel opens on the right.</li>
         <li>Fill in the panel with the values in step 4, then select <strong>OK</strong>. After a few seconds, the left tree shows <code>kettle</code> with <code>appEvents</code> inside.</li>
         <li>Expand <code>appEvents</code> and select <strong>Items</strong>. The list is empty.</li>
-        <li>On the toolbar select <strong>Upload Item</strong> (it may be under <strong>…</strong>). An <em>Upload Items</em> panel opens: click the folder icon, choose <code>app-events-cosmos.json</code> from your <code>practice-files</code> folder (your working folder), then select <strong>Upload</strong>. Close the panel when it reports success.</li>
+        <li>On the toolbar select <strong>Upload Item</strong> (it may be under <strong>…</strong>). An <em>Upload Items</em> panel opens: click the folder icon, choose <code>app-events-cosmos.json</code> from your working folder, then select <strong>Upload</strong>. Close the panel when it reports success.</li>
         <li>Refresh the Items list. Select the item <code>e-90006</code> to open it in the editor on the right.</li>
       </ol>
       <figure class="fig inline scroll">
@@ -650,10 +670,10 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
         <thead><tr><th>Field</th><th>Value</th><th>Why</th></tr></thead>
         <tbody>
           <tr><td>Database id</td><td><strong>Create new</strong> · <code>kettle</code></td><td>One database for Kettle &amp; Co.'s NoSQL data.</td></tr>
-          <tr><td>Share throughput across containers</td><td><strong>unticked</strong></td><td>Simplest: the container gets its own throughput.</td></tr>
+          <tr><td>Share throughput across containers</td><td><strong>unticked</strong></td><td>Simplest: the container gets its own tokens instead of sharing one budget with other containers.</td></tr>
           <tr><td>Container id</td><td><code>appEvents</code></td><td>Case-sensitive: type it exactly.</td></tr>
-          <tr><td>Partition key</td><td><code>/user/customer_id</code></td><td>Many values, even spread, used in the commonest query (Figure 5.20). Cannot be changed later.</td></tr>
-          <tr><td>Container throughput</td><td><strong>Manual</strong> · <code>400</code> RU/s</td><td>The smallest provisioned amount, within the free tier. (On Serverless there is no throughput field.)</td></tr>
+          <tr><td>Partition key</td><td><code>/user/customer_id</code></td><td>Many values, even spread, used in the commonest query (Figure 5.20); see <a href="../glossary.html#partition-key">partition key</a>. The path means “open <code>user</code>, then read <code>customer_id</code>”. Type it exactly: it starts with a slash, uses slashes not dots, and is case-sensitive. Cannot be changed later.</td></tr>
+          <tr><td>Container throughput</td><td><strong>Manual</strong> · <code>400</code> RU/s</td><td>Manual = a fixed 400 tokens per second: the smallest provisioned amount, within the free tier. Autoscale = Azure raises it automatically when busy, which can cost more, so not for this lab. (On Serverless there is no throughput field.)</td></tr>
         </tbody>
       </table></div>
     </div></div>
@@ -692,7 +712,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
           <tr><td>Upload fails: “The input content is invalid because the required properties - 'id; ' - are missing”</td><td>You chose <code>app-events.json</code>. Upload <code>app-events-cosmos.json</code> instead.</td></tr>
           <tr><td>Only some items uploaded, or “Conflict”</td><td>You uploaded twice; items with the same <code>id</code> and partition key already exist. Nothing is wrong: you still have one copy of each.</td></tr>
           <tr><td>Throughput error when creating the container</td><td>You are above the account's throughput limit. Use 400 RU/s, or delete any other container you created.</td></tr>
-          <tr><td>Wrong partition key</td><td>It cannot be edited. Delete the container (<strong>…</strong> next to it → <strong>Delete Container</strong>) and create it again.</td></tr>
+          <tr><td>Wrong partition key (the Items list's partition column shows blank or <code>{}</code>)</td><td>It cannot be edited. Delete the container (<strong>…</strong> next to it → <strong>Delete Container</strong>) and create it again.</td></tr>
         </tbody>
       </table></div>
     </div></div>
@@ -732,10 +752,10 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
         <li>In Data Explorer, select the <code>appEvents</code> container, then <strong>New SQL Query</strong> on the toolbar. A query tab opens with <code>SELECT * FROM c</code>.</li>
         <li>Replace the text with query 1 from step 4 and select <strong>Execute Query</strong> (or press <kbd>Shift</kbd>+<kbd>Enter</kbd>).</li>
         <li>Under the results, open the <strong>Query Stats</strong> tab and note the <strong>Request Charge</strong>.</li>
-        <li>Repeat for queries 2–6. Do me a favour and type at least one yourself rather than pasting. Your fingers learn things your eyes don't.</li>
+        <li>Repeat for queries 2–6. Before each one, predict how many results you'll get, then check against step 5. Do me a favour and type at least one yourself rather than pasting. Your fingers learn things your eyes don't.</li>
       </ol>
       <div class="block plain"><div class="bh">Reading the syntax</div>
-        <p><code>FROM c</code> gives each item the short name <code>c</code> (any name works). <code>c.user.city</code> reaches into the nested <code>user</code> object. <code>VALUE</code> returns bare values instead of objects. <code>IS_DEFINED(x)</code> asks “does this property exist in this item?”, which you need because items differ. <code>JOIN i IN c.cart.items</code> joins an item with <em>its own</em> list, producing one result per cart line; it never joins two different items.</p>
+        <p><code>FROM c</code> names each document <code>c</code>; dots reach inside it (<code>c.user.city</code>). Each query's “Read it like this” explains the rest.</p>
       </div>
       <div class="block imagine"><div class="bh">Tables versus documents: what changes when you query JSON</div>
         <p>In Lab 04, <code>FROM dbo.orders AS o</code> meant “walk through the rows of the orders table, and call the current row <code>o</code>”. Here, <code>FROM c</code> means “walk through the JSON documents in <em>this container</em>, and call the current document <code>c</code>”. There is no table name, because you already chose the container by clicking <code>appEvents</code> before opening the query tab. So <code>c</code> is simply the whole document you saw in Exercise 5.6, from <code>{</code> to <code>}</code>.</p>
@@ -905,7 +925,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
       <ol>
         <li>In the portal search bar type <code>Resource groups</code> and open <code>rg-data-decoded</code>. Read the list of resources: everything here will be deleted. You should see your storage account (type <em>Storage account</em>) and your Cosmos DB account (type <em>Azure Cosmos DB account</em>), plus any SQL server or database left over from Lab 04.</li>
         <li>Select <strong>Delete resource group</strong> on the toolbar.</li>
-        <li>In the panel, type the name <code>rg-data-decoded</code> to confirm. If there is an option to <em>apply force delete</em>, you can leave it unticked. Select <strong>Delete</strong>, then confirm again if asked.</li>
+        <li>In the panel, type the name <code>rg-data-decoded</code> to confirm. If there is an option to <em>apply force delete</em>, you can leave it unticked (force delete shuts down virtual machines faster; you have none). Select <strong>Delete</strong>, then confirm again if asked.</li>
         <li>Watch the <strong>Notifications</strong> bell (top right). Deleting a Cosmos DB account can take several minutes.</li>
         <li><strong>Check:</strong> open <strong>Resource groups</strong> again and select <strong>Refresh</strong>: <code>rg-data-decoded</code> is no longer listed. Then search <code>All resources</code>: nothing from these labs should remain.</li>
         <li>If you used <strong>Route A · Try free</strong> for Cosmos DB, there is nothing to delete in your subscription; the trial account expires on its own. You can delete its database in Data Explorer if you prefer.</li>
@@ -958,7 +978,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
     <li><strong>Bring Cosmos DB back in (optional, small).</strong> Load a sample of a few hundred events into your Cosmos DB container and compare the request charge of a query on the partition key with a cross-partition one. Put the RU numbers in a small table. It shows you understand <em>why</em> partition keys matter, not just the definition.</li>
     <li><strong>Write the incident memo.</strong> One page for Anika: what broke, when, how many checkouts failed, a rough ₹ estimate of lost orders (use <code>amount_inr</code> on the failed events), and a rule you'd alert on next time (for example “failure rate above X% for one version for an hour”).</li>
   </ol>
-  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · starter for step 2 (Windows path; on a Mac use '/kettle/…')</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · starter for step 2 (Windows path; on macOS or Linux, SQL Server runs in Docker and sees ~/kettle as '/kettle/…')</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- 0. In your project database: CREATE DATABASE KettleBrewery; then USE it, and CREATE SCHEMA stg; once</span>
 <span class="c">-- 1. One line of JSON per row. FIELDTERMINATOR 0x0b (a character that never appears)</span>
 <span class="c">--    tells SQL Server "there are no columns here, keep the whole line together".</span>

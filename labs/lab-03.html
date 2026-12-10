@@ -71,7 +71,7 @@
       <a class="btn small" href="../practice-files/sql/kettle-azure-sql.sql" download>Download</a></div>
   </div>
   <div class="block def"><div class="bh">A new database for this lab: KettleModel</div>
-    <p>In Lab 02 you made <code>KettleLab</code>, a quick copy of the raw CSV. Today we build a well-designed database called <strong><code>KettleModel</code></strong> (Exercise 3.2), so <code>KettleLab</code> stays untouched. Every query below runs <em>inside</em> <code>KettleModel</code>: start each new tab with <code>USE KettleModel;</code> or pick it from the database drop-down. And keep using the <strong>same query tab</strong> from 3.2 onwards: it holds one connection open, which matters for the transactions in 3.5.</p>
+    <p>In Lab 01 you made <code>KettleLab</code>, a quick copy of the raw CSV. Today we build a well-designed database called <strong><code>KettleModel</code></strong> (Exercise 3.2), so <code>KettleLab</code> stays untouched. Every query below runs <em>inside</em> <code>KettleModel</code>: start each new tab with <code>USE KettleModel;</code> or pick it from the database drop-down. And keep using the <strong>same query tab</strong> from 3.2 onwards: it holds one connection open, which matters for the transactions in 3.5.</p>
   </div>
 </section>
 
@@ -106,13 +106,14 @@
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>Here's the sheet. It takes six real rows from <code>orders.csv</code> and glues their store and menu details onto each one. This is exactly how most people first receive “the data” at work, so get used to the look of it.</p>
+      <p>Here's the sheet. It takes six real rows from <code>orders.csv</code> and glues their store and menu details onto each one. I added one thing: a second item, a Bun Maska, on order 10006 (the same basket as Chapter 03's Figure 3.9), so 10006 now takes two rows. This is exactly how most people first receive “the data” at work, so get used to the look of it.</p>
       <div class="doc">
         <div class="doc-bar"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>wide-sheet (on screen only)</span><button class="doc-copy" type="button">Copy text</button></div>
 <pre>order_id | order_ts            | store_id | store_name                 | city  | seats | item_id | item_name   | category    | price | qty | payment
 10001    | 2026-11-02 08:05:12 | S01      | Kettle &amp; Co. Koregaon Park | Pune  | 48    | M01     | Masala Chai | Tea         | 60    | 2   | UPI
 10002    | 2026-11-02 08:07:40 | S01      | Kettle &amp; Co. Koregaon Park | Pune  | 48    | M07     | Vada Pav    | Snacks      | 50    | 3   | cash
 10006    | 2026-11-02 08:30:41 | S02      | Kettle &amp; Co. Baner         | Pune  | 36    | M01     | Masala Chai | Tea         | 60    | 1   | UPI
+10006    | 2026-11-02 08:30:41 | S02      | Kettle &amp; Co. Baner         | Pune  | 36    | M10     | Bun Maska   | Snacks      | 45    | 1   | UPI
 10010    | 2026-11-02 09:01:07 | S07      | Kettle &amp; Co. Saket         | Delhi | 44    | M08     | Paneer Puff | Snacks      | 65    | 2   | UPI
 10016    | 2026-11-02 09:31:15 | S01      | Kettle &amp; Co. Koregaon Park | Pune  | 48    | M06     | Cold Coffee | Cold drinks | 140   | 1   | card
 10030    | 2026-11-02 10:50:01 | S02      | Kettle &amp; Co. Baner         | Pune  | 36    | M01     | Masala Chai | Tea         | 60    | 2   | UPI</pre>
@@ -125,8 +126,8 @@
         <li>Circle every value that is repeated because it describes a <em>store</em> or an <em>item</em> rather than the order. How many times is “Kettle &amp; Co. Koregaon Park” written?</li>
         <li>Write one example each of an <strong>update</strong>, <strong>insert</strong> and <strong>delete</strong> anomaly using this sheet.</li>
         <li>Group the columns: which ones describe a store, which an item, which the order as a whole, which one item on the order?</li>
-        <li>Draw one box per group. Inside each, list its columns and underline the primary key.</li>
-        <li>Draw an arrow from every foreign key to the table it points to, and mark the “many” end with a crow's foot.</li>
+        <li>Draw one box per group. Inside each, list its columns and underline the <a href="../glossary.html#primary-key">primary key</a>. Careful with the item box: order 10006 has two items, so <code>order_id</code> alone repeats. How would you tell two items on one receipt apart?</li>
+        <li>Draw an arrow from every <a href="../glossary.html#foreign-key">foreign key</a> to the table it points to, and mark the “many” end with a crow's foot.</li>
         <li>Ask yourself: where should <code>price</code> live? (Hint: what if the menu price changes next week?)</li>
       </ol>
     </div></div>
@@ -142,7 +143,8 @@
         <div class="table-wrap"><table>
           <thead><tr><th>Question</th><th>Answer</th></tr></thead>
           <tbody>
-            <tr><td>Repeats</td><td>“Kettle &amp; Co. Koregaon Park”, “Pune” and “48” three times; Baner details twice; “Masala Chai / Tea / 60” three times.</td></tr>
+            <tr><td>Repeats</td><td>“Kettle &amp; Co. Koregaon Park” and “48” three times; Baner details three times; “Pune” six times; “Masala Chai / Tea / 60” three times; order 10006's time and payment twice.</td></tr>
+            <tr><td>Key for one item line</td><td><code>order_id</code> repeats (10006 twice), so number the items on each receipt: <code>line_no</code> 1, 2, … The key is the pair <code>(order_id, line_no)</code>, and that is your fourth table, <code>order_lines</code>.</td></tr>
             <tr><td>Update anomaly</td><td>Koregaon Park adds 4 seats: change “48” on three rows; miss one and the sheet disagrees with itself.</td></tr>
             <tr><td>Insert anomaly</td><td>A new menu item (Elaichi Chai) cannot be recorded until someone orders it.</td></tr>
             <tr><td>Delete anomaly</td><td>Delete order 10010 and you lose the only record that Saket café exists, with its 44 seats.</td></tr>
@@ -173,7 +175,7 @@
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>You ended up with three tables, not four.</strong> Very common, don't worry. You probably kept the item on the order. Ask yourself: could one order contain two different items? Yes, of course (chai and a vada pav!), so items need their own line table.</li>
+        <li><strong>You ended up with three tables, not four.</strong> Very common, don't worry. You probably kept the item on the order. Look at order 10006: one order, two different items (chai and a bun maska!). So items need their own line table, numbered with <code>line_no</code>.</li>
         <li><strong>You put city in orders.</strong> City depends on the store, not the order: if Baner moved city, every Baner order would need changing. Move it to <code>stores</code>.</li>
         <li><strong>Not sure which end gets the crow's foot.</strong> Ask “one store has how many orders?” Many, so the foot goes at the orders end.</li>
       </ul>
@@ -203,7 +205,7 @@
         <path class="ln" d="M290 58 H326" marker-end="url(#l32a)"/><path class="ln" d="M480 58 H516" marker-end="url(#l32a)"/>
         <text x="360" y="120" text-anchor="middle" class="t-muted" font-size="12.5">Parents before children: a foreign key can only reference a table that already exists.</text>
       </svg></div>
-      <p>You'll write the statements that define tables yourself, and this has a name: data definition language, or DDL. Here's the big shift I want you to feel: the database now knows the <em>rules</em>, not just the data.</p>
+      <p>You'll write the statements that define tables yourself, and this has a name: data definition language, or <a href="../glossary.html#ddl">DDL</a>. Here's the big shift I want you to feel: the database now knows the <em>rules</em>, not just the data.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
@@ -221,9 +223,10 @@
         <li>Keep this query window open for Exercise 3.3, or close it if you need a chai break. Don't worry, the tables live inside SQL Server now, not in the window.</li>
       </ol>
       <div class="block tip"><div class="bh">Why I give every rule a name</div><p>Look at lines like <code>CONSTRAINT fk_orders_store …</code> in box B. If you don't name a rule, SQL Server invents a name like <code>FK__orders__store_i__3A81B327</code>. Then, when a row is refused, the error message is full of gibberish. Named rules make errors read like plain English. You'll see the difference in 3.3.</p></div>
-      <div class="block plain"><div class="bh">Two SQL Server details worth knowing</div>
+      <div class="block plain"><div class="bh">Three SQL Server details worth knowing</div>
+        <p><strong>Schema:</strong> careful: 'schema' has two meanings. In Chapter 01 it was a table's plan; inside SQL Server it is also a named folder of tables (<code>dbo</code> is the default one). That's the <code>dbo.</code> in front of every table name in box B.</p>
         <p><strong>IDENTITY:</strong> SQL Server can number new rows for you with <code>INT IDENTITY(1,1)</code>. I haven't used it here, because Kettle &amp; Co.'s order numbers come from the tills: the database must keep the number it is given. You'll use IDENTITY for a log table in the portfolio project.</p>
-        <p><strong>COLLATE Latin1_General_CS_AS:</strong> by default SQL Server compares text <em>case-insensitively</em>, so <code>'Upi'</code> counts as equal to <code>'UPI'</code>. Nice for searching, terrible for a rule that wants exact spelling. The <code>CS</code> (case-sensitive) collation on <code>channel</code> and <code>payment_method</code> makes those two columns strict.</p>
+        <p><strong>COLLATE Latin1_General_CS_AS:</strong> a column's <a href="../glossary.html#collation">collation</a> is its rule for comparing text. By default SQL Server compares text <em>case-insensitively</em>, so <code>'Upi'</code> counts as equal to <code>'UPI'</code>. Nice for searching, terrible for a rule that wants exact spelling. The <code>CS</code> (case-sensitive) collation on <code>channel</code> and <code>payment_method</code> makes those two columns strict.</p>
       </div>
     </div></div>
 
@@ -298,10 +301,10 @@ CREATE TABLE dbo.order_lines (
       <details class="sql-why"><summary>Read it like this (each kind of line once)</summary>
         <dl>
           <dt>CREATE TABLE dbo.stores ( … );</dt><dd>Make a new, empty table called <code>stores</code> in the <code>dbo</code> schema (SQL Server's default “folder” for tables). Everything between the brackets describes its columns and rules, separated by commas.</dd>
-          <dt>store_id VARCHAR(10) NOT NULL</dt><dd>One column per line: its name, its data type, and whether it may be empty. <code>VARCHAR(10)</code> is text up to 10 characters; <code>NVARCHAR(60)</code> is text up to 60 characters that can hold any language's letters; <code>INT</code> a whole number; <code>DATE</code> a date; <code>DATETIME2(0)</code> a date and time to the second; <code>DECIMAL(8,2)</code> a number with 2 decimal places (money); <code>BIT</code> a yes/no (1/0).</dd>
+          <dt>store_id VARCHAR(10) NOT NULL</dt><dd>One column per line: its name, its data type, and whether it may be empty. <code>VARCHAR(10)</code> is text up to 10 characters; <code>NVARCHAR(60)</code> is text up to 60 characters that can hold any language's letters; <code>INT</code> a whole number; <code>DATE</code> a date; <code>DATETIME2(0)</code> a date and time to the second; <code>DECIMAL(8,2)</code> an exact number with up to 8 digits in total, 2 of them after the point, so at most 999999.99 (money); <code>BIT</code> a yes/no (1/0).</dd>
           <dt>NOT NULL / NULL</dt><dd><code>NOT NULL</code>: every row must have a value here. <code>NULL</code> (only on <code>customer_id</code>): empty is allowed, because walk-in cash customers have no id.</dd>
           <dt>CONSTRAINT pk_stores PRIMARY KEY (store_id)</dt><dd>A rule named <code>pk_stores</code>: <code>store_id</code> must be unique, so no two rows can have the same one. This is how each row is identified.</dd>
-          <dt>PRIMARY KEY (order_id, line_no)</dt><dd>A <em>composite</em> key: the <em>pair</em> must be unique. Order 10001 can have line 1, line 2, line 3…, but never two line 1s.</dd>
+          <dt>PRIMARY KEY (order_id, line_no)</dt><dd>A <a href="../glossary.html#composite-key"><em>composite</em> key</a>: the <em>pair</em> must be unique. Order 10001 can have line 1, line 2, line 3…, but never two line 1s.</dd>
           <dt>FOREIGN KEY (store_id) REFERENCES dbo.stores (store_id)</dt><dd>Every <code>store_id</code> in <code>orders</code> must already exist in <code>stores</code>. No orders for cafés that don't exist.</dd>
           <dt>CHECK (seats &gt; 0)</dt><dd>A yes/no test every row must pass. Here: seats must be more than zero.</dd>
           <dt>CHECK (channel IN ('till', 'app', 'delivery'))</dt><dd>The value must be one of this exact list. Anything else is refused.</dd>
@@ -427,16 +430,17 @@ ORDER BY type_desc, name;</pre></div>
       <h3>Files</h3>
       <p><code>stores.csv</code> (12 rows), <code>menu.csv</code> (10 rows) and <code>orders-clean.csv</code> (27 rows). <code>orders-clean.csv</code> is <code>orders.csv</code> after the cleaning you did in Lab 02: the duplicate, the negative quantity, the blank price and the S13 order removed, order 10020's date rewritten as <code>2026-11-02 09:55:00</code> and <code>Upi</code> corrected to <code>UPI</code>.</p>
       <p>All three must be in your working folder, <code>C:\kettle</code> (Windows) or <code>~/kettle</code> (macOS). Missing one? Download it here and save it there: <a class="btn small" href="../practice-files/stores.csv" download>stores.csv</a> <a class="btn small" href="../practice-files/menu.csv" download>menu.csv</a> <a class="btn small" href="../practice-files/orders-clean.csv" download>orders-clean.csv</a></p>
-      <p>You also need the four empty tables from <a href="#ex-3-2">Exercise 3.2</a>. Check: in a query tab run <code>USE KettleModel;</code>, then <code>SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES;</code> (the catalogue query from 3.2, box C: “list every table in this database”). You should see four names, plus the <code>stg</code> tables if you've already done box A1. If <code>USE</code> says “Database 'KettleModel' does not exist”, or fewer than four tables appear, do Exercise 3.2 first (or run <a href="../practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a>, which builds and loads everything up to the end of this exercise; if you use it, skip boxes A1 to A3 and start at box B).</p>
+      <p>You also need the four empty tables from <a href="#ex-3-2">Exercise 3.2</a>. Check: in a query tab run <code>USE KettleModel;</code>, then <code>SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES;</code> (the catalogue query from 3.2, box C: “list every table in this database”). You should see four names, plus the <code>stg</code> tables if you've already done box A1. If <code>USE</code> says “Database 'KettleModel' does not exist”, or fewer than four tables appear, do Exercise 3.2 first (or run <a href="../practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a>, which builds and loads everything up to the end of this exercise; if you use it, skip boxes A1 to A3b and start at box B).</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
         <li>Check the three CSV files are in your working folder (<code>C:\kettle</code> or <code>~/kettle</code>). Use the query tab from 3.2, or open a new one (right-click <strong>Kettle local</strong> › <strong>New Query</strong>). Every box below starts in <code>KettleModel</code>; box A1 says <code>USE KettleModel;</code> for you, and the tab stays there afterwards.</li>
-        <li>Clear the tab, paste box A1 and run it (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>). It creates a <strong>staging area</strong>: a schema called <code>stg</code> with all-text tables, one per file. Messages: <code>Commands completed successfully.</code></li>
-        <li>Click the tab above box A2 for <em>your</em> computer (Windows or macOS), clear the query tab, paste that version and run it. <code>BULK INSERT</code> copies each file into its staging table. The Messages tab shows <code>(12 rows affected)</code>, <code>(10 rows affected)</code> and <code>(27 rows affected)</code>.</li>
-        <li>Clear, paste box A3 and run it: it converts the text into proper types and moves it into the real tables, parents first. Messages: four lines of <code>(… rows affected)</code>: 12, 10, 27 and 27.</li>
+        <li>Clear the tab, paste box A1 and run it (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>). It creates a <strong><a href="../glossary.html#staging-table">staging area</a></strong>: a schema called <code>stg</code> with all-text tables, one per file. Messages: <code>Commands completed successfully.</code></li>
+        <li>Click the tab above box A2 for <em>your</em> computer (Windows, or macOS / Linux with Docker), clear the query tab, paste that version and run it. <a href="../glossary.html#bulk-insert"><code>BULK INSERT</code></a> copies each file into its staging table. The Messages tab shows <code>(12 rows affected)</code>, <code>(10 rows affected)</code> and <code>(27 rows affected)</code>.</li>
+        <li>Clear, paste box A3a and run it: it converts the store and menu text into proper types and moves it into the real tables. Messages: <code>(12 rows affected)</code> and <code>(10 rows affected)</code>.</li>
+        <li>Clear, paste box A3b and run it: it splits each order into an <code>orders</code> row and an <code>order_lines</code> row. Messages: <code>(27 rows affected)</code> twice.</li>
         <li>Clear, paste box B and run it. The Results tab shows one row with four counts.</li>
         <li>Now play the villain. Clear the tab and paste all of box C. Then, with the mouse, select <strong>only the first INSERT line</strong> and press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>: only the selected text runs. Read the red error on the Messages tab, then select the next INSERT and repeat, <strong>one at a time</strong>. Five of them should fail with an error, and that's what we want! Read the first line of each error: it tells you which named rule stopped it.</li>
         <li>Row 6 will <em>not</em> fail: the Messages tab says <code>(1 row affected)</code>. Don't skip ahead: clear the tab, paste box D and run it all. The Results tab shows two small grids, and Messages shows <code>(1 row affected)</code> for the DELETE.</li>
@@ -475,7 +479,7 @@ CREATE TABLE stg.orders (
 
       <div class="routes">
         <div role="tablist" aria-label="Load the CSV files">
-          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS (Docker)</button>
+          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (Docker)</button>
         </div>
         <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A2 · copy the files into staging (Windows)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
@@ -489,7 +493,7 @@ BULK INSERT stg.orders     FROM 'C:\kettle\orders-clean.csv'
 WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');</pre></div>
         </div>
         <div role="tabpanel" hidden>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A2 · copy the files into staging (macOS, Docker)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A2 · copy the files into staging (macOS / Linux, Docker)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- ~/kettle on your Mac is /kettle inside the container.</span>
 <span class="c">-- SQL Server on Linux doesn't accept CODEPAGE = '65001'; these files are plain ASCII, so leave it out.</span>
 BULK INSERT stg.stores     FROM '/kettle/stores.csv'
@@ -515,8 +519,8 @@ WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a');</
         <p class="think"><b>The thinking:</b> “Get this file into a table” → which table (the staging one) → where is the file (as the server sees it) → describe the file's shape (CSV, header, quotes, line endings) so SQL Server cuts it up correctly.</p>
       </details>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A3 · move from staging into the real tables, parents first</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c">-- Dates arrive as text: style 23 means yyyy-mm-dd, style 120 means yyyy-mm-dd hh:mi:ss</span>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A3a · stores and menu: from staging into the real tables</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Dates arrive as text: style 23 means yyyy-mm-dd</span>
 INSERT INTO dbo.stores (store_id, store_name, city, opened_on, seats, has_drive_thru)
 SELECT store_id, store_name, city,
        CONVERT(date, opened_on, 23),
@@ -528,9 +532,20 @@ INSERT INTO dbo.menu_items (item_id, item_name, category, price_inr, is_veg)
 SELECT item_id, item_name, category,
        CONVERT(decimal(8,2), price_inr),
        CASE is_veg WHEN 'true' THEN 1 WHEN 'false' THEN 0 END
-FROM stg.menu_items;
+FROM stg.menu_items;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>INSERT INTO dbo.stores (store_id, …)</dt><dd>Add rows to the real table, filling these columns in this order.</dd>
+          <dt>SELECT … FROM stg.stores</dt><dd>…and take those rows from the staging table. INSERT + SELECT together means “copy, converting on the way”. No VALUES list needed.</dd>
+          <dt>CONVERT(date, opened_on, 23)</dt><dd>Turn the text into a real date. The <code>23</code> is the <em>style</em>: “the text looks like <code>yyyy-mm-dd</code>”.</dd>
+          <dt>CONVERT(int, seats) · CONVERT(decimal(8,2), …)</dt><dd>Text to a whole number, text to money. If any value can't convert, the whole statement fails and nothing is inserted.</dd>
+          <dt>CASE has_drive_thru WHEN 'true' THEN 1 WHEN 'false' THEN 0 END</dt><dd>Translate the file's words into the <code>BIT</code> values 1 and 0.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> the parents first (stores and menu point to nothing) → copy each staging table into its real table → convert every text value to the type the real column expects.</p>
+      </details>
 
-<span class="c">-- orders: the order-level columns; an empty customer id becomes NULL</span>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A3b · orders: split each row into an order and its line</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- orders: the order-level columns; style 120 means yyyy-mm-dd hh:mi:ss; an empty customer id becomes NULL</span>
 INSERT INTO dbo.orders (order_id, order_ts, store_id, channel, payment_method, customer_id)
 SELECT CONVERT(int, order_id), CONVERT(datetime2(0), order_ts, 120),
        store_id, channel, payment_method, NULLIF(customer_id, '')
@@ -543,15 +558,11 @@ SELECT CONVERT(int, order_id), 1, item_id,
 FROM stg.orders;</pre></div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
-          <dt>INSERT INTO dbo.stores (store_id, …)</dt><dd>Add rows to the real table, filling these columns in this order.</dd>
-          <dt>SELECT … FROM stg.stores</dt><dd>…and take those rows from the staging table. INSERT + SELECT together means “copy, converting on the way”. No VALUES list needed.</dd>
-          <dt>CONVERT(date, opened_on, 23)</dt><dd>Turn the text into a real date. The <code>23</code> is the <em>style</em>: “the text looks like <code>yyyy-mm-dd</code>”. Style <code>120</code> means <code>yyyy-mm-dd hh:mi:ss</code>.</dd>
-          <dt>CONVERT(int, seats) · CONVERT(decimal(8,2), …)</dt><dd>Text to a whole number, text to money. If any value can't convert, the whole statement fails and nothing is inserted.</dd>
-          <dt>CASE has_drive_thru WHEN 'true' THEN 1 WHEN 'false' THEN 0 END</dt><dd>Translate the file's words into the <code>BIT</code> values 1 and 0.</dd>
+          <dt>CONVERT(datetime2(0), order_ts, 120)</dt><dd>Text to a date and time. Style <code>120</code> means <code>yyyy-mm-dd hh:mi:ss</code>.</dd>
           <dt>NULLIF(customer_id, '')</dt><dd>“If it's empty text, make it NULL; otherwise keep it.” An empty cell in a CSV can arrive as empty text <code>''</code>; in the database “no customer” should be NULL, and this makes sure it is.</dd>
           <dt>SELECT CONVERT(int, order_id), 1, item_id, …</dt><dd>The <code>1</code> is a fixed value: every row gets <code>line_no</code> = 1, because each order in this file has exactly one item.</dd>
         </dl>
-        <p class="think"><b>The thinking:</b> one wide orders file, two real tables → split it: the order-level columns go to <code>orders</code>, the item-level columns go to <code>order_lines</code> → convert every text value to the type the real column expects → parents (stores, menu, orders) before children (order lines), or the foreign keys refuse.</p>
+        <p class="think"><b>The thinking:</b> one wide orders file, two real tables → split it: the order-level columns go to <code>orders</code>, the item-level columns go to <code>order_lines</code> → orders (the parent) before order lines (the child), or the foreign keys refuse.</p>
       </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · count the rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
@@ -587,7 +598,7 @@ INSERT INTO dbo.order_lines VALUES (10001, 3, 'M01', 1, NULL);
 INSERT INTO dbo.orders VALUES (10033, '02/11/2026 09:55', 'S06', 'till', 'cash', NULL);</pre></div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
-          <dt>INSERT INTO dbo.orders VALUES ( … );</dt><dd>Add one row by hand. With no column list, the values must come in the table's own column order: <code>order_id, order_ts, store_id, channel, payment_method, customer_id</code>.</dd>
+          <dt>INSERT INTO dbo.orders VALUES ( … );</dt><dd>Add one row by hand. With no column list, the values must come in the table's own column order: <code>order_id, order_ts, store_id, channel, payment_method, customer_id</code>. I skip the column list here only to keep each villain row on one line; in real code always list the columns.</dd>
           <dt>INSERT INTO dbo.order_lines VALUES (10001, 2, 'M08', -2, 65);</dt><dd>Same idea for a line: <code>order_id, line_no, item_id, quantity, unit_price_inr</code>. Line 2 of order 10001, so it doesn't clash with the line that's already there.</dd>
           <dt>'…' and NULL</dt><dd>Text and dates go in single quotes; numbers don't. <code>NULL</code> (no quotes) means “no value”.</dd>
         </dl>
@@ -667,8 +678,8 @@ DELETE FROM dbo.orders WHERE order_id = 10033;</pre></div>
         <li><strong>“Cannot bulk load because the file … could not be opened. Operating system error code 3”</strong>: SQL Server can't find the file. Check the exact path and file name. On a Mac, the file must be inside <code>~/kettle</code> on your Mac (the container sees it as <code>/kettle</code>), and the container must have been started with the <code>-v ~/kettle:/kettle</code> option from Lab 01.</li>
         <li><strong>“… Operating system error code 5 (Access is denied.)”</strong> on Windows: SQL Server runs as its own service account, and it isn't allowed to read your folder. Open PowerShell <strong>as Administrator</strong> (press <kbd>Windows</kbd>, type <code>PowerShell</code>, right-click it › <strong>Run as administrator</strong>) and run <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R</code>, then run box A2 again.</li>
         <li><strong>An error that mentions <code>CODEPAGE</code></strong> on a Mac: you used the Windows version of box A2. Use the macOS tab, which leaves CODEPAGE out.</li>
-        <li><strong>Box A3 fails with “Conversion failed…” or Q5 later finds no cash orders</strong>: your CSV probably has Windows line endings (an invisible carriage return at the end of each line, common if you copied it out of a Git clone). Empty the staging tables (<code>TRUNCATE TABLE stg.orders;</code> and the same for the other two: TRUNCATE removes every row but keeps the table), change <code>ROWTERMINATOR = '0x0a'</code> to <code>'0x0d0a'</code> in box A2, and load again. Or simply download the file again from the <a href="../practice-files.html">Practice files</a> page.</li>
-        <li><strong>Box A3 fails with a PRIMARY KEY error</strong>: you ran the loads twice. Run <code>USE master; DROP DATABASE KettleModel;</code> (explained in 3.2, step 6) and redo 3.2 and 3.3, or run <a href="../practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a> to rebuild in one go.</li>
+        <li><strong>Box A3a or A3b fails with “Conversion failed…” or Q5 later finds no cash orders</strong>: your CSV probably has Windows line endings (an invisible carriage return at the end of each line, common if you copied it out of a Git clone). Empty the staging tables (<code>TRUNCATE TABLE stg.orders;</code> and the same for the other two: TRUNCATE removes every row but keeps the table), change <code>ROWTERMINATOR = '0x0a'</code> to <code>'0x0d0a'</code> in box A2, and load again. Or simply download the file again from the <a href="../practice-files.html">Practice files</a> page.</li>
+        <li><strong>Box A3a or A3b fails with a PRIMARY KEY error</strong>: you ran the loads twice. Run <code>USE master; DROP DATABASE KettleModel;</code> (explained in 3.2, <em>If something goes wrong</em>, first bullet) and redo 3.2 and 3.3, or run <a href="../practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a> to rebuild in one go.</li>
         <li><strong>Row 4 (<code>'Upi'</code>) was accepted</strong>: your <code>payment_method</code> column is missing <code>COLLATE Latin1_General_CS_AS</code>, so SQL Server compared without caring about case. Remove the row (<code>DELETE FROM dbo.orders WHERE order_id = 10032;</code> deletes only order 10032) and compare your table with box B in 3.2.</li>
         <li><strong>Another bad row was accepted</strong>: compare your CREATE TABLE with box B in 3.2; a CHECK or FOREIGN KEY line is probably missing. Start fresh.</li>
         <li><strong>Counts show 28 orders</strong>: one of the bad inserts got through (most likely row 6, if you skipped box D). Delete it with <code>DELETE FROM dbo.orders WHERE order_id = …;</code>, putting the order number in place of <code>…</code> (10033 for row 6, 10032 for row 4).</li>
@@ -691,7 +702,7 @@ DELETE FROM dbo.orders WHERE order_id = 10033;</pre></div>
       <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="A staircase of ten questions in three levels: one star questions filter and sort one table, two star questions summarise with aggregates, three star questions join three tables and filter groups.">
         <g font-size="12">
           <rect class="b-green" x="14" y="80" width="210" height="50" rx="8"/><text x="28" y="102" font-weight="700">★ Q1–Q5</text><text x="28" y="120" class="t-muted" font-size="11">WHERE · ORDER BY · LIKE · IN · IS NULL</text>
-          <rect class="b-amber" x="244" y="50" width="210" height="80" rx="8"/><text x="258" y="72" font-weight="700">★★ Q6–Q7</text><text x="258" y="90" class="t-muted" font-size="11">COUNT · MIN · MAX · SUM</text><text x="258" y="106" class="t-muted" font-size="11">GROUP BY</text>
+          <rect class="b-amber" x="244" y="50" width="210" height="80" rx="8"/><text x="258" y="72" font-weight="700">★★ Q6–Q7</text><text x="258" y="90" class="t-muted" font-size="11">COUNT · MIN · MAX · SUM</text><text x="258" y="106" class="t-muted" font-size="11">GROUP BY · a first JOIN</text>
           <rect class="b-rose" x="474" y="20" width="232" height="110" rx="8"/><text x="488" y="42" font-weight="700">★★★ Q8–Q10</text><text x="488" y="60" class="t-muted" font-size="11">JOIN two and three tables</text><text x="488" y="76" class="t-muted" font-size="11">HAVING · ties in ORDER BY</text>
         </g>
       </svg></div>
@@ -700,23 +711,24 @@ DELETE FROM dbo.orders WHERE order_id = 10033;</pre></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>The <code>KettleModel</code> database you loaded in <a href="#ex-3-3">Exercise 3.3</a> (12 stores, 10 menu items, 27 orders, 27 order lines). Check: run box B of 3.3 and compare the four counts. Jumping in here, or the counts are wrong? Run <a href="../practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a> (how: see the tip in <a href="#before">Before you start</a>) and you're ready in a minute.</p>
+      <p>The <code>KettleModel</code> database you loaded in <a href="#ex-3-3">Exercise 3.3</a> (12 stores, 10 menu items, 27 orders, 27 order lines). Check: run box B of 3.3 and compare the four counts. Jumping in here, or the counts are wrong? Run <a href="../practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a> (how: open it in VS Code, pick <strong>Kettle local</strong> and run it; on a Mac, first follow the note at the top of the file; full steps in <a href="../labs.html#wb-databases">the workbench</a>) and you're ready in a minute.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
         <li>In VS Code, right-click <strong>Kettle local</strong> › <strong>New Query</strong> (or reuse your tab from 3.3) and run <code>USE KettleModel;</code> (or pick <code>KettleModel</code> in the database drop-down). Messages: <code>Commands completed successfully.</code></li>
-        <li>For each question below: read it, decide which table(s) hold the answer, write your own query in the tab, select just that query and run it (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>). The answer appears as a grid on the <strong>Results</strong> tab. Then open the <strong>Query</strong> box underneath to compare with mine and read how I got there, and check the numbers in step 5.</li>
+        <li>For each question below: read it, decide which table(s) hold the answer, write your own query in the tab, select just that query and run it (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>). The answer appears as a grid on the <strong>Results</strong> tab. Stuck? Open the <strong>Hint</strong> first. Then open the <strong>Query</strong> box underneath to compare with mine and read how I got there, and check the numbers in step 5.</li>
         <li>If your numbers differ, look at your WHERE, JOIN and GROUP BY first. In my experience, that's where almost every difference comes from.</li>
       </ol>
-      <div class="block tip"><div class="bh">Turn on timing (optional)</div><p>Run <code>SET STATISTICS TIME ON;</code> once in your query window (read it as “from now on, report how long each query takes”). From then on, the Messages tab shows the CPU time and elapsed time of each query. At 27 rows everything is instant, of course. Remember this feeling, because the Project Brewery datasets have more than a hundred thousand orders.</p></div>
+      <div class="block tip"><div class="bh">Turn on timing (optional)</div><p>Run <code>SET STATISTICS TIME ON;</code> once in your query window (read it as “from now on, report how long each query takes”). From then on, the Messages tab shows the CPU time and elapsed time of each query: the time the computer spent thinking, and the time you waited. At 27 rows everything is instant, of course. Remember this feeling, because the Project Brewery datasets have more than a hundred thousand orders.</p></div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands (the ten questions)</h3>
 
       <h4>★ Q1 · Which orders were placed at Indiranagar (S03)? Show order, channel and payment, in order-number order.</h4>
+      <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: one table, <code>orders</code>. Filter with WHERE, sort with ORDER BY.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
         <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q1</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT order_id, channel, payment_method
@@ -734,6 +746,7 @@ ORDER BY order_id;</pre></div>
         </details></div></details>
 
       <h4>★ Q2 · What are the five most valuable order lines? Break ties by order number.</h4>
+      <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: one table, <code>order_lines</code>. Calculate quantity × price with an alias, sort biggest first, keep five with TOP.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
         <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q2</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- T-SQL says "TOP (5)" where some other databases say "LIMIT 5"</span>
@@ -743,7 +756,7 @@ FROM order_lines
 ORDER BY line_value DESC, order_id;</pre></div>
         <details class="sql-why"><summary>Read it like this</summary>
           <dl>
-            <dt>SELECT TOP (5)</dt><dd>Return only the first five rows, <em>after</em> sorting.</dd>
+            <dt>SELECT TOP (5)</dt><dd>Return only the first five rows, <em>after</em> sorting. <code>TOP 5</code> (as in Chapter 03) and <code>TOP (5)</code> both work; the brackets are the recommended style.</dd>
             <dt>quantity * unit_price_inr AS line_value</dt><dd>Work out a new value for each row (units × price) and call that column <code>line_value</code>. It isn't stored anywhere; SQL Server calculates it as it goes.</dd>
             <dt>FROM order_lines</dt><dd>Quantity and price live on the line, not on the order.</dd>
             <dt>ORDER BY line_value DESC, order_id</dt><dd>Biggest value first (<code>DESC</code> = descending). If two lines have the same value, the smaller order number comes first: that's the tie-breaker the question asked for.</dd>
@@ -752,6 +765,7 @@ ORDER BY line_value DESC, order_id;</pre></div>
         </details></div></details>
 
       <h4>★ Q3 · Which menu items have “Tea” in their name?</h4>
+      <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: table <code>menu_items</code>. A pattern, not an exact value, so not <code>=</code>.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
         <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q3</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT item_id, item_name, price_inr
@@ -768,20 +782,22 @@ ORDER BY item_id;</pre></div>
         </details></div></details>
 
       <h4>★ Q4 · How many orders came through the app or delivery partners?</h4>
+      <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: table <code>orders</code>. “How many” means COUNT; two channels means IN.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
         <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q4</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre>SELECT count(*) AS app_or_delivery
+<pre>SELECT COUNT(*) AS app_or_delivery
 FROM orders
 WHERE channel IN ('app', 'delivery');</pre></div>
         <details class="sql-why"><summary>Read it like this</summary>
           <dl>
-            <dt>SELECT count(*) AS app_or_delivery</dt><dd>Don't show the rows, just count them, and call the answer <code>app_or_delivery</code>.</dd>
+            <dt>SELECT COUNT(*) AS app_or_delivery</dt><dd>Don't show the rows, just count them, and call the answer <code>app_or_delivery</code>.</dd>
             <dt>WHERE channel IN ('app', 'delivery')</dt><dd>Keep rows whose channel is any value in the list. A shorter way to write <code>channel = 'app' OR channel = 'delivery'</code>.</dd>
           </dl>
           <p class="think"><b>The thinking:</b> “How many” means a count, not a list → one order = one row in <code>orders</code> → filter to the two channels → count what's left.</p>
         </details></div></details>
 
       <h4>★ Q5 · Which orders have no customer id, and how were they paid?</h4>
+      <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: table <code>orders</code>. “No customer id” means NULL, and NULL needs a special test.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
         <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q5</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT order_id, store_id, payment_method
@@ -797,31 +813,33 @@ ORDER BY order_id;</pre></div>
         </details></div></details>
 
       <h4>★★ Q6 · Give Lin one summary row: number of orders, orders with a customer id, distinct customers, first and last order time.</h4>
+      <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: table <code>orders</code>, five aggregates in one SELECT, no GROUP BY.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
         <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q6</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre>SELECT count(*)                    AS orders,
-       count(customer_id)          AS with_customer,
-       count(DISTINCT customer_id) AS customers,
-       min(order_ts)               AS first_order,
-       max(order_ts)               AS last_order
+<pre>SELECT COUNT(*)                    AS orders,
+       COUNT(customer_id)          AS with_customer,
+       COUNT(DISTINCT customer_id) AS customers,
+       MIN(order_ts)               AS first_order,
+       MAX(order_ts)               AS last_order
 FROM orders;</pre></div>
         <details class="sql-why"><summary>Read it like this</summary>
           <dl>
-            <dt>count(*)</dt><dd>Count every row: the number of orders.</dd>
-            <dt>count(customer_id)</dt><dd>Count only rows where <code>customer_id</code> is not NULL. Same function, different answer!</dd>
-            <dt>count(DISTINCT customer_id)</dt><dd>Count the <em>different</em> customer ids: a customer who ordered twice counts once.</dd>
-            <dt>min(order_ts) · max(order_ts)</dt><dd>The earliest and the latest order time.</dd>
+            <dt>COUNT(*)</dt><dd>Count every row: the number of orders.</dd>
+            <dt>COUNT(customer_id)</dt><dd>Count only rows where <code>customer_id</code> is not NULL. Same function, different answer!</dd>
+            <dt>COUNT(DISTINCT customer_id)</dt><dd>Count the <em>different</em> customer ids: a customer who ordered twice counts once.</dd>
+            <dt>MIN(order_ts) · MAX(order_ts)</dt><dd>The earliest and the latest order time.</dd>
             <dt>FROM orders (no WHERE, no GROUP BY)</dt><dd>Use every row and squash them all into one summary row.</dd>
           </dl>
           <p class="think"><b>The thinking:</b> “One summary row” → aggregates over the whole table with no GROUP BY → each thing Lin asked for becomes one aggregate → name each column so she can read it.</p>
         </details></div></details>
 
       <h4>★★ Q7 · Orders and revenue by channel, highest revenue first.</h4>
+      <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: tables <code>order_lines</code> → <code>orders</code> (channel lives in orders, the money in order_lines). JOIN, then GROUP BY channel.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
         <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q7</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT o.channel,
-       count(*)                             AS orders,
-       sum(ol.quantity * ol.unit_price_inr) AS revenue_inr
+       COUNT(*)                             AS orders,
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
 FROM order_lines AS ol
 JOIN orders AS o ON ol.order_id = o.order_id
 GROUP BY o.channel
@@ -831,54 +849,57 @@ ORDER BY revenue_inr DESC, o.channel;</pre></div>
             <dt>FROM order_lines AS ol</dt><dd>Start from the lines, because that's where quantity and price (the money) live. <code>ol</code> is a short nickname (an <em>alias</em>) for the table.</dd>
             <dt>JOIN orders AS o ON ol.order_id = o.order_id</dt><dd>Glue each line to its order, matching on order number, so we can see the order's <code>channel</code>.</dd>
             <dt>GROUP BY o.channel</dt><dd>Put the rows into one pile per channel. Every aggregate below is worked out per pile.</dd>
-            <dt>count(*) · sum(ol.quantity * ol.unit_price_inr)</dt><dd>Per channel: how many rows (one line per order here, so that's orders) and the total money.</dd>
+            <dt>COUNT(*) · SUM(ol.quantity * ol.unit_price_inr)</dt><dd>Per channel: how many rows (one line per order here, so that's orders) and the total money.</dd>
             <dt>ORDER BY revenue_inr DESC, o.channel</dt><dd>Highest revenue first; app and delivery tie, so the channel name breaks the tie.</dd>
           </dl>
           <p class="think"><b>The thinking:</b> “Revenue by channel” → revenue needs quantity × price (in <code>order_lines</code>) and channel lives in <code>orders</code> → join the two on <code>order_id</code> → “by channel” = GROUP BY channel → count and sum per group → sort as asked.</p>
         </details></div></details>
 
       <h4>★★★ Q8 · Which cafés took ₹500 or more? Show id, name and revenue.</h4>
+      <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: tables <code>order_lines</code> → <code>orders</code> → <code>stores</code>. The ₹500 test is on a total, so not WHERE.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
         <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q8</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.store_id, s.store_name,
-       sum(ol.quantity * ol.unit_price_inr) AS revenue_inr
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
 FROM order_lines AS ol
 JOIN orders AS o ON ol.order_id = o.order_id
 JOIN stores AS s ON o.store_id  = s.store_id
 GROUP BY s.store_id, s.store_name
-HAVING sum(ol.quantity * ol.unit_price_inr) &gt;= 500
+HAVING SUM(ol.quantity * ol.unit_price_inr) &gt;= 500
 ORDER BY revenue_inr DESC;</pre></div>
         <details class="sql-why"><summary>Read it like this</summary>
           <dl>
             <dt>FROM order_lines … JOIN orders … JOIN stores AS s ON o.store_id = s.store_id</dt><dd>Same start as Q7, plus a second join: from each order to its café, so we can show the café's name. Lines → orders → stores, following the foreign keys.</dd>
             <dt>GROUP BY s.store_id, s.store_name</dt><dd>One group per café. The name is in GROUP BY too, because every plain column in SELECT must be.</dd>
-            <dt>HAVING sum(…) &gt;= 500</dt><dd>Keep only the <em>groups</em> whose total is ₹500 or more. WHERE filters rows before grouping; HAVING filters groups after.</dd>
+            <dt>HAVING SUM(…) &gt;= 500</dt><dd>Keep only the <em>groups</em> whose total is ₹500 or more. WHERE filters rows before grouping; HAVING filters groups after.</dd>
             <dt>ORDER BY revenue_inr DESC</dt><dd>Biggest café first.</dd>
           </dl>
           <p class="think"><b>The thinking:</b> money is in <code>order_lines</code>, the café's name is in <code>stores</code>, and <code>orders</code> sits between them → two joins → one total per café (GROUP BY) → the “₹500 or more” test is about a <em>total</em>, so it goes in HAVING, not WHERE.</p>
         </details></div></details>
 
       <h4>★★★ Q9 · Revenue by city, highest first. (Compare with Lab 02, Exercise 2.3.)</h4>
+      <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: the same three tables as Q8, grouped by city, no total test.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
         <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q9</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.city,
-       count(*)                             AS order_lines,
-       sum(ol.quantity * ol.unit_price_inr) AS revenue_inr
+       COUNT(*)                             AS order_lines,
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
 FROM order_lines AS ol
 JOIN orders AS o ON ol.order_id = o.order_id
 JOIN stores AS s ON o.store_id  = s.store_id
 GROUP BY s.city
 ORDER BY revenue_inr DESC;</pre></div>
         <details class="sql-why"><summary>Read it like this</summary>
-          <p>Same three-table join as Q8, but grouped by <code>s.city</code> instead of by café, so the four cities become four groups. <code>count(*)</code> counts the order lines in each city. No HAVING, because Meera wants every city.</p>
+          <p>Same three-table join as Q8, but grouped by <code>s.city</code> instead of by café, so the four cities become four groups. <code>COUNT(*)</code> counts the order lines in each city. No HAVING, because Meera wants every city.</p>
           <p class="think"><b>The thinking:</b> “Revenue by city” → money in <code>order_lines</code>, city in <code>stores</code> → join through <code>orders</code> → GROUP BY city → sum → highest first.</p>
         </details></div></details>
 
       <h4>★★★ Q10 · What are the best-selling items by units sold? Show the top four.</h4>
+      <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: tables <code>order_lines</code> → <code>menu_items</code>. Add up quantity, not money.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
         <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q10</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT TOP (4) m.item_name,
-       sum(ol.quantity) AS units
+       SUM(ol.quantity) AS units
 FROM order_lines AS ol
 JOIN menu_items AS m ON ol.item_id = m.item_id
 GROUP BY m.item_name
@@ -886,7 +907,7 @@ ORDER BY units DESC, m.item_name;</pre></div>
         <details class="sql-why"><summary>Read it like this</summary>
           <dl>
             <dt>JOIN menu_items AS m ON ol.item_id = m.item_id</dt><dd>Glue each line straight to its menu item, to get the item's name. No need for <code>orders</code> this time: nothing we want lives there.</dd>
-            <dt>sum(ol.quantity) AS units</dt><dd>Add up units, not money: the question says “by units sold”.</dd>
+            <dt>SUM(ol.quantity) AS units</dt><dd>Add up units, not money: the question says “by units sold”.</dd>
             <dt>GROUP BY m.item_name</dt><dd>One group per item.</dd>
             <dt>TOP (4) … ORDER BY units DESC, m.item_name</dt><dd>Most units first, ties broken alphabetically, then keep four rows.</dd>
           </dl>
@@ -991,7 +1012,7 @@ ORDER BY units DESC, m.item_name;</pre></div>
       <ul>
         <li><strong>“Column 'stores.store_name' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause”</strong> (Msg 8120): every column in SELECT must be in GROUP BY or inside an aggregate. In Q8, both <code>s.store_id</code> and <code>s.store_name</code> are in GROUP BY for this reason.</li>
         <li><strong>“Ambiguous column name 'order_id'”</strong> (Msg 209): two joined tables both have <code>order_id</code>. Prefix it with the table alias: <code>ol.order_id</code> or <code>o.order_id</code>.</li>
-        <li><strong>Q5 returns no rows</strong>: you wrote <code>= NULL</code>. Use <code>IS NULL</code>. (If you did use IS NULL, your customer ids may hold an invisible carriage return: see 3.3, step 6.)</li>
+        <li><strong>Q5 returns no rows</strong>: you wrote <code>= NULL</code>. Use <code>IS NULL</code>. (If you did use IS NULL, your customer ids may hold an invisible carriage return: see 3.3, <em>If something goes wrong</em>, 4th bullet.)</li>
         <li><strong>“Invalid object name 'orders'”</strong> (Msg 208): the query window is in the wrong database, usually <code>master</code>. Run <code>USE KettleModel;</code> first.</li>
         <li><strong>Q9 totals more than 4,410</strong>: check you loaded <code>orders-clean.csv</code>, not <code>orders.csv</code>, and that 3.3 was run only once (counts 27/27).</li>
         <li><strong>Revenue shows as <code>2310</code> rather than <code>2310.00</code></strong>: your <code>unit_price_inr</code> column is an integer, not DECIMAL(8,2). The values are still correct.</li>
@@ -1021,8 +1042,8 @@ ORDER BY units DESC, m.item_name;</pre></div>
           <text x="364" y="49" class="t-muted">back to 60</text>
           <text x="14" y="82" class="t-mono t-rose" font-size="11">B · FORGOTTEN WHERE</text>
           <rect class="b-amber" x="14" y="90" width="68" height="28" rx="6"/><text x="48" y="109" text-anchor="middle">BEGIN</text>
-          <rect class="b-rose" x="90" y="90" width="168" height="28" rx="6"/><text x="174" y="109" text-anchor="middle">DELETE … (no WHERE)</text>
-          <rect class="b-surface" x="266" y="90" width="86" height="28" rx="6"/><text x="309" y="109" text-anchor="middle">0 rows!</text>
+          <rect class="b-rose" x="90" y="90" width="168" height="28" rx="6"/><text x="174" y="109" text-anchor="middle">DELETE all 27 (no WHERE)</text>
+          <rect class="b-surface" x="266" y="90" width="86" height="28" rx="6"/><text x="309" y="109" text-anchor="middle">0 left!</text>
           <text x="364" y="109" class="t-muted">ROLLBACK → 27</text>
           <text x="470" y="22" class="t-mono t-green" font-size="11">C · DELETE IN FK ORDER</text>
           <rect class="b-rose" x="470" y="30" width="236" height="28" rx="6"/><text x="588" y="49" text-anchor="middle">order first → FK error</text>
@@ -1030,7 +1051,7 @@ ORDER BY units DESC, m.item_name;</pre></div>
           <text x="470" y="118" class="t-muted" font-size="11">children before parents</text>
         </g>
       </svg></div>
-      <p>This one habit separates careful professionals from people who once deleted a whole table on a Friday evening. (Ask any senior DBA. They all have a story.) The habit is simple: look first, change inside a transaction, check, then decide.</p>
+      <p>This one habit separates careful professionals from people who once deleted a whole table on a Friday evening. (Ask any senior DBA. They all have a story.) The habit is simple: look first, change inside a <a href="../glossary.html#transaction">transaction</a>, check, then decide.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
@@ -1044,7 +1065,7 @@ ORDER BY units DESC, m.item_name;</pre></div>
         <li>Use <strong>one</strong> query tab for the whole exercise, because a transaction belongs to the connection that opened it. Open it with right-click <strong>Kettle local</strong> › <strong>New Query</strong>, run <code>USE KettleModel;</code>, then paste all of box A below it.</li>
         <li>Run box A line by line: drag the mouse over one statement (one line without the <code>--</code> comment is enough), press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, read the result, then select the next one. A <code>SELECT</code> shows a grid on the <strong>Results</strong> tab; <code>BEGIN TRANSACTION</code>, <code>UPDATE</code> and <code>ROLLBACK</code> report on the <strong>Messages</strong> tab (for example <code>(1 row affected)</code>). In order: look at Masala Chai's price, open a transaction, change it, look again, roll back, look a third time.</li>
         <li>Clear the tab (the <code>USE</code> has already done its job), paste box B and run it line by line in the same way: open a transaction, delete every order line by “forgetting” the WHERE, count, roll back, count.</li>
-        <li>Clear the tab, paste box C and run it line by line: add a test order with one line, try to delete the order (it fails with a red error on Messages, and that's expected), then delete in the right order and count.</li>
+        <li>Clear the tab, paste box C and run it line by line: add a test order with one line, try to delete the order (it fails with a red error on Messages, and that's expected), then delete in the right order and count. There is no BEGIN TRANSACTION in box C, so each statement is saved the moment it runs.</li>
       </ol>
     </div></div>
 
@@ -1076,14 +1097,14 @@ SELECT item_id, item_name, price_inr FROM menu_items WHERE item_id = 'M01';</pre
 <pre>BEGIN TRANSACTION;
 <span class="c">-- Meant to delete one test line… but the WHERE was forgotten</span>
 DELETE FROM order_lines;
-SELECT count(*) AS order_lines FROM order_lines;
+SELECT COUNT(*) AS order_lines FROM order_lines;
 <span class="c">-- Saved by the transaction</span>
 ROLLBACK;
-SELECT count(*) AS order_lines FROM order_lines;</pre></div>
+SELECT COUNT(*) AS order_lines FROM order_lines;</pre></div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>DELETE FROM order_lines;</dt><dd>Delete rows from <code>order_lines</code>. With no WHERE, that means <em>every</em> row. SQL won't ask “are you sure?”.</dd>
-          <dt>SELECT count(*) … ;</dt><dd>Count what's left: 0 inside the transaction, 27 after the ROLLBACK.</dd>
+          <dt>SELECT COUNT(*) … ;</dt><dd>Count what's left: 0 inside the transaction, 27 after the ROLLBACK.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> same routine as box A. The lesson is the safety net: because the mistake happened inside a transaction, ROLLBACK brings every row back.</p>
       </details>
@@ -1101,13 +1122,13 @@ DELETE FROM order_lines WHERE order_id = 10099;
 DELETE FROM orders      WHERE order_id = 10099;
 
 <span class="c">-- Back to where we started?</span>
-SELECT (SELECT count(*) FROM orders) AS orders, (SELECT count(*) FROM order_lines) AS order_lines;</pre></div>
+SELECT (SELECT COUNT(*) FROM orders) AS orders, (SELECT COUNT(*) FROM order_lines) AS order_lines;</pre></div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>INSERT INTO orders VALUES (10099, …);</dt><dd>A test order, values in the table's column order (as in 3.3, box C). No BEGIN TRANSACTION here, so it's saved straight away.</dd>
           <dt>DELETE FROM orders WHERE order_id = 10099;</dt><dd>Try to delete the parent while a child (its line) still points at it. The foreign key <code>fk_lines_order</code> refuses.</dd>
           <dt>DELETE FROM order_lines WHERE order_id = 10099;</dt><dd>Delete the child first: only the lines of order 10099.</dd>
-          <dt>SELECT (SELECT count(*) …) AS orders, …</dt><dd>The one-row count from 3.3 box B, for two tables.</dd>
+          <dt>SELECT (SELECT COUNT(*) …) AS orders, …</dt><dd>The one-row count from 3.3 box B, for two tables.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Delete an order” → which other tables point at <code>orders</code>? <code>order_lines</code> does → so delete the lines first, then the order → count to prove we're back to 27 and 27.</p>
       </details>
@@ -1192,7 +1213,7 @@ The conflict occurred in database "KettleModel", table "dbo.order_lines", column
         </g>
         <path class="ln-accent" d="M164 68 H226" marker-end="url(#l36a)"/><path class="ln-accent" d="M450 68 H512" marker-end="url(#l36a)"/>
       </svg></div>
-      <p>Two ideas to take away. First, a view stores the <em>question</em>, not the answer. Second, an index is something you add for scale, not for 27 rows. Let's see both.</p>
+      <p>Two ideas to take away. First, a <a href="../glossary.html#view">view</a> stores the <em>question</em>, not the answer. Second, an <a href="../glossary.html#index">index</a> is something you add for scale, not for 27 rows. Let's see both.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
@@ -1217,7 +1238,7 @@ The conflict occurred in database "KettleModel", table "dbo.order_lines", column
 <pre><span class="c">-- CREATE VIEW must be the first statement in its batch, hence the GO after it</span>
 CREATE VIEW dbo.v_revenue_by_city AS
 SELECT s.city,
-       sum(ol.quantity * ol.unit_price_inr) AS revenue_inr
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
 FROM order_lines AS ol
 JOIN orders AS o ON ol.order_id = o.order_id
 JOIN stores AS s ON o.store_id  = s.store_id
@@ -1229,7 +1250,7 @@ SELECT * FROM dbo.v_revenue_by_city ORDER BY revenue_inr DESC;</pre></div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE VIEW dbo.v_revenue_by_city AS</dt><dd>Save the query that follows under this name. Only the <em>question</em> is stored, not the answer.</dd>
-          <dt>SELECT s.city, sum(…) … GROUP BY s.city</dt><dd>Q9 from 3.4, minus the count and the ORDER BY (a view can't promise an order; you sort when you use it).</dd>
+          <dt>SELECT s.city, SUM(…) … GROUP BY s.city</dt><dd>Q9 from 3.4, minus the count and the ORDER BY (a view can't promise an order; you sort when you use it).</dd>
           <dt>SELECT * FROM dbo.v_revenue_by_city ORDER BY revenue_inr DESC;</dt><dd>Use the view like a table. <code>*</code> means “all its columns”. SQL Server runs the saved question fresh, right now.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Meera asks this every week” → don't make her rewrite a three-table join → save it once as a view → she just selects from it.</p>
@@ -1300,7 +1321,7 @@ ORDER BY name;</pre></div>
 │ pk_orders        │ CLUSTERED    │
 └──────────────────┴──────────────┘</pre></div>
         <div class="block plain"><div class="bh">Did the index make anything faster?</div>
-          <p>Honestly? Not noticeably. With 27 rows, the whole table fits on a single 8 KB page, so SQL Server reads it in one go whatever you do. Notice the surprise guest, though: <code>pk_orders</code>. Your primary key quietly built a <strong>clustered index</strong>, which means the table itself is stored sorted by <code>order_id</code>. Your new index is <strong>nonclustered</strong>: a separate, sorted list of store ids with pointers back to the rows, like the index at the back of a book. Indexes earn their keep in transactional databases like SQL Server and Azure SQL, where a table may hold hundreds of millions of rows and the app needs “all orders for store S03” in milliseconds, many times a second. Every index also slows each INSERT a little, so designers add them for real query patterns, not by default.</p>
+          <p>Honestly? Not noticeably. With 27 rows, the whole table fits on a single page (the smallest box SQL Server reads at once, just 8 KB), so it reads it in one go whatever you do. Notice the surprise guest, though: <code>pk_orders</code>. Your primary key quietly built a <strong>clustered index</strong>, which means the table itself is stored sorted by <code>order_id</code>. Your new index is <strong>nonclustered</strong>: a separate, sorted list of store ids with pointers back to the rows, like the index at the back of a book. Think of a phone book: clustered means the book itself is sorted by name; nonclustered is a separate card list that points into it. Indexes earn their keep in transactional databases like SQL Server and Azure SQL, where a table may hold hundreds of millions of rows and the app needs “all orders for store S03” in milliseconds, many times a second. Every index also slows each INSERT a little, so designers add them for real query patterns, not by default.</p>
         </div>
       </div></details>
     </div></div>
@@ -1319,7 +1340,7 @@ ORDER BY name;</pre></div>
 
 <section id="portfolio">
   <h2><span class="sec-num">★</span>Turn this lab into a portfolio project</h2>
-  <p>Here's something I tell every student and every career-switcher in my classes: a lab you finished is <em>practice</em>, but a lab you scaled up, documented and pushed to GitHub is <em>proof</em>. Recruiters can't see your notebook. They can see your repo. So let's take what you just built and grow it into something you can proudly link from your résumé.</p>
+  <p>Here's something I tell every student and every career-switcher in my classes: a lab you finished is <em>practice</em>, but a lab you scaled up, documented and pushed to GitHub is <em>proof</em>. Recruiters can't see your notebook. They can see your repo. (New to GitHub? A <a href="../glossary.html#github-repository">repository</a>, or repo, is a project folder stored on GitHub; to <em>clone</em> it is to download a copy; <code>.gitignore</code> lists files Git must never upload.) So let's take what you just built and grow it into something you can proudly link from your résumé.</p>
   <div class="grid g2">
     <div class="card t-accent"><h4>Project name</h4>
       <p><strong>Kettle &amp; Co. Sales Database and SQL Analytics Pack</strong></p>
@@ -1335,7 +1356,7 @@ ORDER BY name;</pre></div>
     <li><strong>Load through the guard, and keep the rejects.</strong> The year's file has the same kinds of problems you met today, just more of them: duplicate rows, <code>dd/mm/yyyy</code> dates from two tills, store ids with stray spaces or lower case, and a few orders dated in 2027. Don't silently drop them. Load raw data into an all-text <code>stg</code> table first (exactly like 3.3), insert only the good rows, and put the rest in a <code>rejected_orders</code> table with a <code>reason</code> column and a <code>reject_id INT IDENTITY(1,1)</code> key. Hint: <code>TRY_CONVERT(datetime2(0), order_ts, 120)</code>, then style <code>103</code> for the slash dates, and <code>UPPER(TRIM(store_id))</code> are your friends. <code>TRY_CONVERT</code> returns NULL instead of failing, so you can catch bad rows instead of crashing.</li>
     <li><strong>Handle price changes properly.</strong> <code>menu-price-history.csv</code> keeps old and new prices with <code>valid_from</code> and <code>valid_to</code>. Write one query that checks each order line was charged the price that was valid on the order's date.</li>
     <li><strong>Write the analytics pack.</strong> Ten to fifteen saved queries or views in <code>sql/</code>, each with a business question as a comment at the top: revenue by month and city, top items by season, refunds and cancellations by store, promo code uptake. Save the answer to each as a small CSV in <code>results/</code>.</li>
-    <li><strong>Make it rebuild in one command.</strong> A single script (<code>build.sql</code>, run with <code>sqlcmd -S localhost -E -i build.sql</code> on Windows, or <code>sqlcmd -S localhost,1433 -U sa -i build.sql</code> against your Docker container) that creates the database, tables, loads the data and builds the views from scratch. If a stranger can clone your repo and rebuild everything in one go, you've impressed them already.</li>
+    <li><strong>Make it rebuild in one command.</strong> A single script (<code>build.sql</code>, run with <a href="../glossary.html#sqlcmd">sqlcmd</a>: <code>sqlcmd -S localhost -E -i build.sql</code> on Windows, or <code>sqlcmd -S localhost,1433 -U sa -i build.sql</code> against your Docker container) that creates the database, tables, loads the data and builds the views from scratch. If a stranger can clone your repo and rebuild everything in one go, you've impressed them already.</li>
     <li><strong>Write the README like a consultant.</strong> The problem, your ER diagram (a photo of your paper design is honestly fine), a data-quality table of how many rows were rejected and why, three headline findings, and how to run it.</li>
   </ol>
   <h3>Suggested repo layout</h3>

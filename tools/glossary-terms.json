@@ -56,7 +56,7 @@
  ],
  [
   "Data lake",
-  "A large, low-cost store that keeps data of every shape in its original files, to be processed later.",
+  "A large, low-cost store that keeps data of every shape in its original files, to be processed later. Kettle’s receipts, app events and fridge readings all land in one. First met in Chapter 02; Chapter 05 builds one on Azure.",
   "modules/06-analytics.html#lakehouse"
  ],
  [
@@ -81,7 +81,7 @@
  ],
  [
   "Data warehouse",
-  "A database designed for analysis that holds cleaned, integrated, historical data from many sources, organised for fast questions.",
+  "A database designed for analysis that holds cleaned, integrated, historical data from many sources, organised for fast questions such as “revenue by city by month”. First met in Chapter 02.",
   "modules/06-analytics.html#warehouse"
  ],
  [
@@ -196,7 +196,7 @@
  ],
  [
   "Schema",
-  "The structure of a dataset: its columns, their data types and the rules they follow.",
+  "1. The structure of a dataset: its columns, their data types and the rules they follow (the “plan” of <code>orders.csv</code>). 2. Inside SQL Server, also a named folder that groups tables in a database: <code>dbo</code> is the default one, and the labs add <code>stg</code> and <code>bronze</code>. Same word, two ideas; the context tells you which.",
   "modules/01-what-is-data.html#inside"
  ],
  [
@@ -351,7 +351,7 @@
  ],
  [
   "IaaS, PaaS, SaaS",
-  "Infrastructure, platform and software as a service: how much of the stack the provider manages for you, from just the hardware (IaaS) to the whole application (SaaS).",
+  "Infrastructure, platform and software as a service: how much the provider looks after for you. Like pizza: make it at home with a rented oven (IaaS: SQL Server on a VM), takeaway (PaaS: Azure SQL Database), or eat out (SaaS: Power BI).",
   "modules/04-relational-azure.html#service-models"
  ],
  [
@@ -371,7 +371,7 @@
  ],
  [
   "Elastic pool",
-  "A shared set of compute resources used by several Azure SQL databases whose busy times differ.",
+  "A shared pot of computing power (compute) used by several Azure SQL databases whose busy times differ, like cafés sharing one delivery rider.",
   "modules/04-relational-azure.html#azure-sql"
  ],
  [
@@ -381,17 +381,17 @@
  ],
  [
   "vCore and DTU",
-  "The two purchasing models for Azure SQL Database: vCore lets you choose processors and memory separately; DTU bundles them into a single measure.",
+  "The two ways to buy Azure SQL Database power. vCore: choose virtual processor cores (think baristas: 2 vCores is two baristas) and memory separately. DTU: a set meal that bundles them into one number.",
   "modules/04-relational-azure.html#pricing"
  ],
  [
   "Firewall rule",
-  "A rule on a database server that allows connections only from listed IP addresses.",
+  "A rule on a database server that lets in connections only from listed IP addresses (an IP address is a computer’s number on the internet, like a phone number). Everyone else is turned away at the door.",
   "modules/04-relational-azure.html#security"
  ],
  [
   "Private endpoint",
-  "A private IP address inside your virtual network that connects to an Azure service, so traffic never crosses the public internet.",
+  "A private address inside your own Azure network (virtual network) that connects to an Azure service, so traffic never crosses the public internet. Like a door that opens only onto your company’s private corridor.",
   "modules/04-relational-azure.html#security"
  ],
  [
@@ -401,7 +401,7 @@
  ],
  [
   "Transparent data encryption (TDE)",
-  "Encryption of a database’s files at rest, switched on by default in Azure SQL Database.",
+  "Encryption of a database’s files while they are stored on disk (“at rest”), switched on by default in Azure SQL Database. “Transparent” means you don’t notice it: your SQL doesn’t change.",
   "modules/04-relational-azure.html#security"
  ],
  [
@@ -416,12 +416,12 @@
  ],
  [
   "Geo-replication",
-  "Keeping a readable copy of a database in another region so you can fail over if a region is lost.",
+  "Keeping a readable copy of a database in another region so you can switch to that copy (fail over) if a whole region is lost.",
   "modules/04-relational-azure.html#availability"
  ],
  [
   "Connection string",
-  "The text an application uses to reach a database: server address, port, database name and how to authenticate.",
+  "The one line of text an application uses to reach a database: the server address, the port (door number, 1433 for SQL Server), the database name and how to sign in.",
   "modules/04-relational-azure.html#tools"
  ],
  [
@@ -476,7 +476,7 @@
  ],
  [
   "Shared access signature (SAS)",
-  "A signed link that grants limited, time-bound access to storage without sharing the account key.",
+  "A signed link that gives limited, time-bound access to storage, like a visitor pass that expires, without sharing the storage account’s master password (its access key).",
   "modules/05-non-relational-azure.html#blob"
  ],
  [
@@ -506,12 +506,12 @@
  ],
  [
   "Container (Cosmos DB)",
-  "The unit in Azure Cosmos DB that holds items and has a partition key and throughput setting.",
+  "The box in Azure Cosmos DB that holds your JSON items (other databases call it a collection). Each one has a partition key and a throughput setting, such as Kettle’s <code>appEvents</code> container. Not the same as a blob container or a Docker container.",
   "modules/05-non-relational-azure.html#cosmos"
  ],
  [
   "Partition key",
-  "The property Azure Cosmos DB uses to spread items across partitions. A good one has many distinct values used evenly.",
+  "The property Azure Cosmos DB uses to sort items into groups, like a post office sorting letters into pigeonholes by customer. Each pigeonhole stays small and quick. A good key has many values used evenly, such as <code>/user/customer_id</code> for app events.",
   "modules/05-non-relational-azure.html#cosmos"
  ],
  [
@@ -521,7 +521,7 @@
  ],
  [
   "Consistency level",
-  "How up to date a read from Azure Cosmos DB is guaranteed to be across replicas, from strong to eventual (five levels).",
+  "How fresh a read from Azure Cosmos DB is guaranteed to be when the data has copies (replicas) in several places. Five levels, from strong (always the latest, like one price board everyone reads) to eventual (copies catch up a moment later).",
   "modules/05-non-relational-azure.html#cosmos"
  ],
  [
@@ -591,7 +591,7 @@
  ],
  [
   "Real-Time Intelligence",
-  "The Microsoft Fabric workload for streaming data: eventstreams to capture it, eventhouses to store it and KQL to query it.",
+  "The Microsoft Fabric tools for live data: an eventstream catches events as they arrive, an eventhouse stores them, and KQL queries them. Fabric’s live-stream room.",
   "modules/06-analytics.html#real-time"
  ],
  [
@@ -783,5 +783,340 @@
   "Mirroring (Microsoft Fabric)",
   "A Fabric feature that continuously replicates a database (such as Azure SQL Database or Cosmos DB) into OneLake as Delta tables, ready for analytics, without building a pipeline.",
   "modules/07-azure-data-services.html#confusing-pairs"
+ ],
+ [
+  "Query",
+  "A question you ask a database, written in a language such as SQL. <code>SELECT COUNT(*) FROM orders;</code> is a query that asks “how many orders?”.",
+  "modules/03-relational-sql.html#sql-intro"
+ ],
+ [
+  "Server",
+  "A computer, or a program on one, that serves others. In this book it usually means SQL Server, the database program, running on your laptop or in Azure. See also Instance and Logical server.",
+  "modules/04-relational-azure.html#azure-sql"
+ ],
+ [
+  "Cloud",
+  "Renting storage and computers in someone else’s data centre over the internet, paying only for what you use, like taking a cab instead of owning a car. Microsoft’s cloud is Azure.",
+  "modules/04-relational-azure.html#cloud-basics"
+ ],
+ [
+  "Microsoft Azure",
+  "Microsoft’s cloud: hundreds of services (databases, storage, analytics) you rent by the minute. Kettle & Co. uses it from Chapter 04 onwards.",
+  "modules/04-relational-azure.html#cloud-basics"
+ ],
+ [
+  "Azure portal",
+  "The website (portal.azure.com) where you create, look at and delete Azure resources by clicking. Labs 04, 05 and 07 use it.",
+  "modules/04-relational-azure.html#cloud-basics"
+ ],
+ [
+  "VS Code",
+  "Visual Studio Code: a free code editor from Microsoft. With the SQL Server (mssql) extension it is where you write and run SQL in the labs.",
+  "modules/00-before-you-begin.html#setup"
+ ],
+ [
+  "Terminal",
+  "A window where you type commands to the computer instead of clicking: PowerShell on Windows, Terminal on macOS. Like the reception desk where you ask for things by name.",
+  "modules/00-before-you-begin.html#terminal"
+ ],
+ [
+  "API",
+  "Application programming interface: the menu of requests one program can make to another. Kettle’s phone app never touches the database; it asks the API (“my orders, please”) and the API fetches them.",
+  "modules/07-azure-data-services.html#how-they-talk"
+ ],
+ [
+  "Instance",
+  "One installed, running copy of SQL Server. One instance can hold many databases. Your laptop’s default instance is reached simply as <code>localhost</code>.",
+  "modules/04-relational-azure.html#azure-sql"
+ ],
+ [
+  "Endpoint",
+  "The address a program uses to reach a service. A public endpoint can be reached over the internet (the firewall still turns away strangers); a private endpoint only from your own network.",
+  "modules/04-relational-azure.html#security"
+ ],
+ [
+  "Throughput",
+  "How much work per second you have reserved. In Azure Cosmos DB it is counted in request units per second (RU/s): think arcade tokens, 400 RU/s is 400 fresh tokens every second.",
+  "modules/05-non-relational-azure.html#cosmos"
+ ],
+ [
+  "Tenant",
+  "Your organisation’s directory in Microsoft Entra ID: the reception desk that keeps the list of people and checks their ID. Sign up on your own and Azure makes a personal one for you.",
+  "modules/04-relational-azure.html#cloud-basics"
+ ],
+ [
+  "Replica",
+  "An extra copy of data kept in sync with the original, so a read can be served nearby or a failure doesn’t lose anything.",
+  "modules/04-relational-azure.html#availability"
+ ],
+ [
+  "Encryption",
+  "Scrambling data so only someone with the key can read it. “In transit” protects data moving over the network (the browser padlock); “at rest” protects it stored on disk.",
+  "modules/04-relational-azure.html#security"
+ ],
+ [
+  "Authentication and authorisation",
+  "Authentication checks who you are (your ID at the gate); authorisation decides what you may do once inside (which room keys you get).",
+  "modules/04-relational-azure.html#security"
+ ],
+ [
+  "Port",
+  "A numbered door on a computer that a program listens at. SQL Server listens at door 1433; secure web pages use 443.",
+  "labs.html#wb-connect"
+ ],
+ [
+  "localhost",
+  "The name a computer uses for itself: “this computer”. Connecting to <code>localhost</code> means connecting to the SQL Server on your own laptop.",
+  "labs.html#wb-connect"
+ ],
+ [
+  "Collation",
+  "The rules SQL Server uses to compare and sort text, such as whether capitals count. With the usual collation, <code>Upi</code> and <code>UPI</code> count as equal.",
+  "labs/lab-01.html#ex-1-4"
+ ],
+ [
+  "Idempotent",
+  "Safe to run again: running it twice gives the same result as running it once. Re-loading January’s orders should not double January’s revenue.",
+  "modules/06-analytics.html#ingest"
+ ],
+ [
+  "KPI",
+  "Key performance indicator: a number the business watches against a target, such as “average order value, target ₹180”.",
+  "modules/08-visualising-data.html#choose"
+ ],
+ [
+  "Least privilege",
+  "Giving each person or app only the access it needs and nothing more. The reporting app can read orders; it cannot delete them.",
+  "modules/04-relational-azure.html#security"
+ ],
+ [
+  "Compute",
+  "The processing power that does the work (runs your queries), as opposed to storage, which keeps the data. In a café: staff versus shelf space.",
+  "modules/04-relational-azure.html#pricing"
+ ],
+ [
+  "Latency",
+  "The wait between asking and getting the answer, like the time between ordering and your chai arriving. Low latency means fast replies.",
+  "modules/05-non-relational-azure.html#cosmos"
+ ],
+ [
+  "Managed service",
+  "A cloud service where the provider does the chores (hardware, patching, backups) for you. Like eating at a restaurant instead of cooking: Azure SQL Database is managed; SQL Server on your own VM is not.",
+  "modules/04-relational-azure.html#service-models"
+ ],
+ [
+  "Logical server",
+  "In Azure SQL Database, not a machine you can sign in to but a named front desk for your databases: it holds the address, the firewall rules and the logins. The portal lists it as a “SQL server”.",
+  "modules/04-relational-azure.html#azure-sql"
+ ],
+ [
+  "Slicer",
+  "An on-page list of buttons in a Power BI report (for example the four cities) that filters every visual on the page when you click one.",
+  "modules/08-visualising-data.html#reports"
+ ],
+ [
+  "Cardinality",
+  "How many rows match on each side of a relationship. One store has many orders: one-to-many, which Power BI shows from the orders side as “Many to one (*:1)”.",
+  "modules/08-visualising-data.html#model"
+ ],
+ [
+  "Cross-filter direction",
+  "Which way a filter travels along a relationship in Power BI. Single: clicking a store filters its orders. Both: filters also flow back; rarely needed.",
+  "modules/08-visualising-data.html#model"
+ ],
+ [
+  "Date table",
+  "A table with one row per day (and columns like month and weekday) that a Power BI model uses as its official calendar. Marking it lets time calculations work properly.",
+  "modules/08-visualising-data.html#model"
+ ],
+ [
+  "Azure Functions",
+  "Small pieces of code that wake up only when something happens (a payment arrives, a fridge alert fires), do one job and go back to sleep. Like a helper called in when the doorbell rings.",
+  "modules/07-azure-data-services.html#service-map"
+ ],
+ [
+  "RBAC",
+  "Role-based access control: Azure gives rights as named roles, such as Reader, Contributor or Owner, or data roles like Storage Blob Data Reader. Owning the cupboard isn’t the same as holding the key to the boxes inside.",
+  "modules/07-azure-data-services.html#hierarchy"
+ ],
+ [
+  "Token",
+  "A stamped visitor pass with an expiry time. Microsoft Entra ID stamps it; services like Key Vault or SQL check the stamp instead of asking for a password.",
+  "modules/07-azure-data-services.html#hierarchy"
+ ],
+ [
+  "Namespace",
+  "The system of names for files. Flat: every file has one long name with slashes in it. Hierarchical: real folders inside folders, which is what Azure Data Lake Storage Gen2 switches on.",
+  "modules/05-non-relational-azure.html#adls"
+ ],
+ [
+  "Runbook",
+  "A short “what to do when” card for a known problem, like the fire-drill notice on a café wall: step 1 check this, step 2 do that, step 3 tell this person.",
+  "labs/capstone.html"
+ ],
+ [
+  "Markdown",
+  "Plain text with a few symbols for formatting: <code>#</code> makes a heading, <code>-</code> a bullet. Files end in <code>.md</code> and GitHub shows them nicely formatted.",
+  "modules/09-beyond-dp900.html#portfolio"
+ ],
+ [
+  "GitHub repository",
+  "A free online folder for a project on github.com (a “repo”). It keeps every version of every file; a commit saves a version, a push sends it online.",
+  "modules/09-beyond-dp900.html#portfolio"
+ ],
+ [
+  "Watermark",
+  "The latest point already loaded, such as the newest order time, so the next incremental load picks up only what came after it.",
+  "modules/06-analytics.html#ingest"
+ ],
+ [
+  "Incremental load",
+  "Loading only the new or changed rows since last time (after the watermark), instead of reloading everything (a full load).",
+  "modules/06-analytics.html#ingest"
+ ],
+ [
+  "On-premises",
+  "Keeping your own servers in your own building (people say “on-prem”), as Kettle did with the back-office server before moving to Azure.",
+  "modules/04-relational-azure.html#cloud-basics"
+ ],
+ [
+  "High availability",
+  "Keeping a service running when a machine fails, usually with a spare copy ready to take over automatically (failover).",
+  "modules/04-relational-azure.html#availability"
+ ],
+ [
+  "CDN",
+  "Content delivery network: copies of files such as menu photos kept in cupboards near each city, so they load fast wherever the customer is.",
+  "modules/07-azure-data-services.html#workflow-order"
+ ],
+ [
+  "Hash",
+  "A one-way scramble: the same input always gives the same gibberish, but the gibberish can’t be turned back. Apps store a hash of a code or password, never the real thing.",
+  "modules/07-azure-data-services.html#workflow-order"
+ ],
+ [
+  "OLTP",
+  "See Transactional workload (OLTP).",
+  "#transactional-workload-oltp"
+ ],
+ [
+  "OLAP",
+  "See Analytical workload (OLAP).",
+  "#analytical-workload-olap"
+ ],
+ [
+  "RLS",
+  "See Row-level security (RLS).",
+  "#row-level-security-rls"
+ ],
+ [
+  "SAS",
+  "See Shared access signature (SAS).",
+  "#shared-access-signature-sas"
+ ],
+ [
+  "RU",
+  "See Request unit (RU).",
+  "#request-unit-ru"
+ ],
+ [
+  "TDE",
+  "See Transparent data encryption (TDE).",
+  "#transparent-data-encryption-tde"
+ ],
+ [
+  "PII",
+  "See Personal data (PII).",
+  "#personal-data-pii"
+ ],
+ [
+  "Access key (storage)",
+  "One of the two master passwords of an Azure storage account. Whoever holds one can read and delete everything in it, so never paste it into code or a chat; hand out a SAS link instead.",
+  "modules/05-non-relational-azure.html#blob"
+ ],
+ [
+  "SQL Server Agent",
+  "The database’s alarm clock: it runs saved jobs on a schedule, such as Tomás’s Sunday-night “rebuild the sales summary” job. Available in SQL Server and Managed Instance, not in Azure SQL Database.",
+  "modules/04-relational-azure.html#azure-sql"
+ ],
+ [
+  "Service tier and compute tier",
+  "The two menus for Azure SQL Database. Service tier: how much power and safety (General Purpose, Business Critical, Hyperscale). Compute tier: always on (provisioned) or pausing when idle (serverless).",
+  "modules/04-relational-azure.html#pricing"
+ ],
+ [
+  "Workload",
+  "The kind of work a system does with its data all day. The till’s workload is recording sales (OLTP); Anika’s monthly reports are an analytical workload (OLAP).",
+  "modules/02-core-concepts.html#outcomes"
+ ],
+ [
+  "Retention policy",
+  "A rule for how long data is kept before it is archived or deleted, such as “keep raw app events for 90 days”.",
+  "modules/02-core-concepts.html#lifecycle"
+ ],
+ [
+  "Virtual machine (VM)",
+  "A whole computer you rent inside a cloud data centre and look after yourself. SQL Server on an Azure VM is the “empty kitchen”: you cook and clean.",
+  "modules/02-core-concepts.html#stores"
+ ],
+ [
+  "UTC",
+  "Coordinated Universal Time: the world’s reference clock. India is 5 h 30 min ahead. Times ending in Z, like those in <code>fridge-readings.jsonl</code>, are in UTC.",
+  "labs/lab-02.html#ex-2-4"
+ ],
+ [
+  "Common table expression (CTE)",
+  "A named step inside one query, written <code>WITH name AS (…)</code>, so a long query reads as a recipe: first get the distinct orders, then total them.",
+  "labs/lab-02.html#ex-2-3"
+ ],
+ [
+  "Subnet",
+  "One section of a virtual network, like one corridor on one floor of an office. A private address such as 10.1.2.4 is a room number that works only inside the building.",
+  "modules/07-azure-data-services.html#hierarchy"
+ ],
+ [
+  "Deploy",
+  "Copying your code onto the machine that runs it, as when Dev puts the Kettle API onto Azure App Service.",
+  "modules/07-azure-data-services.html#hierarchy"
+ ],
+ [
+  "Logic App",
+  "An Azure no-code “if this happens, then do that” flow, such as “if a fridge alert arrives, text the store manager”.",
+  "modules/07-azure-data-services.html#workflow-coldchain"
+ ],
+ [
+  "Capacity (Fabric)",
+  "The computing power you rent for Microsoft Fabric, shared by all its workspaces, like the electricity connection for a whole building. F2, F4 and F64 are sizes (Microsoft calls sizes SKUs).",
+  "modules/06-analytics.html#fabric"
+ ],
+ [
+  "Dynamic data masking",
+  "Showing a hidden version of sensitive values to people who don’t need the real thing: the till screen shows 98•••••10 instead of the full phone number.",
+  "modules/04-relational-azure.html#security"
+ ],
+ [
+  "Hierarchy",
+  "Columns stacked from big to small so a report reader can drill down: City → Store, or Year → Month → Day.",
+  "modules/08-visualising-data.html#model"
+ ],
+ [
+  "Associate certification",
+  "A role-based Microsoft certification that says “I can do this job’s daily tasks”, one step above Fundamentals such as DP-900. Example: DP-300 for Tomás’s database-administrator work.",
+  "modules/09-beyond-dp900.html#certifications"
+ ],
+ [
+  "Proctor",
+  "An exam supervisor who watches you through your webcam during an online exam.",
+  "modules/09-beyond-dp900.html#prepare"
+ ],
+ [
+  "Refresh (Power BI)",
+  "Re-running a report’s Power Query steps to pull in the latest data, such as Kettle’s orders every morning at 6.",
+  "modules/08-visualising-data.html#powerbi"
+ ],
+ [
+  "Pseudonymisation",
+  "Replacing an identifier with a code, so the same customer always gets the same code (C3499 → a7f3…) but the code doesn’t reveal who they are.",
+  "modules/01-what-is-data.html#sensitive"
  ]
 ]

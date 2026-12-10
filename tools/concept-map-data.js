@@ -12,6 +12,8 @@ module.exports = [
    ['Structured data', 'fixed rows and columns', 'orders.csv: every row has the same nine fields.'],
    ['Semi-structured data', 'labelled but flexible', 'app-events.json: only checkouts carry a payment.'],
    ['Unstructured data', 'no fields at all', 'customer-reviews.txt and receipt photos.'],
+   ['Schema', 'the plan of a table', 'orders.csv’s plan: nine named columns, each with its type. (Inside SQL Server, “schema” also means a named folder of tables, such as dbo.)'],
+   ['Boolean', 'true or false', 'has_drive_thru in stores.csv: a café has a drive-thru, or it doesn’t.'],
    ['Data type', 'what a value can be', 'quantity is a whole number; order_ts a timestamp; has_drive_thru true/false.'],
    ['Quantitative data', 'numbers to calculate with', 'quantity, price_inr, temp_c.'],
    ['Qualitative data', 'words and categories', 'channel, payment_method, review text.']]],
@@ -28,6 +30,9 @@ module.exports = [
    ['Personal data (PII)', 'identifies a person', 'Customer ids linked to phone numbers in the app.']]],
  ]},
  { id: 'work', label: ["Workloads","and roles"], name: 'Workloads and roles', tone: 'teal', ch: 'Chapter 02', q: 'What do organisations do with data, and who does it?', groups: [
+  ['Where data lives', 'files or a database', [
+   ['Database', 'an organised, searchable store', 'KettleLab on your laptop holds the orders you can search and change.'],
+   ['Database management system (DBMS)', 'the software that runs it', 'SQL Server is the DBMS; KettleLab is one database inside it.']]],
   ['Running the business', 'transactional work', [
    ['Transactional workload (OLTP)', 'many small, fast changes', 'Every app checkout writes an order.'],
    ['Transaction', 'all or nothing', 'Payment taken and order created together, or neither.'],
@@ -50,11 +55,13 @@ module.exports = [
  ]},
  { id: 'rel', label: ["Relational data","and SQL"], name: 'Relational data and SQL', tone: 'violet', ch: 'Chapter 03', q: 'How do tables fit together, and how do we ask them questions?', groups: [
   ['Tables and keys', 'the building blocks', [
+   ['Relational data', 'related tables', 'stores, menu_items, orders and order_lines, linked by their keys.'],
    ['Row (record)', 'one entry', 'One order.'],
    ['Column (field, attribute)', 'one property', 'store_id.'],
    ['Primary key', 'identifies each row', 'order_id.'],
    ['Foreign key', 'points to another table', 'orders.store_id → stores.store_id.'],
    ['Composite key', 'several columns together', '(order_id, line_no).'],
+   ['Surrogate key', 'a made-up id', 'store_key 3 in dim_store: a number the warehouse invents, so S03 can change name and keep its history.'],
    ['NULL', 'unknown or not applicable', 'customer_id for a walk-in cash sale.']]],
   ['Designing the model', 'shape before content', [
    ['Entity-relationship (ER) diagram', 'tables and links drawn', 'stores, menu_items, orders, order_lines.'],
@@ -76,7 +83,7 @@ module.exports = [
    ['Stored procedure', 'saved, named statements', 'A nightly clean-up routine.']]],
   ['Your own SQL Server', 'where the labs run', [
    ['SQL Server Developer edition', 'free, full, for learning', 'KettleLab on your laptop.'],
-   ['Docker container', 'SQL Server on a Mac', 'kettle-sql, listening on port 1433.'],
+   ['Docker container', 'SQL Server on a Mac', 'kettle-sql, listening on port 1433 (the door number SQL Server answers on).'],
    ['sqlcmd', 'SQL from the terminal', 'sqlcmd -S localhost -E -i build.sql'],
    ['Staging table', 'land first, clean later', 'stg.orders, every column text.'],
    ['BULK INSERT', 'load a whole file', 'orders.csv into stg.orders in one statement.']]],
@@ -94,7 +101,7 @@ module.exports = [
    ['SQL Server on Azure Virtual Machines', 'full control', 'Needs OS-level access.'],
    ['Elastic pool', 'shared compute', 'One database per city with different peaks.'],
    ['Serverless (compute tier)', 'scales and pauses', 'A dev database idle at night.'],
-   ['vCore and DTU', 'two ways to buy', 'Choose processors, or a bundle.']]],
+   ['vCore and DTU', 'two ways to buy', 'vCore: you pick the processors and memory, like ordering à la carte. DTU: one ready-made bundle, like a thali. Kettle starts small on the free offer in Lab 04.']]],
   ['Safe and available', 'security and recovery', [
    ['Firewall rule', 'allow listed addresses', 'Your laptop’s IP in Lab 04.'],
    ['Private endpoint', 'no public internet', 'The app reaches the database privately.'],
@@ -108,6 +115,7 @@ module.exports = [
  ]},
  { id: 'nosql', label: ["Non-relational","data on Azure"], name: 'Non-relational data on Azure', tone: 'amber', ch: 'Chapter 05', q: 'Where does data go when it does not fit tables?', groups: [
   ['NoSQL models', 'four other shapes', [
+   ['Non-relational (NoSQL) data', 'not in related tables', 'App events: each one is a JSON document with its own fields.'],
    ['Key-value store', 'look up by key', 'Device settings per fridge.'],
    ['Document database', 'flexible JSON records', 'App events.'],
    ['Column-family database', 'wide, sparse rows at scale', 'Billions of sensor readings.'],
@@ -127,7 +135,7 @@ module.exports = [
    ['Azure Cosmos DB', 'multi-model, global', 'The app’s event store.'],
    ['Container (Cosmos DB)', 'holds items', 'appEvents.'],
    ['Partition key', 'spreads the load', '/user/customer_id.'],
-   ['Request unit (RU)', 'cost of each operation', 'Shown in Query Stats.'],
+   ['Request unit (RU)', 'cost of each operation', 'Every Cosmos DB read or write costs RUs. In Lab 05, Query Stats shows the charge: filtering on the partition key reads one partition and costs less.'],
    ['Consistency level', 'how fresh reads are', 'Session for the app.']]],
  ]},
  { id: 'conn', label: ["Azure services,","connected"], name: 'Azure data services, connected', tone: 'green', ch: 'Chapter 07', q: 'How do all these services work together inside one real app?', groups: [
@@ -156,30 +164,40 @@ module.exports = [
    ['Fact', 'measurable events', 'One row per order line.'],
    ['Dimension', 'context to slice by', 'dim_store, dim_date.'],
    ['Grain', 'what one row means', 'One order line.'],
+   ['Snowflake schema', 'dimensions split further', 'dim_store pointing to a city table, which points to a region table.'],
    ['Slowly changing dimension', 'history of changes', 'A café renamed in 2027.']]],
   ['Lakes and lakehouses', 'open files, warehouse behaviour', [
    ['Data lake', 'everything, as files', 'All raw exports.'],
    ['Lakehouse', 'lake + tables + SQL', 'lh_kettle in Lab 06.'],
-   ['Delta Lake', 'transactions on Parquet', 'Tables in Fabric.'],
+   ['Delta Lake', 'transactions on Parquet', 'lh_kettle’s tables in Lab 06 are Delta tables: Parquet files plus a log, so a half-finished load never shows up in a report.'],
    ['Medallion architecture', 'bronze, silver, gold', 'The bronze, silver and gold layers in Lab 06.'],
-   ['Apache Spark', 'parallel processing', 'Cleaning a year of orders.']]],
+   ['Apache Spark', 'parallel processing', 'Cleaning a year of orders.'],
+   ['Notebook', 'code, results and notes together', 'The optional Lab 06 notebook asks “revenue by city” in PySpark.'],
+   ['Orchestration', 'run the steps in order', 'At 2 am: copy orders to bronze, then build silver, then gold, then refresh the report.']]],
   ['Platforms and real time', 'Azure and Fabric services', [
    ['Microsoft Fabric', 'all-in-one analytics', 'Kettle’s future platform.'],
    ['OneLake', 'one lake for everyone', 'No copies per team.'],
    ['Azure Data Factory', 'pipelines', 'Nightly sales load.'],
-   ['Azure Databricks', 'Spark lakehouse', 'Data science team option.'],
-   ['Azure Synapse Analytics', 'earlier integrated service', 'Existing projects.'],
+   ['Azure Databricks', 'Spark lakehouse', 'If Kettle hires data scientists who already know Spark, they could build the lakehouse here instead of in Fabric.'],
+   ['Azure Synapse Analytics', 'earlier integrated service', 'Kettle would only keep it if an older warehouse already ran there; new work goes to Fabric.'],
    ['Azure Event Hubs', 'event intake', 'Fridge readings arrive here.'],
+   ['Azure Stream Analytics', 'SQL on a live stream', 'Average each fridge over 5 minutes; above 5 °C, raise an alert.'],
+   ['KQL (Kusto Query Language)', 'fast queries on events', 'In Fabric: “show every fridge reading above 5 °C in the last hour”.'],
+   ['Workspace (Fabric / Power BI)', 'a team’s shared area', 'The Kettle analytics workspace holds lh_kettle and the sales report.'],
    ['Real-Time Intelligence', 'streaming in Fabric', 'Fridge alert in seconds.'],
-   ['Microsoft Purview', 'governance and lineage', 'Which report uses customer ids?']]],
+   ['Microsoft Purview', 'governance and lineage', 'Which report uses customer ids?'],
+   ['Data lineage', 'where a number came from', 'Report total ← gold table ← silver ← orders.csv from the tills.']]],
   ['Visualising', 'from model to insight', [
    ['Power BI', 'reports and dashboards', 'Anika’s 8 am sales page.'],
+   ['Power Query', 'clean data before the model', 'In Lab 08, every click on orders.csv is saved as an Applied Step and replayed at refresh.'],
    ['Semantic model', 'tables, relationships, measures', 'orders, stores, menu, Date.'],
    ['DAX', 'formula language', 'Total Revenue = SUMX(...)'],
    ['Measure', 'calculated on the fly', 'Avg Order Value ₹170.52.'],
+   ['Calculated column', 'worked out row by row, then stored', 'A Weekday column on the Date table: Monday, Tuesday…'],
    ['Filter context', 'why numbers change', 'Click Mumbai, every visual updates.'],
    ['Row-level security (RLS)', 'see only your rows', 'Sam sees only Baner.'],
-   ['Pre-attentive attributes', 'what the eye sees first', 'Bar length for comparing cities.']]],
+   ['Pre-attentive attributes', 'what the eye sees first', 'Bar length for comparing cities.'],
+   ['Report and dashboard', 'pages vs pinned tiles', 'The Lab 08 report has pages to click through; a dashboard would pin its headline numbers on one screen for Anika at 8 am.']]],
   ['Your path', 'after DP-900', [
    ['Certification renewal', 'staying current', 'Free yearly assessment for associate certifications.'],
    ['Portfolio project', 'proof of skill', 'A Kettle lakehouse and report on GitHub.']]],

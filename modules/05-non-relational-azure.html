@@ -184,7 +184,7 @@
       <li>Very fast reads and writes when you look things up the way the data was designed for.</li>
     </ul></div>
     <div class="weak"><h4>You give up (or work harder for)</h4><ul>
-      <li>Joins between collections: usually you store related data together instead.</li>
+      <li>Joins between containers (groups of documents): usually you store related data together instead.</li>
       <li>Strict rules enforced by the database (types, foreign keys).</li>
       <li>Sometimes instant consistency everywhere: see the consistency levels in 05.8.</li>
     </ul></div>
@@ -217,7 +217,7 @@
       <path class="ln" d="M254 53 H314" marker-end="url(#f55a)"/><path class="ln" d="M254 101 H314" marker-end="url(#f55a)"/><path class="ln" d="M254 149 H314" marker-end="url(#f55a)"/>
       <text x="360" y="192" text-anchor="middle" class="t-muted" font-size="12.5">Give the exact key, get the value back, very fast. You cannot ask “which carts contain M01?”.</text>
     </svg>
-    <figcaption><b>Figure 5.5 · Key–value.</b> Like a cloakroom: hand in a ticket number, get your coat. Ideal for shopping carts, session data, settings and caches. On Azure: Azure Table storage, Azure Cosmos DB for Table, and Azure Cache for Redis.</figcaption>
+    <figcaption><b>Figure 5.5 · Key–value.</b> Like a cloakroom: hand in a ticket number, get your coat. The database can't see inside the value: it's a sealed envelope (“opaque”). Ideal for shopping carts, session data, settings and caches (a <em>cache</em> is a quick-grab copy kept close by). On Azure: Azure Table storage, Azure Cosmos DB for Table, and Azure Cache for Redis.</figcaption>
   </figure>
 
   <h3>2 · Document</h3>
@@ -238,7 +238,7 @@
       <text x="506" y="126" font-size="12.5">• carts containing M04</text>
       <text x="506" y="156" class="t-muted" font-size="11.5">because it reads inside</text>
       <text x="506" y="172" class="t-muted" font-size="11.5">each document</text>
-      <text x="360" y="212" text-anchor="middle" class="t-muted" font-size="12.5">Each document carries its own structure. Two documents in the same collection can differ.</text>
+      <text x="360" y="212" text-anchor="middle" class="t-muted" font-size="12.5">Each document carries its own structure. Two documents in the same container can differ.</text>
     </svg>
     <figcaption><b>Figure 5.6 · Document.</b> Like a folder of forms where each form can have extra sections. Unlike key–value, the database understands what is inside, so you can query by any field. Ideal for app events, product catalogues, user profiles and content. On Azure: Azure Cosmos DB for NoSQL and Azure Cosmos DB for MongoDB.</figcaption>
   </figure>
@@ -259,7 +259,7 @@
       </g>
       <text x="360" y="210" text-anchor="middle" class="t-muted" font-size="12.5">Rows can have different columns (model vs firmware). Related columns are grouped and stored together.</text>
     </svg>
-    <figcaption><b>Figure 5.7 · Column-family.</b> Like a filing cabinet where each drawer (row key) has labelled sections (column families), and each section can hold as many cards as needed. Built for huge volumes of writes, such as sensor and time-series data across thousands of devices. On Azure: Azure Cosmos DB for Apache Cassandra.</figcaption>
+    <figcaption><b>Figure 5.7 · Column-family.</b> Like a filing cabinet where each drawer (row key) has labelled sections (column families), and each section can hold as many cards as needed. Built for huge volumes of writes, such as sensor and time-series data (readings stamped with times, one after another) across thousands of devices. On Azure: Azure Cosmos DB for Apache Cassandra.</figcaption>
   </figure>
   <div class="block trap"><div class="bh">Common trap: column-family is not column-oriented</div>
     <p>A <em>column-family database</em> (Cassandra-style) and a <em>column-oriented file or warehouse</em> (Parquet, <a href="01-what-is-data.html#formats">Chapter 01.6</a>) sound alike but solve different problems. Column-family groups related columns per row for fast writes; column-oriented storage stores each column separately for fast analytical scans.</p>
@@ -285,7 +285,7 @@
         <path class="ln" d="M398 60 H558" marker-end="url(#f58a)"/><text x="478" y="54" text-anchor="middle">SOLD_AT</text>
         <path class="ln" d="M398 180 H558" marker-end="url(#f58a)"/><text x="478" y="174" text-anchor="middle">SOLD_AT</text>
       </g>
-      <text x="360" y="234" text-anchor="middle" class="t-muted" font-size="12.5">Circles are nodes (things). Lines are edges (relationships), and the edges are first-class data.</text>
+      <text x="360" y="234" text-anchor="middle" class="t-muted" font-size="12.5">Circles are nodes (things). Lines are edges (relationships), and the edges are stored as data too.</text>
     </svg>
     <figcaption><b>Figure 5.8 · Graph.</b> When the <em>connections</em> are the point: “customers who ordered what you ordered also liked…”, fraud rings, social networks, supply chains. Following connections several steps deep is fast in a graph and slow with many joins. On Azure: Azure Cosmos DB for Apache Gremlin.</figcaption>
   </figure>
@@ -314,7 +314,7 @@
   <p>Before we get to the fancy databases, let's start with the simplest non-relational home of all: plain storage for files and simple data. Think of it as Kettle &amp; Co.'s big storeroom. On Azure, it all starts with a <strong>storage account</strong>.</p>
 
   <div class="block def"><div class="bh">Definition</div>
-    <p>An <strong>Azure Storage account</strong> is a named container for Azure's core storage services. It gives your data a unique address on the internet, and you choose its region, performance, redundancy and security settings once for everything inside it. You create it in a resource group like any other Azure resource (<a href="04-relational-azure.html#cloud-basics">Chapter 04 · cloud basics</a>).</p>
+    <p>An <a href="../glossary.html#storage-account"><strong>Azure Storage account</strong></a> is a named home for Azure's core storage services. It gives your data a unique address on the internet, and you choose its region, performance, redundancy and security settings once for everything inside it. You create it in a resource group like any other Azure resource (<a href="04-relational-azure.html#cloud-basics">Chapter 04 · cloud basics</a>).</p>
   </div>
 
   <figure class="fig scroll">
@@ -350,8 +350,8 @@
     <figcaption><b>Figure 5.9 · Inside a storage account.</b> One account, four services, each with its own web address built from the account name. That is why the name must be <strong>unique across all of Azure</strong> and may use only 3–24 lowercase letters and digits: it becomes part of a public address.</figcaption>
   </figure>
 
-  <h3>Redundancy: how many copies, and where</h3>
-  <p>Here's something comforting: Azure always keeps several copies of your data. Your only decision is how far apart those copies live. Same building? Same city? Different city? That one choice decides what kind of disaster your data can survive.</p>
+  <h3><a href="../glossary.html#redundancy-lrs-zrs-grs-gzrs">Redundancy</a>: how many copies, and where</h3>
+  <p>Here's something comforting: Azure always keeps several copies of your data. Your only decision is how far apart those copies live. Same building? Same city? Different city? That one choice decides what kind of disaster your data can survive. Think of spare house keys: <strong>LRS</strong> is three spares in the same drawer; <strong>ZRS</strong> is spares with three neighbours on your street; <strong>GRS</strong> adds a set at your parents' house in another city; <strong>GZRS</strong> is both.</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 320" role="img" aria-label="Four redundancy options. LRS: three copies in one datacentre. ZRS: three copies spread across three availability zones in one region. GRS: three copies in one datacentre plus three more in a second region far away. GZRS: three copies across zones plus three more in a second region.">
       <g font-size="12.5">
@@ -394,7 +394,7 @@
   <h3>Performance: standard or premium</h3>
   <div class="grid g2">
     <div class="card t-accent"><h4>Standard</h4><p>General-purpose, hard-disk-backed storage. The default and the right choice for almost everything in this handbook: blobs, data lakes, files, tables and queues in one account.</p></div>
-    <div class="card t-violet"><h4>Premium</h4><p>Solid-state storage for workloads needing consistently low latency, such as busy file shares or high-transaction blob workloads. A premium account is created for one kind of storage (for example only block blobs, or only file shares) and costs more per gigabyte.</p></div>
+    <div class="card t-violet"><h4>Premium</h4><p>Solid-state storage for workloads needing consistently low <a href="../glossary.html#latency">latency</a> (the wait between asking and getting the answer, like the time between ordering and your chai arriving), such as busy file shares or high-transaction blob workloads. A premium account is created for one kind of storage (for example only block blobs, or only file shares) and costs more per gigabyte.</p></div>
   </div>
 </section>
 
@@ -427,10 +427,11 @@
     </svg>
     <figcaption><b>Figure 5.11 · Account → container → blob.</b> A <strong>container</strong> groups blobs, much like a top-level folder, and is where you set access. In a standard account the namespace is <em>flat</em>: <code>S03/2026-11-02/r-0001.jpg</code> is one long blob name, and the portal merely displays the slashes as folders. Data Lake Storage Gen2 (05.6) changes that.</figcaption>
   </figure>
+  <p>A <a href="../glossary.html#namespace">namespace</a> is just the system of names. <strong>Flat</strong>: every file has one long name, and the slashes are part of the name, like a library with no shelves where books are sorted only by long titles. <strong>Hierarchical</strong>: real folders inside folders, like shelves and rooms.</p>
 
   <h3>Three kinds of blob</h3>
   <div class="grid g3">
-    <div class="card t-amber"><h4>Block blobs</h4><p>Built from blocks uploaded separately and committed together. Used for almost every ordinary file: documents, images, CSV and Parquet, video. The default and the one you will use in the lab.</p></div>
+    <div class="card t-amber"><h4>Block blobs</h4><p>Uploaded in pieces and then stuck together into one file. Used for almost every ordinary file: documents, images, CSV and Parquet, video. The default and the one you will use in the lab.</p></div>
     <div class="card t-teal"><h4>Append blobs</h4><p>Optimised for adding to the end only. Ideal for logs: Kettle &amp; Co.'s web server could append each new line of <code>web-access.log</code> without rewriting the file.</p></div>
     <div class="card t-violet"><h4>Page blobs</h4><p>Optimised for reading and writing small random pieces. Azure uses them behind the scenes for virtual machine disks. You rarely create them yourself.</p></div>
   </div>
@@ -481,10 +482,10 @@
         <text x="500" y="126">A link with a signed pass</text><text x="500" y="144">attached: which file, what</text><text x="500" y="162">you may do, until when.</text><text x="500" y="180" class="t-muted">“read r-0001.jpg for 1 hour”</text>
       </g>
     </svg>
-    <figcaption><b>Figure 5.13 · Three ways in.</b> Kettle &amp; Co.'s receipts contain customer details, so their container stays private. If a delivery partner disputes a charge, Lin can send a <strong>shared access signature (SAS)</strong> link to one receipt that expires after a day, instead of making anything public. You will see a private blob refuse a browser in <a href="../labs/lab-05.html#ex-5-2">Lab 05, Exercise 5.2</a>.</figcaption>
+    <figcaption><b>Figure 5.13 · Three ways in.</b> Kettle &amp; Co.'s receipts contain customer details, so their container stays private. If a delivery partner disputes a charge, Lin can send a <a href="../glossary.html#shared-access-signature-sas"><strong>shared access signature (SAS)</strong></a> link to one receipt that expires after a day, instead of making anything public. You will see a private blob refuse a browser in <a href="../labs/lab-05.html#ex-5-2">Lab 05, Exercise 5.2</a>.</figcaption>
   </figure>
   <div class="block safe"><div class="bh">Safe practice</div>
-    <p>Treat a SAS link like a key: anyone holding it has the access it grants until it expires. Keep expiry times short, grant only the permission needed (usually read), and never paste storage <em>account keys</em> into code, chats or documents. I've seen keys end up in public GitHub repos within minutes. Don't be that story.</p>
+    <p>Treat a SAS link like a key: anyone holding it has the access it grants until it expires. Keep expiry times short, grant only the permission needed (usually read), and never paste storage <em>account keys</em> into code, chats or documents. Every storage account has two master passwords called <strong>access keys</strong>; whoever holds one can read and delete everything in the account, which is why SAS links and Entra roles are safer. I've seen keys end up in public GitHub repos within minutes. Don't be that story.</p>
   </div>
   <p><strong>So, in one line:</strong> Blob Storage keeps any file in containers, tiers make old files cheap, and access stays private unless you hand out a short-lived key.</p>
 </section>
@@ -496,7 +497,7 @@
   <p>In <a href="02-core-concepts.html#pipelines">Chapter 02</a> you met the idea of a <strong>data lake</strong>: one large, low-cost place where raw data of every shape lands before it is cleaned and analysed. On Azure the standard foundation for a data lake is <strong>Azure Data Lake Storage Gen2</strong> (ADLS Gen2).</p>
 
   <div class="block plain"><div class="bh">In plain words</div>
-    <p>This surprises almost everyone in my classes. ADLS Gen2 is not a separate product you buy. It is <strong>Blob Storage with one switch turned on</strong>: the <em>hierarchical namespace</em>. That switch turns the pretend folders of Figure 5.11 into real folders, and adds file-system style permissions. Analytics engines such as Microsoft Fabric, Azure Databricks and Azure Synapse Analytics read it through the <code>dfs</code> address.</p>
+    <p>This surprises almost everyone in my classes. ADLS Gen2 is not a separate product you buy. It is <strong>Blob Storage with one switch turned on</strong>: the <em>hierarchical namespace</em>. That switch turns the pretend folders of Figure 5.11 into real folders, and adds file-system style permissions. Analytics tools you'll meet in Chapter 06 read it through the special <code>dfs</code> address.</p>
   </div>
 
   <figure class="fig scroll">
@@ -583,7 +584,7 @@
       <path class="ln" d="M576 50 H474" marker-end="url(#f516a)"/><path class="ln" d="M576 155 H474" marker-end="url(#f516a)"/>
       <text x="360" y="220" text-anchor="middle" class="t-muted" font-size="12.5">No server to patch. Optional Azure File Sync keeps a fast local copy in a café.</text>
     </svg>
-    <figcaption><b>Figure 5.16 · Azure Files.</b> A fully managed file share that computers mount like a normal network drive, using the standard <strong>SMB</strong> protocol (Windows, macOS, Linux) or <strong>NFS</strong> (Linux). Use it when existing applications or people expect folders and drive letters, which Blob Storage does not provide.</figcaption>
+    <figcaption><b>Figure 5.16 · Azure Files.</b> A fully managed file share that computers mount like a normal network drive (mount = make it appear as a drive letter, like K:), using <strong>SMB</strong> (Windows, macOS, Linux) or <strong>NFS</strong> (often Linux): the two common “languages” computers use to share folders. Use it when existing applications or people expect folders and drive letters, which Blob Storage does not provide.</figcaption>
   </figure>
 
   <h3>Azure Table storage: simple key–value at low cost</h3>
@@ -658,17 +659,20 @@
     </svg>
     <figcaption><b>Figure 5.18 · How Cosmos DB is organised.</b> An <strong>account</strong> holds <strong>databases</strong>; a database holds <strong>containers</strong>; a container holds <strong>items</strong>. Every item needs a unique <code>id</code> within its partition and a value for the container's <strong>partition key</strong>. The eight events above are exactly the ones you will load in <a href="../labs/lab-05.html#ex-5-6">Lab 05</a>, grouped by customer.</figcaption>
   </figure>
+  <div class="block trap"><div class="bh">Careful: Azure reuses the word “container”</div>
+    <p>If you used Docker in Lab 01, a Docker container was a little boxed-up computer. In Blob Storage (05.5) a container is a top-level folder of files. In Cosmos DB it's a box of documents; other databases call it a <em>collection</em>. Same word, three ideas: read the word next to it.</p>
+  </div>
 
   <h3>One service, several APIs</h3>
-  <p>When you create a Cosmos DB account you choose an <strong>API</strong>: the data model and the way programs talk to it. Think of it as choosing which language the waiter speaks: the kitchen is the same. Teams that already know MongoDB or Cassandra can keep their skills and code.</p>
+  <p>When you create a Cosmos DB account you choose an <a href="../glossary.html#api"><strong>API</strong></a> (application programming interface: the menu of requests a program can make): the data model and the way programs talk to it. Think of it as choosing which language the waiter speaks: the kitchen is the same. Teams that already know MongoDB or Cassandra can keep their skills and code.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>API</th><th>Data model</th><th>Query with</th><th>Choose it when</th></tr></thead>
     <tbody>
       <tr><td><strong>Azure Cosmos DB for NoSQL</strong></td><td>JSON documents</td><td>A SQL-like language over JSON</td><td>Starting fresh. The native API, and the one Microsoft adds new features to first. Used in Lab 05.</td></tr>
-      <tr><td><strong>for MongoDB</strong></td><td>Documents (BSON)</td><td>MongoDB drivers and queries</td><td>You have MongoDB apps or skills.</td></tr>
-      <tr><td><strong>for Apache Cassandra</strong></td><td>Column-family</td><td>CQL (Cassandra Query Language)</td><td>You have Cassandra apps, or heavy write workloads like sensors.</td></tr>
-      <tr><td><strong>for Apache Gremlin</strong></td><td>Graph</td><td>Gremlin graph traversals</td><td>Relationships are the point (recommendations, networks).</td></tr>
-      <tr><td><strong>for Table</strong></td><td>Key–value</td><td>Table storage SDKs</td><td>Moving up from Azure Table storage (05.7).</td></tr>
+      <tr><td><strong>for MongoDB</strong></td><td>Documents (BSON)</td><td>MongoDB's own commands</td><td>You have MongoDB apps or skills.</td></tr>
+      <tr><td><strong>for Apache Cassandra</strong></td><td>Column-family</td><td>Cassandra's SQL-like language (CQL)</td><td>You have Cassandra apps, or heavy write workloads like sensors.</td></tr>
+      <tr><td><strong>for Apache Gremlin</strong></td><td>Graph</td><td>Graph walks (Gremlin)</td><td>Relationships are the point (recommendations, networks).</td></tr>
+      <tr><td><strong>for Table</strong></td><td>Key–value</td><td>Table storage code kits (SDKs)</td><td>Moving up from Azure Table storage (05.7).</td></tr>
     </tbody>
   </table></div>
   <p class="muted">Microsoft has also offered <strong>Azure Cosmos DB for PostgreSQL</strong>, a distributed <em>relational</em> option built on PostgreSQL. Its availability for new projects has changed over time, so check its current status on <a href="https://learn.microsoft.com/azure/cosmos-db/" rel="noopener">Microsoft Learn</a> before choosing it. For DP-900, know that it exists and that it is relational, unlike the other APIs.</p>
@@ -694,13 +698,14 @@
         <text x="504" y="156" class="t-muted" font-size="11">grows with data scanned</text>
       </g>
       <text x="360" y="200" text-anchor="middle" font-size="13">Provisioned throughput: reserve a budget, e.g. 400 RU/s. Serverless: pay per RU actually used.</text>
-      <text x="360" y="222" text-anchor="middle" class="t-muted" font-size="12.5">Go over a provisioned budget and requests are briefly refused (HTTP 429, “too many requests”) and retried.</text>
+      <text x="360" y="222" text-anchor="middle" class="t-muted" font-size="12.5">Go over a provisioned budget and requests are briefly refused (“too many requests”, error 429) and retried.</text>
     </svg>
-    <figcaption><b>Figure 5.19 · Request units (RUs).</b> Instead of choosing CPUs and memory, you think in <strong>request units</strong>: a single number that combines the CPU, memory and disk work behind each operation. Every response tells you its RU charge, which you will see in the Data Explorer's <em>Query Stats</em> in Lab 05.</figcaption>
+    <figcaption><b>Figure 5.19 · Request units (RUs).</b> Instead of choosing CPUs and memory, you think in <a href="../glossary.html#request-unit-ru"><strong>request units</strong></a>: a single number that combines the CPU, memory and disk work behind each operation. Every response tells you its RU charge, which you will see in the Data Explorer's <em>Query Stats</em> in Lab 05.</figcaption>
   </figure>
+  <p id="throughput"><a href="../glossary.html#throughput"><strong>Throughput</strong></a> is how much work per second you've paid for. Think of RUs as tokens at a game arcade: every action costs some tokens, and <strong>400 RU/s</strong> means 400 fresh tokens every second. Use more than that in one second and the machine makes you wait a moment (the “too many requests” refusal). <em>Manual</em> throughput keeps it fixed; <em>autoscale</em> lets Azure raise it when you're busy, which can cost more.</p>
 
   <h3>Partition keys: how the data is split</h3>
-  <p>Cosmos DB scales out by splitting a container into <strong>logical partitions</strong>, one per value of the partition key, and spreading them across machines (Figure 5.3). You choose the partition key when you create a container, and it cannot be changed afterwards without moving the data to a new container. If you remember only one thing about Cosmos DB, make it this: the partition key is the most important design decision you make.</p>
+  <p>Cosmos DB scales out by splitting a container into <strong>logical partitions</strong>, one per value of the <a href="../glossary.html#partition-key">partition key</a>, and spreading them across machines (Figure 5.3). Picture the pigeonholes in a post office: each letter goes in the pigeonhole for its customer id. One pigeonhole per customer is a <em>logical partition</em>; Azure puts many pigeonholes on each shelf (a machine, or <em>physical</em> partition). You choose the partition key when you create a container, and it cannot be changed afterwards without moving the data to a new container. If you remember only one thing about Cosmos DB, make it this: the partition key is the most important design decision you make.</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 280" role="img" aria-label="Two partition key choices for app events. Partition by event_type gives only four partitions, and checkout events pile into one hot partition. Partition by customer_id gives thousands of small, evenly used partitions, and the common question, show this customer's events, reads only one partition.">
       <rect class="b-rose" x="10" y="10" width="340" height="260" rx="14"/>
@@ -726,8 +731,12 @@
       <text x="398" y="142" font-size="12">reads one partition</text>
       <text x="386" y="264" class="t-muted" font-size="11.5">The key you filter by most, with many values.</text>
     </svg>
-    <figcaption><b>Figure 5.20 · Choosing a partition key.</b> A good key has <strong>many distinct values</strong>, spreads reads and writes <strong>evenly</strong>, and appears in your <strong>most common queries</strong> so they touch only one partition. <code>/event_type</code> fails all three; <code>/user/customer_id</code> passes all three for app events. Queries that do not filter on the key still work, but must ask every partition and cost more RUs.</figcaption>
+    <figcaption><b>Figure 5.20 · Choosing a partition key.</b> A good key has <strong>many distinct values</strong>, spreads reads and writes <strong>evenly</strong>, and appears in your <strong>most common queries</strong> so they touch only one partition. <code>/event_type</code> fails all three; <code>/user/customer_id</code> passes all three for app events. That path means “open <code>user</code>, then read <code>customer_id</code>”: the slash version of the dots you'll type in queries (<code>c.user.customer_id</code>). Queries that do not filter on the key still work, but must ask every partition and cost more RUs.</figcaption>
   </figure>
+  <div class="try"><div class="bh">Try it now</div>
+    <p>Pick a partition key for each container: (a) fridge readings, (b) customer profiles, (c) loyalty-card scans. And why not the date?</p>
+    <details class="reveal"><summary>Show answer</summary><div class="rv"><p>(a) <code>device_id</code>: many fridges, even writes, and you usually read one fridge's history. (b) <code>customer_id</code>. (c) <code>customer_id</code>: you look up one customer's scans. Not the date, because every write of the day piles into one hot partition (the trainer's story below).</p></div></details>
+  </div>
 
   <h3>Global distribution</h3>
   <figure class="fig scroll">

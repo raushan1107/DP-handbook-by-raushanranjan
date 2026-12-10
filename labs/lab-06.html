@@ -23,7 +23,7 @@
   <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../labs.html">Workbook</a> / Lab 06</div>
   <span class="eyebrow">Workbook · Lab 06</span>
   <h1>Build a Mini Lakehouse</h1>
-  <p class="lead">This is the hands-on side of <a href="../modules/06-analytics.html">Chapter 06</a>, and honestly, it is one of my favourite labs to teach. Together we will take a whole month of Kettle &amp; Co. orders (3,466 rows) through bronze, silver and gold layers on your own laptop, shape them into a star schema in a free SQL Server database, and answer eight head-office questions with T-SQL. No cloud bill, no waiting. If you have a work or school account, Part B shows you the very same thing in a Microsoft Fabric lakehouse.</p>
+  <p class="lead">This is the hands-on side of <a href="../modules/06-analytics.html">Chapter 06</a>, and honestly, it is one of my favourite labs to teach. Together we will take a whole month of Kettle &amp; Co. orders (3,466 rows) through <a href="../glossary.html#medallion-architecture">bronze, silver and gold layers</a> on your own laptop, shape them into a <a href="../glossary.html#star-schema">star schema</a> in a free SQL Server database, and answer eight head-office questions with T-SQL. No cloud bill, no waiting. If you have a work or school account, Part B shows you the very same thing in a Microsoft Fabric lakehouse.</p>
   <div class="hero-meta"><span class="chip accent">8 exercises</span><span class="chip">Part A · SQL Server, everyone</span><span class="chip">Part B · Fabric, optional</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes (A) + 45 (B)</span></div>
   <hr class="rule">
 </header>
@@ -80,7 +80,7 @@
     <li><strong>A terminal opened in your working folder</strong> for Exercise 6.1 (<a href="../modules/00-before-you-begin.html#terminal">Chapter 00 · The terminal</a>), with the four files below in it. <span class="how"><a href="../labs.html#wb-folder">Where that is</a></span></li>
     <li><strong>No earlier database needed.</strong> This lab builds its own, <code>KettleLakehouse</code>, from scratch in Exercise 6.1. <span class="how">Windows only: if you skipped Lab 01's <code>icacls</code> fix, Exercise 6.1 tells you what to do about “Access is denied”.</span></li>
   </ul></div>
-  <p class="muted"><strong>Part B (optional, Microsoft Fabric)</strong> needs a work or school account that can start a Fabric trial, or an organisation that gives you a Fabric workspace, plus the same three CSV files. No credit card, and nothing uses your Azure subscription. Check current eligibility on Microsoft Learn: <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial" rel="noopener">Fabric trial capacity</a>.</p>
+  <p class="muted"><strong>Part B (optional, Microsoft Fabric)</strong> needs a work or school account that can start a Fabric trial, or an organisation that gives you a Fabric workspace, plus the same three CSV files. No credit card, and nothing uses your Azure subscription: the Fabric trial capacity is free and separate from the Azure account and budget you made in Lab 04. Check current eligibility on Microsoft Learn: <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial" rel="noopener">Fabric trial capacity</a>.</p>
   <div class="files-box"><div class="bh">Files for this lab</div>
     <div class="file-row"><div><code>orders-nov-2026.csv</code><p>The star of today: 3,466 clean orders for November 2026, about 188 KB · new · used in 6.1–6.4 (and 6.6–6.7)</p></div>
       <a class="btn small" href="../practice-files/orders-nov-2026.csv" download>Download</a></div>
@@ -99,8 +99,9 @@
 <section id="part-a">
   <h2>Part A · A lakehouse idea on your laptop</h2>
   <p>Why start on your laptop? Because a lakehouse is, first of all, an <em>idea</em>: land data raw, clean it in a separate layer, then shape it for the business. You can practise that whole idea in one SQL Server database, with one schema per layer: <code>bronze</code>, <code>silver</code> and <code>gold</code>.</p>
+  <p class="muted">Careful: “schema” has two meanings. In Chapter 01 it was a table's plan; inside SQL Server it is also a named folder of tables (<code>dbo</code> is the default one). Here it's the folder meaning.</p>
   <div class="block trap"><div class="bh">Let me be honest about one thing</div>
-    <p>A <em>real</em> lakehouse does not keep its layers in database tables. It keeps <strong>files</strong>, usually Parquet with a Delta log on top, in cloud storage such as OneLake or Azure Data Lake Storage Gen2, and an engine reads them (<a href="../modules/06-analytics.html#lakehouse">Chapter 06</a>). Here SQL Server plays the part so that you can practise the medallion <em>moves</em> with tools you already have. Part B then shows you the real thing, with Delta files in Fabric. Same moves, proper kitchen.</p>
+    <p>A <em>real</em> lakehouse does not keep its layers in database tables. It keeps <strong>files</strong>, usually <a href="../glossary.html#parquet">Parquet</a> with a <a href="../glossary.html#delta-lake">Delta</a> log on top, in cloud storage such as <a href="../glossary.html#onelake">OneLake</a> or Azure Data Lake Storage Gen2, and an engine reads them (<a href="../modules/06-analytics.html#lakehouse">Chapter 06</a>). Here SQL Server plays the part so that you can practise the medallion <em>moves</em> with tools you already have. Part B then shows you the real thing, with Delta files in Fabric. Same moves, proper kitchen.</p>
   </div>
 </section>
 
@@ -144,7 +145,7 @@
         <li>Open a terminal. <strong>Windows</strong>: press <kbd>Windows</kbd>, type <code>PowerShell</code> and open <strong>Windows PowerShell</strong> (not as administrator). <strong>macOS</strong>: press <kbd>Cmd</kbd>+<kbd>Space</kbd>, type <code>Terminal</code> and press <kbd>Enter</kbd>. Box A starts with a <code>cd</code> line, so it doesn't matter where the terminal opens.</li>
         <li>Under <strong>4 · Commands</strong>, click the tab for your system (Windows or macOS / Linux) above box A, copy box A and paste it into the terminal, then press <kbd>Enter</kbd>. It creates the folders, copies the four files and lists what is in <code>lake/bronze</code>. Compare the list with “Box A” in the expected result.</li>
         <li>Open the <code>lake</code> folder in File Explorer or Finder too (inside <code>C:\kettle</code> or <code>~/kettle</code>). It is the "landing zone" every real pipeline has.</li>
-        <li>Switch to VS Code. Open a new query connected to your server (see “How to run the SQL boxes” in <a href="#before">Before you start</a>), paste box B and run it once. It creates the database, the three schemas and the empty bronze tables. The Messages tab says “Commands completed successfully”.</li>
+        <li>Switch to VS Code. Open a new query connected to your server (see <a href="../labs.html#wb-run">Run a box and read the answer</a> in the lab workbench), paste box B and run it once. It creates the database, the three schemas and the empty bronze tables. The Messages tab says “Commands completed successfully”.</li>
         <li>Box C also has two tabs. Click the one for your system, copy it into the same query window (replace box B's text), and run it to load the three files. Then replace it with box D and run that to count what arrived.</li>
       </ol>
       <div class="block plain"><div class="bh">Why is every bronze column text?</div>
@@ -338,7 +339,8 @@ menu          10</pre></div>
 
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <p>Build the silver layer: one typed table per source. While we are at it, we trim stray spaces, strip an invisible carriage return that sneaks in when a file gets Windows line endings, turn <code>true</code>/<code>false</code> into real <code>BIT</code> values, and keep exactly one row per <code>order_id</code>. Then, before anything downstream is allowed to touch it, we prove silver passes some basic quality checks. Trust, but verify.</p>
+      <p>Build the silver layer: one typed table per source. While we are at it, we trim stray spaces, strip an invisible carriage return (see the note below), turn <code>true</code>/<code>false</code> into real <code>BIT</code> values, and keep exactly one row per <code>order_id</code>. Then, before anything downstream is allowed to touch it, we prove silver passes some basic quality checks. Trust, but verify.</p>
+      <p class="muted"><strong>What's a carriage return?</strong> Every line in a file ends with an invisible “new line” mark. Windows adds one more invisible mark before it, called a <em>carriage return</em> (a name left over from old typewriters). It can stick to the last value on the line and turn <code>true</code> into <code>true¶</code>, which no longer equals <code>true</code>. So we scrub it off.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
@@ -349,42 +351,20 @@ menu          10</pre></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In your VS Code query window (still connected to <code>KettleLakehouse</code>), run box A. It builds the three silver tables, and the Messages tab shows three “rows affected” lines. You can run it again at any time: <code>DROP TABLE IF EXISTS</code> clears the old version first.</li>
+        <li>In your VS Code query window (still connected to <code>KettleLakehouse</code>), run box A1 (stores and menu), then replace the text with box A2 (orders) and run that. Together they build the three silver tables, and each Messages tab shows its “rows affected” lines. You can run either again at any time: <code>DROP TABLE IF EXISTS</code> clears the old version first. Don't worry if you couldn't write these boxes yourself yet: read the comment lines, read the “Read it like this” notes, and run them.</li>
         <li>Replace the text with box B and run it to check the types SQL Server stored; then replace it with box C and run the quality checks. Compare each with the expected result.</li>
-        <li>Coming back on another day, or in a new query window? Box A starts with <code>USE KettleLakehouse;</code>, but boxes B and C don't, so check the database picker in the VS Code status bar (bottom) says <code>KettleLakehouse</code> before you run them, or run <code>USE KettleLakehouse;</code> first.</li>
+        <li>Coming back on another day, or in a new query window? Boxes A1 and A2 start with <code>USE KettleLakehouse;</code>, but boxes B and C don't, so check the database picker in the VS Code status bar (bottom) says <code>KettleLakehouse</code> before you run them, or run <code>USE KettleLakehouse;</code> first.</li>
       </ol>
       <div class="block plain"><div class="bh">Two T-SQL tools worth knowing by name</div>
-        <p><strong><code>TRY_CONVERT(type, value)</code></strong> converts text to a real type and returns <code>NULL</code> instead of an error when it can't. That way one bad value doesn't stop the load; it shows up in your checks instead. <strong><code>ROW_NUMBER() OVER (PARTITION BY order_id …)</code></strong> numbers the copies of each order; keeping copy 1 removes duplicates. This month has none, but the code is ready for the day it does (and with the full-year data, that day comes).</p>
+        <p><strong><code>TRY_CONVERT(type, value)</code></strong> converts text to a real type and returns <code>NULL</code> instead of an error when it can't. That way one bad value doesn't stop the load; it shows up in your checks instead. <strong><code>ROW_NUMBER() OVER (PARTITION BY order_id …)</code></strong> numbers the copies of each order; keeping copy 1 removes duplicates. Careful, same word, different job: <code>PARTITION BY</code> here simply means “restart the count for each <code>order_id</code>”. It has nothing to do with Cosmos DB's partition key (Chapter 05) or Spark's partitions (Chapter 06). This month has none, but the code is ready for the day it does (and with the full-year data, that day comes).</p>
       </div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · A · build silver</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · A1 · silver stores and menu</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>USE KettleLakehouse;
 GO
-<span class="c">-- Orders: real types, trimmed text, one row per order_id</span>
-DROP TABLE IF EXISTS silver.orders;
-WITH typed AS (
-    SELECT TRY_CONVERT(INT, order_id)                         AS order_id,
-           TRY_CONVERT(DATETIME2(0), order_ts, 120)           AS order_ts,
-           CAST(TRIM(store_id) AS VARCHAR(10))                AS store_id,
-           CAST(TRIM(channel) AS VARCHAR(20))                 AS channel,
-           CAST(TRIM(item_id) AS VARCHAR(10))                 AS item_id,
-           TRY_CONVERT(INT, quantity)                         AS quantity,
-           TRY_CONVERT(INT, unit_price_inr)                   AS unit_price_inr,
-           CAST(TRIM(payment_method) AS VARCHAR(20))          AS payment_method,
-           <span class="c">-- last column: strip a stray carriage return, blank means "no customer"</span>
-           CAST(NULLIF(TRIM(REPLACE(customer_id, CHAR(13), '')), '') AS VARCHAR(20)) AS customer_id,
-           ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_ts) AS copy_no
-    FROM bronze.orders_nov
-)
-SELECT order_id, order_ts, store_id, channel, item_id,
-       quantity, unit_price_inr, payment_method, customer_id
-INTO silver.orders
-FROM typed
-WHERE copy_no = 1;
-
 <span class="c">-- Stores: dates, numbers and a real true/false</span>
 DROP TABLE IF EXISTS silver.stores;
 SELECT CAST(TRIM(store_id) AS VARCHAR(10))       AS store_id,
@@ -407,18 +387,52 @@ INTO silver.menu
 FROM bronze.menu;</pre></div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
-          <dt>DROP TABLE IF EXISTS silver.orders;</dt><dd>Throw away the old silver table if there is one. That is what makes the whole box safe to re-run: silver is always rebuilt from bronze, never patched.</dd>
-          <dt>WITH typed AS ( SELECT … FROM bronze.orders_nov )</dt><dd>A named, temporary result (a <em>common table expression</em>) that lives only for this one statement. I use it to do the typing first, then filter it below.</dd>
-          <dt>TRY_CONVERT(INT, order_id)</dt><dd>Turn the text into a whole number. If a value can't be converted, you get <code>NULL</code> instead of an error, and the box C checks catch it.</dd>
-          <dt>TRY_CONVERT(DATETIME2(0), order_ts, 120)</dt><dd>Turn the text into a real date and time, to the whole second. Style <code>120</code> means the text looks like <code>yyyy-mm-dd hh:mi:ss</code>, which is exactly this file's format.</dd>
+          <dt>DROP TABLE IF EXISTS silver.stores;</dt><dd>Throw away the old silver table if there is one. That is what makes the whole box safe to re-run: silver is always rebuilt from bronze, never patched.</dd>
           <dt>CAST(TRIM(store_id) AS VARCHAR(10))</dt><dd><code>TRIM</code> removes stray spaces at either end; <code>CAST</code> stores the result as short text. Ids are codes, not numbers you do maths with, so they stay text.</dd>
-          <dt>NULLIF(TRIM(REPLACE(customer_id, CHAR(13), '')), '')</dt><dd>Read it inside out: remove any hidden carriage return (<code>CHAR(13)</code>), trim spaces, and if nothing is left, store <code>NULL</code> (“no customer”) rather than an empty string.</dd>
-          <dt>ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_ts) AS copy_no</dt><dd>Number the rows 1, 2, 3… separately for each <code>order_id</code>. A unique order gets 1; a duplicate's extra copies get 2, 3 and so on.</dd>
-          <dt>SELECT … INTO silver.orders FROM typed WHERE copy_no = 1;</dt><dd><code>SELECT … INTO</code> creates the new table and fills it in one move, with column types taken from the expressions above. <code>WHERE copy_no = 1</code> keeps one row per order.</dd>
-          <dt>TRY_CONVERT(DATE, opened_on, 23)</dt><dd>Same idea for <code>stores</code>: style <code>23</code> means <code>yyyy-mm-dd</code>.</dd>
-          <dt>CAST(CASE WHEN … = 'true' THEN 1 ELSE 0 END AS BIT)</dt><dd>Turn the words <code>true</code>/<code>false</code> into a real yes/no column: <code>BIT</code> holds 1 or 0. The <code>REPLACE</code> and <code>TRIM</code> inside clean the value first, because it is the last column on the line, where a stray carriage return would hide.</dd>
+          <dt>TRY_CONVERT(DATE, opened_on, 23)</dt><dd>Turn the text into a real date. If a value can't be converted, you get <code>NULL</code> instead of an error, and the box C checks catch it. Style <code>23</code> means the text looks like <code>yyyy-mm-dd</code>.</dd>
+          <dt>TRY_CONVERT(INT, seats)</dt><dd>Same idea: text to a whole number.</dd>
+          <dt>CAST(CASE WHEN … = 'true' THEN 1 ELSE 0 END AS BIT)</dt><dd>Turn the words <code>true</code>/<code>false</code> into a real yes/no column: <code>BIT</code> holds 1 or 0. The <code>REPLACE</code> and <code>TRIM</code> inside clean the value first, because it is the last column on the line, where a stray carriage return (<code>CHAR(13)</code>) would hide.</dd>
+          <dt>SELECT … INTO silver.stores FROM bronze.stores;</dt><dd><code>SELECT … INTO</code> creates the new table and fills it in one move, with column types taken from the expressions above. The <code>menu</code> part repeats the same pattern.</dd>
         </dl>
-        <p class="think"><b>The thinking:</b> “Make the data trustworthy and easy to use” → give every column its real type (numbers as numbers, times as times, yes/no as bits) → tidy the text so joins match → remove duplicates → do it with <code>TRY_</code> functions so a bad value becomes a visible <code>NULL</code>, not a crashed load. The <code>menu</code> part repeats the <code>stores</code> pattern.</p>
+        <p class="think"><b>The thinking:</b> “Make the data trustworthy and easy to use” → give every column its real type (numbers as numbers, dates as dates, yes/no as bits) → tidy the text so joins match → use <code>TRY_</code> functions so a bad value becomes a visible <code>NULL</code>, not a crashed load.</p>
+      </details>
+
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · A2 · silver orders</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE KettleLakehouse;
+GO
+<span class="c">-- Orders: real types, trimmed text, one row per order_id</span>
+DROP TABLE IF EXISTS silver.orders;
+WITH typed AS (
+    SELECT TRY_CONVERT(INT, order_id)                         AS order_id,
+           TRY_CONVERT(DATETIME2(0), order_ts, 120)           AS order_ts,
+           CAST(TRIM(store_id) AS VARCHAR(10))                AS store_id,
+           CAST(TRIM(channel) AS VARCHAR(20))                 AS channel,
+           CAST(TRIM(item_id) AS VARCHAR(10))                 AS item_id,
+           TRY_CONVERT(INT, quantity)                         AS quantity,
+           TRY_CONVERT(INT, unit_price_inr)                   AS unit_price_inr,
+           CAST(TRIM(payment_method) AS VARCHAR(20))          AS payment_method,
+           <span class="c">-- last column: strip a stray carriage return, blank means "no customer"</span>
+           CAST(NULLIF(TRIM(REPLACE(customer_id, CHAR(13), '')), '') AS VARCHAR(20)) AS customer_id,
+           ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_ts) AS copy_no
+    FROM bronze.orders_nov
+)
+SELECT order_id, order_ts, store_id, channel, item_id,
+       quantity, unit_price_inr, payment_method, customer_id
+INTO silver.orders
+FROM typed
+WHERE copy_no = 1;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>DROP TABLE IF EXISTS silver.orders;</dt><dd>Same safety move as box A1: rebuild, never patch.</dd>
+          <dt>WITH typed AS ( SELECT … FROM bronze.orders_nov )</dt><dd>A named, temporary result (a <em>common table expression</em>, or CTE) that lives only for this one statement. I use it to do the typing first, then filter it below.</dd>
+          <dt>TRY_CONVERT(INT, order_id)</dt><dd>Text to a whole number, exactly as in box A1.</dd>
+          <dt>TRY_CONVERT(DATETIME2(0), order_ts, 120)</dt><dd>Turn the text into a real date and time, to the whole second. Style <code>120</code> means the text looks like <code>yyyy-mm-dd hh:mi:ss</code>, which is exactly this file's format.</dd>
+          <dt>CAST(TRIM(store_id) AS VARCHAR(10))</dt><dd>Trimmed short text, as in box A1.</dd>
+          <dt>NULLIF(TRIM(REPLACE(customer_id, CHAR(13), '')), '')</dt><dd>Read it inside out: remove any hidden carriage return (<code>CHAR(13)</code>), trim spaces, and if nothing is left, store <code>NULL</code> (“no customer”) rather than an empty string.</dd>
+          <dt>ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_ts) AS copy_no</dt><dd>Number the rows 1, 2, 3… separately for each <code>order_id</code>. A unique order gets 1; a duplicate's extra copies get 2, 3 and so on. <code>PARTITION BY</code> just means “restart the count for each order”.</dd>
+          <dt>SELECT … INTO silver.orders FROM typed WHERE copy_no = 1;</dt><dd><code>SELECT … INTO</code> creates the new table and fills it in one move, with column types taken from the expressions above. <code>WHERE copy_no = 1</code> keeps one row per order.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> same typing and tidying as box A1, plus one new job → type everything in a CTE first → number the copies of each order → keep copy 1, so duplicates never reach silver.</p>
       </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · B · check the types</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
@@ -459,11 +473,12 @@ LEFT JOIN silver.stores AS s ON o.store_id = s.store_id;</pre></div>
 
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
-      <details class="reveal expected"><summary>Expected output for boxes A, B and C</summary><div class="rv">
-        <div class="output"><div class="out-bar">Box A · messages</div>
-<pre>(3466 rows affected)
-(12 rows affected)
+      <details class="reveal expected"><summary>Expected output for boxes A1, A2, B and C</summary><div class="rv">
+        <div class="output"><div class="out-bar">Box A1 · messages</div>
+<pre>(12 rows affected)
 (10 rows affected)</pre></div>
+        <div class="output"><div class="out-bar">Box A2 · messages</div>
+<pre>(3466 rows affected)</pre></div>
         <div class="output"><div class="out-bar">Box B · types in silver</div>
 <pre>COLUMN_NAME     DATA_TYPE
 --------------  ---------
@@ -485,15 +500,43 @@ customer_id     varchar</pre></div>
           <p>In a real lakehouse, silver would be saved as Parquet (columnar, compressed) files with a Delta log on top, not as a database table. Columns such as <code>channel</code> (three values) and <code>store_id</code> (twelve) repeat a lot, and repeated values squash beautifully when they are stored column by column. You will meet those files for real in Part B: Fabric writes them for you.</p>
         </div>
       </div></details>
+      <details class="reveal"><summary>Optional: watch the duplicate remover work (3 minutes)</summary><div class="rv">
+        <p>This month has no duplicates, so let's fake one, the way a till that sends a row twice would. Everything runs inside a transaction and ends with <code>ROLLBACK</code>, which undoes it all, so bronze is exactly as it was afterwards. (In real life you never edit bronze; this is our lab's undo button.)</p>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · optional · fake a duplicate, then undo</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE KettleLakehouse;
+GO
+BEGIN TRANSACTION;
+<span class="c">-- a till sends one row twice</span>
+INSERT INTO bronze.orders_nov SELECT TOP 1 * FROM bronze.orders_nov;
+SELECT COUNT(*) AS bronze_rows FROM bronze.orders_nov;
+<span class="c">-- the same numbering trick as box A2: how many rows would silver keep?</span>
+SELECT COUNT(*) AS silver_would_keep
+FROM (SELECT ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_ts) AS copy_no
+      FROM bronze.orders_nov) AS t
+WHERE copy_no = 1;
+<span class="c">-- undo everything since BEGIN TRANSACTION</span>
+ROLLBACK;</pre></div>
+        <div class="output"><div class="out-bar">Expected result</div>
+<pre>(1 row affected)
+
+bronze_rows
+-----------
+3467
+
+silver_would_keep
+-----------------
+3466</pre></div>
+        <p>Bronze grew to 3,467 rows, but silver would still keep 3,466: the extra copy got number 2 and was left behind. After <code>ROLLBACK</code>, run <code>SELECT COUNT(*) FROM bronze.orders_nov;</code> and you'll see 3466 again.</p>
+      </div></details>
     </div></div>
 
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>“Invalid object name 'bronze.orders_nov'”</strong>: your query window is connected to <code>master</code>, not <code>KettleLakehouse</code>. Keep the <code>USE KettleLakehouse;</code> and <code>GO</code> lines at the top of box A, or pick the database in the VS Code status bar.</li>
+        <li><strong>“Invalid object name 'bronze.orders_nov'”</strong>: your query window is connected to <code>master</code>, not <code>KettleLakehouse</code>. Keep the <code>USE KettleLakehouse;</code> and <code>GO</code> lines at the top of boxes A1 and A2, or pick the database in the VS Code status bar.</li>
         <li><strong><code>bad_timestamp</code> is not 0</strong>: you loaded the messy <code>orders.csv</code> into <code>bronze.orders_nov</code> instead of <code>orders-nov-2026.csv</code>. Truncate the bronze table and load the right file (Exercise 6.1, box C).</li>
         <li><strong>“'TRIM' is not a recognized built-in function name”</strong>: your SQL Server is older than 2017. Use <code>LTRIM(RTRIM(x))</code> instead of <code>TRIM(x)</code>, or install a current Developer edition.</li>
-        <li><strong><code>unknown_store</code> is 3466</strong>: <code>silver.stores</code> is empty or was built before bronze was loaded. Run box A again.</li>
+        <li><strong><code>unknown_store</code> is 3466</strong>: <code>silver.stores</code> is empty or was built before bronze was loaded. Run box A1 again.</li>
       </ul>
     </div></div>
   </div>
@@ -609,7 +652,7 @@ FROM silver.orders;</pre></div>
           <dt>quantity, quantity * unit_price_inr AS revenue_inr</dt><dd>The <em>measures</em>, the numbers you add up. Revenue is worked out once, here, so every report uses the same sum.</dd>
           <dt>INTO gold.fact_sales FROM silver.orders</dt><dd>Create the fact table from silver: one row in, one row out, so the grain stays “one row per order line”.</dd>
         </dl>
-        <p class="think"><b>The thinking:</b> “What happened, and how much?” → one row per sale (the grain) → keep keys that point to the dimensions and the numbers you will sum → leave the descriptions (city, category) in the dimensions. That is a star schema: a fact in the middle, dimensions around it.</p>
+        <p class="think"><b>The thinking:</b> “What happened, and how much?” → one row per sale (the <a href="../glossary.html#grain">grain</a>) → keep keys that point to the dimensions and the numbers you will sum → leave the descriptions (city, category) in the dimensions. That is a star schema: a fact in the middle, dimensions around it.</p>
       </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · D · count every gold table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
@@ -705,7 +748,7 @@ dim_item    10</pre></div>
       <h3>Steps</h3>
       <ol>
         <li>In VS Code, connected to <code>KettleLakehouse</code>, run the grand-total check in box A, then Q1 to Q8 one at a time. Before each one, make a guess. Seriously, say it out loud. Being surprised is how it sticks.</li>
-        <li>Most boxes hold two or three questions. To run just one, paste the whole box, then highlight one question with the mouse (from its <code>-- Q…</code> comment line down to its semicolon) and press Execute: VS Code runs only the highlighted text. If you run the whole box, you get one result grid per question, in order; scroll the results panel to see them all.</li>
+        <li>Most boxes hold two or three questions. To run just one, paste the whole box, then highlight one question with the mouse (from its <code>-- Q…</code> comment line down to its semicolon) and select <strong>Run</strong> (▷, top right of the query tab), or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> (<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> on a Mac): VS Code runs only the highlighted text. If you run the whole box, you get one result grid per question, in order; scroll the results panel to see them all.</li>
         <li>For Q1, Q2 and Q3, add the revenue figures in your head or on paper: each set should total 591,020.</li>
       </ol>
       <div class="block plain"><div class="bh">Two T-SQL habits you will see below</div>
@@ -1050,7 +1093,7 @@ Filter Coffee     358          724         57920</pre></div>
       <h3>Steps</h3>
       <ol>
         <li>In <code>ws-data-decoded</code>, select <strong>+ New item</strong>, search for <strong>Lakehouse</strong> and choose it. Name it <code>lh_kettle</code> (letters, numbers and underscores only) and select <strong>Create</strong>. If you are offered “lakehouse schemas”, either choice works for this lab.</li>
-        <li>The lakehouse explorer opens with two folders: <strong>Tables</strong> (managed Delta tables) and <strong>Files</strong> (any files, like bronze).</li>
+        <li>The lakehouse explorer opens with two folders: <strong>Tables</strong> (managed Delta tables: Fabric looks after their files for you, and if you delete a table its files go too) and <strong>Files</strong> (any files, like bronze).</li>
         <li>Select the <strong>⋯</strong> (more options) next to <strong>Files</strong>, choose <strong>Upload → Upload files</strong>. A panel opens on the right: select the folder icon, go to <code>C:\kettle</code> or <code>~/kettle</code>, hold <kbd>Ctrl</kbd> (<kbd>Cmd</kbd> on a Mac) and click the three CSV files, choose <strong>Open</strong>, then select <strong>Upload</strong>. Close the panel. If the files don't appear under Files, select <strong>⋯ → Refresh</strong> next to Files.</li>
         <li>Select the <strong>⋯</strong> next to <code>orders-nov-2026.csv</code> and choose <strong>Load to Tables → New table</strong>. Keep <em>use header for column names</em> ticked and the separator as a comma. Fabric suggests a table name; table names cannot contain hyphens, so expect something like <code>orders_nov_2026</code>. Select <strong>Load</strong>. A notification at the top right says the load is running, then that it succeeded (usually within a minute).</li>
         <li>Repeat for <code>stores.csv</code> and <code>menu.csv</code> (tables <code>stores</code> and <code>menu</code>).</li>
@@ -1066,7 +1109,7 @@ Filter Coffee     358          724         57920</pre></div>
       <details class="reveal expected"><summary>What you should see</summary><div class="rv">
         <p>Three files under <strong>Files</strong> and three tables under <strong>Tables</strong>, each marked with a small Delta (triangle) icon. Previewing the orders table shows columns <code>order_id</code> … <code>customer_id</code>, and the row count, if shown, is 3,466. Stores has 12 rows, menu 10.</p>
         <div class="look-for">
-          <div class="good"><h4>Map it to Part A</h4><ul><li><strong>Files</strong> plays the bronze role: raw CSVs as uploaded.</li><li><strong>Tables</strong> are typed Delta tables: silver-level data.</li></ul></div>
+          <div class="good"><h4>Map it to Part A</h4><ul><li><strong>Files</strong> plays the bronze role: raw CSVs as uploaded.</li><li><strong>Tables</strong> are typed Delta tables: roughly silver. They are typed, but not de-duplicated or quality-checked; in a real project a notebook would do that step.</li></ul></div>
           <div class="bad"><h4>What Part B skips</h4><ul><li>A separate gold star schema. In real projects a notebook or SQL would build it, as you did in 6.3.</li></ul></div>
         </div>
       </div></details>
@@ -1105,7 +1148,7 @@ Filter Coffee     358          724         57920</pre></div>
 
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <p>Query the lakehouse tables with T-SQL through the automatically created SQL analytics endpoint, and optionally with PySpark in a notebook. Confirm the answers match Part A.</p>
+      <p>Query the lakehouse tables with T-SQL through the automatically created SQL analytics <a href="../glossary.html#endpoint">endpoint</a>, and optionally with PySpark in a <a href="../glossary.html#notebook">notebook</a>. Confirm the answers match Part A.</p>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
@@ -1117,7 +1160,7 @@ Filter Coffee     358          724         57920</pre></div>
         <li>In <code>lh_kettle</code>, use the switcher at the top right (it says <strong>Lakehouse</strong>) to change to <strong>SQL analytics endpoint</strong>. Or, in the workspace list, open the item of type <em>SQL analytics endpoint</em> named <code>lh_kettle</code>. The left explorer now shows <strong>Schemas → dbo → Tables</strong> with your three tables.</li>
         <li>Check the table names in that explorer. Boxes A and B use <code>dbo.orders_nov_2026</code>, <code>dbo.stores</code> and <code>dbo.menu</code>; if yours differ, change the names in the box after you paste it.</li>
         <li>Select <strong>New SQL query</strong> in the ribbon at the top. An empty query editor opens. Paste box A and select <strong>Run</strong>; the answer appears in a results grid below the editor. Then replace it with box B and run again.</li>
-        <li>Optional: back in the workspace, choose <strong>+ New item → Notebook</strong>. In the notebook's explorer on the left, if <code>lh_kettle</code> is not listed, select <strong>Add data items</strong> (or <strong>+ Lakehouses</strong>) → <strong>Existing lakehouse</strong> (or <em>From OneLake catalog</em>), pick <code>lh_kettle</code> and select <strong>Add</strong>. Paste box C into the first cell and run it with the ▷ button to the left of the cell. The first run takes a little longer while a Spark session starts.</li>
+        <li>Optional: back in the workspace, choose <strong>+ New item → Notebook</strong>. In the notebook's explorer on the left, if <code>lh_kettle</code> is not listed, select <strong>Add data items</strong> (or <strong>+ Lakehouses</strong>) → <strong>Existing lakehouse</strong> (or <em>From OneLake catalog</em>), pick <code>lh_kettle</code> and select <strong>Add</strong>. Paste box C into the first cell and run it with the ▷ button to the left of the cell. The first run takes a little longer while Fabric borrows a few Spark worker machines for you (a “session”); later cells are fast.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -1272,7 +1315,7 @@ Coffee        358           57920</pre></div>
   </div>
   <h3>Extend it in five steps</h3>
   <ol class="steps">
-    <li><strong>Go from one month to a whole year.</strong> Swap <code>orders-nov-2026.csv</code> for the Project Brewery files in <a href="../practice-files/datasets/README.md">practice-files/datasets</a>: <code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code> and <code>menu-price-history.csv</code>. Double-click each <code>.zip</code> to extract the CSV into your working folder (SQL Server can't read compressed files), land them in <code>lake/bronze</code> and <code>BULK INSERT</code> them into bronze tables, just as in Exercise 6.1. A year is about 1,06,000 orders and 1,81,000 order lines: still quick on a laptop.</li>
+    <li><strong>Go from one month to a whole year.</strong> Swap <code>orders-nov-2026.csv</code> for the Project Brewery files in <a href="../practice-files/datasets/README.md">practice-files/datasets</a>: <code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code> and <code>menu-price-history.csv</code>. Double-click each <code>.zip</code> to extract the CSV into your working folder (SQL Server can't read compressed files), land them in <code>lake/bronze</code> and <code>BULK INSERT</code> them into bronze tables, just as in Exercise 6.1. A year is about 1,06,000 orders and 1,81,000 order lines (this is where grains A and B from <a href="../modules/06-analytics.html#warehouse">Chapter 06, Figure 6.4</a> finally differ): still quick on a laptop.</li>
     <li><strong>Make silver earn its name.</strong> This year of data is <em>not</em> clean, on purpose. Hunt down the duplicate order rows, the <code>dd/mm/yyyy</code> timestamps from two older tills, store ids with stray spaces or lower case, future-dated orders and blank prices. Write one rule for each, and keep a small “rejected rows” table so nothing disappears silently.</li>
     <li><strong>Handle prices that change.</strong> Menu prices rise in July. Build <code>dim_item</code> as a type 2 dimension from <code>menu-price-history.csv</code> and join each order line to the price that was valid on the order date. Interviewers love this one.</li>
     <li><strong>Put the checks in code.</strong> Turn the Box C quality checks into a script that fails loudly if any check breaks. <code>sqlcmd</code> can run your SQL files in order (<code>sqlcmd -S localhost -E -b -i sql\10_bronze.sql</code>, where <code>-b</code> stops on the first error), so a tiny PowerShell or shell script gives you a one-command rebuild. Inside a check, <code>THROW</code> an error when a count isn't zero.</li>
