@@ -52,55 +52,37 @@
 
 <section id="before">
   <h2>Before you start</h2>
-  <div class="grid g2">
-    <div class="card t-accent"><h4>You need</h4>
-      <ul>
-        <li>An <strong>Azure account</strong> you can sign in to at <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a>: a free account or Azure for Students (<a href="../modules/00-before-you-begin.html#step-azure">Before You Begin · Azure</a>). Exercises 5.5–5.7 can also be done with <em>Try Azure Cosmos DB free</em>, which needs no subscription.</li>
-        <li>The resource group <code>rg-data-decoded</code> and a <strong>budget alert</strong>, both created in <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a>. If you followed the <em>Going on to Lab 05</em> route of <a href="lab-04.html#ex-4-7">Lab 04's clean-up</a>, the group is still there, empty, waiting for you.</li>
-        <li>From your <code>practice-files</code> folder: <code>orders.csv</code>, <code>app-events.json</code>, <code>fridge-readings.jsonl</code>, <code>customer-reviews.txt</code> and <code>app-events-cosmos.json</code>. Download any that are missing from the <a href="../practice-files.html">Practice files</a> page, or with the buttons in <em>Files for this lab</em> below.</li>
-        <li>The <strong>region</strong> you chose in Lab 04 (for example <em>Central India</em>). Every resource in this lab goes in that same region.</li>
-      </ul>
-      <p><strong>How to check:</strong> in the portal search bar type <code>Resource groups</code>: <code>rg-data-decoded</code> should be listed, and its <em>Location</em> column shows your region. Then type <code>Budgets</code>: <code>budget-data-decoded</code> should be listed. Missing either? Use the card on the right.</p>
-    </div>
-    <div class="card t-amber"><h4>Skipped Lab 04? Create the resource group now</h4>
-      <ol>
-        <li>Sign in to <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a>.</li>
-        <li>In the search bar at the top, type <code>Resource groups</code> and choose it.</li>
-        <li>Select <strong>+ Create</strong>. <strong>Subscription</strong>: your subscription. <strong>Resource group</strong>: <code>rg-data-decoded</code>. <strong>Region</strong>: one near you, for example <em>Central India</em> or <em>UK South</em>.</li>
-        <li>Select <strong>Review + create</strong>, then <strong>Create</strong>.</li>
-      </ol>
-      <p class="muted">Then set a budget alert as in <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> (step D, about five minutes) before creating anything else.</p>
-    </div>
-  </div>
+  <p>We carry on in the same Azure subscription and resource group as <a href="lab-04.html">Lab 04</a>: first a small data lake, then a document database.</p>
+  <div class="ready"><div class="bh">Ready? Two-minute check</div><ul>
+    <li><strong>You can sign in at <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a></strong> with a free account or Azure for Students (<a href="../modules/00-before-you-begin.html#step-azure">Before You Begin · Azure</a>). Exercises 5.5–5.7 also work with <em>Try Azure Cosmos DB free</em>, which needs no subscription.</li>
+    <li><strong><code>rg-data-decoded</code> and <code>budget-data-decoded</code> exist</strong>, both from <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a>. <span class="how">Check: type <code>Resource groups</code>, then <code>Budgets</code>, in the portal's search bar. Note the group's region: everything in this lab goes there.</span></li>
+    <li><strong>The files below are in your working folder.</strong> <span class="how"><a href="../labs.html#wb-folder">Where that is</a></span></li>
+    <li><strong>You'll finish with Exercise 5.8</strong>, which deletes everything. Surprise bills come from skipping it. <span class="how"><a href="../labs.html#wb-azure">The five Azure habits</a></span></li>
+  </ul></div>
+  <details class="reveal"><summary>Skipped Lab 04? Create the resource group and budget now</summary><div class="rv">
+    <ol>
+      <li>Sign in to <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a>.</li>
+      <li>In the search bar at the top, type <code>Resource groups</code> and choose it.</li>
+      <li>Select <strong>+ Create</strong>. <strong>Subscription</strong>: your subscription. <strong>Resource group</strong>: <code>rg-data-decoded</code>. <strong>Region</strong>: one near you, for example <em>Central India</em> or <em>UK South</em>.</li>
+      <li>Select <strong>Review + create</strong>, then <strong>Create</strong>.</li>
+    </ol>
+    <p class="muted">Then set a budget alert as in <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> (step D, about five minutes) before creating anything else.</p>
+  </div></details>
   <div class="files-box"><div class="bh">Files for this lab</div>
-    <div class="file-row"><div><code>orders.csv</code>
-      <p>31 raw till and app orders, with their deliberate problems. Uploaded to the lake in Exercise 5.2. The same file you met in Lab 01: if it's already in your working folder, you don't need it again.</p></div>
+    <div class="file-row"><div><code>orders.csv</code><p>31 raw orders · from Lab 01 · uploaded to the lake in 5.2</p></div>
       <a class="btn small" href="../practice-files/orders.csv" download>Download</a></div>
-    <div class="file-row"><div><code>app-events.json</code>
-      <p>Eight mobile-app events as one JSON array. Uploaded to the lake in Exercise 5.2. First met in Lab 01.</p></div>
+    <div class="file-row"><div><code>app-events.json</code><p>8 app events as one JSON array · from Lab 01 · uploaded in 5.2</p></div>
       <a class="btn small" href="../practice-files/app-events.json" download>Download</a></div>
-    <div class="file-row"><div><code>fridge-readings.jsonl</code>
-      <p>20 fridge temperature readings, one JSON object per line. Uploaded to the lake in Exercise 5.2. First met in Lab 01.</p></div>
+    <div class="file-row"><div><code>fridge-readings.jsonl</code><p>20 fridge readings, one per line · from Lab 01 · uploaded in 5.2</p></div>
       <a class="btn small" href="../practice-files/fridge-readings.jsonl" download>Download</a></div>
-    <div class="file-row"><div><code>customer-reviews.txt</code>
-      <p>Customer reviews as plain text. Uploaded in Exercise 5.2, moved to the Cool tier in Exercise 5.3. First met in Lab 01.</p></div>
+    <div class="file-row"><div><code>customer-reviews.txt</code><p>Customer reviews as plain text · from Lab 01 · uploaded in 5.2, moved to Cool in 5.3</p></div>
       <a class="btn small" href="../practice-files/customer-reviews.txt" download>Download</a></div>
-    <div class="file-row"><div><code>menu.csv</code>
-      <p>The 10 menu items and prices. Used only in the optional Exercise 5.4. First met in Lab 01.</p></div>
+    <div class="file-row"><div><code>menu.csv</code><p>The 10 menu items · from Lab 01 · only for the optional 5.4</p></div>
       <a class="btn small" href="../practice-files/menu.csv" download>Download</a></div>
-    <div class="file-row"><div><code>app-events-cosmos.json</code>
-      <p>New in this lab: the same eight events as <code>app-events.json</code>, each with an added <code>"id"</code>, which Cosmos DB requires. Loaded into Cosmos DB in Exercise 5.6.</p></div>
+    <div class="file-row"><div><code>app-events-cosmos.json</code><p>The same 8 events, each with the <code>"id"</code> Cosmos DB requires · new · loaded in 5.6</p></div>
       <a class="btn small" href="../practice-files/app-events-cosmos.json" download>Download</a></div>
-    <div class="file-row"><div><code>app-events-2026-q4.zip</code>
-      <p>Only for the optional portfolio project at the end: about 270,000 app events (one JSON Lines file inside, about 67 MB unzipped) from the Project Brewery datasets. Skip it for Exercises 5.1 to 5.8.</p></div>
+    <div class="file-row"><div><code>app-events-2026-q4.zip</code><p>About 270,000 app events (≈ 67 MB unzipped) · only for the optional portfolio project</p></div>
       <a class="btn small" href="../practice-files/datasets/app-events-2026-q4.zip" download>Download</a></div>
-    <p class="where">Save every file into your working folder: <code>C:\kettle</code> on Windows or <code>~/kettle</code> on macOS. Wherever this page says “your <code>practice-files</code> folder”, that's the folder I mean. Not sure where it is? <a href="lab-01.html#before">Lab 01, Before you start</a> sets it up. (For uploading to Azure, any folder you can find again works too.)</p>
-  </div>
-  <div class="block tip"><div class="bh">The portal changes; the intent does not</div>
-    <p>Microsoft updates the Azure portal often, so don't be surprised if a tab or button has a slightly different name from what you see here. Each step tells you its <em>intent</em>, so look for the thing that does that job on the same screen. Any field I don't mention can stay at its default.</p>
-  </div>
-  <div class="block trap"><div class="bh">Cost</div>
-    <p>A small storage account holding a few kilobytes costs very little, and the Cosmos DB free tier or Try-free account covers this lab. In my experience, surprise bills almost always come from one thing: forgetting to delete. <a href="#ex-5-8">Exercise 5.8</a> deletes everything, so please don't skip it.</p>
   </div>
 </section>
 
@@ -771,59 +753,59 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
       <h3>Queries</h3>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 1 · everything</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT * FROM c</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SELECT *</dt><dd>Give me each whole document, every property it has.</dd>
           <dt>FROM c</dt><dd>From every document in the container you clicked (<code>appEvents</code>), each one called <code>c</code>.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “What's in here?” → no filter, no picking → look at everything once, so the later queries make sense.</p>
-      </div>
+      </details>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 2 · filter on a nested property</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT c.event_type, c.ts FROM c WHERE c.user.city = "Mumbai"</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SELECT c.event_type, c.ts</dt><dd>From each matching document, return only these two top-level properties.</dd>
           <dt>FROM c</dt><dd>Each document in <code>appEvents</code>.</dd>
           <dt>WHERE c.user.city = "Mumbai"</dt><dd>Open the <code>user</code> object inside the document, read its <code>city</code>, keep the document if it says Mumbai.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “What did Mumbai users do in the app, and when?” → city isn't a column, it sits inside <code>user</code> → reach in with a dot → return just the two fields I need.</p>
-      </div>
+      </details>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 3 · count</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT VALUE COUNT(1) FROM c</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>COUNT(1)</dt><dd>Count the documents (count a 1 for each).</dd>
           <dt>SELECT VALUE</dt><dd>Return the bare number, <code>8</code>, instead of wrapping it in an object like <code>{ "$1": 8 }</code>.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Did all eight arrive?” → one number is the answer → ask for the value on its own.</p>
-      </div>
+      </details>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 4 · group and count</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT c.event_type, COUNT(1) AS events FROM c GROUP BY c.event_type</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>GROUP BY c.event_type</dt><dd>Make one pile per event type, exactly like <code>GROUP BY s.city</code> in Lab 04.</dd>
           <dt>SELECT c.event_type, COUNT(1) AS events</dt><dd>For each pile, show its type and how many documents are in it, in a property called <code>events</code>.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “What do people do in the app most?” → group by the kind of event → count. Same idea as tables; the grouped expression in <code>SELECT</code> must match the <code>GROUP BY</code>.</p>
-      </div>
+      </details>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 5 · only items that have a payment</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT c.id, c.payment.amount_inr FROM c WHERE IS_DEFINED(c.payment)</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SELECT c.id, c.payment.amount_inr</dt><dd>The document's id, and the amount from inside its <code>payment</code> object (it comes back named <code>amount_inr</code>).</dd>
           <dt>WHERE IS_DEFINED(c.payment)</dt><dd>Keep only documents that <em>have</em> a <code>payment</code> property at all. Only checkouts do.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “How much was paid?” → only some documents carry a payment → in a table I'd test <code>IS NOT NULL</code>, but here the property may not exist at all → ask “is it defined?” first.</p>
-      </div>
+      </details>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Cosmos DB · 6 · unfold each cart's item list</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT c.id, i.item_id, i.qty FROM c JOIN i IN c.cart.items</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>FROM c JOIN i IN c.cart.items</dt><dd>For each document <code>c</code>, walk through its own <code>cart.items</code> list and call each entry <code>i</code>. One result per list entry; documents with no cart give no results.</dd>
           <dt>SELECT c.id, i.item_id, i.qty</dt><dd>The document's id, plus the item and quantity from that list entry.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Which items went into carts?” → the items are a list <em>inside</em> each event → unfold the list into one row per item, the same flat shape an <code>order_lines</code> table would give you.</p>
-      </div>
+      </details>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -1005,7 +987,7 @@ WHERE ISJSON(r.line) = 1;
 <span class="c">-- 3. Store it column by column (the same idea as Parquet) so the funnel queries fly</span>
 CREATE CLUSTERED COLUMNSTORE INDEX cci_app_events ON dbo.app_events;
 SELECT COUNT(*) AS events FROM dbo.app_events;</pre></div>
-  <div class="sql-why"><div class="bh">Read it like this</div>
+  <details class="sql-why"><summary>Read it like this</summary>
     <dl>
       <dt>CREATE TABLE stg.app_events_raw (line NVARCHAR(MAX));</dt><dd>A staging table with just one wide text column: each JSON line lands here untouched.</dd>
       <dt>BULK INSERT … WITH (FIELDTERMINATOR = '0x0b', ROWTERMINATOR = '0x0a', CODEPAGE = '65001')</dt><dd>Read the file from disk into that table: a new row at every line break (<code>0x0a</code>), never split a line into columns, read it as UTF-8.</dd>
@@ -1016,7 +998,7 @@ SELECT COUNT(*) AS events FROM dbo.app_events;</pre></div>
       <dt>SELECT COUNT(*) AS events FROM dbo.app_events;</dt><dd>Count the rows: it should be about 270,000.</dd>
     </dl>
     <p class="think"><b>The thinking:</b> land the raw text first (nothing can go wrong there) → turn JSON into columns once, so every later query is plain SQL → make it fast → count to prove nothing was lost.</p>
-  </div>
+  </details>
   <p class="muted">On a Mac (SQL Server on Linux in Docker), leave out <code>CODEPAGE = '65001'</code>; the file is plain ASCII. Load and flatten times vary a lot between laptops: expect anything from a few seconds to a couple of minutes.</p>
   <div class="block trap"><div class="bh">Cost and secrets</div><p>If you use Azure, keep the budget alert on and delete the resource group at the end of each session (Exercise 5.8). Never commit storage account keys, SAS links or Cosmos DB keys: keep them in a <code>.env</code> file listed in <code>.gitignore</code>.</p></div>
   <h3>Suggested repo layout</h3>

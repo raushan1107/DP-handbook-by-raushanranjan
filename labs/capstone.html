@@ -59,72 +59,50 @@
 
 <section id="before">
   <h2>Before you start</h2>
-  <div class="grid g2">
-    <div class="card t-accent"><h4>You need</h4>
-      <ul>
-        <li>All earlier chapters, at least read. Don't worry if some details are fuzzy: each part links back to the chapter it draws on. You don't need to have done every lab: where a part reuses lab work, it links to the exact exercise.</li>
-        <li>A text editor for your written answers: Notepad, TextEdit or <a href="https://code.visualstudio.com/" rel="noopener">VS Code</a> (free).</li>
-        <li>A drawing tool: paper, a whiteboard photo, PowerPoint, draw.io (free, in the browser) or Excalidraw. Honestly, I still start every design on paper.</li>
-        <li>For C.8 only: SQL Server Developer edition and VS Code with the mssql extension (set up in <a href="lab-01.html">Lab 01</a>, <a href="lab-01.html#ex-1-4">Exercise 1.4</a>), with <code>orders-nov-2026.csv</code> and <code>stores.csv</code> loaded into <code>KettleLakehouse</code> as in <a href="lab-06.html#ex-6-1">Lab 06</a>, or Power BI Desktop from <a href="lab-08.html">Lab 08</a>.</li>
-      </ul>
-    </div>
-    <div class="card t-teal"><h4>Set up your capstone folder</h4>
-      <p>Create a folder called <code>kettle-data-platform</code> inside your working folder, so it sits next to the practice files: <code>C:\kettle\kettle-data-platform</code> on Windows, <code>~/kettle/kettle-data-platform</code> on macOS. (Keep your files in a <code>practice-files</code> folder instead? Put it next to that. Anywhere you can find again is fine.) Give it this layout (Figure 9.15 in <a href="../modules/09-beyond-dp900.html#portfolio">Chapter 09</a>):</p>
-      <ul>
-        <li><code>README.md</code> (fill it in at the end)</li>
-        <li><code>docs/</code> for your answers to C.1–C.7 and diagrams</li>
-        <li><code>sql/</code> for the C.8 queries</li>
-        <li><code>reports/</code> for screenshots</li>
-      </ul>
-      <p>Create the three sub-folders the normal way (File Explorer: right-click › <strong>New</strong> › <strong>Folder</strong>; Finder: <strong>File</strong> › <strong>New Folder</strong>).</p>
-    </div>
-  </div>
-
+  <div class="ready"><div class="bh">Ready? Two-minute check</div><ul>
+    <li><strong>You have read the earlier chapters.</strong> Fuzzy details are fine: each part links back to the chapter it draws on. You don't need every lab done; where a part reuses lab work, it links to the exact exercise.</li>
+    <li><strong>A text editor and a drawing tool:</strong> Notepad, TextEdit or VS Code, plus paper, PowerPoint, draw.io or Excalidraw. Honestly, I still start every design on paper.</li>
+    <li><strong>For C.8 only (optional):</strong> SQL Server with <code>KettleLakehouse</code> from Lab 06, or Power BI Desktop from Lab 08. <span class="how"><a href="../labs.html#wb-connect">Connect</a> · <a href="../labs.html#wb-databases">get KettleLakehouse back</a></span></li>
+  </ul></div>
+  <h3>Set up your capstone folder</h3>
+  <p>Create a folder called <code>kettle-data-platform</code> inside your <a href="../labs.html#wb-folder">working folder</a> (<code>C:\kettle\kettle-data-platform</code> or <code>~/kettle/kettle-data-platform</code>), with this layout (Figure 9.15 in <a href="../modules/09-beyond-dp900.html#portfolio">Chapter 09</a>): <code>README.md</code> (fill it in at the end), <code>docs/</code> for your answers to C.1–C.7 and diagrams, <code>sql/</code> for the C.8 queries, and <code>reports/</code> for screenshots.</p>
   <div class="files-box"><div class="bh">Files for this capstone</div>
-    <div class="file-row"><div><code>orders-nov-2026.csv</code>
-      <p>3,466 clean orders for 1–30 November 2026, 12 cafés. Used for the volume estimate in C.1, the columns in C.5 and the hands-on slice in C.8. First used in <a href="lab-06.html#ex-6-1">Lab 06, Exercise 6.1</a>; if it is already in your working folder, you don't need it again.</p></div>
+    <div class="file-row"><div><code>orders-nov-2026.csv</code><p>3,466 clean November orders · from Lab 06 · C.1, C.5, C.8</p></div>
       <a class="btn small" href="../practice-files/orders-nov-2026.csv" download>Download</a></div>
-    <div class="file-row"><div><code>stores.csv</code>
-      <p>The 12 cafés. Needed for C.8 (city names). First met in <a href="lab-01.html#before">Lab 01, Before you start</a>.</p></div>
+    <div class="file-row"><div><code>stores.csv</code><p>The 12 cafés · from Lab 01 · C.8</p></div>
       <a class="btn small" href="../practice-files/stores.csv" download>Download</a></div>
-    <div class="file-row"><div><code>menu.csv</code>
-      <p>The 10 menu items. Only needed if you rebuild Lab 06's bronze and silver layers for C.8 (Lab 06 loads it alongside the other two). First met in Lab 01.</p></div>
+    <div class="file-row"><div><code>menu.csv</code><p>The 10 menu items · from Lab 01 · only if you rebuild Lab 06's layers for C.8</p></div>
       <a class="btn small" href="../practice-files/menu.csv" download>Download</a></div>
-    <div class="file-row"><div><code>orders.csv</code>
-      <p>The messy morning of 31 orders with six deliberate problems. In C.2 it is your sample of till and app orders, and in C.4 a reminder of the quality checks silver must run. First used in <a href="lab-01.html#ex-1-2">Lab 01, Exercise 1.2</a>.</p></div>
+    <div class="file-row"><div><code>orders.csv</code><p>The messy morning, six problems · from Lab 01 · C.2 sample, C.4 quality checks</p></div>
       <a class="btn small" href="../practice-files/orders.csv" download>Download</a></div>
-    <div class="file-row"><div><code>app-events.json</code>
-      <p>8 app events with fields that change from event to event. Your sample of app events in C.2. First taken apart in <a href="lab-01.html#ex-1-3">Lab 01, Exercise 1.3</a>.</p></div>
+    <div class="file-row"><div><code>app-events.json</code><p>8 app events · from Lab 01 · C.2 sample</p></div>
       <a class="btn small" href="../practice-files/app-events.json" download>Download</a></div>
-    <div class="file-row"><div><code>fridge-readings.jsonl</code>
-      <p>20 fridge readings, one JSON object per line. C.1 uses its size to estimate fridge data volume; C.2 uses it as the sensor sample. Met in Lab 01 and used as a stream in <a href="lab-02.html#ex-2-4">Lab 02, Exercise 2.4</a>.</p></div>
+    <div class="file-row"><div><code>fridge-readings.jsonl</code><p>20 fridge readings · from Lab 01 · C.1 volume estimate, C.2 sample</p></div>
       <a class="btn small" href="../practice-files/fridge-readings.jsonl" download>Download</a></div>
-    <div class="file-row"><div><code>supplier-prices.xml</code>
-      <p>A tea supplier's price list. Your sample of supplier data in C.2. First met in Lab 01, <a href="lab-01.html#before">Before you start</a>.</p></div>
+    <div class="file-row"><div><code>supplier-prices.xml</code><p>A supplier price list · from Lab 01 · C.2 sample</p></div>
       <a class="btn small" href="../practice-files/supplier-prices.xml" download>Download</a></div>
-    <div class="file-row"><div><code>customer-reviews.txt</code>
-      <p>6 customer reviews in plain text. Your sample of reviews in C.2. First met in Lab 01.</p></div>
+    <div class="file-row"><div><code>customer-reviews.txt</code><p>6 customer reviews · from Lab 01 · C.2 sample</p></div>
       <a class="btn small" href="../practice-files/customer-reviews.txt" download>Download</a></div>
-    <div class="file-row"><div><code>web-access.log</code>
-      <p>7 lines from the website's server log. Your sample of web logs in C.2. First met in Lab 01.</p></div>
+    <div class="file-row"><div><code>web-access.log</code><p>7 web log lines · from Lab 01 · C.2 sample</p></div>
       <a class="btn small" href="../practice-files/web-access.log" download>Download</a></div>
-    <p class="where">Save every file into your working folder, <code>C:\kettle</code> (Windows) or <code>~/kettle</code> (macOS). Not sure where that is? <a href="lab-01.html#before">Lab 01, Before you start</a> sets it up. The brief itself (C.1) is on this page: no download needed.</p>
   </div>
-
   <h3>What you hand in, and how it is scored</h3>
-  <p>Here is the whole capstone on one list, so nothing is a surprise. Everything is a file in your <code>kettle-data-platform</code> folder. Written answers are <strong>Markdown</strong> files (<code>.md</code>): plain text you can write in Notepad or VS Code, which GitHub displays nicely. If you prefer Word, that is fine too; just keep the same file names. Diagrams can be a clean drawing tool export or a clear phone photo of paper, saved as <code>.png</code> or <code>.jpg</code>. Each item ends with the row of the <a href="#ex-c-9">C.9 rubric</a> that scores it.</p>
-  <ol>
-    <li><strong>C.1</strong> · <code>docs/01-requirements.md</code> · numbered functional (F1…) and non-functional (N1…) requirements, about 5–8 of each, a three-line volume estimate and 3–5 questions for Anika. About one page. <em>Rubric row: Requirements.</em></li>
-    <li><strong>C.2</strong> · <code>docs/02-sources.md</code> · one table with one row per source (the ten listed in C.2, step 1; grouping close relatives such as menu and stores is fine) and the columns shape, velocity, volume, sensitivity, who needs it; the sensitive column named. <em>Not scored on its own: it feeds the Storage choices and Security rows.</em></li>
-    <li><strong>C.3</strong> · <code>docs/03-storage.md</code> · one table: each source (or group of sources), its operational store, its analytical home, a one-sentence “because” citing an F or N number, and one alternative. Six to ten rows. <em>Rubric row: Storage choices.</em></li>
-    <li><strong>C.4</strong> · <code>docs/architecture.png</code> (one diagram showing the batch path with times, the stream path, and bronze, silver and gold) plus <code>docs/04-pipeline.md</code> (a three-row table: what happens in each layer). <em>Rubric row: Architecture.</em></li>
-    <li><strong>C.5</strong> · <code>docs/star-schema.png</code> (fact table and dimensions), <code>docs/wireframe.png</code> (one report page sketch) and <code>docs/05-model.md</code> (the grain in one sentence, the keys and measures, four KPIs each defined in one line). <em>Rubric row: Model and report.</em></li>
-    <li><strong>C.6</strong> · <code>docs/security-governance.md</code> · a table of groups and their access (five or six groups), a decision for each sensitive column, retention periods, and a checklist of 8–10 items a reviewer could tick. <em>Rubric row: Security and privacy.</em></li>
-    <li><strong>C.7</strong> · <code>docs/cost-operations.md</code> · how environments are separated, budgets and who gets the alerts, what is monitored, the three-line runbook for “the 02:00 pipeline failed”, and three cost levers. <em>Rubric row: Cost and operations.</em></li>
-    <li><strong>C.8 (optional)</strong> · <code>sql/03_gold.sql</code> (the queries you ran) and a screenshot of each result in <code>reports/</code>; or, on the Power BI route, your <code>.pbix</code> and a screenshot of the page. <em>Rubric row: Model and report (it is how you earn the 3: “checked against data”).</em></li>
-    <li><strong>C.9</strong> · <code>docs/summary.md</code> (one page, from the template), a five-minute talk with at most four slides or just your architecture picture, your reviewer's rubric scores in <code>docs/review.md</code>, and the finished <code>README.md</code>. <em>Rubric row: Communication.</em></li>
-  </ol>
-  <p>The rubric has seven rows, each scored 1, 2 or 3, so the total is out of 21. Ask your reviewer to open the files named above for each row. Score yourself first, then compare: the gaps between the two scores are the most useful feedback you will get.</p>
+  <p>Every part ends with a <em>What you hand in</em> box naming its exact file. Written answers are <strong>Markdown</strong> files (<code>.md</code>, plain text that GitHub displays nicely; Word is fine too, with the same names). Diagrams can be a drawing-tool export or a clear phone photo, as <code>.png</code> or <code>.jpg</code>. At a glance:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Part</th><th>File(s) in <code>kettle-data-platform</code></th></tr></thead>
+    <tbody>
+      <tr><td>C.1</td><td><code>docs/01-requirements.md</code></td></tr>
+      <tr><td>C.2</td><td><code>docs/02-sources.md</code></td></tr>
+      <tr><td>C.3</td><td><code>docs/03-storage.md</code></td></tr>
+      <tr><td>C.4</td><td><code>docs/architecture.png</code> and <code>docs/04-pipeline.md</code></td></tr>
+      <tr><td>C.5</td><td><code>docs/star-schema.png</code>, <code>docs/wireframe.png</code> and <code>docs/05-model.md</code></td></tr>
+      <tr><td>C.6</td><td><code>docs/security-governance.md</code></td></tr>
+      <tr><td>C.7</td><td><code>docs/cost-operations.md</code></td></tr>
+      <tr><td>C.8 (optional)</td><td><code>sql/03_gold.sql</code> and screenshots in <code>reports/</code>, or your <code>.pbix</code></td></tr>
+      <tr><td>C.9</td><td><code>docs/summary.md</code>, your five-minute talk, and the rubric scores</td></tr>
+    </tbody>
+  </table></div>
+  <p>The <a href="#ex-c-9">C.9 rubric</a> has seven rows, each scored 1, 2 or 3, so the total is out of 21. Score yourself first, then compare with your reviewer: the gaps between the two scores are the most useful feedback you will get.</p>
 </section>
 
 <!-- ===================== C.1 ===================== -->
@@ -795,12 +773,12 @@ Anika</pre>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
       <p><code>orders-nov-2026.csv</code> (3,466 orders, 1–30 November 2026) and <code>stores.csv</code>, already typed and cleaned in the <code>silver</code> schema of your <code>KettleLakehouse</code> database from <a href="lab-06.html#ex-6-2">Lab 06</a>. Save the SQL below as <code>sql/03_gold.sql</code> in your capstone folder too.</p>
-      <p><strong>What is <code>KettleLakehouse</code>?</strong> It is the local SQL Server database you build in Lab 06, with three schemas, <code>bronze</code>, <code>silver</code> and <code>gold</code>, one per medallion layer. <a href="lab-06.html#ex-6-1">Exercise 6.1</a> creates it and loads the raw files as text; <a href="lab-06.html#ex-6-2">Exercise 6.2</a> builds the clean, typed <code>silver.orders</code> and <code>silver.stores</code> this part reads. To check you have it: in VS Code, open the <strong>SQL Server</strong> view (the database icon on the left), expand your connection, then <strong>Databases</strong>: <code>KettleLakehouse</code> should be listed, and under it <strong>Tables</strong> should include <code>silver.orders</code> and <code>silver.stores</code>.</p>
+      <p><code>KettleLakehouse</code> is the local database you build in Lab 06, with <code>bronze</code>, <code>silver</code> and <code>gold</code> schemas. Not sure you have it? <a href="../labs.html#wb-databases">Check here</a>, or see step 2.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Start SQL Server if it isn't running (on macOS: <code>docker start kettle-sql</code> in Terminal), open VS Code and connect a new query to your server, as in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>: on Windows the server is <code>localhost</code> with Windows authentication; on macOS it is <code>localhost,1433</code>, user <code>sa</code>.</li>
+        <li>Start SQL Server and open a new query tab on <strong>Kettle local</strong> (<a href="../labs.html#wb-connect">how</a>).</li>
         <li>Skipped Lab 06? No problem. Run Lab 06's <a href="lab-06.html#ex-6-1">Exercise 6.1</a> (boxes A to C, then box D to check the counts) and <a href="lab-06.html#ex-6-2">Exercise 6.2</a> (box A) first. That takes about ten minutes and gives you <code>silver.orders</code> and <code>silver.stores</code>. It needs <code>orders-nov-2026.csv</code>, <code>stores.csv</code> and <code>menu.csv</code> in your working folder (download buttons in <a href="#before">Before you start</a>).</li>
         <li>In VS Code, open the <strong>SQL Server</strong> view on the far left, right-click your connection (<strong>Kettle local</strong>, if you named it as in Lab 01) › <strong>New Query</strong>. An empty query tab opens, already connected. Then choose <strong>File → Save As</strong> and save it as <code>sql/03_gold.sql</code> in your capstone folder.</li>
         <li>Paste box A into the file, select just those lines, and run them: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> (<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> on a Mac), or click the <strong>Run</strong> button (▷) at the top right of the editor. The result grid opens beside your code. Compare with step 5.</li>
@@ -819,7 +797,7 @@ SELECT COUNT(*)                          AS orders,
        MIN(order_ts)                     AS first_order,
        MAX(order_ts)                     AS last_order
 FROM silver.orders;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>USE KettleLakehouse; GO</dt><dd>Switch this query window to the Lab 06 database. <code>GO</code> tells VS Code “send everything above as one batch now”, so the switch happens before the query runs.</dd>
           <dt>SELECT COUNT(*) AS orders</dt><dd>Count the rows. In this file one row is one order, so this is the number of orders. <code>AS</code> gives the answer column a friendly name.</dd>
@@ -828,7 +806,7 @@ FROM silver.orders;</pre></div>
           <dt>FROM silver.orders</dt><dd>The cleaned, typed orders table in the <code>silver</code> schema (schema, dot, table).</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Can I trust what I am about to build on?” → three quick facts prove it: the right number of rows, the right total, the right date range → if any of them is off, stop and fix the input before writing a single gold query.</p>
-      </div>
+      </details>
       <p><strong>B · Gold KPI 1: revenue by city.</strong></p>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · box B</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.city,
@@ -839,7 +817,7 @@ FROM silver.orders AS o
 JOIN silver.stores AS s ON o.store_id = s.store_id
 GROUP BY s.city
 ORDER BY revenue_inr DESC;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>FROM silver.orders AS o JOIN silver.stores AS s</dt><dd>Use two tables. <code>o</code> and <code>s</code> are short nicknames (aliases), so <code>o.store_id</code> means “store_id from orders”.</dd>
           <dt>ON o.store_id = s.store_id</dt><dd>How to match them: each order goes with the café that has the same store id. That is where the order picks up its <code>city</code>. An order whose store id has no match is dropped, which is why step 5 checks that the cities still add up to the total.</dd>
@@ -849,7 +827,7 @@ ORDER BY revenue_inr DESC;</pre></div>
           <dt>ORDER BY revenue_inr DESC</dt><dd>Biggest revenue first (<code>DESC</code> = descending).</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Which city earns most, and is it more orders or bigger orders?” → revenue lives in orders, city lives in stores → join them on store id → one row per city → show revenue, orders and the average together, so the reader can see <em>why</em> a city is on top.</p>
-      </div>
+      </details>
       <p><strong>C · Gold KPI 2 (choose one or both).</strong> Option 1: revenue <em>per day</em> by weekday. November 2026 has five Sundays and five Mondays but only four of every other weekday, so raw weekday totals would mislead.</p>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · box C1</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Normalise by the number of such days in the month</span>
@@ -861,7 +839,7 @@ SELECT DATENAME(weekday, order_ts)                       AS weekday,
 FROM silver.orders
 GROUP BY DATENAME(weekday, order_ts)
 ORDER BY revenue_per_day DESC;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>DATENAME(weekday, order_ts) AS weekday</dt><dd>Turn each order's timestamp into the name of its day, such as Sunday. (The language follows your SQL Server login's language.)</dd>
           <dt>COUNT(DISTINCT CAST(order_ts AS DATE)) AS days</dt><dd><code>CAST(… AS DATE)</code> drops the time, leaving the calendar date. <code>COUNT(DISTINCT …)</code> counts how many <em>different</em> dates there are: how many Sundays, how many Mondays, and so on.</dd>
@@ -871,7 +849,7 @@ ORDER BY revenue_per_day DESC;</pre></div>
           <dt>ORDER BY revenue_per_day DESC</dt><dd>Best day first. <code>ORDER BY</code> <em>can</em> use the nickname, because it runs last.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Which day of the week is busiest?” → raw totals are unfair, because November has five Sundays and five Mondays but four of everything else → so divide each total by how many of that day the month had → now every weekday is compared like for like.</p>
-      </div>
+      </details>
       <p>Option 2: the app's share of orders by week of the month (week 1 = days 1–7, … week 5 = days 29–30).</p>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · box C2</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- (DAY - 1) / 7 + 1 is whole-number division: days 1–7 give week 1</span>
@@ -887,7 +865,7 @@ SELECT week_no,
 FROM o
 GROUP BY week_no
 ORDER BY week_no;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>WITH o AS ( … )</dt><dd>A common table expression: a named, temporary result that exists only for the query right after it. Here it adds a week number to every order, so the main query can simply group by it.</dd>
           <dt>(DAY(order_ts) - 1) / 7 + 1 AS week_no</dt><dd><code>DAY</code> gives the day of the month, 1 to 30. Dividing whole numbers in T-SQL throws away the fraction, so days 1–7 give 0 + 1 = week 1, days 8–14 give week 2, and days 29–30 give week 5.</dd>
@@ -897,7 +875,7 @@ ORDER BY week_no;</pre></div>
           <dt>FROM o GROUP BY week_no ORDER BY week_no</dt><dd>Read from the temporary result, make one row per week, and list the weeks in order.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Is the app growing?” → a share, not a count, because weeks have different numbers of days → label every order with its week → for each week, app orders ÷ all orders → read the trend from week 1 to week 4 (week 5 is only two days, so treat it with care).</p>
-      </div>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>

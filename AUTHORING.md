@@ -256,10 +256,14 @@ Home page: only a one- or two-line teaser. Top nav: a small gift-style link. `pr
 
 ## Lab clarity rules (December 2026)
 
-Every lab and Project Brewery brief must work for a reader who lands on it directly, with no other page read.
+Every lab and Project Brewery brief must work for a reader who lands on it directly, **and stay short**. Clarity comes from precise steps, not from more paragraphs.
 
-- **Files for this lab** box in `#before` (`.files-box > .file-row`): every file the lab uses, what it is, where it was first used, and a `download` button, even if an earlier lab already gave it. Say what is reused from earlier labs (databases, Docker container, `C:\kettle`, resource groups), how to check you have it, and how to get it back.
-- **Read it like this** (`.sql-why` with a `dl` of clause → plain words, plus `p.think` "The thinking: question → table → filter → group → sort") after every SQL, Cosmos SQL, KQL or DAX statement a learner runs. Long scripts: explain each statement kind once.
-- **Azure**: labs 04, 05 and 07 Part A stay full Azure labs; every exercise that needs the cloud carries `<span class="chip cloud">Needs Azure account</span>` (or `Needs Fabric trial`). Optional cloud asides in local labs use `.block.cloud` ("Optional · see it on Azure", 4–6 steps).
-- **Tick-off and progress** are automatic: `site.js` appends "I have finished Exercise N" to every `section.ex` on `data-page="practise"` pages and a progress chip to the header (localStorage key `dd-done:<lab-file>:<exercise-id>`). `labs.html` (the Workbook hub) reads the same keys: when you add or rename an exercise id, update that lab's `data-exercises` list there.
+- **Shared habits live once, in the Workbook hub** (`labs.html#workbench`): working folder (`#wb-folder`), start SQL Server and connect (`#wb-connect`), run a box and read Results/Messages (`#wb-run`), databases from earlier labs and how to get them back (`#wb-databases`), Azure habits (`#wb-azure`). Never repeat these in a lab: link to them.
+- **Before you start** = one sentence of context, a **Ready?** box (`.ready > ul`, 3–4 one-line checks, each linking to the workbench or the exact earlier exercise), a **Files for this lab** box, and only what is specific to this lab (e.g. Lab 03's new `KettleModel`).
+- **Files box rows are one line**: `name · what it is · from Lab NN · used in N.N`, with a `download` button. No per-box "where to save" paragraph.
+- **Read it like this** is a closed `<details class="sql-why"><summary>Read it like this</summary>` after every SQL, Cosmos SQL, KQL or DAX statement a learner runs: clause → plain words, plus `p.think` (question → table → filter → group → sort). Readers try first, then open it.
+- **Optional extras are closed by default**: "Optional · see it on Azure" walkthroughs use `details.reveal.cloud`.
+- **Azure**: Labs 04, 05 and 07 Part A stay full Azure labs; each exercise that needs the cloud carries `<span class="chip cloud">Needs Azure account</span>` (or `Needs Fabric trial`).
+- **Length budget**: a lab's always-visible text should stay within about 25% of a plain step list. Before adding a callout, ask whether a step can say it in one clause instead.
+- **Tick-off and progress** are automatic: `site.js` appends "I have finished Exercise N" to every `section.ex` on `data-page="practise"` pages and a progress chip to the header (localStorage key `dd-done:<lab-file>:<exercise-id>`). `labs.html` reads the same keys: when you add or rename an exercise id, update that lab's `data-exercises` list there.
 - **Glossary**: `node tools/build-glossary.js` rebuilds it with a live search box and "Used in: Lab NN" links found by scanning the labs' text. Re-run it after editing labs.

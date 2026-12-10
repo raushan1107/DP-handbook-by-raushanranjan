@@ -52,40 +52,18 @@
 
 <section id="before">
   <h2>Before you start</h2>
-  <div class="grid g2">
-    <div class="card t-accent"><h4>You need</h4>
-      <ul>
-        <li>A computer with a modern web browser (Edge, Chrome, Firefox or Safari).</li>
-        <li>An email address you can receive mail at, and a phone for sign-in verification.</li>
-        <li>The file <a href="../practice-files/sql/kettle-azure-sql.sql" download>kettle-azure-sql.sql</a> saved on your computer (see <em>Files for this lab</em> below; on this site it lives in the <code>practice-files/sql</code> folder). Right-click → <strong>Save link as…</strong> if your browser opens it instead of downloading.</li>
-        <li>A text editor to open that file: VS Code (from <a href="../modules/00-before-you-begin.html#step-editor">setup step 3</a>), Notepad or TextEdit.</li>
-        <li>Optional for Exercise 4.5: VS Code with the <strong>SQL Server (mssql)</strong> extension, which you installed in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>.</li>
-      </ul>
-    </div>
-    <div class="card t-amber"><h4>Know before you click</h4>
-      <ul>
-        <li><strong>The portal changes.</strong> Microsoft loves moving buttons and renaming tabs. My drawings show the layout at the time of writing, but each step also tells you <em>what you are trying to achieve</em>. So if a button has moved, look for the thing that does the same job.</li>
-        <li><strong>Offers change.</strong> Free amounts and eligibility are set by Microsoft. Read the current terms on the linked pages.</li>
-        <li><strong>Use your own names.</strong> Where the lab says <code>rr1234</code>, use your initials and four digits.</li>
-        <li><strong>Keep a note</strong> of the server name, admin login and password in a password manager or a private note. Never put the password in a shared file. Ever. (I've seen passwords on public GitHub. It's not a fun day.)</li>
-      </ul>
-    </div>
-  </div>
+  <p>This is your first Azure lab, so you don't need anything in Azure yet: Exercise 4.1 creates your account, the resource group <code>rg-data-decoded</code> and the budget alert that Lab 05 reuses. You don't need Lab 03's database either; the script below rebuilds the same four tables in the cloud.</p>
+  <div class="ready"><div class="bh">Ready? Two-minute check</div><ul>
+    <li><strong>A browser, an email address you can receive mail at, and a phone</strong> for sign-in verification.</li>
+    <li><strong>You have read the five Azure habits</strong> (budget first, one resource group, your own names, the portal moves, always clean up). <span class="how"><a href="../labs.html#wb-azure">Read them here</a></span></li>
+    <li><strong>Optional, for Exercise 4.5:</strong> VS Code with the SQL Server (mssql) extension. <span class="how">Set up in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a></span></li>
+  </ul></div>
   <div class="files-box"><div class="bh">Files for this lab</div>
-    <div class="file-row"><div><code>kettle-azure-sql.sql</code>
-      <p>The T-SQL script you run in Exercise 4.3. It creates the four Kettle &amp; Co. tables (<code>stores</code>, <code>menu_items</code>, <code>orders</code>, <code>order_lines</code>) and inserts 12 stores, 10 menu items and the 27 clean orders, the same 27 rows as <code>orders-clean.csv</code>. It is new in this lab. You only ever open it in a text editor and copy its text, so the cloud database never needs to see your disk.</p></div>
+    <div class="file-row"><div><code>kettle-azure-sql.sql</code><p>Creates the four Kettle &amp; Co. tables and loads 12 stores, 10 menu items and the 27 clean orders · new · run in 4.3. You copy its text into the portal, so any folder you can find again works.</p></div>
       <a class="btn small" href="../practice-files/sql/kettle-azure-sql.sql" download>Download</a></div>
-    <p class="where">Save it into your working folder from Lab 01: <code>C:\kettle</code> on Windows or <code>~/kettle</code> on macOS. Not sure where that is? <a href="lab-01.html#before">Lab 01, Before you start</a> sets it up. (Any folder you can find again is fine for this lab, because you copy and paste the script.)</p>
     <p class="where">Only for the optional portfolio project at the end: <a href="../practice-files/datasets/orders-2026.zip" download>orders-2026.zip</a>, <a href="../practice-files/datasets/order-lines-2026.zip" download>order-lines-2026.zip</a>, <a href="../practice-files/datasets/customers.zip" download>customers.zip</a> and <a href="../practice-files/datasets/stores-2026.csv" download>stores-2026.csv</a> from the Project Brewery datasets. You don't need them for Exercises 4.1 to 4.7.</p>
   </div>
-  <div class="block tip"><div class="bh">What you need from earlier labs, and how to check</div>
-    <ul>
-      <li><strong>Nothing in Azure yet.</strong> This is the first Azure lab: Exercise 4.1 creates your account, the resource group <code>rg-data-decoded</code> and the budget alert that <a href="lab-05.html">Lab 05</a> reuses.</li>
-      <li><strong>VS Code with the mssql extension</strong> (only for the optional Exercise 4.5), from <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>. Check: open VS Code and look for the <strong>SQL Server</strong> icon (a database cylinder) in the left bar. No icon? Exercise 4.5 tells you how to install it in one minute.</li>
-      <li><strong>The Kettle &amp; Co. design from Lab 03</strong> (the <code>KettleModel</code> database on your laptop) is <em>not</em> needed: the script rebuilds the same four tables in the cloud. If you skipped Lab 03, you'll still follow every step; I explain the script below.</li>
-    </ul>
-  </div>
-  <p>Open the T-SQL script in your editor now and give it a quick skim. You'll recognise an old friend, the design from <a href="lab-03.html">Lab 03</a>: the four tables <code>stores</code>, <code>menu_items</code>, <code>orders</code> and <code>order_lines</code>, with primary keys, foreign keys and checks, followed by the 27 clean orders. And it's the same language too: you already wrote T-SQL in Lab 03 (<code>NVARCHAR</code>, <code>BIT</code>, <code>DATETIME2</code>, the <code>dbo.</code> schema), so nothing here should look foreign. One small difference: this script lets SQL Server name the rules itself, so its error messages show generated names like <code>CK__order_lin__quant__…</code>. In Lab 03 you named yours, which is why your errors there read so nicely.</p>
+  <p>Open the script in a text editor and skim it. You'll recognise the design from <a href="lab-03.html">Lab 03</a>: <code>stores</code>, <code>menu_items</code>, <code>orders</code> and <code>order_lines</code>, with keys and checks, then the 27 orders. One small difference: this script lets SQL Server name its rules itself, so its error messages show generated names like <code>CK__order_lin__quant__…</code>.</p>
   <div class="block plain"><div class="bh">Same engine, different home</div>
     <p>Here's the thing I want you to really feel today. <strong>Azure SQL Database is the SQL Server engine</strong>, the same one on your laptop, run for you by Microsoft. So most of what you learnt in Labs 01 to 03 travels with you unchanged. A few things change because the server now lives in a Microsoft datacentre instead of on your desk:</p>
     <div class="table-wrap"><table>
@@ -440,7 +418,7 @@
       <h3>Files</h3>
       <p><code>practice-files/sql/kettle-azure-sql.sql</code>. It is safe to run more than once: it begins by dropping the four tables if they exist. You should already have saved it in your working folder (<code>C:\kettle</code> or <code>~/kettle</code>) from <a href="#before">Before you start</a>; if not, download it now.</p>
       <p><a class="btn small" href="../practice-files/sql/kettle-azure-sql.sql" download>Download kettle-azure-sql.sql</a></p>
-      <div class="sql-why"><div class="bh">Read the script like this</div>
+      <details class="sql-why"><summary>Read the script like this</summary>
         <p>You don't type this script, you paste it. But please don't run code you can't read! It has only five kinds of statement, so here they are once each:</p>
         <dl>
           <dt>DROP TABLE IF EXISTS dbo.order_lines;</dt><dd>Throw the table away if it is already there, so a second run starts clean. The order matters: <code>order_lines</code> goes first because it points at <code>orders</code> and <code>menu_items</code>, and SQL won't drop a table that others still point at.</dd>
@@ -452,7 +430,7 @@
           <dt>SELECT (SELECT COUNT(*) …) AS stores, …;</dt><dd>The final check, explained under step 4.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> clear the ground → build the parent tables (<code>stores</code>, <code>menu_items</code>) before the child tables that point at them → load the rows in the same parent-first order → count everything to prove it all arrived.</p>
-      </div>
+      </details>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
@@ -504,7 +482,7 @@ SELECT (SELECT COUNT(*) FROM dbo.stores)      AS stores,
        (SELECT COUNT(*) FROM dbo.orders)      AS orders,
        (SELECT COUNT(*) FROM dbo.order_lines) AS order_lines,
        (SELECT SUM(quantity * unit_price_inr) FROM dbo.order_lines) AS revenue_inr;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>(SELECT COUNT(*) FROM dbo.stores) AS stores</dt><dd>A small query inside the big one (a <em>subquery</em>): count the rows in <code>stores</code> and show the answer in a column called <code>stores</code>.</dd>
           <dt>… menu_items, orders, order_lines</dt><dd>The same again for each of the other three tables.</dd>
@@ -512,7 +490,7 @@ SELECT (SELECT COUNT(*) FROM dbo.stores)      AS stores,
           <dt>SELECT … ;  (no FROM)</dt><dd>The outer <code>SELECT</code> has no table of its own: it just puts the five answers side by side in one row.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Did everything arrive?” → I know the right numbers in advance (12, 10, 27, 27, ₹4,410) → count each table and total the money → one row I can compare at a glance.</p>
-      </div>
+      </details>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -587,7 +565,7 @@ SELECT TOP (5)
 FROM dbo.orders AS o
 JOIN dbo.order_lines AS ol ON ol.order_id = o.order_id
 ORDER BY order_value_inr DESC, o.order_id;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SELECT TOP (5)</dt><dd>Keep only the first five rows of the answer, after sorting. (Other databases write <code>LIMIT 5</code> at the end; T-SQL puts <code>TOP (5)</code> here.)</dd>
           <dt>o.order_id, o.store_id, o.order_ts</dt><dd>Which order, which café, and when. The <code>o.</code> says “from the orders table”.</dd>
@@ -596,7 +574,7 @@ ORDER BY order_value_inr DESC, o.order_id;</pre></div>
           <dt>ORDER BY order_value_inr DESC, o.order_id</dt><dd>Biggest value first; if two orders tie (two are worth 360), the smaller order number comes first, so the answer is the same every time.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Which orders were worth the most?” → the time and store are in <code>orders</code>, the money is in <code>order_lines</code> → join them → calculate value → sort high to low → keep five.</p>
-      </div>
+      </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q2 · revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.city,
@@ -607,7 +585,7 @@ JOIN dbo.orders      AS o ON o.order_id = ol.order_id
 JOIN dbo.stores      AS s ON s.store_id = o.store_id
 GROUP BY s.city
 ORDER BY revenue_inr DESC;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>FROM dbo.order_lines AS ol JOIN dbo.orders AS o … JOIN dbo.stores AS s …</dt><dd>A chain of two joins: each line finds its order (to learn the store), and each order finds its store (to learn the city). Money lives in one table, city two tables away.</dd>
           <dt>GROUP BY s.city</dt><dd>Make one pile of rows per city.</dd>
@@ -616,7 +594,7 @@ ORDER BY revenue_inr DESC;</pre></div>
           <dt>ORDER BY revenue_inr DESC</dt><dd>Best-earning city first.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “How much did each city earn?” → money is in <code>order_lines</code>, city is in <code>stores</code> → walk the keys from one to the other → group by city → total → sort.</p>
-      </div>
+      </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q3 · revenue by menu category</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT m.category,
@@ -626,10 +604,10 @@ FROM dbo.order_lines AS ol
 JOIN dbo.menu_items  AS m ON m.item_id = ol.item_id
 GROUP BY m.category
 ORDER BY revenue_inr DESC;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <p>Same shape as Q2, but the join goes the other way: each line finds its menu item (<code>ON m.item_id = ol.item_id</code>) to learn the <code>category</code>, and we group by category instead of city. <code>SUM(ol.quantity) AS items_sold</code> adds up how many cups and plates went out, not how many lines.</p>
         <p class="think"><b>The thinking:</b> “Which part of the menu makes the money?” → category lives in <code>menu_items</code> → join it to the lines → group by category → count items and total revenue.</p>
-      </div>
+      </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q4 · orders with no customer id</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- NULL is never "= NULL": use IS NULL</span>
@@ -637,7 +615,7 @@ SELECT payment_method, COUNT(*) AS orders_without_customer
 FROM dbo.orders
 WHERE customer_id IS NULL
 GROUP BY payment_method;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>FROM dbo.orders</dt><dd>Just one table this time: the order headers.</dd>
           <dt>WHERE customer_id IS NULL</dt><dd>Keep only orders with no customer id. <code>= NULL</code> never matches anything, because NULL means “unknown”; you must say <code>IS NULL</code>.</dd>
@@ -645,28 +623,28 @@ GROUP BY payment_method;</pre></div>
           <dt>COUNT(*) AS orders_without_customer</dt><dd>Count each group.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Are the missing customer ids a mistake?” → if they are all cash orders, they're missing for a reason → filter the blanks → group by payment → see if only one payment method appears.</p>
-      </div>
+      </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q5 · try to break the rules (this should fail)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Store S13 does not exist. The foreign key should refuse this order.</span>
 INSERT INTO dbo.orders (order_id, order_ts, store_id, channel, payment_method, customer_id)
 VALUES (10099, '2026-11-02 11:30:00', 'S13', 'till', 'cash', NULL);</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>INSERT INTO dbo.orders (order_id, …, customer_id)</dt><dd>Add one row to <code>orders</code>, filling these six columns.</dd>
           <dt>VALUES (10099, '2026-11-02 11:30:00', 'S13', 'till', 'cash', NULL)</dt><dd>The values, in the same order as the column list. Text and dates go in single quotes; <code>NULL</code> means “no customer id”.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> I <em>want</em> this to fail. S13 is not in <code>stores</code>, so the foreign key from the script should block it. If the database refuses, my rule works.</p>
-      </div>
+      </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q6 · and the check constraint (this should fail too)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- A quantity of -2 was in the raw file. The CHECK (quantity &gt; 0) refuses it.</span>
 INSERT INTO dbo.order_lines (order_id, line_no, item_id, quantity, unit_price_inr)
 VALUES (10001, 2, 'M08', -2, 65);</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <p>Same pattern as Q5, but into <code>order_lines</code>: a second line (<code>line_no</code> 2) for order 10001, item M08, quantity <code>-2</code>, price 65. Every key is valid, so only the <code>CHECK (quantity &gt; 0)</code> rule can stop it.</p>
         <p class="think"><b>The thinking:</b> test one rule at a time. Make everything else correct, break only the quantity, and watch which rule complains.</p>
-      </div>
+      </details>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -787,14 +765,14 @@ The conflict occurred in database "kettledb", table "dbo.order_lines", column 'q
 <pre>SELECT DB_NAME()      AS database_name,
        SUSER_SNAME()  AS signed_in_as,
        @@SERVERNAME   AS server_name;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>DB_NAME() AS database_name</dt><dd>A built-in function: the name of the database this connection is using.</dd>
           <dt>SUSER_SNAME() AS signed_in_as</dt><dd>The login you signed in with.</dd>
           <dt>@@SERVERNAME AS server_name</dt><dd>A built-in value (the <code>@@</code> marks a system variable): the name of the server.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> with two connections in one tool, the classic mistake is running a query against the wrong one. So before anything else, ask the database “who and where am I?”. No <code>FROM</code> needed: nothing here comes from a table.</p>
-      </div>
+      </details>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -869,14 +847,14 @@ kettledb       kettleadmin   kettle-sql-rr1234</pre></div>
 SELECT name, is_encrypted
 FROM sys.databases
 WHERE name = DB_NAME();</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SELECT name, is_encrypted</dt><dd>The database's name and a 1/0 flag for encryption at rest.</dd>
           <dt>FROM sys.databases</dt><dd>A system view: a table SQL Server keeps about its own databases.</dd>
           <dt>WHERE name = DB_NAME()</dt><dd>Keep only the row for the database I'm connected to, whatever it is called.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Is my data encrypted on disk?” → the server records that about itself → ask its catalogue, filtered to my own database.</p>
-      </div>
+      </details>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>

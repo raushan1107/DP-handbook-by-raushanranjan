@@ -53,60 +53,21 @@
 
 <section id="before">
   <h2>Before you start</h2>
-  <p>Landed here first? Welcome! This lab reuses a few things from <a href="lab-01.html">Lab 01</a>. Below I list each one, how to check you have it, and how to get it if you don't. Exercises 2.1 and 2.5 need only a pen and paper, so you can always start with those while things install.</p>
+  <p>This lab picks up where <a href="lab-01.html">Lab 01</a> left off. Exercises 2.1 and 2.5 need only a pen and paper, so you can always start with those while anything installs.</p>
+  <div class="ready"><div class="bh">Ready? Two-minute check</div><ul>
+    <li><strong>SQL Server is running and a Kettle local query tab is open.</strong> <span class="how"><a href="../labs.html#wb-connect">How to start and connect</a> · set up in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a></span></li>
+    <li><strong>The <code>KettleLab</code> database from Lab 01</strong>, with <code>stg.orders</code> (31 rows) and <code>stg.stores</code> (12 rows). The setup box below counts them for you. <span class="how">Missing? <a href="../labs.html#wb-databases">Get it back</a></span></li>
+    <li><strong>The four files below are in your working folder.</strong> <span class="how"><a href="../labs.html#wb-folder">Where that is</a></span></li>
+  </ul></div>
   <div class="files-box"><div class="bh">Files for this lab</div>
-    <div class="file-row"><div><code>orders.csv</code>
-      <p>31 raw till, app and delivery orders from 2 November, with six deliberate problems. The same file you met in Lab 01: if it's already in <code>C:\kettle</code> (Windows) or <code>~/kettle</code> (macOS, Linux), you don't need it again. Used (through <code>stg.orders</code>) in Exercises 2.2 and 2.3.</p></div>
+    <div class="file-row"><div><code>orders.csv</code><p>31 raw orders with six deliberate problems · from Lab 01 · used in 2.2–2.3</p></div>
       <a class="btn small" href="../practice-files/orders.csv" download>Download</a></div>
-    <div class="file-row"><div><code>stores.csv</code>
-      <p>The 12 cafés, with their cities. Also from Lab 01. Used (through <code>stg.stores</code>) in Exercise 2.3.</p></div>
+    <div class="file-row"><div><code>stores.csv</code><p>The 12 cafés and their cities · from Lab 01 · used in 2.3</p></div>
       <a class="btn small" href="../practice-files/stores.csv" download>Download</a></div>
-    <div class="file-row"><div><code>menu.csv</code>
-      <p>The 10 menu items, with categories and prices. You opened it in Lab 01, Exercise 1.1; this lab loads it into SQL Server for the first time (setup box below). Used in Exercise 2.3.</p></div>
+    <div class="file-row"><div><code>menu.csv</code><p>The 10 menu items and prices · from Lab 01 · loaded by the setup box below</p></div>
       <a class="btn small" href="../practice-files/menu.csv" download>Download</a></div>
-    <div class="file-row"><div><code>fridge-readings.jsonl</code>
-      <p>20 temperature readings from two fridges, one JSON object per line. First used in Lab 01, Exercise 1.5; the setup box below reloads it. Used in Exercise 2.4.</p></div>
+    <div class="file-row"><div><code>fridge-readings.jsonl</code><p>20 fridge readings, one JSON object per line · from Lab 01 · used in 2.4</p></div>
       <a class="btn small" href="../practice-files/fridge-readings.jsonl" download>Download</a></div>
-    <p class="where">Save every file into your working folder: <code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS and Linux (not <code>Documents</code> or <code>Downloads</code>: SQL Server reads from <code>kettle</code>). No such folder yet? <a href="lab-01.html#before">Lab 01, Before you start</a> sets it up in a minute, and explains why it's separate from your <code>data-decoded</code> folder. Every practice file is also on the <a href="../practice-files.html">Practice files</a> page.</p>
-  </div>
-  <div class="grid g2">
-    <div class="card t-accent"><h4>You need from Lab 01</h4>
-      <ul>
-        <li><strong>SQL Server</strong> on your computer. Windows: the service <strong>SQL Server (MSSQLSERVER)</strong>. Mac and Linux: a Docker container called <code>kettle-sql</code>. <em>Check:</em> Windows, open the <strong>Services</strong> app and look for it with status <em>Running</em>; Mac/Linux, run <code>docker ps -a</code> in Terminal and look for <code>kettle-sql</code>. <em>Missing?</em> Do <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4, step 3a</a> (about 30 minutes, mostly waiting).</li>
-        <li><strong>VS Code with the SQL Server (mssql) extension</strong> and a saved connection called <strong>Kettle local</strong>. <em>Check:</em> click the SQL Server icon on VS Code's far-left bar, right-click <strong>Kettle local</strong> › <strong>New Query</strong>, and run <code>SELECT @@VERSION;</code> (“which server am I talking to?”). One cell starting <em>Microsoft SQL Server</em> means you're connected. <em>Missing?</em> Steps 3b and 3c of the same exercise.</li>
-        <li><strong>The <code>KettleLab</code> database</strong> with the staging tables <code>stg.orders</code> (31 rows) and <code>stg.stores</code> (12 rows). <em>Check:</em> run the check box just below. <em>Missing?</em> Run <a href="lab-01.html#ex-1-4">box 4a in Lab 01, Exercise 1.4</a>: it creates the database, the schema and both tables and loads the two files in one go.</li>
-      </ul>
-    </div>
-    <div class="card t-teal"><h4>Wake up the server</h4>
-      <p>Every SQL exercise starts with a query tab on your <strong>Kettle local</strong> connection. Small habit, big time-saver: make sure the server is awake first.</p>
-      <div class="routes">
-        <div role="tablist" aria-label="Start the server">
-          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux</button>
-        </div>
-        <div role="tabpanel"><ol><li>Nothing to do: SQL Server starts with Windows.</li><li>In VS Code open the <strong>SQL Server</strong> view, right-click <strong>Kettle local</strong> › <strong>New Query</strong>.</li><li>Run <code>USE KettleLab;</code>.</li></ol></div>
-        <div role="tabpanel" hidden><ol><li>Open Docker Desktop (from Applications on a Mac) and wait until the whale icon settles, then in Terminal run <code>docker start kettle-sql</code> and wait about 30 seconds.</li><li>In VS Code open the <strong>SQL Server</strong> view, right-click <strong>Kettle local</strong> › <strong>New Query</strong>.</li><li>Run <code>USE KettleLab;</code>.</li></ol></div>
-      </div>
-      <p class="muted"><code>USE KettleLab;</code> in one line: “in this tab, work inside the KettleLab database”. Every new query tab starts in <code>master</code>, so run it once in each new tab.</p>
-    </div>
-  </div>
-  <h3>Check · do you have what Lab 01 made?</h3>
-  <p>Paste this into the query tab you just opened and click <strong>▷ Run</strong>. It works from any database, so it's safe even if <code>KettleLab</code> doesn't exist yet. (Did <code>USE KettleLab;</code> just complain that the database doesn't exist? Then this check will confirm it and tell you what to do.)</p>
-  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · check</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre>SELECT DB_ID('KettleLab')                AS kettlelab_db,
-       OBJECT_ID('KettleLab.stg.orders') AS orders_table,
-       OBJECT_ID('KettleLab.stg.stores') AS stores_table;</pre></div>
-  <p>You should see three numbers (any numbers: they're internal ids). A <code>NULL</code> in a column means that thing is missing:</p>
-  <ul>
-    <li><code>kettlelab_db</code> is <code>NULL</code>: the database doesn't exist. Run <a href="lab-01.html#ex-1-4">box 4a of Lab 01, Exercise 1.4</a> (your files must be in <code>kettle</code> first).</li>
-    <li>Only a table is <code>NULL</code>: the database is half-built. Start fresh with <code>USE master; DROP DATABASE KettleLab;</code> and then run that box 4a again.</li>
-  </ul>
-  <div class="sql-why"><div class="bh">Read it like this</div>
-    <dl>
-      <dt>DB_ID('KettleLab')</dt><dd>“What's the id number of the database called KettleLab?” If there's no such database, the answer is <code>NULL</code>.</dd>
-      <dt>OBJECT_ID('KettleLab.stg.orders')</dt><dd>The same question for a table, written as <em>database.schema.table</em>, so it doesn't matter which database this tab is in.</dd>
-      <dt>AS kettlelab_db …</dt><dd>Readable names for the three answer columns. There's no <code>FROM</code>: we're only asking the server about itself.</dd>
-    </dl>
-    <p class="think"><b>The thinking:</b> “Do I have what Lab 01 built?” → each thing has an id if it exists → ask for all three ids in one row → a <code>NULL</code> points straight at what's missing.</p>
   </div>
   <h3>Setup · load the menu and the fridge readings</h3>
   <p>Lab 01 gave you the orders and stores. Let's add the two files this lab also needs. The box empties and reloads the tables, so it's safe to run again whenever you like. Pick your tab for the path: <strong>Windows</strong> if SQL Server is installed on Windows, <strong>container</strong> if you run it in Docker (Mac, Linux). Make sure <code>menu.csv</code> and <code>fridge-readings.jsonl</code> are in your <code>kettle</code> folder, paste the whole box into your query tab, and click <strong>▷ Run</strong> with nothing selected.</p>
@@ -156,7 +117,7 @@ SELECT (SELECT COUNT(*) FROM stg.orders)     AS orders_rows,
 -----------  -----------  ---------  -----------
 31           12           10         20</pre></div>
   <p class="muted">Errors here? The fixes are in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4, step 6</a>: usually a file path, the Windows <code>icacls</code> permission line, or a tab that isn't in <code>KettleLab</code>. Missing <code>stg.orders</code>? Run box 4a from Lab 01 first.</p>
-  <div class="sql-why"><div class="bh">Read it like this</div>
+  <details class="sql-why"><summary>Read it like this</summary>
     <dl>
       <dt>USE KettleLab;</dt><dd>Work inside the Lab 01 database.</dd>
       <dt>DROP TABLE IF EXISTS stg.menu;</dt><dd>If a <code>stg.menu</code> table is already there from an earlier run, delete it. That's what makes the box safe to repeat.</dd>
@@ -166,10 +127,7 @@ SELECT (SELECT COUNT(*) FROM stg.orders)     AS orders_rows,
       <dt>SELECT (SELECT COUNT(*) FROM stg.orders) AS orders_rows, …</dt><dd>Four little counting queries in brackets, each giving one number, placed side by side in a single row.</dd>
     </dl>
     <p class="think"><b>The thinking:</b> “Have I got all four inputs, complete?” → load what's missing → count every table in one glance and compare with the known sizes of the files (31, 12, 10, 20).</p>
-  </div>
-  <div class="block tip"><div class="bh">Reading the command boxes</div>
-    <p>A quick guide to reading my command boxes. Boxes marked <strong>T-SQL</strong> go into your VS Code query tab; boxes marked <strong>PowerShell</strong> or <strong>Terminal</strong> go into a terminal, where <code>PS&gt;</code> and <code>$</code> are the prompt it shows you (the <strong>Copy</strong> button leaves them out). Grey lines starting with <code>--</code> or <code>#</code> are comments: they explain, and are safe to paste. Every SQL statement ends with a semicolon <code>;</code>. With nothing selected, Run executes the whole tab; select some lines first to run just those. Row counts like <em>(31 rows affected)</em> appear in the <strong>Messages</strong> tab beside the results.</p>
-  </div>
+  </details>
 </section>
 
 <!-- ===================== 2.1 ===================== -->
@@ -357,7 +315,7 @@ quantity        int
 unit_price_inr  int
 payment_method  nvarchar
 customer_id     nvarchar</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>DROP TABLE IF EXISTS dbo.orders;</dt><dd>Delete any earlier copy, so box A always starts clean. (<code>dbo</code> is SQL Server's default schema: the “main shelf” of a database.)</dd>
           <dt>CREATE TABLE dbo.orders ( order_id INT, … )</dt><dd>An empty table where each column has a real type: <code>INT</code> for whole numbers, <code>NVARCHAR(n)</code> for text up to <em>n</em> characters. Now the database will refuse <code>'two'</code> in a number column.</dd>
@@ -367,7 +325,7 @@ customer_id     nvarchar</pre></div>
           <dt>FROM INFORMATION_SCHEMA.COLUMNS WHERE … ORDER BY ORDINAL_POSITION</dt><dd><code>INFORMATION_SCHEMA.COLUMNS</code> is a built-in list describing every column of every table. Filter it to our table and sort by column position to see each column's type.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “I need a table that behaves like a real order system” → give each column a proper type → fill it from staging, converting as I go → prove it worked twice: count the rows, and ask the database to describe the table back to me.</p>
-      </div>
+      </details>
       <div class="block plain"><div class="bh">Why is order_ts still text?</div>
         <p>Thirty rows have dates like <code>2026-11-02 08:05:12</code>, but order 10020 has <code>02/11/2026 09:55</code>. Remember that troublemaker from <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>? If I made <code>order_ts</code> a <code>datetime2</code> column today, that row would lose its time. So for now I've chosen text on purpose, and in Lab 03 we'll fix the value properly and give the column its real type. See how one messy value is now affecting a design decision? It also means the INSERT below gives the time as text in quotes.</p>
       </div>
@@ -403,7 +361,7 @@ found
 order_rows
 ----------
 31</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>BEGIN TRANSACTION;</dt><dd>“Start a draft.” From here on, every change in this tab is provisional until I say <code>COMMIT</code> or <code>ROLLBACK</code>.</dd>
           <dt>INSERT INTO dbo.orders VALUES (10031, '2026-11-02 11:00:00', …);</dt><dd>Add one new row, giving all nine values in the table's column order. Text and the time go in single quotes; numbers don't.</dd>
@@ -414,20 +372,20 @@ order_rows
           <dt>SELECT COUNT(*) … WHERE order_id = 10031; SELECT COUNT(*) …</dt><dd>Prove it: how many rows with id 10031 now (0), and how many rows in total (back to 31).</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Several changes that must succeed or fail as one” → open a transaction → make the changes → look before deciding → undo the lot. The check at the end matters: never assume a rollback worked, count.</p>
-      </div>
+      </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C · a transaction that is committed</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>BEGIN TRANSACTION;
 INSERT INTO dbo.orders VALUES (10031, '2026-11-02 11:00:00', 'S02', 'app', 'M01', 2, 60, 'UPI', 'C1043');
 <span class="c">-- Make it permanent</span>
 COMMIT;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>BEGIN TRANSACTION; INSERT …</dt><dd>Same as box B, but this time the order goes in with quantity 2 straight away.</dd>
           <dt>COMMIT;</dt><dd>“Make the draft final.” SQL Server writes the change to its transaction log on disk before it says done, and from that moment it stays, even through a crash.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> this time nothing went wrong at the till, so instead of undoing I confirm. Run the box once only, as one piece (nothing selected): you should see <em>(1 row affected)</em> in Messages.</p>
-      </div>
+      </details>
 
       <p><strong>D · switch the whole server off and on again.</strong> This is the real durability test: not just closing a window, but restarting the database engine itself.</p>
       <div class="routes">
@@ -453,14 +411,14 @@ COMMIT;</pre></div>
 SELECT order_id, order_ts, store_id, quantity FROM dbo.orders WHERE order_id = 10031;
 SELECT COUNT(*) AS order_rows FROM dbo.orders;</pre></div>
       <p class="muted">The first run after a restart may fail with a message about a lost or “transport-level” connection. That's just VS Code noticing the server went away. Run it again and it reconnects.</p>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>USE KettleLab;</dt><dd>After a restart the connection is new, so point it at our database again.</dd>
           <dt>SELECT … FROM dbo.orders WHERE order_id = 10031;</dt><dd>Is the committed order still there, with quantity 2?</dd>
           <dt>SELECT COUNT(*) AS order_rows FROM dbo.orders;</dt><dd>And is the total now 31 + 1 = 32?</dd>
         </dl>
         <p class="think"><b>The thinking:</b> durability means “survives a restart”, so the test is simple: restart, then look for the exact row you committed and count once more.</p>
-      </div>
+      </details>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -487,26 +445,26 @@ order_rows
             <li>Back in <strong>tab 1</strong>, run <code>ROLLBACK;</code>. Watch tab 2: it instantly finishes and shows <strong>2</strong>, the committed value. It never saw the 5.</li>
           </ol>
           <p>That waiting is <strong>isolation</strong> at work: one user's half-finished work never leaks into another user's answer. (In Azure SQL Database a setting called <em>read committed snapshot</em> is on by default, so tab 2 would get the old value 2 straight away instead of waiting. Same promise, different technique.)</p>
-          <div class="sql-why"><div class="bh">Read it like this</div>
+          <details class="sql-why"><summary>Read it like this</summary>
             <dl>
               <dt>Tab 1: BEGIN TRANSACTION; UPDATE … SET quantity = 5 …</dt><dd>Start a draft and change 10031 to 5, but don't finish. SQL Server puts a <em>lock</em> on that row: “being changed, please wait”.</dd>
               <dt>Tab 2: SELECT quantity … WHERE order_id = 10031;</dt><dd>A second, separate connection asks for the same row. By default it waits for the lock rather than read a value that might never become real.</dd>
               <dt>Tab 1: ROLLBACK;</dt><dd>The draft is thrown away, the lock is released, and tab 2 reads the committed value.</dd>
             </dl>
             <p class="think"><b>The thinking:</b> isolation is about <em>two</em> people at once, so you need two connections. Two query tabs are two connections, just like two tills.</p>
-          </div>
+          </details>
         </div>
         <div class="block tip"><div class="bh">Going further · a failing statement</div>
           <p>Run these one at a time: <code>SET XACT_ABORT ON;</code>, then <code>BEGIN TRANSACTION;</code>, then a good insert of order 10032 (copy box C's insert and change the id), then <code>INSERT INTO dbo.orders VALUES (10033, 'x', 'S01', 'app', 'M01', 'two', 60, 'UPI', NULL);</code>. The last insert fails because <code>'two'</code> is not a number, and with <code>XACT_ABORT</code> on, SQL Server rolls back the <em>whole</em> transaction. Check: <code>SELECT COUNT(*) FROM dbo.orders WHERE order_id = 10032;</code> gives 0, and <code>SELECT @@TRANCOUNT;</code> gives 0. One bad step undid the good one. That's atomicity looking after you. All or nothing.</p>
           <p>Here's a little secret many developers learn the hard way: <em>without</em> <code>SET XACT_ABORT ON</code>, SQL Server stops only the failing statement and leaves the transaction open, with 10032 still inside it, waiting for you to decide. That's why I always switch it on in transaction code.</p>
-          <div class="sql-why"><div class="bh">Read it like this</div>
+          <details class="sql-why"><summary>Read it like this</summary>
             <dl>
               <dt>SET XACT_ABORT ON;</dt><dd>A setting for this tab: “if any statement inside a transaction fails, abort the whole transaction”.</dd>
               <dt>INSERT … VALUES (10033, 'x', …, 'two', …);</dt><dd>A deliberately bad row: <code>'two'</code> can't go into the <code>INT</code> quantity column, so this statement errors.</dd>
               <dt>SELECT COUNT(*) … WHERE order_id = 10032; SELECT @@TRANCOUNT;</dt><dd>Prove it: the good order 10032 is gone too, and no transaction is left open.</dd>
             </dl>
             <p class="think"><b>The thinking:</b> real code fails halfway sometimes. The question is “what happens to the half that worked?” With <code>XACT_ABORT</code> on, the answer is always “undone”, which is exactly what you want for a payment.</p>
-          </div>
+          </details>
         </div>
       </div></details>
     </div></div>
@@ -595,14 +553,14 @@ SELECT TRY_CAST(order_id AS int)       AS order_id,
        payment_method, customer_id
 FROM stg.orders;
 GO</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE OR ALTER VIEW dbo.orders_file AS</dt><dd>Save the query below under the name <code>dbo.orders_file</code>. <code>OR ALTER</code> means “replace it if it already exists”, so running the box twice is fine. A view stores the <em>question</em>, not a copy of the data.</dd>
           <dt>SELECT TRY_CAST(order_id AS int) AS order_id, …</dt><dd>Every staged column, with the three number columns turned into whole numbers and given back their own names.</dd>
           <dt>GO</dt><dd>A view must be alone in its batch, so <code>GO</code> lines fence it off.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> I'm about to write four queries that all need numbers, not text. Rather than repeat the conversions four times, I write them once in a view and query the view like a table.</p>
-      </div>
+      </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A · the raw answer</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Revenue straight from the file, problems and all</span>
@@ -616,14 +574,14 @@ FROM dbo.orders_file;</pre></div>
 
 Warning: Null value is eliminated by an aggregate or other SET operation.</pre></div>
       <p class="muted">That warning (in the Messages tab) is SQL Server politely telling you it skipped the row with no price. Keep it in mind: it's a clue!</p>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>COUNT(*) AS order_lines</dt><dd>How many rows go into the answer.</dd>
           <dt>SUM(quantity * unit_price_inr) AS revenue_inr</dt><dd>For each row, multiply quantity by price; then add up all those amounts. <code>SUM</code> is an <em>aggregate</em>: many rows in, one number out. Rows where the price is <code>NULL</code> give <code>NULL</code> and are skipped (hence the warning).</dd>
           <dt>FROM dbo.orders_file;</dt><dd>The view: every row of the file, typed. No <code>WHERE</code>, no cleaning.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “How much did we earn?” → revenue is quantity × price per line → add up every line. This is the answer a hurried analyst would give. Write it down, because we're about to see why it's wrong.</p>
-      </div>
+      </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · find the problem rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Order ids that appear more than once</span>
@@ -648,7 +606,7 @@ order_id  store_id  quantity  unit_price_inr
 10018     S02       -2        65
 10022     S07       1         NULL
 10023     S13       2         80</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>GROUP BY order_id HAVING COUNT(*) &gt; 1</dt><dd>One pile per order id; keep only piles with more than one row. Same uniqueness check as Lab 01, now on the view.</dd>
           <dt>WHERE quantity &lt;= 0</dt><dd>Impossible quantities…</dd>
@@ -657,7 +615,7 @@ order_id  store_id  quantity  unit_price_inr
           <dt>ORDER BY order_id</dt><dd>Sort the problem rows by id, so they're easy to read.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> before cleaning, list exactly what you're about to remove and why. One query for repeated rows (a group question), one for bad single rows (a row question, with every rule joined by <code>OR</code>).</p>
-      </div>
+      </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C · cleaned revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Step 1 (bronze → silver): drop exact duplicate rows</span>
@@ -678,7 +636,7 @@ FROM clean AS c
 JOIN stg.stores AS s ON c.store_id = s.store_id
 GROUP BY s.city
 ORDER BY revenue_inr DESC;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>WITH distinct_orders AS ( SELECT DISTINCT * FROM dbo.orders_file )</dt><dd><code>WITH</code> names a temporary result (a <em>common table expression</em>, or CTE) that the rest of this one query can use like a table. <code>SELECT DISTINCT *</code> keeps one copy of rows that are identical in every column: goodbye, second 10016.</dd>
           <dt>clean AS ( SELECT * FROM distinct_orders WHERE quantity &gt; 0 AND unit_price_inr IS NOT NULL )</dt><dd>A second named step, built on the first: keep only positive quantities that have a price. <code>AND</code> means both must be true.</dd>
@@ -688,7 +646,7 @@ ORDER BY revenue_inr DESC;</pre></div>
           <dt>ORDER BY revenue_inr DESC</dt><dd>Biggest earner first (<code>DESC</code> = descending).</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Which city earned most?” → revenue lives in orders, but city lives in stores → clean the orders step by step (bronze → silver), join to stores to get the city, then group by city and sum (gold). Writing each cleaning step as its own named CTE lets you read the query like a recipe, top to bottom.</p>
-      </div>
+      </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · D · cleaned total and revenue by category</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- The same cleaning, then the grand total</span>
@@ -713,7 +671,7 @@ JOIN stg.stores AS s ON c.store_id = s.store_id
 JOIN stg.menu   AS m ON c.item_id  = m.item_id
 GROUP BY m.category
 ORDER BY revenue_inr DESC;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>WITH clean AS ( SELECT * FROM (SELECT DISTINCT * …) AS d WHERE … )</dt><dd>Same cleaning as box C, squeezed into one CTE: the inner brackets remove duplicates, the <code>WHERE</code> removes bad quantities and missing prices.</dd>
           <dt>First query: no GROUP BY</dt><dd>Same as box C, but without grouping, so <code>COUNT</code> and <code>SUM</code> cover all clean rows at once: the grand total.</dd>
@@ -721,7 +679,7 @@ ORDER BY revenue_inr DESC;</pre></div>
           <dt>GROUP BY m.category</dt><dd>One pile per category instead of per city.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> a good analyst checks the answer from two directions. Cities and categories are two different ways of slicing the same clean rows, so both must add up to the same total. If they don't, something's wrong with the cleaning.</p>
-      </div>
+      </details>
       <div class="block plain"><div class="bh">Why JOIN removes S13</div>
         <p>A plain <code>JOIN</code> (an <em>inner</em> join) keeps only rows that find a partner on both sides. Order 10023 says store <code>S13</code>, and the store list has no S13, so that row has no partner and drops out. That's handy here, but be careful, because this one bites people in real jobs: an inner join silently hides rows. In real work you would also list the unmatched rows (box B does) and ask the business what S13 is.</p>
       </div>
@@ -840,7 +798,7 @@ SELECT COUNT(*) AS readings FROM dbo.readings;</pre></div>
 <pre>readings
 --------
 20</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE OR ALTER VIEW dbo.readings AS</dt><dd>Save the query below as a view, so later boxes can just say <code>FROM dbo.readings</code>.</dd>
           <dt>FROM stg.fridge_raw AS f CROSS APPLY OPENJSON(f.line) WITH ( … ) AS r</dt><dd>For each line, unpack the JSON object and pull out five fields as typed columns: text, a date-time with a time zone (<code>datetimeoffset</code>), a number with one decimal place, and <code>bit</code>, SQL Server's yes/no type (1/0).</dd>
@@ -848,7 +806,7 @@ SELECT COUNT(*) AS readings FROM dbo.readings;</pre></div>
           <dt>SELECT COUNT(*) AS readings FROM dbo.readings;</dt><dd>Check: one row per line, 20 in all.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> sensor data arrives as JSON text. Turn it into proper typed rows once, in a view, and every question after that is ordinary SQL.</p>
-      </div>
+      </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · Q1 batch summary</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT store_id,
@@ -858,7 +816,7 @@ SELECT COUNT(*) AS readings FROM dbo.readings;</pre></div>
 FROM dbo.readings
 GROUP BY store_id
 ORDER BY store_id;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>GROUP BY store_id</dt><dd>One pile per café: all ten S03 readings together, all ten S06 readings together.</dd>
           <dt>COUNT(*), AVG(temp_c), MAX(temp_c)</dt><dd>Per pile: how many readings, the average temperature and the highest one. These are aggregates: one number per pile.</dd>
@@ -866,7 +824,7 @@ ORDER BY store_id;</pre></div>
           <dt>ORDER BY store_id</dt><dd>S03 first, then S06.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> this is the classic batch question: wait until the data is all in, then summarise the whole lot per store. Notice it has no idea <em>when</em> anything happened inside those ten minutes.</p>
-      </div>
+      </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C · Q2 readings above 5 °C</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- CONVERT(char(5), ts, 108) shows just the hh:mm part, such as "09:04"</span>
@@ -877,14 +835,14 @@ SELECT store_id,
 FROM dbo.readings
 WHERE temp_c &gt; 5
 ORDER BY ts;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CONVERT(char(5), ts, 108) AS minute</dt><dd>Style 108 writes a time as <code>hh:mi:ss</code>; keeping only the first 5 characters gives <code>09:04</code>.</dd>
           <dt>WHERE temp_c &gt; 5</dt><dd>Keep only readings warmer than 5 °C. No grouping: every reading is judged on its own.</dd>
           <dt>ORDER BY ts</dt><dd>In the order they happened.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> an alert is a rule about a single reading (“too warm?”), so it's a <code>WHERE</code>, not a <code>GROUP BY</code>. A stream processor runs exactly this kind of test on each reading the moment it arrives.</p>
-      </div>
+      </details>
 
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · D · Q3 five-minute tumbling windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- DATE_BUCKET(minute, 5, ts) rounds each time DOWN to its 5-minute bucket:</span>
@@ -899,7 +857,7 @@ SELECT store_id,
 FROM dbo.readings
 GROUP BY store_id, DATE_BUCKET(minute, 5, ts)
 ORDER BY store_id, window_start;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>DATE_BUCKET(minute, 5, ts)</dt><dd>Round each reading's time down to the start of its 5-minute bucket (09:03 → 09:00, 09:07 → 09:05). Every reading lands in exactly one bucket: that's a <em>tumbling</em> window.</dd>
           <dt>CONVERT(char(5), …, 108) AS window_start</dt><dd>Show the bucket's start as <code>hh:mi</code>.</dd>
@@ -909,7 +867,7 @@ ORDER BY store_id, window_start;</pre></div>
           <dt>ORDER BY store_id, window_start</dt><dd>Sort by café, then by time.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Was the fridge OK <em>during</em> the morning, not just on average?” → cut time into equal slices → summarise each slice separately. It's Q1 with one extra thing in the <code>GROUP BY</code>, and that one extra thing is what turns a batch summary into a stream-style answer.</p>
-      </div>
+      </details>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -963,14 +921,14 @@ S06       09:05         5         3.56        3.6         no</pre></div>
 FROM dbo.readings
 WHERE store_id = 'S03'
 ORDER BY ts;</pre></div>
-          <div class="sql-why"><div class="bh">Read it like this</div>
+          <details class="sql-why"><summary>Read it like this</summary>
             <dl>
               <dt>LAG(temp_c) OVER (ORDER BY ts)</dt><dd>“The temperature of the previous reading, in time order.” Subtracting it from this reading gives the change since last minute. The first reading has no previous one, so it shows <code>NULL</code>.</dd>
               <dt>AVG(temp_c) OVER (ORDER BY ts ROWS BETWEEN 4 PRECEDING AND CURRENT ROW)</dt><dd>The average of this reading and the four before it: a window that slides along one reading at a time. Unlike <code>GROUP BY</code>, <code>OVER</code> keeps every row.</dd>
               <dt>WHERE store_id = 'S03'</dt><dd>Only the fridge with the problem.</dd>
             </dl>
             <p class="think"><b>The thinking:</b> “Is it getting warmer, and is the trend real or a blip?” → compare each reading with the one before (<code>LAG</code>) and with a short moving average, while still seeing every minute.</p>
-          </div>
+          </details>
           <div class="output"><div class="out-bar">Expected output</div>
 <pre>minute  temp_c  change_c  avg_last_5
 ------  ------  --------  ----------
@@ -1041,7 +999,7 @@ ORDER BY ts;</pre></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
       <p>None. If you use draw.io: open <a href="https://app.diagrams.net" rel="noopener">app.diagrams.net</a>, choose <strong>Device</strong> to save locally, then <strong>Create New Diagram → Blank Diagram</strong>. Drag rectangles from the left panel; hover over a shape and drag the blue arrow to connect it to another.</p>
-      <div class="block cloud"><div class="bh">Optional · see it on Azure</div>
+      <details class="reveal cloud"><summary>Optional · see it on Azure</summary><div class="rv">
         <p>Want to see where your boxes would actually live? The Azure portal's catalogue groups services much like your diagram does. We only look; nothing is created. You need an Azure account, so skip this if you don't have one: <a href="lab-04.html">Lab 04</a> builds the order database for real, and <a href="lab-05.html">Lab 05</a> builds a data lake.</p>
         <ol>
           <li>Sign in to the <a href="https://portal.azure.com" rel="noopener">Azure portal</a> and click <strong>+ Create a resource</strong> on the home page.</li>
@@ -1051,7 +1009,7 @@ ORDER BY ts;</pre></div>
           <li>Label each box on your diagram with the category you found it in, then close the page without clicking <strong>Create</strong> on anything.</li>
         </ol>
         <p class="muted">Portal labels move between releases; look for the closest match. Fabric items such as the lakehouse are created in the Fabric portal, not here (Chapter 06 explains). If you created something by accident, delete it when you finish (<a href="lab-04.html#ex-4-7">Lab 04, Exercise 4.7</a> shows how).</p>
-      </div>
+      </div></details>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>

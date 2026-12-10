@@ -290,6 +290,11 @@
 
   <h3>Open the big files with SQL Server</h3>
   <p>SQL Server cannot read inside a <code>.zip</code>, so we unzip once and then load. If SQL Server is not on your laptop yet, <a href="labs/lab-01.html">Lab 01</a> installs it with you, on Windows and on macOS. Ready? Follow me.</p>
+  <div class="ready"><div class="bh">Every project starts the same way</div><ul>
+    <li><strong>SQL Server and VS Code</strong>, with a Kettle local connection (most projects). <span class="how"><a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs both · <a href="labs.html#wb-connect">start and connect</a></span></li>
+    <li><strong>Download the files a project lists into <code>C:\kettle\zips</code></strong> (Windows) or <code>~/kettle/zips</code> (macOS), then unzip them into <code>datasets</code> with step A below. SQL Server can't read inside a zip.</li>
+    <li><strong>Load what the project needs</strong> into the <code>KettleBrewery</code> database with steps B and C. Each project's <em>Before you start</em> names the tables and gives a one-line check.</li>
+  </ul></div>
   <h4>A · Unzip everything into one working folder</h4>
   <p>First, download the files you need: click a file name in the table above (or the <strong>Download</strong> buttons inside each project). Your browser saves them in your <strong>Downloads</strong> folder. Make a folder called <code>zips</code> inside your working folder and move the downloads into it. Doing only one project? Download just the files that project lists; the commands below work the same, you'll simply see fewer files at the end.</p>
   <div class="routes">
@@ -346,7 +351,7 @@ SELECT TOP (5) JSON_VALUE(line, '$.event_type') AS event_type,
 FROM stg.app_events_raw
 GROUP BY JSON_VALUE(line, '$.event_type'), JSON_VALUE(line, '$.device.os')
 ORDER BY events DESC;</pre></div>
-  <div class="sql-why"><div class="bh">Read it like this</div>
+  <details class="sql-why"><summary>Read it like this</summary>
     <dl>
       <dt>CREATE DATABASE KettleBrewery;</dt><dd>Make a new, empty database to hold all your project tables. Run it once; a second time it says the database already exists, which is fine.</dd>
       <dt>GO</dt><dd>Not SQL at all: a signal to VS Code (or SSMS) to send the lines above it as one batch. We need it because <code>CREATE SCHEMA</code> must be the first statement in its batch.</dd>
@@ -362,7 +367,7 @@ ORDER BY events DESC;</pre></div>
       <dt>ORDER BY events DESC with TOP (5)</dt><dd>Sort biggest first and keep the top five.</dd>
     </dl>
     <p class="think"><b>The thinking:</b> “Did the file arrive, and what is in it?” → land it untouched in staging → count the rows and compare with the manifest → peek at the most common values before deciding how to clean anything.</p>
-  </div>
+  </details>
   <p>Every other file follows one of these two patterns: CSV into an all-text staging table, or JSON Lines into a one-column table. The files are plain English text (ASCII), so no special code page is needed on Windows or in Docker.</p>
   <h4>C · Stage the other CSV files (copy once, reuse in every project)</h4>
   <p>Several briefs below say “<code>stg.deliveries</code> loaded as text, same pattern as <code>stg.orders</code>”. To save you guessing the column lists, here they all are. Run this in the same <code>KettleBrewery</code> database after step B. Load only the ones your project needs if you like; each pair of statements (create, then load) stands on its own. On macOS/Docker, change <code>C:\kettle\datasets\</code> to <code>/kettle/datasets/</code>.</p>
@@ -423,7 +428,7 @@ order_lines   181327
 customers     24000
 deliveries    4733
 shifts        4128</pre></div>
-  <div class="sql-why"><div class="bh">Read it like this</div>
+  <details class="sql-why"><summary>Read it like this</summary>
     <dl>
       <dt>CREATE TABLE stg.… + BULK INSERT</dt><dd>Exactly the same pattern as <code>stg.orders</code> in step B: an all-text table shaped like the file, then one load. Only the column list changes.</dd>
       <dt>TRY_CONVERT(int, quantity)</dt><dd>Turn the text into a whole number. If a value can't be converted, you get <code>NULL</code> instead of an error that stops the whole statement.</dd>
@@ -432,7 +437,7 @@ shifts        4128</pre></div>
       <dt>UNION ALL</dt><dd>Stack the five one-row counts into one small answer, so you check everything at a glance.</dd>
     </dl>
     <p class="think"><b>The thinking:</b> every file goes in raw first (so nothing is lost), then I make typed copies of only what I need, and I always finish a load by counting rows against <code>manifest.json</code>.</p>
-  </div>
+  </details>
   <div class="block tip"><div class="bh">Tip: stage once, query forever</div><p>Unlike a spreadsheet, the database keeps your tables between sessions. Load each file into <code>stg</code> once, then build clean, typed tables from it with <code>SELECT ... INTO</code> or <code>INSERT ... SELECT</code> and <code>TRY_CONVERT</code>. If a load goes wrong, <code>TRUNCATE TABLE</code> the staging table and run it again.</p></div>
   <div class="block trap"><div class="bh">Common trap: the dates are not all the same shape</div><p>When you convert <code>order_ts</code> with <code>TRY_CONVERT(datetime2(0), order_ts, 120)</code>, some rows come back <code>NULL</code>. That is not SQL Server being difficult. It is telling you something about the data. Remember that feeling: it is your first clue in the <a href="#p-data-quality-audit">data quality audit</a>.</p></div>
   <div class="block trap"><div class="bh">Common trap: “Access is denied” or “file could not be opened”</div><p>On Windows, the SQL Server service reads the file, not you. If you see <em>Operating system error 5</em>, give it read access once: <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R</code> in an administrator PowerShell. In Docker, the file must be inside <code>~/kettle</code> so the container can see it.</p></div>
@@ -466,7 +471,7 @@ shifts        4128</pre></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> finance and operations get different revenue numbers every month; find every data problem behind that and produce one number both can trust. <strong>Who it's for:</strong> anyone heading for data analyst, database administrator or data engineer work. If you're unsure which project to pick, pick this one: every data role needs it.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
@@ -484,7 +489,6 @@ shifts        4128</pre></div>
     <div class="file-row"><div><code>stores-2026.csv</code> <span class="muted">0.9 KB · not zipped</span>
       <p>The 15 cafés with city and opening date, including three that open during 2026.</p></div>
       <a class="btn small" href="practice-files/datasets/stores-2026.csv" download>Download</a></div>
-    <p class="where">Save the downloads into <code>C:\kettle\zips</code> (Windows) or <code>~/kettle/zips</code> (macOS), then unzip them into <code>C:\kettle\datasets</code> or <code>~/kettle/datasets</code> with step A of <a href="#datasets">The datasets</a>. SQL Server can't read inside a zip, so unzip first. All data is fictional.</p>
       </div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
@@ -492,8 +496,7 @@ shifts        4128</pre></div>
       <div class="block imagine"><div class="bh">From Lin, finance lead</div><p>“Every month my revenue number and Anika's dashboard disagree, and every month we waste a day arguing. I don't want another argument; I want an audit. Go through this year's orders and order lines, tell me every kind of problem in them, how many rows each one hits, and what rule we should apply to fix it. Then give me one revenue number we can both trust.”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> <code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> a repeatable SQL audit script that lists each data-quality issue with a count, a cleaned <code>orders_clean</code> table, and a one-page audit report with your cleaning rules and the trusted revenue figure.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -522,7 +525,7 @@ SELECT TOP (10) order_ts,
                 TRY_CONVERT(datetime2(0), order_ts, 103)) AS order_time
 FROM stg.orders
 WHERE TRY_CONVERT(datetime2(0), order_ts, 120) IS NULL;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>COUNT(*), COUNT(DISTINCT order_id)</dt><dd>The first counts every row; the second counts different order numbers. If the two disagree, some order appears more than once.</dd>
           <dt>'[' + store_id + ']'</dt><dd>Wrap each value in square brackets, so a hidden space at the start or end becomes visible: <code>[S01 ]</code> is easy to spot.</dd>
@@ -533,7 +536,7 @@ WHERE TRY_CONVERT(datetime2(0), order_ts, 120) IS NULL;</pre></div>
           <dt>WHERE TRY_CONVERT(… 120) IS NULL with TOP (10)</dt><dd>Show only rows that are <em>not</em> in the main shape, ten of them, so you see the odd ones and what they turn into.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Can I trust this column?” → count, then group by the exact raw value, then try to convert and look at what fails. Every <code>NULL</code> after a <code>TRY_CONVERT</code> is the data telling you a story.</p>
-      </div>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Done when: how you know you've finished</h3>
@@ -572,11 +575,11 @@ WHERE TRY_CONVERT(datetime2(0), order_ts, 120) IS NULL;</pre></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> 30 café fridges report a temperature every 5 minutes and nobody watches them; design alert rules that catch real trouble without crying wolf. <strong>Who it's for:</strong> future data engineers and data scientists, and anyone curious about IoT data.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
-        <li><strong>Tools:</strong> SQL Server and VS Code (<a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs both, on Windows or macOS); a spreadsheet (Excel, LibreOffice Calc or Google Sheets) or Power BI Desktop for the line chart.</li>
+        <li><strong>Tools:</strong> SQL Server and VS Code; a spreadsheet (Excel, LibreOffice Calc or Google Sheets) or Power BI Desktop for the line chart.</li>
         <li><strong>Skills:</strong> loading JSON Lines and the idea of windows over a stream: <a href="labs/lab-02.html#ex-2-4">Lab 02, Exercise 2.4</a> does it with 20 fridge readings, including a first look at <code>LAG</code> and <code>AVG(…) OVER (…)</code>. <a href="modules/06-analytics.html#real-time">Chapter 06, real-time analytics</a> explains the words.</li>
         <li><strong>Database:</strong> <code>KettleBrewery</code> with the <code>stg</code> schema (<a href="#datasets">The datasets</a>, step B). The starter queries below create <code>stg.fridge_raw</code> and <code>dbo.readings</code> for you.</li>
       </ul>
@@ -587,7 +590,6 @@ WHERE TRY_CONVERT(datetime2(0), order_ts, 120) IS NULL;</pre></div>
     <div class="file-row"><div><code>stores-2026.csv</code> <span class="muted">0.9 KB · not zipped</span>
       <p>The 15 cafés with city and opening date, including three that open during 2026.</p></div>
       <a class="btn small" href="practice-files/datasets/stores-2026.csv" download>Download</a></div>
-    <p class="where">Save the downloads into <code>C:\kettle\zips</code> (Windows) or <code>~/kettle/zips</code> (macOS), then unzip them into <code>C:\kettle\datasets</code> or <code>~/kettle/datasets</code> with step A of <a href="#datasets">The datasets</a>. SQL Server can't read inside a zip, so unzip first. All data is fictional.</p>
       </div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
@@ -595,8 +597,7 @@ WHERE TRY_CONVERT(datetime2(0), order_ts, 120) IS NULL;</pre></div>
       <div class="block imagine"><div class="bh">From Anika, operations manager</div><p>“We have 30 fridges sending a temperature every 5 minutes, and right now nobody looks at them until something smells. I need three things: a rule for <em>too warm</em>, a rule for <em>a sensor that has gone quiet</em>, and a rule for <em>a sensor I shouldn't trust</em>. Test them on November and tell me which fridges you would have flagged, and when. I don't want an alarm every time someone opens the door, though.”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> <code>fridge-telemetry-2026-11.zip</code>, <code>stores-2026.csv</code>.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> three alert queries (too warm, gone quiet, suspicious sensor), an alerts table with one row per alert (device, start, end, rule, peak value), and a short write-up of which fridges need a technician.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -633,7 +634,7 @@ WITH g AS (
          DATEDIFF(minute, LAG(ts) OVER (PARTITION BY device_id ORDER BY ts), ts) AS gap_min
   FROM dbo.readings)
 SELECT * FROM g WHERE gap_min &gt; 10;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE TABLE stg.fridge_raw … BULK INSERT</dt><dd>The JSON Lines pattern from <a href="#datasets">The datasets</a>, step B: each line of the file becomes one row of text.</dd>
           <dt>CROSS APPLY OPENJSON(r.line) WITH (…) AS j</dt><dd>For every raw line, <code>OPENJSON</code> reads the JSON and hands back the named fields as typed columns (<code>temp_c</code> as a decimal, <code>door_open</code> as a bit). <code>CROSS APPLY</code> runs it once per row.</dd>
@@ -646,7 +647,7 @@ SELECT * FROM g WHERE gap_min &gt; 10;</pre></div>
           <dt>WHERE gap_min &gt; 10</dt><dd>At least one reading went missing. The filter sits outside the CTE because SQL Server won't let you put a window function straight into <code>WHERE</code>.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Is a fridge too warm, or has it gone quiet?” → one typed row per reading → compare each reading with its neighbours in time (a rolling average, the gap to the previous one) → keep only the rows that break the rule.</p>
-      </div>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Done when: how you know you've finished</h3>
@@ -685,11 +686,11 @@ SELECT * FROM g WHERE gap_min &gt; 10;</pre></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> thousands of reviews nobody reads; turn the free text into a short, per-café list of what to fix. <strong>Who it's for:</strong> future data analysts and data scientists; also a lovely first taste of unstructured data.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
-        <li><strong>Tools:</strong> SQL Server and VS Code (<a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs both, on Windows or macOS), or Python 3 with pandas if you prefer notebooks.</li>
+        <li><strong>Tools:</strong> SQL Server and VS Code, or Python 3 with pandas if you prefer notebooks.</li>
         <li><strong>Skills:</strong> <code>GROUP BY</code>, <code>AVG</code> and <code>LIKE</code>: <a href="labs/lab-03.html#ex-3-4">Lab 03, Exercise 3.4</a> (ten questions with SELECT). What “unstructured” means: <a href="modules/01-what-is-data.html">Chapter 01</a>.</li>
         <li><strong>Database:</strong> <code>KettleBrewery</code> with the <code>stg</code> schema (<a href="#datasets">The datasets</a>, step B). For the staffing stretch goal, also <code>stg.shifts</code> (step C).</li>
       </ul>
@@ -703,7 +704,6 @@ SELECT * FROM g WHERE gap_min &gt; 10;</pre></div>
     <div class="file-row"><div><code>staff-shifts-2026-q4.zip</code> <span class="muted">12 KB · 152 KB unzipped</span>
       <p>Holds <code>staff-shifts-2026-q4.csv</code>: 4,128 rows, staff on each shift per café per day, October–December. Optional: only for the stretch goal.</p></div>
       <a class="btn small" href="practice-files/datasets/staff-shifts-2026-q4.zip" download>Download</a></div>
-    <p class="where">Save the downloads into <code>C:\kettle\zips</code> (Windows) or <code>~/kettle/zips</code> (macOS), then unzip them into <code>C:\kettle\datasets</code> or <code>~/kettle/datasets</code> with step A of <a href="#datasets">The datasets</a>. SQL Server can't read inside a zip, so unzip first. All data is fictional.</p>
       </div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
@@ -711,8 +711,7 @@ SELECT * FROM g WHERE gap_min &gt; 10;</pre></div>
       <div class="block imagine"><div class="bh">From Sam, store manager</div><p>“Head office keeps telling me ‘ratings are fine overall’. Fine overall is not fine for every café. I want to know what customers actually complain about, which cafés get which complaints, and whether it changes by day of week or month. Give me the top three things to fix, per café if possible.”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> <code>reviews-2026.zip</code>, <code>stores-2026.csv</code>.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> a theme dictionary (keywords that map to themes like <em>wait time</em>, <em>cold food</em>, <em>staff</em>), a table of themes per café per month, star ratings sliced by café, weekday and source, and a “top three fixes” page.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -744,7 +743,7 @@ SELECT store_id, COUNT(*) AS wait_complaints
 FROM dbo.reviews
 WHERE [text] LIKE '%wait%' OR [text] LIKE '%slow%'
 GROUP BY store_id ORDER BY wait_complaints DESC;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE TABLE stg.reviews_raw … BULK INSERT</dt><dd>Same JSON Lines pattern as the app events: one line of the file, one row of text.</dd>
           <dt>SELECT j.*, DATENAME(weekday, …) AS day_name INTO dbo.reviews</dt><dd>Keep every field from the JSON, add the day name (Monday, Tuesday…) and save it all as a new table. <code>CROSS APPLY OPENJSON … WITH</code> works exactly as in the fridge project.</dd>
@@ -754,7 +753,7 @@ GROUP BY store_id ORDER BY wait_complaints DESC;</pre></div>
           <dt>WHERE [text] LIKE '%wait%' OR [text] LIKE '%slow%'</dt><dd><code>%</code> means “any characters”, so this finds the word anywhere in the review. Careful: <code>%wait%</code> also matches “waiter”. Reading real examples is how you catch that.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “What are people complaining about, and where?” → one tidy row per review → the average stars <em>with</em> its count → then turn words into themes with simple patterns, and count them per café.</p>
-      </div>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Done when: how you know you've finished</h3>
@@ -793,11 +792,11 @@ GROUP BY store_id ORDER BY wait_complaints DESC;</pre></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> prices rose on 1 July; check the tills charged the new prices and whether people bought less. <strong>Who it's for:</strong> future analytics engineers and data analysts. Interviewers love the topic (type 2 dimensions).</p>
       <p><strong>What you need first:</strong></p>
       <ul>
-        <li><strong>Tools:</strong> SQL Server and VS Code (<a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs both, on Windows or macOS); a spreadsheet for the before/after chart.</li>
+        <li><strong>Tools:</strong> SQL Server and VS Code; a spreadsheet for the before/after chart.</li>
         <li><strong>Skills:</strong> joins: <a href="labs/lab-03.html#ex-3-4">Lab 03, Exercise 3.4</a> and <a href="modules/03-relational-sql.html#joins">Chapter 03, joins</a>. The idea of a slowly changing dimension: <a href="glossary.html#slowly-changing-dimension">the glossary entry</a> and <a href="modules/06-analytics.html#warehouse">Chapter 06, the data warehouse</a>.</li>
         <li><strong>Tables from other work:</strong> <code>dbo.orders_clean</code> with a <code>DATE</code> column <code>order_date</code>, which is what <a href="#p-data-quality-audit">Mini project 1</a> builds (do its milestones 1–5 first, or at least clean the dates and remove duplicates), and <code>dbo.order_lines</code>, the typed copy from <a href="#datasets">The datasets</a>, step C.</li>
       </ul>
@@ -811,7 +810,6 @@ GROUP BY store_id ORDER BY wait_complaints DESC;</pre></div>
     <div class="file-row"><div><code>orders-2026.zip</code> <span class="muted">1.1 MB · 5.9 MB unzipped</span>
       <p>Holds <code>orders-2026.csv</code>: 106,558 order headers for 2026 (time, café, channel, payment, customer, promo, status), messy on purpose.</p></div>
       <a class="btn small" href="practice-files/datasets/orders-2026.zip" download>Download</a></div>
-    <p class="where">Save the downloads into <code>C:\kettle\zips</code> (Windows) or <code>~/kettle/zips</code> (macOS), then unzip them into <code>C:\kettle\datasets</code> or <code>~/kettle/datasets</code> with step A of <a href="#datasets">The datasets</a>. SQL Server can't read inside a zip, so unzip first. All data is fictional.</p>
       </div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
@@ -819,8 +817,7 @@ GROUP BY store_id ORDER BY wait_complaints DESC;</pre></div>
       <div class="block imagine"><div class="bh">From Meera, data analyst</div><p>“We raised most prices on 1 July. The board wants to know two things: did the tills actually charge the new prices from that day, and did customers buy fewer items after the rise? I keep getting confused joining sales to the price list because each item has two prices. Can you build it properly?”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> <code>menu-price-history.csv</code>, <code>order-lines-2026.zip</code>, <code>orders-2026.zip</code>.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> a date-range join from each order line to the price that was valid on the order date, a mismatch report (line price vs list price), and a before/after comparison of units sold per item per day.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -850,7 +847,7 @@ JOIN dbo.orders_clean AS o ON o.order_id = l.order_id
 JOIN dbo.menu_hist AS m
   ON m.item_id = l.item_id
  AND o.order_date BETWEEN m.valid_from AND COALESCE(m.valid_to, '9999-12-31');</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE TABLE dbo.menu_hist (…)</dt><dd>A typed table shaped like the CSV. <code>valid_to DATE NULL</code> because the current price has no end date yet.</dd>
           <dt>BULK INSERT dbo.menu_hist …</dt><dd>This small file is clean, so it can go straight into typed columns. An empty <code>valid_to</code> arrives as <code>NULL</code>.</dd>
@@ -860,7 +857,7 @@ JOIN dbo.menu_hist AS m
           <dt>l.unit_price_inr AS charged, m.price_inr AS list_price</dt><dd>Put what the till charged next to what the price list said, side by side.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Did the till charge the right price on that day?” → each line needs <em>the price valid on its date</em>, not just the item's price → join on the item and on the date range → compare charged with list.</p>
-      </div>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Done when: how you know you've finished</h3>
@@ -898,7 +895,7 @@ JOIN dbo.menu_hist AS m
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> a new delivery app is coming; decide, and write down, where every piece of its data lives, how the parts talk, how it stays secure and roughly what it costs. <strong>Who it's for:</strong> future database administrators, data engineers and solution architects. No coding needed.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
@@ -925,8 +922,7 @@ JOIN dbo.menu_hist AS m
       <div class="block imagine"><div class="bh">From Dev, data engineer</div><p>“Next year we launch our own delivery app instead of relying on aggregators. Customers will log in with an OTP, browse the menu with photos, fill a cart, pay, track the rider and leave a review, and the board wants a weekly dashboard from day one. Before any vendor sends us a quote, I want <em>our</em> design: which Azure service stores what, who calls whom, how we keep customer data safe, and roughly what it costs a month. Write every big choice as a decision record, so next year's team knows <em>why</em>, not just <em>what</em>.”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> none required. Use <code>customers.zip</code>, <code>orders-2026.zip</code> and <code>app-events-2026-q4.zip</code> to <em>size</em> your design with real numbers instead of guesses.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> a data map (every piece of data → the store that holds it → why), at least five architecture decision records (ADRs), an architecture diagram that shows subscription → resource groups → resources and who calls whom, a security plan, a monthly cost estimate, and a one-page summary for the board.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -1017,11 +1013,10 @@ and finance needs exact totals. Peak load: about [N] orders an hour.]
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> a year of sales needs a proper relational database that keeps bad data out, reloads safely and comes with tested, reusable queries. <strong>Who it's for:</strong> future database administrators and data analysts.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
-        <li><strong>Tools:</strong> SQL Server and VS Code (<a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs both, on Windows or macOS).</li>
         <li><strong>Skills:</strong> the whole of <a href="labs/lab-03.html">Lab 03</a> on 27 orders: <a href="labs/lab-03.html#ex-3-1">design on paper (3.1)</a>, <a href="labs/lab-03.html#ex-3-2">create tables with keys (3.2)</a>, <a href="labs/lab-03.html#ex-3-3">load and let constraints guard the door (3.3)</a> and <a href="labs/lab-03.html#ex-3-6">views and an index (3.6)</a>. The theory: <a href="modules/03-relational-sql.html#tables-keys">Chapter 03, tables and keys</a> and <a href="modules/03-relational-sql.html#normalisation">normalisation</a>.</li>
         <li><strong>Database:</strong> <code>KettleBrewery</code> with the files staged (<a href="#datasets">The datasets</a>, steps B and C). If you made the quick <code>dbo.order_lines</code> in step C, drop it before you create your own.</li>
       </ul>
@@ -1041,7 +1036,6 @@ and finance needs exact totals. Peak load: about [N] orders an hour.]
     <div class="file-row"><div><code>order-lines-2026.zip</code> <span class="muted">618 KB · 3.5 MB unzipped</span>
       <p>Holds <code>order-lines-2026.csv</code>: 181,327 items in those orders, with quantity, unit price and discount.</p></div>
       <a class="btn small" href="practice-files/datasets/order-lines-2026.zip" download>Download</a></div>
-    <p class="where">Save the downloads into <code>C:\kettle\zips</code> (Windows) or <code>~/kettle/zips</code> (macOS), then unzip them into <code>C:\kettle\datasets</code> or <code>~/kettle/datasets</code> with step A of <a href="#datasets">The datasets</a>. SQL Server can't read inside a zip, so unzip first. All data is fictional.</p>
       </div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
@@ -1049,8 +1043,7 @@ and finance needs exact totals. Peak load: about [N] orders an hour.]
       <div class="block imagine"><div class="bh">From Tomás, database administrator</div><p>“The Lab 03 database was lovely for twelve cafés and a handful of orders. Now we have fifteen cafés, twenty-four thousand customers and a full year of sales. I need a schema that will not let bad data in, a load process I can re-run, and a pack of tested queries that the analysts can reuse instead of each writing their own slightly-wrong version.”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> <code>stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>customers.zip</code>, <code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> an entity-relationship diagram, a <code>schema.sql</code> with primary keys, foreign keys, NOT NULL and CHECK constraints, a re-runnable <code>load.sql</code> that cleans on the way in, and an analytics pack of at least ten named queries or views.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -1081,7 +1074,7 @@ CREATE TABLE dbo.orders (
   status      NVARCHAR(20)  NOT NULL
 );
 <span class="c">-- Your turn: customers, menu_items (or a price-history table), order_lines</span></pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE TABLE dbo.stores (…)</dt><dd>A real, typed table in the default <code>dbo</code> schema: one line per column, with its type and its rules.</dd>
           <dt>NOT NULL</dt><dd>This column must always have a value; a row without one is rejected.</dd>
@@ -1092,7 +1085,7 @@ CREATE TABLE dbo.orders (
           <dt>customer_id … NULL</dt><dd>Allowed to be empty, on purpose: walk-in customers have no id.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> for every column, ask “can it be blank? can it be anything, or only some values? must it match another table?”, and write each answer as a rule the database enforces for you, forever.</p>
-      </div>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Done when: how you know you've finished</h3>
@@ -1131,7 +1124,7 @@ CREATE TABLE dbo.orders (
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> sales data is moving to Azure SQL, and the auditors want proof of who can see what, who can change what, and how fast you can recover. <strong>Who it's for:</strong> future database administrators (the DP-300 path) and cloud engineers.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
@@ -1150,7 +1143,6 @@ CREATE TABLE dbo.orders (
     <div class="file-row"><div><code>orders-2026.zip</code> <span class="muted">1.1 MB · 5.9 MB unzipped</span>
       <p>Holds <code>orders-2026.csv</code>: 106,558 order headers for 2026 (time, café, channel, payment, customer, promo, status), messy on purpose.</p></div>
       <a class="btn small" href="practice-files/datasets/orders-2026.zip" download>Download</a></div>
-    <p class="where">Save the downloads into <code>C:\kettle\zips</code> (Windows) or <code>~/kettle/zips</code> (macOS), then unzip them into <code>C:\kettle\datasets</code> or <code>~/kettle/datasets</code> with step A of <a href="#datasets">The datasets</a>. SQL Server can't read inside a zip, so unzip first. All data is fictional.</p>
       </div>
       <div class="block cloud"><div class="bh">Getting onto Azure, step by step</div>
         <p>Lab 04 shows every click with drawings; here is the short route for this project.</p>
@@ -1169,8 +1161,7 @@ CREATE TABLE dbo.orders (
       <div class="block imagine"><div class="bh">From Tomás, database administrator</div><p>“The board signed off moving sales data to Azure SQL. Before go-live, the auditors will ask: who can read customer phone numbers, who can change data, how fast can we recover if someone deletes a table, and who logged in last Tuesday? I need answers to all four, and I need them demonstrated, not promised.”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> the tables from <a href="#p-sales-database">Sales Database</a>, or load <code>customers.zip</code>, <code>stores-2026.csv</code> and a few months of orders if you are starting fresh. The free offer has limits, so a sample is fine: say so in the README.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> an Azure SQL database with three roles (analyst, store manager, admin), dynamic data masking on personal columns, row-level security so a store manager sees only their café, a documented restore test, and an access-review script.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -1192,7 +1183,7 @@ ALTER TABLE dbo.customers
 
 CREATE ROLE analyst;
 GRANT SELECT ON SCHEMA::dbo TO analyst;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>ALTER COLUMN email ADD MASKED WITH (FUNCTION = 'email()')</dt><dd>Change how the <code>email</code> column is <em>shown</em>, not what is stored. Anyone without the <code>UNMASK</code> permission sees something like <code>aXXX@XXXX.com</code>.</dd>
           <dt>FUNCTION = 'partial(0,"XXXX-XXX-",3)'</dt><dd>Show 0 characters from the start, then the padding text <code>XXXX-XXX-</code>, then the last 3 characters of the real phone number.</dd>
@@ -1200,7 +1191,7 @@ GRANT SELECT ON SCHEMA::dbo TO analyst;</pre></div>
           <dt>GRANT SELECT ON SCHEMA::dbo TO analyst;</dt><dd>Members can read every table in <code>dbo</code>, and nothing else: no insert, update or delete.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Who may see a customer's phone number?” → keep the real data, change what each person sees (masking) → group people by job (roles) → give each role only the permission it needs (least privilege).</p>
-      </div>
+      </details>
       <div class="block safe"><div class="bh">Safe practice: watch your bill</div><p>Use the free offer, set a budget alert in Cost Management, and delete the resource group when you finish. Never put a password or connection string in your GitHub repo; use a placeholder like <code>&lt;your-server&gt;</code>.</p></div>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
@@ -1241,11 +1232,11 @@ GRANT SELECT ON SCHEMA::dbo TO analyst;</pre></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> app sales feel low and payments are failing; find where people drop out between opening the app and paying, and whether a particular app release is to blame. <strong>Who it's for:</strong> future data engineers and data analysts, and anyone who wants to show they can handle nested JSON.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
-        <li><strong>Tools:</strong> SQL Server and VS Code (<a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs both, on Windows or macOS); a spreadsheet or Power BI Desktop for the funnel chart.</li>
+        <li><strong>Tools:</strong> SQL Server and VS Code; a spreadsheet or Power BI Desktop for the funnel chart.</li>
         <li><strong>Skills:</strong> reading JSON: <a href="labs/lab-01.html#ex-1-3">Lab 01, Exercise 1.3</a> (take a JSON document apart). <code>GROUP BY</code> and <code>CASE</code>: <a href="labs/lab-03.html#ex-3-4">Lab 03, Exercise 3.4</a>. Querying JSON documents with SQL: <a href="labs/lab-05.html#ex-5-7">Lab 05, Exercise 5.7</a>.</li>
         <li><strong>Database:</strong> <code>KettleBrewery</code> with <code>stg.app_events_raw</code> already loaded (<a href="#datasets">The datasets</a>, step B loads exactly this file). Check: <code>SELECT COUNT(*) FROM KettleBrewery.stg.app_events_raw;</code> should say 270355. For the customer join, also <code>stg.customers</code> (step C).</li>
         <li><strong>Azure (stretch goal only):</strong> an Azure Cosmos DB for NoSQL account, as in <a href="labs/lab-05.html#ex-5-5">Lab 05, Exercises 5.5–5.8</a>, including the clean-up.</li>
@@ -1260,7 +1251,6 @@ GRANT SELECT ON SCHEMA::dbo TO analyst;</pre></div>
     <div class="file-row"><div><code>stores-2026.csv</code> <span class="muted">0.9 KB · not zipped</span>
       <p>The 15 cafés with city and opening date, including three that open during 2026.</p></div>
       <a class="btn small" href="practice-files/datasets/stores-2026.csv" download>Download</a></div>
-    <p class="where">Save the downloads into <code>C:\kettle\zips</code> (Windows) or <code>~/kettle/zips</code> (macOS), then unzip them into <code>C:\kettle\datasets</code> or <code>~/kettle/datasets</code> with step A of <a href="#datasets">The datasets</a>. SQL Server can't read inside a zip, so unzip first. All data is fictional.</p>
       </div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
@@ -1268,8 +1258,7 @@ GRANT SELECT ON SCHEMA::dbo TO analyst;</pre></div>
       <div class="block imagine"><div class="bh">From Dev, data engineer</div><p>“Product says app sales feel lower than they should in November, and support had a few angry ‘payment failed’ emails. The app team ships a new version every few weeks. Build me a funnel from opening the app to a completed checkout, broken down by OS and app version and day, so we can see where people drop out and whether any release is to blame.”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> <code>app-events-2026-q4.zip</code> (nested JSON), <code>customers.zip</code>, <code>stores-2026.csv</code>.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> a flattened events table, a session table (one row per session with the furthest step reached), a funnel by OS × app version × week, a daily checkout-failure rate, and a short release-health report.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -1304,7 +1293,7 @@ SELECT session_id, MAX(os) AS os, MAX(app_version) AS app_version,
        MAX(CASE WHEN event_type = 'checkout_failed'    THEN 1 ELSE 0 END) AS failed
 INTO dbo.sessions
 FROM dbo.events GROUP BY session_id;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CROSS APPLY OPENJSON(r.line) WITH (…) AS e</dt><dd>Turn each JSON line into typed columns, one call per row. A column with no path reads the property of the same name at the top level (<code>event_id</code>, <code>session_id</code>).</dd>
           <dt>customer_id NVARCHAR(10) '$.user.customer_id'</dt><dd>An explicit path reaches inside a nested object: the <code>customer_id</code> inside <code>user</code>. Same idea for <code>'$.device.os'</code> and <code>'$.device.app_version'</code>.</dd>
@@ -1316,7 +1305,7 @@ FROM dbo.events GROUP BY session_id;</pre></div>
           <dt>GROUP BY session_id</dt><dd>Squash all events into one row per session.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Where do people drop out?” → a funnel counts <em>sessions</em>, not events → flatten the JSON into plain columns → one row per session with a 0/1 flag per step → then count the flags by OS and version.</p>
-      </div>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Done when: how you know you've finished</h3>
@@ -1355,11 +1344,11 @@ FROM dbo.events GROUP BY session_id;</pre></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> supplier contracts are up for renewal; score each supplier on delivering on time and in full, and spot anyone getting worse. <strong>Who it's for:</strong> future data analysts, analytics engineers and data engineers; great for anyone from an operations or supply-chain background.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
-        <li><strong>Tools:</strong> SQL Server and VS Code (<a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs both, on Windows or macOS); Power BI Desktop (Windows, installed in <a href="labs/lab-08.html#ex-7-1">Lab 08, Exercise 8.1</a>) or Excel for the scorecard.</li>
+        <li><strong>Tools:</strong> SQL Server and VS Code; Power BI Desktop (Windows, installed in <a href="labs/lab-08.html#ex-7-1">Lab 08, Exercise 8.1</a>) or Excel for the scorecard.</li>
         <li><strong>Skills:</strong> <code>GROUP BY</code>, <code>CASE</code> and dates: <a href="labs/lab-03.html#ex-3-4">Lab 03, Exercise 3.4</a>. Turning text into proper types with <code>TRY_CONVERT</code>: <a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>.</li>
         <li><strong>Database:</strong> <code>KettleBrewery</code> with <code>stg.deliveries</code> loaded (<a href="#datasets">The datasets</a>, step C). Check: <code>SELECT COUNT(*) FROM KettleBrewery.stg.deliveries;</code> should say 4733.</li>
       </ul>
@@ -1370,7 +1359,6 @@ FROM dbo.events GROUP BY session_id;</pre></div>
     <div class="file-row"><div><code>stores-2026.csv</code> <span class="muted">0.9 KB · not zipped</span>
       <p>The 15 cafés with city and opening date, including three that open during 2026.</p></div>
       <a class="btn small" href="practice-files/datasets/stores-2026.csv" download>Download</a></div>
-    <p class="where">Save the downloads into <code>C:\kettle\zips</code> (Windows) or <code>~/kettle/zips</code> (macOS), then unzip them into <code>C:\kettle\datasets</code> or <code>~/kettle/datasets</code> with step A of <a href="#datasets">The datasets</a>. SQL Server can't read inside a zip, so unzip first. All data is fictional.</p>
       </div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
@@ -1378,8 +1366,7 @@ FROM dbo.events GROUP BY session_id;</pre></div>
       <div class="block imagine"><div class="bh">From Lin, finance lead</div><p>“Contracts with our five suppliers come up for renewal in January. I need a scorecard: for each supplier, how often they deliver on time and in full, how late they are when they are late, and whether it is getting better or worse through the year. If someone is slipping, I want to walk into that meeting with the numbers.”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> <code>supplier-deliveries-2026.zip</code>, <code>stores-2026.csv</code>.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> a clean deliveries table with <code>days_late</code>, <code>on_time</code>, <code>in_full</code> and <code>otif</code> flags; a scorecard per supplier per quarter; a trend chart; and a one-page brief for the renewal meeting.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -1406,7 +1393,7 @@ SELECT supplier_name, COUNT(*) AS pos,
        CAST(100.0 * AVG(CASE WHEN on_time = 1 AND in_full = 1 THEN 1.0 ELSE 0 END)
             AS DECIMAL(5,1)) AS otif_pct
 FROM dbo.deliveries GROUP BY supplier_name ORDER BY otif_pct;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CROSS APPLY (SELECT TRY_CONVERT(date, NULLIF(…, ''), 23) …) AS v</dt><dd>Convert the two date texts once, give them short names (<code>v.promised</code>, <code>v.delivered</code>) and reuse them below. Style 23 is <code>yyyy-mm-dd</code>; <code>NULLIF(…, '')</code> turns a blank into <code>NULL</code> first, so it doesn't become 1 January 1900.</dd>
           <dt>DATEDIFF(day, v.promised, v.delivered) AS days_late</dt><dd>Days from the promised date to the delivery: positive is late, zero or negative is on time, <code>NULL</code> if nothing arrived.</dd>
@@ -1417,7 +1404,7 @@ FROM dbo.deliveries GROUP BY supplier_name ORDER BY otif_pct;</pre></div>
           <dt>GROUP BY supplier_name ORDER BY otif_pct</dt><dd>One row per supplier, worst first.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Which supplier lets us down?” → write the KPI definitions down → turn each one into a 0/1 flag per purchase order → average the flags per supplier. Averaging 0/1 flags is a trick you'll use for the rest of your career.</p>
-      </div>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Done when: how you know you've finished</h3>
@@ -1456,11 +1443,11 @@ FROM dbo.deliveries GROUP BY supplier_name ORDER BY otif_pct;</pre></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> shift plans are copied forward every year; line up orders against staff, café by café and shift by shift, to find who is under- or over-staffed. <strong>Who it's for:</strong> future data analysts and data scientists; also anyone who has ever managed a rota.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
-        <li><strong>Tools:</strong> SQL Server and VS Code (<a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs both, on Windows or macOS); a spreadsheet for the heatmap (conditional formatting is enough); Python 3 only for the forecast stretch goal.</li>
+        <li><strong>Tools:</strong> SQL Server and VS Code; a spreadsheet for the heatmap (conditional formatting is enough); Python 3 only for the forecast stretch goal.</li>
         <li><strong>Skills:</strong> joins and grouping: <a href="labs/lab-03.html#ex-3-4">Lab 03, Exercise 3.4</a> and <a href="modules/03-relational-sql.html#joins">Chapter 03, joins</a>.</li>
         <li><strong>Tables from other work:</strong> <code>dbo.orders_clean</code> from <a href="#p-data-quality-audit">Mini project 1</a>, with a <code>DATETIME2</code> column <code>order_time</code> and a trimmed, upper-case <code>store_id</code> (do that audit first, at least the date and store-id rules), and <code>stg.shifts</code> from <a href="#datasets">The datasets</a>, step C.</li>
       </ul>
@@ -1477,7 +1464,6 @@ FROM dbo.deliveries GROUP BY supplier_name ORDER BY otif_pct;</pre></div>
     <div class="file-row"><div><code>reviews-2026.zip</code> <span class="muted">43 KB · 809 KB unzipped</span>
       <p>Holds <code>reviews-2026.jsonl</code>: 5,487 customer reviews with stars, source and free text. Optional: to confirm what you find.</p></div>
       <a class="btn small" href="practice-files/datasets/reviews-2026.zip" download>Download</a></div>
-    <p class="where">Save the downloads into <code>C:\kettle\zips</code> (Windows) or <code>~/kettle/zips</code> (macOS), then unzip them into <code>C:\kettle\datasets</code> or <code>~/kettle/datasets</code> with step A of <a href="#datasets">The datasets</a>. SQL Server can't read inside a zip, so unzip first. All data is fictional.</p>
       </div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
@@ -1485,8 +1471,7 @@ FROM dbo.deliveries GROUP BY supplier_name ORDER BY otif_pct;</pre></div>
       <div class="block imagine"><div class="bh">From Sam, store manager</div><p>“Shift plans are made once a year and copied forward. Some of my evenings feel chaotic and some afternoons feel empty, but I can't prove it. Show me orders per staff member for every café, day of week and shift in Q4, and tell me where we are under- or over-staffed. Bonus points if you can tell me what next quarter should look like.”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> <code>staff-shifts-2026-q4.zip</code>, <code>orders-2026.zip</code>, <code>stores-2026.csv</code>; optionally <code>reviews-2026.zip</code>.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> an orders-per-shift table (café × date × shift), an “orders per staff member” heatmap, an under/over-staffing list with a threshold you justify, and a simple next-quarter staffing suggestion.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -1509,7 +1494,7 @@ CROSS APPLY (SELECT CASE WHEN DATEPART(hour, o.order_time) &lt; 12 THEN 'morning
                          ELSE 'evening' END AS shift) AS b
 WHERE o.order_time &gt;= '2026-10-01'
 GROUP BY o.store_id, CAST(o.order_time AS date), b.shift;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>FROM dbo.orders_clean AS o</dt><dd>Start from your cleaned orders (from the audit), where <code>order_time</code> is a real date and time.</dd>
           <dt>CROSS APPLY (SELECT CASE … END AS shift) AS b</dt><dd>Work out a shift name for every order and call it <code>b.shift</code>: before 12:00 is morning, 12:00 to 15:59 is afternoon, 16:00 onwards is evening, matching the shift times in the file. (So this query answers the boundary question: 12:00 belongs to the afternoon.)</dd>
@@ -1519,7 +1504,7 @@ GROUP BY o.store_id, CAST(o.order_time AS date), b.shift;</pre></div>
           <dt>GROUP BY store, date, shift … COUNT(*) AS orders</dt><dd>One row per café per day per shift, with the number of orders: exactly the grain of the staff-shift file, ready to join.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Are we under-staffed?” → staff are counted per café, day and shift → so bring orders to that same grain first → then join and divide.</p>
-      </div>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Done when: how you know you've finished</h3>
@@ -1557,7 +1542,7 @@ GROUP BY o.store_id, CAST(o.order_time AS date), b.shift;</pre></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> leadership has five minutes on Monday morning; give them one honest page showing revenue, orders and average order value for the year, by month, city, channel and café. <strong>Who it's for:</strong> future data analysts (the PL-300 path) and analytics engineers.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
@@ -1579,7 +1564,6 @@ GROUP BY o.store_id, CAST(o.order_time AS date), b.shift;</pre></div>
     <div class="file-row"><div><code>order-lines-2026.zip</code> <span class="muted">618 KB · 3.5 MB unzipped</span>
       <p>Holds <code>order-lines-2026.csv</code>: 181,327 items in those orders, with quantity, unit price and discount. Only if you have not loaded it already for the audit.</p></div>
       <a class="btn small" href="practice-files/datasets/order-lines-2026.zip" download>Download</a></div>
-    <p class="where">Save the downloads into <code>C:\kettle\zips</code> (Windows) or <code>~/kettle/zips</code> (macOS), then unzip them into <code>C:\kettle\datasets</code> or <code>~/kettle/datasets</code> with step A of <a href="#datasets">The datasets</a>. SQL Server can't read inside a zip, so unzip first. All data is fictional.</p>
       </div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
@@ -1587,8 +1571,7 @@ GROUP BY o.store_id, CAST(o.order_time AS date), b.shift;</pre></div>
       <div class="block imagine"><div class="bh">From Anika, operations manager</div><p>“Lab 08's November report was great. Now the leadership team wants the same thing for the whole year: revenue, orders and average order value, by month, city, channel and café, compared with last month. They have five minutes on Monday morning. If they need a manual to read it, it has failed.”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> cleaned orders and order lines (from the <a href="#p-data-quality-audit">audit</a> or the <a href="#p-lakehouse">lakehouse</a>), <code>stores-2026.csv</code>, <code>menu-price-history.csv</code>.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> a star schema (a sales fact plus date, store, item and channel dimensions), a set of DAX measures, and a one-page executive report with a drill-through page per café.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -1608,7 +1591,7 @@ Avg Order Value = DIVIDE ( [Revenue], [Orders] )
 Revenue PM = CALCULATE ( [Revenue], DATEADD ( dim_date[date], -1, MONTH ) )
 Revenue MoM % = DIVIDE ( [Revenue] - [Revenue PM], [Revenue PM] )</pre></div>
       <p>Where do you type these? In Power BI Desktop, select the <code>fact_sales</code> table in the <strong>Data</strong> pane, choose <strong>New measure</strong> on the ribbon, paste one line into the formula bar and press Enter. One measure per line, five times. <a href="labs/lab-08.html#ex-7-4">Lab 08, Exercise 8.4</a> shows it with pictures.</p>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SUMX ( fact_sales, … )</dt><dd>Go through <code>fact_sales</code> row by row, work out quantity × price minus discount for each line, then add them all up.</dd>
           <dt>DISTINCTCOUNT ( fact_sales[order_id] )</dt><dd>Count different order numbers. The fact table has one row per <em>line</em>, so counting rows would over-count orders.</dd>
@@ -1617,7 +1600,7 @@ Revenue MoM % = DIVIDE ( [Revenue] - [Revenue PM], [Revenue PM] )</pre></div>
           <dt>DIVIDE ( [Revenue] - [Revenue PM], [Revenue PM] )</dt><dd>The change since last month as a share of last month. Format it as a percentage in the ribbon.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> build the simple measures first (Revenue, Orders), then build new ones out of them. Each measure answers one question, and the visuals just slice it by month, city or café.</p>
-      </div>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Done when: how you know you've finished</h3>
@@ -1678,11 +1661,11 @@ Revenue MoM % = DIVIDE ( [Revenue] - [Revenue PM], [Revenue PM] )</pre></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> build the bronze–silver–gold pipeline for a whole year, loaded month by month, re-runnable and self-checking, feeding both the dashboard and finance. <strong>Who it's for:</strong> future data engineers (the DP-700 path) and analytics engineers.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
-        <li><strong>Tools:</strong> SQL Server and VS Code (<a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs both, on Windows or macOS); PowerShell (built into Windows) or Python 3 to split the year into monthly files.</li>
+        <li><strong>Tools:</strong> SQL Server and VS Code; PowerShell (built into Windows) or Python 3 to split the year into monthly files.</li>
         <li><strong>Skills:</strong> <a href="labs/lab-06.html#part-a">Lab 06, Part A</a>: the same medallion idea on one month, in <a href="labs/lab-06.html#ex-6-1">bronze (6.1)</a>, <a href="labs/lab-06.html#ex-6-2">silver (6.2)</a> and <a href="labs/lab-06.html#ex-6-3">gold (6.3)</a>. The theory: <a href="modules/06-analytics.html#lakehouse">Chapter 06, the lakehouse</a>. Your cleaning rules from <a href="#p-data-quality-audit">Mini project 1</a> become the silver layer.</li>
         <li><strong>Database:</strong> <code>KettleBrewery</code> with <code>stg.orders</code> loaded (<a href="#datasets">The datasets</a>, step B); the bronze script below copies its shape.</li>
         <li><strong>Optional Fabric step:</strong> a Microsoft Fabric trial, which needs a work or school account. <a href="labs/lab-06.html#part-b">Lab 06, Part B</a> starts the trial, builds a lakehouse and cleans up, click by click (<a href="labs/lab-06.html#ex-6-5">6.5</a> to <a href="labs/lab-06.html#ex-6-8">6.8</a>). Check current eligibility on the <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial" rel="noopener">Fabric trial page</a>.</li>
@@ -1703,7 +1686,6 @@ Revenue MoM % = DIVIDE ( [Revenue] - [Revenue PM], [Revenue PM] )</pre></div>
     <div class="file-row"><div><code>customers.zip</code> <span class="muted">573 KB · 2.2 MB unzipped</span>
       <p>Holds <code>customers.csv</code>: 24,000 made-up customers with <em>fake</em> personal data, loyalty tier and marketing opt-in.</p></div>
       <a class="btn small" href="practice-files/datasets/customers.zip" download>Download</a></div>
-    <p class="where">Save the downloads into <code>C:\kettle\zips</code> (Windows) or <code>~/kettle/zips</code> (macOS), then unzip them into <code>C:\kettle\datasets</code> or <code>~/kettle/datasets</code> with step A of <a href="#datasets">The datasets</a>. SQL Server can't read inside a zip, so unzip first. All data is fictional.</p>
       </div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
@@ -1711,8 +1693,7 @@ Revenue MoM % = DIVIDE ( [Revenue] - [Revenue PM], [Revenue PM] )</pre></div>
       <div class="block imagine"><div class="bh">From Dev, data engineer</div><p>“Lab 06 proved the medallion idea on one month. Now I want it for real: all of 2026, loaded month by month as if each month arrived on its own, with every cleaning rule written down and tested, and a gold layer that the dashboard and the finance team both read from. If we re-run January, nothing should change. If a bad file arrives, the pipeline should complain, not quietly eat it.”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> <code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>customers.zip</code>.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> a layered database with <code>bronze</code>, <code>silver</code>, <code>gold</code> and <code>quarantine</code> schemas loaded month by month, an incremental load procedure, data-quality checks between layers, a gold star schema, and a pipeline run log table.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -1753,7 +1734,7 @@ INSERT INTO bronze.orders
 SELECT *, N'landing/2026-01/orders.csv', SYSUTCDATETIME() FROM stg.orders_drop;
 <span class="c">-- Same again for 2026-02 onwards: wrap it in a stored procedure that takes the month.</span>
 <span class="c">-- Hint: some rows inside a drop have dd/mm/yyyy dates. Fix them in silver, not here.</span></pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE SCHEMA bronze; GO (×4)</dt><dd>One schema per layer, plus <code>quarantine</code> for rejected rows. Each <code>CREATE SCHEMA</code> must sit alone in its batch, hence a <code>GO</code> after each.</dd>
           <dt>CREATE TABLE bronze.orders (…, _source_file …, _ingested_at …)</dt><dd>The same all-text columns as <code>stg.orders</code>, plus two “lineage” columns saying which file each row came from and when it was loaded. Both <code>NOT NULL</code>: no row without a known origin.</dd>
@@ -1764,7 +1745,7 @@ SELECT *, N'landing/2026-01/orders.csv', SYSUTCDATETIME() FROM stg.orders_drop;
           <dt>INSERT INTO bronze.orders SELECT *, N'…', SYSUTCDATETIME() …</dt><dd>Copy the month into bronze, adding the file name and the current UTC time as the last two columns. The column order must match the table.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “If January runs twice, nothing should change” → tag every row with its source file → delete that file's rows, then insert them again. Delete-then-insert per file is the simplest idempotent load there is.</p>
-      </div>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Done when: how you know you've finished</h3>
@@ -1804,11 +1785,11 @@ SELECT *, N'landing/2026-01/orders.csv', SYSUTCDATETIME() FROM stg.orders_drop;
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> marketing wants one view of every customer and sensible segments, without anyone seeing personal data they shouldn't. <strong>Who it's for:</strong> future database administrators, analytics engineers and data scientists; anyone who wants privacy skills on their résumé.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
-        <li><strong>Tools:</strong> SQL Server and VS Code (<a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs both, on Windows or macOS); Python 3 with scikit-learn only for the churn stretch goal.</li>
+        <li><strong>Tools:</strong> SQL Server and VS Code; Python 3 with scikit-learn only for the churn stretch goal.</li>
         <li><strong>Skills and earlier work:</strong> de-duplicated, clean orders from <a href="#p-data-quality-audit">Mini project 1</a>; window functions such as <code>NTILE</code> (you meet window functions in <a href="labs/lab-02.html#ex-2-4">Lab 02, Exercise 2.4</a> and the <a href="#p-fridge-alerts">Cold-Chain mini project</a>); security ideas from <a href="modules/04-relational-azure.html#security">Chapter 04, security</a> and <a href="labs/capstone.html#ex-c-6">Capstone, Part C.6</a> (security, privacy and governance).</li>
         <li><strong>Database:</strong> <code>KettleBrewery</code> with <code>stg.customers</code> loaded (<a href="#datasets">The datasets</a>, step C) and <code>stg.app_events_raw</code> (step B).</li>
         <li><strong>Azure (optional):</strong> only if you implement the access design in Azure SQL. Follow the <a href="#p-cloud-sql">Secure Cloud Sales Database</a> brief and <a href="labs/lab-04.html">Lab 04</a>, budget alert and clean-up included.</li>
@@ -1829,7 +1810,6 @@ SELECT *, N'landing/2026-01/orders.csv', SYSUTCDATETIME() FROM stg.orders_drop;
     <div class="file-row"><div><code>stores-2026.csv</code> <span class="muted">0.9 KB · not zipped</span>
       <p>The 15 cafés with city and opening date, including three that open during 2026.</p></div>
       <a class="btn small" href="practice-files/datasets/stores-2026.csv" download>Download</a></div>
-    <p class="where">Save the downloads into <code>C:\kettle\zips</code> (Windows) or <code>~/kettle/zips</code> (macOS), then unzip them into <code>C:\kettle\datasets</code> or <code>~/kettle/datasets</code> with step A of <a href="#datasets">The datasets</a>. SQL Server can't read inside a zip, so unzip first. All data is fictional.</p>
       </div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
@@ -1837,8 +1817,7 @@ SELECT *, N'landing/2026-01/orders.csv', SYSUTCDATETIME() FROM stg.orders_drop;
       <div class="block imagine"><div class="bh">From Meera, data analyst (with Tomás copied)</div><p>“Marketing wants a single view of each customer: what they buy, how often, through which channel, and how they use the app, so they can send the right offer to the right people. Tomás reminded everyone that this is exactly the kind of table that ends up in a data-breach headline. So: build the customer view and the segments, but design the privacy in from the start. Only opted-in customers get marketing; analysts never see raw emails or phones.”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> <code>customers.zip</code> (fake PII), <code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>app-events-2026-q4.zip</code>, <code>stores-2026.csv</code>.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> a data classification sheet (which columns are personal, how sensitive), a pseudonymised customer key, a <code>customer_360</code> table, RFM (recency, frequency, monetary) segments, a marketing audience that respects opt-in, and an access design showing who can see what.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -1867,7 +1846,7 @@ SELECT customer_key,
        NTILE(5) OVER (ORDER BY orders)                     AS f,
        NTILE(5) OVER (ORDER BY revenue)                    AS m
 FROM dbo.customer_orders;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE SCHEMA restricted; GO</dt><dd>A separate drawer for the sensitive mapping table, so you can later grant access to it to admins only.</dd>
           <dt>DECLARE @salt NVARCHAR(100) = N'…';</dt><dd>A variable holding your secret. It only lives until the end of the batch, so run the <code>DECLARE</code> and the <code>SELECT … INTO</code> together, with no <code>GO</code> between them.</dd>
@@ -1878,7 +1857,7 @@ FROM dbo.customer_orders;</pre></div>
           <dt>FROM dbo.customer_orders</dt><dd>A table you build first: one row per <code>customer_key</code> with days since last order, number of orders and revenue.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Analysts need behaviour, not identities” → swap the id for a salted key and lock the mapping away → summarise behaviour per key → score each part 1–5 so segments are easy to name.</p>
-      </div>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Done when: how you know you've finished</h3>
@@ -1918,7 +1897,7 @@ FROM dbo.customer_orders;</pre></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> the fridge alerts only ran after the month was over; run the same checks live, so a café knows within a minute, and show every fridge on one screen. <strong>Who it's for:</strong> future data engineers and data scientists who want a streaming project.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
@@ -1941,8 +1920,7 @@ FROM dbo.customer_orders;</pre></div>
       <div class="block imagine"><div class="bh">From Anika, operations manager</div><p>“The alert rules from the mini project were brilliant, but they ran after the month was over. By then, the milk was already in the bin. I want the same checks running live: a reading comes in, and within a minute the right café knows if something is wrong. And I want a screen at head office showing every fridge, green or red.”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> <code>fridge-telemetry-2026-11.zip</code>, <code>stores-2026.csv</code>.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> a replay script that sends the readings in time order (sped up, for example one simulated hour per second), a stream processor with tumbling and sliding windows, live alert output, an early-warning anomaly rule, and a live status board.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -2010,13 +1988,13 @@ for r in readings:
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
-      <h3>Before you start: the problem, who it's for, what you need</h3>
+      <h3>Before you start</h3>
       <p><strong>The problem in one line:</strong> every team has its own spreadsheet and its own truth; build one platform for sales, app, fridges, suppliers, staff and reviews, with reports each team uses and rules about who sees what. <strong>Who it's for:</strong> anyone who wants one show-stopper project; lead it as an analyst or as an engineer.</p>
       <p><strong>What you need first:</strong></p>
       <ul>
         <li><strong>Earlier work:</strong> the <a href="labs/capstone.html">Capstone</a> (your design, <a href="labs/capstone.html#ex-c-1">Parts C.1</a> to <a href="labs/capstone.html#ex-c-9">C.9</a>), plus ideally the <a href="#p-data-quality-audit">audit</a>, the <a href="#p-lakehouse">lakehouse</a> and one or two minor projects. This brief joins them up.</li>
         <li><strong>Reading:</strong> <a href="modules/07-azure-data-services.html#service-map">Chapter 07, the service map</a> and <a href="modules/07-azure-data-services.html#workflow-reporting">the reporting workflow</a>.</li>
-        <li><strong>Tools:</strong> SQL Server and VS Code (<a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs both, on Windows or macOS), Power BI Desktop (<a href="labs/lab-08.html#ex-7-1">Lab 08, Exercise 8.1</a>), Git and a GitHub account. Azure or a Fabric trial only for the optional cloud stretch goal (<a href="labs/lab-06.html#part-b">Lab 06, Part B</a>; check current eligibility, set a budget alert, clean up).</li>
+        <li><strong>Tools:</strong> SQL Server and VS Code, Power BI Desktop (<a href="labs/lab-08.html#ex-7-1">Lab 08, Exercise 8.1</a>), Git and a GitHub account. Azure or a Fabric trial only for the optional cloud stretch goal (<a href="labs/lab-06.html#part-b">Lab 06, Part B</a>; check current eligibility, set a budget alert, clean up).</li>
       </ul>
       <div class="files-box"><div class="bh">Files for this project</div>
     <div class="file-row"><div><code>stores-2026.csv</code> <span class="muted">0.9 KB · not zipped</span>
@@ -2049,7 +2027,6 @@ for r in readings:
     <div class="file-row"><div><code>staff-shifts-2026-q4.zip</code> <span class="muted">12 KB · 152 KB unzipped</span>
       <p>Holds <code>staff-shifts-2026-q4.csv</code>: 4,128 rows, staff on each shift per café per day, October–December.</p></div>
       <a class="btn small" href="practice-files/datasets/staff-shifts-2026-q4.zip" download>Download</a></div>
-    <p class="where">Save the downloads into <code>C:\kettle\zips</code> (Windows) or <code>~/kettle/zips</code> (macOS), then unzip them into <code>C:\kettle\datasets</code> or <code>~/kettle/datasets</code> with step A of <a href="#datasets">The datasets</a>. SQL Server can't read inside a zip, so unzip first. All data is fictional.</p>
       </div>
     </div></div>
     <div class="ex-step"><span class="n">2</span><div>
@@ -2057,8 +2034,7 @@ for r in readings:
       <div class="block imagine"><div class="bh">From Anika, on behalf of the leadership team</div><p>“Every team has its own spreadsheet and its own version of the truth. Next year we open more cafés, and we cannot run like this. We want one data platform: sales, app, fridges, suppliers, staff and reviews, all in one place, with a dashboard each team actually uses and rules about who sees what. Show us a working version on this year's data, and a short document explaining your choices, what it costs to run and what you would do next.”</p></div>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Datasets and what you'll build (your deliverables)</h3>
-      <p><strong>Datasets:</strong> all ten files in <a href="#datasets">the datasets table</a>.</p>
+      <h3>What you'll build</h3>
       <p><strong>You'll build:</strong> an architecture diagram, a lakehouse with all sources (bronze, silver, gold), a gold model for sales plus at least two operational subject areas (for example suppliers and fridges), three role-specific reports (leadership, operations, finance), a governance design (classification, access, quality checks), and a 6–10 page case study.</p>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>

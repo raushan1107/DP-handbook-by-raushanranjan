@@ -44,7 +44,7 @@
     <h2>How every exercise works</h2>
     <p>Same six steps, every time, so you always know where you are.</p>
   </div>
-  <div class="how-grid">
+  <div class="how-grid six">
     <div class="how-item"><b>1 · Goal</b><span>What you will do, and why it matters in a real job.</span></div>
     <div class="how-item"><b>2 · Files</b><span>Every file you need, with a download button right there, even if you met it in an earlier lab.</span></div>
     <div class="how-item"><b>3 · Steps</b><span>Numbered clicks and keystrokes, with separate tabs for Windows and macOS where they differ.</span></div>
@@ -63,6 +63,74 @@
     <div class="card t-blue"><h4>An Azure account: Labs 04, 05 and 07 (Part A)</h4><p>A free Azure account is enough. Students can usually use Azure for Students with no card; the standard free account asks for a card to verify you. <a href="labs/lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> sets a budget alert before anything is created, and every Azure lab ends by deleting what it made.</p></div>
     <div class="card t-amber"><h4>Windows for Lab 08</h4><p>Power BI Desktop is free but runs only on Windows. On a Mac, <a href="labs/lab-08.html">Lab 08</a> gives you the alternatives: a borrowed or virtual Windows PC, or the browser route. Lab 06 Part B (Microsoft Fabric) is optional and needs a work or school account.</p></div>
   </div>
+
+  <div class="section-head" id="workbench">
+    <h2>Your workbench</h2>
+    <p>Every lab uses the same few habits. They live here, once, so each lab can stay short and get straight to the work. Read this once; every lab links back to the part it needs.</p>
+  </div>
+
+  <h3 id="wb-folder">1 · Your working folder</h3>
+  <p>All practice files live in one folder: <code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS and Linux (the SQL Server container sees it as <code>/kettle</code>). <a href="labs/lab-01.html#before">Lab 01, Before you start</a> makes it in two minutes. Keep file names exactly as they are, because my commands use them. If a Download button opens the file in your browser instead, right-click it and choose <strong>Save link as…</strong>. Every file is also on the <a href="practice-files.html">Practice files</a> page.</p>
+
+  <h3 id="wb-connect">2 · Wake up SQL Server and connect</h3>
+  <p>Labs 01, 02, 03 and 06 and the capstone run SQL on your own computer. <a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs SQL Server and VS Code with the <strong>SQL Server (mssql)</strong> extension, and saves a connection called <strong>Kettle local</strong>. After that, every session starts like this:</p>
+  <div class="routes">
+    <div role="tablist" aria-label="Start SQL Server and connect">
+      <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (Docker)</button>
+    </div>
+    <div role="tabpanel"><ol>
+      <li>Nothing to start: SQL Server starts with Windows. (To check, open the <strong>Services</strong> app: <strong>SQL Server (MSSQLSERVER)</strong> should say <em>Running</em>.)</li>
+      <li>In VS Code, click the <strong>SQL Server</strong> icon in the far-left bar, right-click <strong>Kettle local</strong> and choose <strong>New Query</strong>. The connection values, if you ever need to re-add it: server <code>localhost</code>, Windows authentication, trust the server certificate.</li>
+    </ol></div>
+    <div role="tabpanel" hidden><ol>
+      <li>Open <strong>Docker Desktop</strong> and wait until it says the engine is running. Then, in Terminal, run <code>docker start kettle-sql</code> and wait about 30 seconds. (“No such container”? You haven't made it yet: do Lab 01, Exercise 1.4.)</li>
+      <li>In VS Code, click the <strong>SQL Server</strong> icon in the far-left bar, right-click <strong>Kettle local</strong> and choose <strong>New Query</strong>. The connection values: server <code>localhost,1433</code>, SQL login <code>sa</code>, the practice password from Lab 01, trust the server certificate.</li>
+    </ol></div>
+  </div>
+  <p><strong>Check:</strong> type <code>SELECT @@VERSION;</code> and run it. One cell starting <em>Microsoft SQL Server</em> means you're connected. (<code>@@VERSION</code> is a built-in value holding the server's version; <code>SELECT</code> just shows it.) Labels in the connection dialog move between extension versions; the values above are what matter.</p>
+
+  <h3 id="wb-run">3 · Run a box and read the answer</h3>
+  <ul>
+    <li><strong>Where it goes.</strong> Boxes marked <em>T-SQL</em> go into your VS Code query tab. Boxes marked <em>PowerShell</em> or <em>Terminal</em> go into a terminal; the <code>PS&gt;</code> and <code>$</code> at the start of a line are the prompt, not something you type. Use the <strong>Copy</strong> button so no line goes missing.</li>
+    <li><strong>Run.</strong> <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> (or <strong>▷ Run</strong>) runs the whole tab, or only the lines you have selected. “Run it one statement at a time” means: select one statement, run, read, repeat.</li>
+    <li><strong>Which database?</strong> Every new query tab starts in <code>master</code>. Run <code>USE KettleModel;</code> (or whichever database the lab names) first, or pick it from the drop-down at the top of the tab. Not sure where you are? <code>SELECT DB_NAME();</code> tells you.</li>
+    <li><strong>Reading the output.</strong> Rows from a <code>SELECT</code> appear on the <strong>Results</strong> tab, one grid per <code>SELECT</code>. Everything else, such as <code>(12 rows affected)</code> or a red error, appears on <strong>Messages</strong>. I draw expected results as plain text, so compare the <em>values</em>, not the look.</li>
+    <li><strong>Comments and batches.</strong> Lines starting <code>--</code> or <code>#</code> are comments for you to read; they're safe to paste. A line saying <code>GO</code> splits a script into batches; VS Code understands it.</li>
+    <li><strong>Understanding a query.</strong> Under each query there is a closed <strong>+ Read it like this</strong> box: each part in plain words, and the thinking behind it. Try to read the query yourself first, then open it.</li>
+  </ul>
+
+  <h3 id="wb-databases">4 · Databases from earlier labs</h3>
+  <p>Most labs build their own database from scratch. When one needs something an earlier lab made, its <em>Ready?</em> list says so and links here.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Database</th><th>Made in</th><th>Needed by</th><th>Missing? Get it back</th></tr></thead>
+    <tbody>
+      <tr><td><code>KettleLab</code></td><td>Lab 01, Exercise 1.4, box 4a</td><td>Labs 01 and 02</td><td>Run <a href="labs/lab-01.html#ex-1-4">box 4a</a> again. Half-built? Run <code>USE master; DROP DATABASE KettleLab;</code> first.</td></tr>
+      <tr><td><code>KettleModel</code></td><td>Lab 03, Exercises 3.2–3.3</td><td>Lab 03</td><td>Download <a href="practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a>, open it in VS Code (<strong>File › Open File…</strong>), run it and pick <strong>Kettle local</strong>. On a Mac, first follow the note at the top of the file. Safe to run again.</td></tr>
+      <tr><td><code>KettleLakehouse</code></td><td>Lab 06, Exercises 6.1–6.3</td><td>Lab 06, the capstone (C.8), Lab 08's portfolio idea</td><td>Do <a href="labs/lab-06.html#part-a">Lab 06, Part A</a>, Exercises 6.1 to 6.3.</td></tr>
+    </tbody>
+  </table></div>
+  <p>To check all three at once, run this in any query tab. A number means the database exists; <code>NULL</code> means it's missing.</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · which databases do I have?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT DB_ID('KettleLab')       AS kettlelab,
+       DB_ID('KettleModel')     AS kettlemodel,
+       DB_ID('KettleLakehouse') AS kettlelakehouse;</pre></div>
+  <details class="sql-why"><summary>Read it like this</summary>
+    <dl>
+      <dt>DB_ID('KettleLab')</dt><dd>“What's the id number of the database called KettleLab?” No such database, and the answer is <code>NULL</code>.</dd>
+      <dt>AS kettlelab …</dt><dd>A readable name for each answer column. There's no <code>FROM</code>: we're only asking the server about itself.</dd>
+    </dl>
+    <p class="think"><b>The thinking:</b> “Which earlier databases do I have?” → every database that exists has an id → ask for all three in one row → a <code>NULL</code> points straight at what's missing.</p>
+  </details>
+
+  <h3 id="wb-azure">5 · Azure habits</h3>
+  <p>Only Labs 04, 05 and 07 (Part A) use Azure, and Lab 06 Part B uses an optional Microsoft Fabric trial. Five habits keep it safe and free:</p>
+  <ol>
+    <li><strong>Budget first.</strong> Before you create anything, set the budget alert <code>budget-data-decoded</code>, as in <a href="labs/lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a>. It takes five minutes.</li>
+    <li><strong>One resource group per lab.</strong> Labs 04 and 05 share <code>rg-data-decoded</code>; Lab 07 makes its own <code>rg-kettle-lab07</code>. Pick one region near you (for example Central India or UK South) and use it every time.</li>
+    <li><strong>Your own names, private passwords.</strong> Where a lab says <code>rr1234</code>, use your initials and four digits. Keep passwords in a password manager, never in a shared file.</li>
+    <li><strong>The portal moves; the intent doesn't.</strong> Buttons and tabs get renamed. Every step says what it is trying to achieve, so look for the control that does that job. Any field I don't mention can stay at its default. Free offers change too: the labs link to the current terms.</li>
+    <li><strong>Always clean up.</strong> Every Azure lab ends by deleting its resource group. Surprise bills almost always come from forgetting this one step. If you used Cloud Shell, it may also have made a <code>cloud-shell-storage-…</code> group; Lab 07 shows how to remove it.</li>
+  </ol>
 
   <div class="section-head" id="route">
     <h2>Pick your route</h2>

@@ -529,7 +529,7 @@
 <span class="c"># 3. wait about 30 seconds, then check it is ready</span>
 <span class="p">$ </span>docker logs kettle-sql | grep "ready for client connections"</pre></div>
           <p>When step 3 prints a line ending in <em>SQL Server is now ready for client connections</em>, you're done. If it prints nothing, wait another 30 seconds and run it again.</p>
-          <div class="block def"><div class="bh">Read the docker run line like this</div>
+          <details class="sql-why"><summary>Read the docker run line like this</summary>
             <ul>
               <li><code>-e "ACCEPT_EULA=Y"</code> accepts Microsoft's licence; <code>-e "MSSQL_SA_PASSWORD=…"</code> sets the password of <code>sa</code>, the built-in administrator login.</li>
               <li><code>-p 1433:1433</code> opens port 1433, SQL Server's standard door, so VS Code on your Mac can reach it as <code>localhost,1433</code>.</li>
@@ -538,7 +538,7 @@
               <li><code>-d</code> runs it in the background, and the last part names Microsoft's official SQL Server 2022 image.</li>
             </ul>
             <p>Check it's running at any time with <code>docker ps</code>: you should see a line with <code>kettle-sql</code> and a status starting <em>Up</em>. You'll also see it in Docker Desktop under <strong>Containers</strong>.</p>
-          </div>
+          </details>
           <div class="block trap"><div class="bh">About that password</div><p><code>Kettle#Chai2026</code> is a practice password for a container on your own laptop, nothing more. Never reuse it for anything real, and never put a real password in a lab, a screenshot or a GitHub repo.</p></div>
           <p class="muted">After a restart of your Mac, open Docker Desktop first (SQL Server only runs while Docker is running), then start the container again with <code>docker start kettle-sql</code> (or press ▶ next to it in Docker Desktop). Never run the long <code>docker run</code> line a second time: that tries to make a <em>new</em> container and fails because the name <code>kettle-sql</code> is taken (the only exception is the “start again” fix in step 6, which removes the old container first).</p>
         </div>
@@ -592,12 +592,12 @@
         <li>Your connection <strong>Kettle local</strong> appears in the SQL Server view with a green dot. Right-click it and choose <strong>New Query</strong>. An empty editor tab opens, already connected.</li>
         <li>Type <code>SELECT @@VERSION;</code> and run it: click the <strong>▷ Run</strong> (Execute) button at the top right of the editor, or press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> (<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> on macOS).</li>
       </ol>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SELECT @@VERSION;</dt><dd>“Show me one value: the server's version.” Names starting with <code>@@</code> are built-in values the server keeps about itself, and the semicolon ends the statement.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> before any real work, ask the smallest possible question that proves you're connected to the right server. If this answers, everything else can too.</p>
-      </div>
+      </details>
       <div class="output"><div class="out-bar">What you should see (one cell in the Results grid; your numbers will differ)</div>
 <pre>Microsoft SQL Server 2022 (RTM-CUxx) (KBxxxxxxx) - 16.0.xxxx.x (X64)
   … Developer Edition (64-bit) on Windows 11 …        &lt;- Windows
@@ -625,7 +625,7 @@
       </div>
       <p class="muted"><code>-S</code> names the server to connect to, <code>-E</code> means “log in as me (Windows)”, <code>-U</code> and <code>-P</code> give a SQL login, <code>-C</code> trusts the local self-signed certificate and <code>-Q</code> runs one query (the same <code>SELECT @@VERSION</code> as above) and exits.</p>
 
-      <div class="block cloud"><div class="bh">Optional · see it on Azure</div>
+      <details class="reveal cloud"><summary>Optional · see it on Azure</summary><div class="rv">
         <p>Curious where a database like <code>KettleLab</code> would live in the cloud? Azure SQL Database runs the same engine you just installed, so let's peek at the form, without creating anything. You need an Azure account for this, so skip it happily if you don't have one; <a href="lab-04.html">Lab 04</a> does it properly, step by step, with a budget alert first.</p>
         <ol>
           <li>Sign in to the <a href="https://portal.azure.com" rel="noopener">Azure portal</a>.</li>
@@ -635,7 +635,7 @@
           <li>Close the form without clicking <strong>Review + create</strong> (click the <strong>×</strong> at the top right and confirm you want to discard). Nothing was created, so there is nothing to delete.</li>
         </ol>
         <p class="muted">Portal labels move between releases; look for the closest match. If you created something by accident, delete it when you finish (<a href="lab-04.html#ex-4-7">Lab 04, Exercise 4.7</a> shows how).</p>
-      </div>
+      </div></details>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
@@ -701,7 +701,7 @@ BULK INSERT stg.stores FROM '/kettle/stores.csv'
 (31 rows affected)
 (12 rows affected)</pre></div>
       <p><code>GO</code> is not SQL: it tells the editor “send everything above as one batch, then carry on”. Some statements, like <code>CREATE SCHEMA</code>, insist on being first in their batch. <code>0x0a</code> is the line-break character our files use. And notice: 31 rows, not 30. Hold that thought.</p>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CREATE DATABASE KettleLab;</dt><dd>Make a new, empty database called <code>KettleLab</code> on this server. You do this once; Lab 02 uses the same database.</dd>
           <dt>USE KettleLab;</dt><dd>“From now on, in this tab, work inside KettleLab.” Without it you'd be in <code>master</code>, the server's own system database.</dd>
@@ -711,20 +711,20 @@ BULK INSERT stg.stores FROM '/kettle/stores.csv'
           <dt>WITH (FORMAT = 'CSV', FIRSTROW = 2, …)</dt><dd>How to read it: it's a CSV file; start at line 2 (line 1 is the header); values may be wrapped in <code>"</code> quotes (<code>FIELDQUOTE</code>); each row ends with a line break (<code>ROWTERMINATOR = '0x0a'</code>); the text is UTF-8 (<code>CODEPAGE = '65001'</code>, Windows only).</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “I want to ask questions of two files” → a database to hold them → a staging area for raw copies → tables shaped exactly like the files, all text so nothing is rejected → load each file once. Checking and typing come <em>after</em> the data is safely inside.</p>
-      </div>
+      </details>
       <div class="block tip"><div class="bh">Which database am I in?</div><p>Every query editor tab remembers its own database. The <code>USE KettleLab;</code> line switched this tab. If you open a <em>new</em> query tab later, run <code>USE KettleLab;</code> first (or pick <strong>KettleLab</strong> in the database selector the extension shows for that editor), otherwise SQL Server looks in <code>master</code> and says it can't find <code>stg.orders</code>.</p><p>To see what you built, click the <strong>SQL Server</strong> view on the far left and expand <strong>Kettle local</strong> › <strong>Databases</strong> › <strong>KettleLab</strong> › <strong>Tables</strong>. You should see <code>stg.orders</code> and <code>stg.stores</code>. (If they don't show, right-click <strong>Kettle local</strong> › <strong>Refresh</strong>.)</p></div>
 
       <h4>4b · Look at the first five rows</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT TOP (5) * FROM stg.orders ORDER BY order_id;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SELECT TOP (5) *</dt><dd><code>SELECT *</code> means “all columns”; <code>TOP (5)</code> means “only the first five rows”.</dd>
           <dt>FROM stg.orders</dt><dd>The staging table you just loaded.</dd>
           <dt>ORDER BY order_id</dt><dd><code>ORDER BY order_id</code> decides <em>which</em> five: the smallest order numbers. (Without ORDER BY, a database is allowed to return rows in any order it likes. Surprising, but true.)</dd>
         </dl>
         <p class="think"><b>The thinking:</b> after loading anything, my first move is always “show me a few rows”, to check the columns landed in the right places before I trust a single count.</p>
-      </div>
+      </details>
 
       <h4>4c · Which values refuse to become proper types?</h4>
       <p>A real table needs one data type per column: whole numbers, dates, text. Our staging columns are all text on purpose. So let's ask SQL Server which <code>order_ts</code> values would <em>fail</em> to become a date and time. <code>TRY_CONVERT</code> tries the conversion and gives back <code>NULL</code> instead of an error when it can't. Style <code>120</code> means the format <code>yyyy-mm-dd hh:mi:ss</code>.</p>
@@ -733,7 +733,7 @@ BULK INSERT stg.stores FROM '/kettle/stores.csv'
        TRY_CONVERT(datetime2(0), order_ts, 120) AS as_datetime
 FROM stg.orders
 WHERE TRY_CONVERT(datetime2(0), order_ts, 120) IS NULL;</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SELECT order_id, order_ts,</dt><dd>Show the order number and the timestamp exactly as it is in the file…</dd>
           <dt>TRY_CONVERT(datetime2(0), order_ts, 120) AS as_datetime</dt><dd>…and next to it, a try at turning that text into a real date-time (<code>datetime2(0)</code> = date and time, whole seconds), reading it in style 120 (<code>yyyy-mm-dd hh:mi:ss</code>). If the text doesn't fit, the answer is <code>NULL</code> instead of an error. <code>AS</code> names the new column.</dd>
@@ -741,7 +741,7 @@ WHERE TRY_CONVERT(datetime2(0), order_ts, 120) IS NULL;</pre></div>
           <dt>WHERE TRY_CONVERT(…) IS NULL</dt><dd>Keep only the rows where the conversion failed. <code>IS NULL</code> is how SQL asks “has no value?” (<code>= NULL</code> never works).</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Which values would break a proper date column?” → try the conversion safely on every row → keep only the failures. Asking for the <em>failures</em>, not the successes, gives you a short list to look at.</p>
-      </div>
+      </details>
       <div class="output"><div class="out-bar">Expected output</div>
 <pre>order_id  order_ts           as_datetime
 --------  -----------------  -----------
@@ -758,14 +758,14 @@ FROM stg.orders;</pre></div>
 ---------  ----------
 31         30</pre></div>
       <p>31 rows but only 30 different ids. Something's fishy: one id is repeated. <code>AS</code> gives a result column a readable name.</p>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>COUNT(*) AS row_count</dt><dd>Count every row in the table, whatever is in it.</dd>
           <dt>COUNT(DISTINCT order_id) AS unique_ids</dt><dd>Count how many <em>different</em> order ids there are. Repeats are counted once.</dd>
           <dt>FROM stg.orders;</dt><dd>Both counts come from the same table, so they come back side by side in one row.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Is every order id unique?” → if it were, the two counts would be equal → put them next to each other and compare. Any gap means duplicates. This two-count trick is one of the most useful checks you'll ever write.</p>
-      </div>
+      </details>
 
       <h4>4e · Find each problem with one query</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · select one query at a time, then Run</span><span class="pb-actions"><button class="copy-btn" type="button">Copy all</button></span></div>
@@ -793,7 +793,7 @@ ORDER BY orders DESC;
 <span class="c">-- consistency: dates not written as 2026-…</span>
 SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre></div>
       <p class="muted">Lines starting with <code>--</code> are comments: notes for humans that SQL Server ignores. Pasting them is fine. If you run the whole box at once, the extension shows one result grid per query, stacked; scroll down through them. To run just one query, drag the mouse over its line (or lines) so it's highlighted, then click <strong>▷ Run</strong>.</p>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>GROUP BY order_id HAVING COUNT(*) &gt; 1</dt><dd>Uniqueness. <code>GROUP BY</code> puts all rows with the same <code>order_id</code> into one pile, and <code>COUNT(*)</code> counts each pile. <code>HAVING</code> filters the <em>piles</em> (not the rows): keep only piles with more than one row.</dd>
           <dt>WHERE TRY_CAST(quantity AS int) &lt;= 0</dt><dd>Validity. Turn the text into a whole number (<code>TRY_CAST</code> gives <code>NULL</code> rather than an error if it can't) and keep quantities of zero or less: no café sells minus two samosas.</dd>
@@ -804,7 +804,7 @@ SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre
           <dt>WHERE order_ts NOT LIKE '2026-%'</dt><dd>Consistency of format. <code>LIKE</code> matches a pattern and <code>%</code> means “anything after this”, so this keeps timestamps that don't start with <code>2026-</code>.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> take each quality dimension from Exercise 1.2 and turn it into a yes/no question about a row (“is this quantity impossible?”) or about a group (“does this id appear twice?”). Row questions use <code>WHERE</code>; group questions use <code>GROUP BY</code> with <code>HAVING</code>. Each query returns only the rows that fail, so an empty result means “all good”.</p>
-      </div>
+      </details>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -918,14 +918,14 @@ SELECT TOP (2) TRY_CAST(order_id AS int) AS order_id, order_ts, store_id,
 FROM stg.orders ORDER BY order_id
 FOR JSON PATH;</pre></div>
       <p><code>FOR JSON PATH</code> turns the result into one long piece of JSON text. The grid shows it in a single cell with a strange column name like <code>JSON_F52E2B61…</code>; click the cell to open it in its own tab.</p>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SELECT TOP (2) order_id, … FROM stg.orders ORDER BY order_id</dt><dd>The first two orders, five columns, exactly as you've seen before.</dd>
           <dt>FOR JSON PATH</dt><dd>“Don't give me a grid; write the answer as JSON.” Each row becomes one <code>{ }</code> object, each column becomes a <code>"name": value</code> pair, and the rows go inside one <code>[ ]</code> array.</dd>
           <dt>TRY_CAST(quantity AS int) AS quantity</dt><dd>In the second query: turn the text into a whole number first, and keep the same column name. Numbers in, numbers out: so the JSON loses its quotes.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “What would these rows look like as JSON?” → same query you already know → add one clause at the end to change the outfit. Then change only the column types and run it again, so the one difference in the output is clearly caused by the one change you made.</p>
-      </div>
+      </details>
 
       <h4>4b · Save one result in three formats</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
@@ -986,7 +986,7 @@ BULK INSERT stg.fridge_raw FROM '/kettle/fridge-readings.jsonl'
         </div>
       </div>
       <p class="muted"><code>FIELDTERMINATOR = '0x0b'</code> is a little trick: it's a character that never appears in the file, so each whole line lands in the single <code>line</code> column. You should see <em>(1 row affected)</em> and <em>(20 rows affected)</em>.</p>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>DROP TABLE IF EXISTS stg.app_events_raw;</dt><dd>If this table is left over from an earlier try, delete it, so the box is safe to run again.</dd>
           <dt>SELECT BulkColumn AS doc INTO stg.app_events_raw</dt><dd>Make a brand-new table called <code>stg.app_events_raw</code> from the result, with one column named <code>doc</code>. (<code>SELECT … INTO</code> creates the table for you.)</dd>
@@ -995,7 +995,7 @@ BULK INSERT stg.fridge_raw FROM '/kettle/fridge-readings.jsonl'
           <dt>BULK INSERT stg.fridge_raw … WITH (FIELDTERMINATOR = '0x0b', ROWTERMINATOR = '0x0a')</dt><dd>Same loader as in Exercise 1.4, but every line becomes one row and nothing is split into columns.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> a JSON array is one document, so store it as one value; JSON Lines is one document per line, so store one row per line. Either way, get the raw text inside the database first, then let SQL take it apart.</p>
-      </div>
+      </details>
       <p>Now the questions. These work the same on every computer:</p>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- how many app events of each type? OPENJSON turns the array into rows</span>
@@ -1025,7 +1025,7 @@ FROM stg.fridge_raw
 WHERE CAST(JSON_VALUE(line, '$.temp_c') AS decimal(4,1)) &gt; 5
 ORDER BY ts;</pre></div>
       <p><code>OPENJSON</code> turns a JSON array into rows, and its <code>WITH</code> list says which fields you want as columns, with their types. A path like <code>'$.user.city'</code> means “start at the top (<code>$</code>), go into <code>user</code>, take <code>city</code>”: exactly the dotted names you wrote by hand in Exercise 1.3. <code>JSON_VALUE</code> does the same for one value at a time.</p>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>FROM stg.app_events_raw AS r</dt><dd>Start from the table holding the whole JSON document, and call it <code>r</code> for short.</dd>
           <dt>CROSS APPLY OPENJSON(r.doc) WITH (event_type varchar(30)) AS ev</dt><dd>For that document, unpack the array into one row per event, and pull out the field <code>event_type</code> as a text column. <code>CROSS APPLY</code> means “run this for each row on the left and attach the results”.</dd>
@@ -1036,7 +1036,7 @@ ORDER BY ts;</pre></div>
           <dt>WHERE … &gt; 5 ORDER BY ts</dt><dd>Keep readings above 5 °C, in time order.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “How many events of each type?” → unpack the JSON into rows → choose only the fields the question needs → count as usual. Once JSON becomes rows, every SQL skill you already have just works.</p>
-      </div>
+      </details>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>

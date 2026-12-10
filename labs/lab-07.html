@@ -78,46 +78,20 @@
       </g>
     </svg>
   </figure>
-  <div class="grid g2">
-    <div class="card t-accent"><h4>You need (Part A)</h4>
-      <ul>
-        <li>An <strong>Azure account</strong> (a free account, a student offer, or a learning subscription from your employer) with a <strong>budget alert</strong> already set. If you skipped it, do <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> first. Five minutes, and it protects you for life.</li>
-        <li>The two fictional menu photos. Right-click each link, choose <strong>Save link as…</strong> and keep the file names: <a href="../practice-files/lab07/masala-chai.svg" download><code>masala-chai.svg</code></a> and <a href="../practice-files/lab07/samosa.svg" download><code>samosa.svg</code></a>. (They are also in the Files for this lab box below.)</li>
-        <li>Optional: the <strong>Azure CLI</strong>, or simply <strong>Cloud Shell</strong> (the <code>&gt;_</code> icon at the top of the Azure portal), if you want to try the command-line route.</li>
-      </ul>
-    </div>
-    <div class="card t-teal"><h4>You need (Parts B and C)</h4>
-      <ul>
-        <li><a href="../modules/07-azure-data-services.html">Chapter 07</a> open in another tab, especially <a href="../modules/07-azure-data-services.html#workflow-order">the order workflow</a>, <a href="../modules/07-azure-data-services.html#confusing-pairs">the confusing pairs</a> and <a href="../modules/07-azure-data-services.html#choose">the decision guide</a>.</li>
-        <li>Paper and a pencil, or <a href="https://app.diagrams.net/" rel="noopener">diagrams.net (draw.io)</a>, which is free and runs in the browser.</li>
-        <li>No Azure needed. No bill possible. Just your brain and a cup of chai.</li>
-        <li>A text editor (Notepad, TextEdit or VS Code) or a spreadsheet for your answers. Part C also asks for Markdown files, which any text editor can write.</li>
-      </ul>
-    </div>
-  </div>
-
+  <div class="ready"><div class="bh">Ready? Two-minute check</div><ul>
+    <li><strong>Part A: an Azure account with the budget alert <code>budget-data-decoded</code></strong> from <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a>. It covers the whole subscription, so it also watches today's resources. <span class="how">Check: type <code>Budgets</code> in the portal's search bar. None? Do steps B and D of Exercise 4.1 first; five minutes.</span></li>
+    <li><strong>Part A builds its own group, <code>rg-kettle-lab07</code></strong>, so deleting it in 7.3 can't touch anything else. If <code>rg-data-decoded</code> still exists from Labs 04–05, leave it alone. <span class="how"><a href="../labs.html#wb-azure">The five Azure habits</a></span></li>
+    <li><strong>Parts B and C: no Azure at all.</strong> <a href="../modules/07-azure-data-services.html">Chapter 07</a> open in another tab, paper or <a href="https://app.diagrams.net/" rel="noopener">diagrams.net</a>, and a text editor for your answers.</li>
+    <li><strong>Optional:</strong> the Azure CLI or Cloud Shell (the <code>&gt;_</code> icon at the top of the portal), if you want to try the command-line route in Part A.</li>
+  </ul></div>
   <div class="files-box"><div class="bh">Files for this lab</div>
-    <div class="file-row"><div><code>masala-chai.svg</code>
-      <p>A small fictional drawing of a cup of masala chai, used as a “menu photo”. New in this lab; you upload it to Blob Storage in Exercise 7.1.</p></div>
+    <div class="file-row"><div><code>masala-chai.svg</code><p>A fictional “menu photo” · new · uploaded to Blob Storage in 7.1</p></div>
       <a class="btn small" href="../practice-files/lab07/masala-chai.svg" download>Download</a></div>
-    <div class="file-row"><div><code>samosa.svg</code>
-      <p>Its partner, a drawing of a samosa. New in this lab; Exercise 7.1 too.</p></div>
+    <div class="file-row"><div><code>samosa.svg</code><p>Its partner · new · 7.1 too</p></div>
       <a class="btn small" href="../practice-files/lab07/samosa.svg" download>Download</a></div>
-    <div class="file-row"><div><code>decision-card.txt</code>
-      <p>The blank decision card for Exercises 7.5–7.8. Nothing to download: it is printed in <a href="#part-b">Part B</a>; select its <strong>Copy text</strong> button and paste it into a new text file.</p></div>
+    <div class="file-row"><div><code>decision-card.txt</code><p>The blank card for 7.5–7.8 · printed in Part B, with a Copy text button</p></div>
       <a class="btn small" href="#part-b">Go to it</a></div>
-    <p class="where">Save the two photos anywhere easy to find, for example your working folder <code>C:\kettle</code> (Windows) or <code>~/kettle</code> (macOS) from <a href="lab-01.html#before">Lab 01</a>, or simply <em>Downloads</em>. The portal lets you browse to them. If the browser opens a drawing instead of saving it, right-click the button and choose <strong>Save link as…</strong>.</p>
   </div>
-
-  <div class="block plain"><div class="bh">Bring these from earlier labs (and how to check)</div>
-    <ul>
-      <li><strong>Your Azure subscription and budget alert</strong>, from <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a>. There we made a monthly budget called <code>budget-data-decoded</code> on the whole subscription, with email alerts at 50% (actual) and 100% (forecast). Because it covers the subscription, it also watches everything we create today. Check: in the portal search bar type <code>Budgets</code>, open <strong>Budgets</strong>, and look for <code>budget-data-decoded</code>. No budget there? Do steps B and D of Exercise 4.1 now; your budget can have any name.</li>
-      <li><strong>Resource group naming.</strong> Labs 04 and 05 used one group, <code>rg-data-decoded</code>. Today we deliberately make a <em>separate</em> group, <code>rg-kettle-lab07</code>, so that deleting it in Exercise 7.3 cannot touch anything else. If <code>rg-data-decoded</code> still exists from Lab 04 or 05, leave it alone; you don't need it here.</li>
-      <li><strong>Nothing local.</strong> No SQL Server, database or practice CSV from earlier labs is needed in this lab.</li>
-      <li><strong>The Kettle &amp; Co. people</strong> who send the memos in Part B (all fictional): <strong>Anika</strong> (operations manager), <strong>Dev</strong> (data engineer), <strong>Meera</strong> (data analyst), <strong>Tomás</strong> (database administrator), <strong>Lin</strong> (finance lead) and <strong>Sam</strong> (store manager of the Pune café). Kettle &amp; Co. is a chain of 12 tea-and-snack cafés (store ids S01–S12) in Pune, Bengaluru, Delhi and Mumbai, with a mobile ordering app.</li>
-    </ul>
-  </div>
-
   <div class="block plain"><div class="bh">How to work through Parts B and C</div>
     <ol>
       <li><strong>What to produce.</strong> One answer per scenario, in writing. For Exercise 7.4, a filled-in table (12 rows). For Exercises 7.5–7.7, one filled decision card per scenario (12 cards in all), each saved in one text file per pack, for example <code>pack-a.txt</code>, with the scenario id (A1, A2…) on the card's <em>Scenario</em> line. For Exercise 7.8, one picture and three Markdown files.</li>
@@ -125,9 +99,7 @@
       <li><strong>Mark yourself in three checks.</strong> (1) <em>Service</em>: your choice matches my answer or is listed under “Other good answers”. (2) <em>Reason</em>: your reasoning names the same requirement or data shape that mine does (for example “exact”, “temporary”, “files”, “within two minutes”). (3) <em>Why not</em>: at least one of your rejected alternatives appears in my “Why not” line. Write the score (0–3) on each card. Two or three out of three is a good answer, even if the service differs; one or zero means re-read the linked Chapter 07 section and redo the card.</li>
     </ol>
   </div>
-  <div class="block plain"><div class="bh">In plain words: why build before we think?</div>
-    <p>Because diagrams lie a little. On a slide, a resource group is a neat box. In the portal, it is a page with a Delete button that removes everything inside it in one go. Once you have felt that, you never forget what a resource group <em>is</em>. So: twenty minutes of clicking, then a lot of thinking.</p>
-  </div>
+  <p class="muted">The memos in Part B come from Kettle &amp; Co.'s (fictional) team: <strong>Anika</strong> (operations), <strong>Dev</strong> (data engineer), <strong>Meera</strong> (analyst), <strong>Tomás</strong> (database administrator), <strong>Lin</strong> (finance) and <strong>Sam</strong> (Pune store manager). Kettle &amp; Co. runs 12 cafés (S01–S12) in Pune, Bengaluru, Delhi and Mumbai, plus a mobile ordering app.</p>
 </section>
 
 <section id="part-a">

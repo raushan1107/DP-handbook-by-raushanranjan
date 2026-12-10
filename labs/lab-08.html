@@ -57,24 +57,16 @@
     </div>
   </div>
   <h3>Before you start</h3>
-  <p>Good news first: this lab stands on its own. You need three small CSV files and Power BI Desktop, nothing else. No SQL Server, no database from an earlier lab, no Azure account.</p>
+  <p>Good news first: this lab stands on its own. You need three small CSV files and Power BI Desktop, nothing else: no SQL Server, no database from an earlier lab, no Azure account. You'll create one file, <code>kettle-sales.pbix</code>, in Exercise 8.1 and save it after every exercise. Keep <a href="../modules/08-visualising-data.html#dax">Chapter 08.7</a> open for the DAX.</p>
   <div class="files-box"><div class="bh">Files for this lab</div>
-    <div class="file-row"><div><code>orders-nov-2026.csv</code>
-      <p>A generated month of <strong>clean</strong> Kettle &amp; Co. orders: 3,466 rows, one line per order, 1–30 November 2026, nine columns (about 188 KB). No cleaning today, I promise. First used in <a href="lab-06.html#ex-6-1">Lab 06, Exercise 6.1</a>: if it is already in your working folder, you don't need it again. Used in Exercise 8.2.</p></div>
+    <div class="file-row"><div><code>orders-nov-2026.csv</code><p>A clean month of orders: 3,466 rows, November 2026 · from <a href="lab-06.html#ex-6-1">Lab 06</a> · loaded in 8.2</p></div>
       <a class="btn small" href="../practice-files/orders-nov-2026.csv" download>Download</a></div>
-    <div class="file-row"><div><code>stores.csv</code>
-      <p>The 12 cafés: id, name, city, opening date, seats, drive-thru. The same file you met in <a href="lab-01.html#before">Lab 01, Before you start</a>. Used in Exercise 8.2.</p></div>
+    <div class="file-row"><div><code>stores.csv</code><p>The 12 cafés · from Lab 01 · loaded in 8.2</p></div>
       <a class="btn small" href="../practice-files/stores.csv" download>Download</a></div>
-    <div class="file-row"><div><code>menu.csv</code>
-      <p>The 10 menu items: id, name, category, price, veg or not. Also first met in <a href="lab-01.html#before">Lab 01, Before you start</a>. Used in Exercise 8.2.</p></div>
+    <div class="file-row"><div><code>menu.csv</code><p>The 10 menu items · from Lab 01 · loaded in 8.2</p></div>
       <a class="btn small" href="../practice-files/menu.csv" download>Download</a></div>
-    <p class="where">Save all three into your working folder, <code>C:\kettle</code>, the one folder every lab in this handbook uses. Not made it yet? <a href="lab-01.html#before">Lab 01, Before you start</a> shows you how in one minute. Power BI doesn't mind where the files live, so if you already keep them in <code>Documents/data-decoded/practice-files</code>, that works too: just browse there in Exercise 8.2. Using a Windows virtual machine on a Mac? Save the files <em>inside</em> the virtual machine. All files are also listed on the <a href="../practice-files.html">Practice files</a> page.</p>
+    <p class="where">Save them in your <a href="../labs.html#wb-folder">working folder</a>, <code>C:\kettle</code>. Power BI doesn't mind where files live, so any folder works; on a Windows virtual machine, save them <em>inside</em> the machine.</p>
   </div>
-  <ul>
-    <li><strong>The file you will create:</strong> <code>kettle-sales.pbix</code>, your Power BI report. You make it in Exercise 8.1 and save it after every exercise.</li>
-    <li><strong>From earlier labs:</strong> nothing is required. If you did <a href="lab-06.html#ex-6-3">Lab 06, Exercise 6.3</a> you will recognise the star schema, and the weekend numbers match <a href="lab-06.html#ex-6-4">Exercise 6.4</a>. That's a nice check, not a prerequisite.</li>
-    <li>Keep <a href="../modules/08-visualising-data.html#dax">Chapter 08.7</a> open for the DAX. Every formula on this page also has a “Read it like this” box right under it.</li>
-  </ul>
   <div class="block safe"><div class="bh">All data is fictional</div><p>Kettle &amp; Co., its cafés and every number are invented for training. Experiment freely.</p></div>
 </section>
 
@@ -297,7 +289,7 @@ ADDCOLUMNS (
     "Day Name", FORMAT ( [Date], "dddd" ),
     "Is Weekend", WEEKDAY ( [Date], 2 ) &gt; 5
 )</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>Date =</dt><dd>The name of the new table. Because <code>DATE</code> is also the name of a DAX function, formulas later write the table as <code>'Date'</code>, in single quotes, to make clear we mean the table.</dd>
           <dt>DATE ( 2026, 11, 1 )</dt><dd>Builds one date from a year, a month and a day: 1 November 2026.</dd>
@@ -307,10 +299,10 @@ ADDCOLUMNS (
           <dt>"Is Weekend", WEEKDAY ( [Date], 2 ) &gt; 5</dt><dd><code>WEEKDAY(…, 2)</code> numbers Monday as 1 and Sunday as 7, so anything above 5 is Saturday or Sunday. The comparison gives True or False, a ready-made weekend flag.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “I want to slice sales by day and by weekend” → the orders only have timestamps, and a quiet day could have no orders at all → so build a separate table with exactly one row per day of the month → add the labels I want to slice by (day name, weekend) → one row per day means each order can find exactly one matching day.</p>
-      </div>
+      </details>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">DAX · B · new column in orders</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>Order Date = DATE ( YEAR ( orders[order_ts] ), MONTH ( orders[order_ts] ), DAY ( orders[order_ts] ) )</pre></div>
-      <div class="sql-why"><div class="bh">Read it like this</div>
+      <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>Order Date =</dt><dd>The name of the new column. Because you add it with <strong>New column</strong> while <code>orders</code> is selected, it lives in the <code>orders</code> table and is worked out once for every row, then stored.</dd>
           <dt>orders[order_ts]</dt><dd>How DAX names a column: table name, then the column in square brackets.</dd>
@@ -318,7 +310,7 @@ ADDCOLUMNS (
           <dt>DATE ( year, month, day )</dt><dd>Glue the three parts back together as a plain date with no time.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> a relationship only joins <em>equal</em> values → <code>2026-11-01 07:18:54</code> never equals the date 1 November → so strip the time from each order → now every order matches one row in the <code>Date</code> table. It has to be a column, not a measure, because relationships join columns.</p>
-      </div>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
@@ -385,34 +377,34 @@ Avg Order Value = DIVIDE ( [Total Revenue], [Orders] )
 
 Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</pre></div>
       <p>Before you paste them, let me read each one to you. A measure is a formula that is <em>not</em> stored row by row: Power BI works it out fresh for whatever the visual is showing (all of November, one city, one day). That “whatever is showing” has a name, the <strong>filter context</strong>, and you will see it in action in Exercise 8.6.</p>
-      <div class="sql-why"><div class="bh">Read it like this · Total Revenue</div>
+      <details class="sql-why"><summary>Read it like this · Total Revenue</summary>
         <dl>
           <dt>Total Revenue =</dt><dd>The measure's name, as it will appear in the Data pane and on visuals.</dd>
           <dt>SUMX ( orders, … )</dt><dd><code>SUMX</code> goes through the <code>orders</code> table one row at a time, works out the expression for that row, then adds up all the answers. Only the rows allowed by the current filter context take part.</dd>
           <dt>orders[quantity] * orders[unit_price_inr]</dt><dd>The expression for each row: quantity times unit price, the money for that order.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “How much did we earn?” → the file has no revenue column, only quantity and price → revenue for one row is quantity × price → add those up. Why <code>SUMX</code> and not <code>SUM</code>? <code>SUM</code> can only add up one existing column. And <code>SUM(quantity) * SUM(price)</code> would multiply two grand totals together: a huge, meaningless number. <code>SUMX</code> multiplies first, row by row, then adds. (You could add a revenue column and <code>SUM</code> it; <code>SUMX</code> gives the same answer without storing an extra column.)</p>
-      </div>
-      <div class="sql-why"><div class="bh">Read it like this · Orders</div>
+      </details>
+      <details class="sql-why"><summary>Read it like this · Orders</summary>
         <dl>
           <dt>COUNTROWS ( orders )</dt><dd>Counts the rows of <code>orders</code> that the current filter context lets through.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “How many orders?” → in this file every order is exactly one row → so counting rows counts orders. If a basket could have several lines (as real ones do), I would count distinct order ids instead with <code>DISTINCTCOUNT ( orders[order_id] )</code>.</p>
-      </div>
-      <div class="sql-why"><div class="bh">Read it like this · Avg Order Value</div>
+      </details>
+      <details class="sql-why"><summary>Read it like this · Avg Order Value</summary>
         <dl>
           <dt>[Total Revenue], [Orders]</dt><dd>A measure is used by its name in square brackets. So we reuse the two measures we just wrote: one definition of revenue, everywhere.</dd>
           <dt>DIVIDE ( a, b )</dt><dd>Works out a ÷ b. If b is zero or blank, it returns blank instead of an error.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “What does a typical order bring in?” → revenue ÷ number of orders. Why <code>DIVIDE</code> and not the <code>/</code> sign? Picture a slicer set to a day when one café had no orders: <code>/</code> would divide by zero and show an error on the card, while <code>DIVIDE</code> quietly shows nothing. Same maths, safer.</p>
-      </div>
-      <div class="sql-why"><div class="bh">Read it like this · Weekend Revenue</div>
+      </details>
+      <details class="sql-why"><summary>Read it like this · Weekend Revenue</summary>
         <dl>
           <dt>CALCULATE ( expression, filter )</dt><dd><code>CALCULATE</code> works out the expression, here <code>[Total Revenue]</code>, after changing the filter context with the filter you give it.</dd>
           <dt>'Date'[Is Weekend] = TRUE ()</dt><dd>The filter: keep only days whose <code>Is Weekend</code> flag is True. <code>'Date'</code> is in single quotes because Date is also a function name; <code>TRUE ()</code> is how DAX writes the value True.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “How much of our revenue comes at weekends?” → same revenue maths as before → just only on weekend days → so reuse <code>[Total Revenue]</code> and change the filter. The filter lands on the <code>Date</code> table and flows along the relationship you built in Exercise 8.3 to <code>orders</code>. That is why the relationship must be there. And notice that <code>CALCULATE</code> only replaces the filter on <code>Is Weekend</code>: any other filter, such as a city slicer, still applies. So with Mumbai selected you get Mumbai's weekend revenue.</p>
-      </div>
+      </details>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>

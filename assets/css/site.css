@@ -758,3 +758,25 @@ a.module-card.soon:hover { transform: none; box-shadow: none; border-color: var(
 a.card { display: block; text-decoration: none; color: inherit; }
 a.card:hover { border-color: var(--accent); }
 a.card h4 { color: var(--accent-ink); }
+/* Even rows for fixed-size step lists: 6 items as 3+3, 8 items as 4+4 on wide screens */
+@media (min-width: 900px) { .how-grid.six { grid-template-columns: repeat(3, minmax(0, 1fr)); } .how-grid.eight { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* "Read it like this" is collapsed by default: try first, open for the explanation */
+details.sql-why { padding: 0; }
+details.sql-why > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 9px 14px; font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+details.sql-why > summary::-webkit-details-marker { display: none; }
+details.sql-why > summary::before { content: "+"; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); font: 700 14px/1 var(--font-mono); }
+details.sql-why[open] > summary::before { content: "−"; }
+details.sql-why > dl, details.sql-why > p, details.sql-why > ul, details.sql-why > ol { margin-left: 14px; margin-right: 14px; }
+details.sql-why > :last-child { margin-bottom: 12px; }
+@media print { details.sql-why > :not(summary) { display: block; } }
+/* "Ready?" two-minute check at the top of each lab */
+.ready { border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: var(--radius-sm); background: var(--surface); padding: 12px 16px; margin: 16px 0; }
+.ready > .bh { font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--green); margin-bottom: 6px; }
+.ready ul { margin: 0; padding-left: 0; list-style: none; }
+.ready li { position: relative; padding: 5px 0 5px 26px; font-size: 15px; border-top: 1px solid var(--line); }
+.ready li:first-child { border-top: 0; }
+.ready li::before { content: "✓"; position: absolute; left: 4px; top: 5px; color: var(--green); font-weight: 700; }
+.ready li .how { color: var(--muted); font-size: 14px; }
+details.reveal.cloud { border-color: var(--blue); }
+details.reveal.cloud > summary { color: var(--blue); }
+details.reveal.cloud > summary::before { background: var(--blue-soft); color: var(--blue); }
