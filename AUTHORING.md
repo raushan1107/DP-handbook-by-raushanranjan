@@ -286,3 +286,29 @@ From the full fresher review, which was read as a complete beginner. Keep every 
 - **Split SQL boxes.** A box introduces two or three new ideas at most, and each run has its own expected message.
 - **Navigation order.** A chapter's "Next" goes to its own lab. A lab's "Next" goes to the following chapter.
 - **Generated pages.** These are built by scripts: `glossary.html`, `practice-files.html`, `concept-map.html` and `exam-readiness.html`. Edit the script or its data in `tools/` and rebuild. Never edit the HTML directly.
+
+## Three databases (December 2026)
+
+- **Every step that uses a real database offers SQL Server, PostgreSQL and MySQL.** Readers pick one database and follow it through the whole book.
+  - Tab labels must be exactly `SQL Server`, `PostgreSQL` and `MySQL`.
+  - `site.js` remembers the reader's choice (`dd-engine`) and their operating system (`dd-os`), and keeps every tab group in step. Tab groups may be nested: OS tabs can sit inside a database tab.
+  - Keep step text and shared expected results outside the tabs. Only the code, its "Read it like this" and any per-engine results go inside.
+- **Tools:**
+  - SQL Server: VS Code with the mssql extension.
+  - PostgreSQL: VS Code with Microsoft's PostgreSQL extension.
+  - MySQL: **MySQL Workbench 26**. Oracle discontinued MySQL Shell for VS Code. Never name Workbench keyboard shortcuts; say "the lightning-bolt Execute button".
+- **Installs live only in `setup.html`.** Its anchors are `#pick`, `#vs-code`, `#sql-server`, `#postgresql`, `#mysql`, `#load-files`, `#trouble` and `#switching`. A lab only says "Not installed yet? Follow Set up your database › … then come back."
+- **Conventions:**
+  - Containers: `kettle-sql`, `kettle-pg`, `kettle-mysql`.
+  - Practice password: `Kettle#Chai2026`.
+  - MySQL host: `127.0.0.1`.
+  - Database names: lowercase for PostgreSQL and MySQL (`kettlelab`, `kettlemodel`, `kettlelakehouse`).
+  - File loading: PostgreSQL uses `COPY … FROM`; MySQL uses `LOAD DATA INFILE` with `secure_file_priv` set to the kettle folder.
+  - MySQL has no schemas inside a database, so `stg.orders` becomes `stg_orders`, `bronze.x` becomes `bronze_x`, and so on.
+- **Lab 04 follows the reader's database:**
+  - SQL Server → Azure SQL Database;
+  - PostgreSQL → Azure Database for PostgreSQL flexible server;
+  - MySQL → Azure Database for MySQL flexible server.
+  - The scripts are in `practice-files/sql/`: `kettle-azure-sql.sql`, `kettle-azure-postgresql.sql`, `kettle-azure-mysql.sql`. The Lab 03 rebuild scripts sit next to them.
+- **Every lab and project starts with "This lab at a glance".** It gives the aim, what you'll do, **where you work** (paper / your own database / Azure / Power BI) and what you need. Say plainly when data moves from the laptop to Azure.
+- **Run every PostgreSQL and MySQL box before publishing it.** When an engine behaves differently (case sensitivity, dates, transactions), explain the difference instead of hiding it.

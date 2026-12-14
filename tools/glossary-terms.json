@@ -1118,5 +1118,25 @@
   "Pseudonymisation",
   "Replacing an identifier with a code, so the same customer always gets the same code (C3499 → a7f3…) but the code doesn’t reveal who they are.",
   "modules/01-what-is-data.html#sensitive"
+ ],
+ [
+  "PostgreSQL",
+  "A free, open-source relational database (often called Postgres), loved for following the SQL standard closely. One of the three databases you can pick for the labs; on Azure it runs as Azure Database for PostgreSQL flexible server.",
+  "setup.html#postgresql"
+ ],
+ [
+  "MySQL",
+  "A free, open-source relational database from Oracle, behind a huge share of websites. One of the three databases you can pick for the labs; on Azure it runs as Azure Database for MySQL flexible server.",
+  "setup.html#mysql"
+ ],
+ [
+  "MySQL Workbench",
+  "Oracle’s free desktop app for working with MySQL: connect, write SQL in a script tab, run it and see the results in a grid. The labs’ tool if you picked MySQL.",
+  "setup.html#vs-code"
+ ],
+ [
+  "Dialect (SQL)",
+  "The local accent of SQL a database speaks. The core (SELECT, WHERE, JOIN) is shared, but details differ: SQL Server writes TOP 5, PostgreSQL and MySQL write LIMIT 5.",
+  "sql-cheat-sheet.html#dialects"
  ]
 ]

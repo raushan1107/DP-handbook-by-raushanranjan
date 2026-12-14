@@ -57,11 +57,15 @@
 <!--CARDS-->
 <section id="helpers">
   <h2>Helper files</h2>
-  <p>Three small extras that one lab each asks for. Save them in your working folder too.</p>
+  <p>Small extras that one lab each asks for. The SQL scripts come in one version per database: take the one for yours. Save them in your working folder too.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>File</th><th>What it is</th><th>Used in</th></tr></thead>
     <tbody>
-      <tr><td><a href="practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a></td><td>A safety net: rebuilds the <code>KettleModel</code> database as it should be after Lab 03, Exercise 3.3, in one run (<a href="labs.html#wb-databases">how to run it</a>). Type it yourself the first time; that's where the learning is.</td><td>Lab 03</td></tr>
+      <tr><td><a href="practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a></td><td>SQL Server · a safety net: rebuilds the <code>KettleModel</code> database as it should be after Lab 03, Exercise 3.3, in one run (<a href="labs.html#wb-databases">how to run it</a>). Type it yourself the first time; that's where the learning is.</td><td>Lab 03</td></tr>
+      <tr><td><a href="practice-files/sql/lab03-model-postgresql.sql" download><code>lab03-model-postgresql.sql</code></a></td><td>The same safety net for PostgreSQL: empties <code>kettlemodel</code> and rebuilds it. Create the database once, connect to it, then run the file; the steps are at the top of the file.</td><td>Lab 03</td></tr>
+      <tr><td><a href="practice-files/sql/lab03-model-mysql.sql" download><code>lab03-model-mysql.sql</code></a></td><td>The same safety net for MySQL: drops and rebuilds <code>kettlemodel</code> in one run (staging tables are called <code>stg_…</code>, because MySQL has no schemas inside a database).</td><td>Lab 03</td></tr>
+      <tr><td><a href="practice-files/sql/kettle-azure-postgresql.sql" download><code>kettle-azure-postgresql.sql</code></a></td><td>The PostgreSQL version of <code>kettle-azure-sql.sql</code>: the four tables with keys, rules and the clean data, for Azure Database for PostgreSQL flexible server.</td><td>Lab 04</td></tr>
+      <tr><td><a href="practice-files/sql/kettle-azure-mysql.sql" download><code>kettle-azure-mysql.sql</code></a></td><td>The MySQL version of <code>kettle-azure-sql.sql</code>, for Azure Database for MySQL flexible server.</td><td>Lab 04</td></tr>
       <tr><td><a href="practice-files/lab07/masala-chai.svg" download><code>masala-chai.svg</code></a></td><td>A menu photo (a small drawing) to upload as a blob, the way the app stores real photos.</td><td>Lab 07</td></tr>
       <tr><td><a href="practice-files/lab07/vada-pav.svg" download><code>vada-pav.svg</code></a></td><td>A second menu photo for the same exercise.</td><td>Lab 07</td></tr>
     </tbody>

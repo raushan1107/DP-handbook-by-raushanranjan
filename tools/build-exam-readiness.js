@@ -55,7 +55,7 @@ ${items.map(([t, href]) => `    <li><label><input type="checkbox" class="persist
 </section>
 `;
 }
-const labs = [['labs/lab-01.html', 'Lab 01 · Meet Kettle & Co.\'s Data'], ['labs/lab-02.html', 'Lab 02 · Workloads in Practice'], ['labs/lab-03.html', 'Lab 03 · Build Kettle & Co.\'s Database'], ['labs/lab-04.html', 'Lab 04 · Kettle & Co. in Azure SQL Database'], ['labs/lab-05.html', 'Lab 05 · Files, Lakes and Documents in Azure'], ['labs/lab-06.html', 'Lab 06 · Build a Mini Lakehouse'], ['labs/lab-07.html', 'Lab 07 · The Architect’s Desk'], ['labs/lab-08.html', 'Lab 08 · Kettle & Co. Sales Report in Power BI']];
+const labs = [['labs/lab-01.html', 'Lab 01 · Meet Kettle & Co.\'s Data'], ['labs/lab-02.html', 'Lab 02 · Workloads in Practice'], ['labs/lab-03.html', 'Lab 03 · Build Kettle & Co.\'s Database'], ['labs/lab-04.html', 'Lab 04 · Kettle & Co.\'s Database in Azure'], ['labs/lab-05.html', 'Lab 05 · Files, Lakes and Documents in Azure'], ['labs/lab-06.html', 'Lab 06 · Build a Mini Lakehouse'], ['labs/lab-07.html', 'Lab 07 · The Architect’s Desk'], ['labs/lab-08.html', 'Lab 08 · Kettle & Co. Sales Report in Power BI']];
 const html = `<!doctype html>
 <html lang="en">
 <head>

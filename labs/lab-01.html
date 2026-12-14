@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Hands-on lab: classify real-looking data files, open a CSV in a text editor and a spreadsheet, read JSON, install SQL Server Developer edition with VS Code, and query CSV, JSON and JSON Lines with T-SQL. Lab 01 of Data, Decoded.">
+<meta name="description" content="Hands-on lab: classify real-looking data files, open a CSV in a text editor and a spreadsheet, read JSON, connect to your own database (SQL Server, PostgreSQL or MySQL), and query CSV, JSON and JSON Lines with SQL. Lab 01 of Data, Decoded.">
 <meta name="author" content="Raushan Ranjan">
 <meta name="theme-color" content="#0b6a8f">
 <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
@@ -23,7 +23,7 @@
   <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../labs.html">Workbook</a> / Lab 01</div>
   <span class="eyebrow">Workbook · Lab 01</span>
   <h1>Meet Kettle &amp; Co.'s Data</h1>
-  <p class="lead">Welcome to your first lab! This is the hands-on side of <a href="../modules/01-what-is-data.html">Chapter 01</a>, and I'll be with you the whole way. Together we'll sort eight real-looking files by shape and source, open a CSV two ways and catch its problems, take a JSON document apart, and then install a real database server, SQL Server, and ask our very first questions in SQL. Grab a chai. Let's go.</p>
+  <p class="lead">Welcome to your first lab! This is the hands-on side of <a href="../modules/01-what-is-data.html">Chapter 01</a>, and I'll be with you the whole way. Together we'll sort eight real-looking files by shape and source, open a CSV two ways and catch its problems, take a JSON document apart, and then connect to a real database server (SQL Server, PostgreSQL or MySQL: your pick) and ask our very first questions in SQL. Grab a chai. Let's go.</p>
   <div class="hero-meta"><span class="chip accent">5 exercises</span><span class="chip">About 2 hours</span><span class="chip">Fictional files</span><span class="chip">Windows · macOS · Linux</span><span class="chip">Expected result for each</span></div>
   <hr class="rule">
 </header>
@@ -53,8 +53,14 @@
 
 <section id="before">
   <h2>Before you start</h2>
-  <p>This is the very first lab, so you don't need anything from an earlier one. Everything you need is on this page: one folder, eight small files, and (from Exercise 1.4) two free programs that I'll walk you through installing. Here's the full list of files, so you know exactly what's coming.</p>
-  <p><strong>For Exercise 1.4 you also need:</strong> about 10 GB of free disk space, administrator rights to install software, an internet connection and about 45 minutes. On a work laptop without admin rights, ask IT to install SQL Server Developer edition and VS Code for you (and Docker Desktop on a Mac, which needs a paid licence at larger companies).</p>
+  <div class="block plain"><div class="bh">This lab at a glance</div><ul>
+    <li><strong>Aim:</strong> get to know Kettle &amp; Co.'s eight data files, catch their problems, and ask your first questions in SQL.</li>
+    <li><strong>You will:</strong> sort files by shape and source; find six data problems by eye; flatten a JSON document on paper; load the files into your database and find the same problems with SQL.</li>
+    <li><strong>Where you work:</strong> Exercises 1.1–1.3 on paper and in a text editor: no database needed. Exercises 1.4–1.5 in your own database on this laptop (SQL Server, PostgreSQL or MySQL; pick yours in Exercise 1.4).</li>
+    <li><strong>You need:</strong> the eight practice files below, a text editor and a spreadsheet; for 1.4–1.5, one database installed with <a href="../setup.html">Set up your database</a> (about 45 minutes, once).</li>
+  </ul></div>
+  <p>This is the very first lab, so you don't need anything from an earlier one. Everything you need is on this page: one folder, eight small files, and (from Exercise 1.4) a free database server and its editor, which <a href="../setup.html">Set up your database</a> walks you through installing. Here's the full list of files, so you know exactly what's coming.</p>
+  <p><strong>For Exercises 1.4 and 1.5 you also need</strong> one database installed: SQL Server, PostgreSQL or MySQL. Do it once with <a href="../setup.html">Set up your database</a> before you reach Exercise 1.4. It needs about 10 GB of free disk space, administrator rights to install software, an internet connection and about 45 minutes. On a work laptop without admin rights, ask IT to install it for you (and Docker Desktop if you pick SQL Server on a Mac, which needs a paid licence at larger companies).</p>
   <div class="files-box"><div class="bh">Files for this lab</div>
     <div class="file-row"><div><code>orders.csv</code>
       <p>31 till, app and delivery orders, with six deliberate problems. Used in Exercises 1.1, 1.2, 1.3 (bonus), 1.4 and 1.5.</p></div>
@@ -63,7 +69,7 @@
       <p>The 12 cafés. Used in Exercises 1.1, 1.2 and 1.4.</p></div>
       <a class="btn small" href="../practice-files/stores.csv" download>Download</a></div>
     <div class="file-row"><div><code>menu.csv</code>
-      <p>The 10 menu items and prices. Used in Exercise 1.1 (Lab 02 loads it into SQL Server).</p></div>
+      <p>The 10 menu items and prices. Used in Exercise 1.1 (Lab 02 loads it into your database).</p></div>
       <a class="btn small" href="../practice-files/menu.csv" download>Download</a></div>
     <div class="file-row"><div><code>app-events.json</code>
       <p>8 events from the mobile app, as one JSON array. Used in Exercises 1.1, 1.3 and 1.5.</p></div>
@@ -83,7 +89,7 @@
     <p class="where">Save every file into your working folder: <code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS and Linux. Step 1 just below makes that folder. In Exercise 1.5 you will also <em>create</em> three files of your own there: <code>orders-export.csv</code>, <code>orders-export.json</code> and <code>orders-export.xlsx</code>.</p>
   </div>
   <h3>1 · Make a working folder</h3>
-  <p>First, a home for your files. I want you to make <em>one</em> folder and use it for every lab in this handbook. I put it right at the top of the drive, <code>C:\kettle</code> on Windows and <code>kettle</code> in your home folder on a Mac, because the database server we install in Exercise 1.4 needs a short, simple path it is allowed to read. That way, every command I give you points to the same place, and nobody spends twenty minutes hunting for a file. (Trust me, I've seen it happen in class many times.)</p>
+  <p>First, a home for your files. I want you to make <em>one</em> folder and use it for every lab in this handbook. I put it right at the top of the drive, <code>C:\kettle</code> on Windows and <code>kettle</code> in your home folder on a Mac, because the database server you set up for Exercise 1.4 needs a short, simple path it is allowed to read. That way, every command I give you points to the same place, and nobody spends twenty minutes hunting for a file. (Trust me, I've seen it happen in class many times.)</p>
   <div class="routes">
     <div role="tablist" aria-label="Create the working folder">
       <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button>
@@ -104,7 +110,7 @@
   <div class="grid g3">
     <div class="card t-teal"><h4>A text editor</h4><p>Notepad (Windows) or TextEdit (macOS) is honestly enough. <a href="https://code.visualstudio.com/" rel="noopener">VS Code</a> is free and nicer, and it's what I use. Exercises 1.1–1.3.</p></div>
     <div class="card t-amber"><h4>A spreadsheet</h4><p>Microsoft Excel, LibreOffice Calc (free) or Google Sheets (free, in the browser). Exercise 1.2.</p></div>
-    <div class="card t-accent"><h4>SQL Server + VS Code</h4><p>Microsoft's free <strong>Developer edition</strong> of SQL Server, plus the <strong>SQL Server (mssql)</strong> extension for VS Code. Don't worry about it yet: we'll install both together in Exercise 1.4, step by step. Mac users will run it in Docker; I'll show you how.</p></div>
+    <div class="card t-accent"><h4>Your database + its editor</h4><p>One free database server, <strong>SQL Server</strong>, <strong>PostgreSQL</strong> or <strong>MySQL</strong>, plus the editor you type SQL into: VS Code for SQL Server and PostgreSQL, MySQL Workbench for MySQL. Don't worry about it yet: <a href="../setup.html">Set up your database</a> installs them step by step, and Exercise 1.4 helps you choose.</p></div>
   </div>
 </section>
 
@@ -383,7 +389,7 @@
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <p>None. Paper first. In Exercise 1.5 I'll let SQL Server read this file for you.</p>
+      <p>None. Paper first. In Exercise 1.5 I'll let your database read this file for you.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -446,15 +452,15 @@
 <!-- ===================== 1.4 ===================== -->
 <section class="ex" id="ex-1-4">
   <div class="ex-head">
-    <span class="ex-num">Exercise 1.4 · Install SQL Server</span>
-    <h2>Install SQL Server and ask your first questions</h2>
-    <p class="muted">Install a real database server on your own computer, connect to it from VS Code, load <code>orders.csv</code> into it, and find every problem from Exercise 1.2 with a line of SQL. This is the moment it all clicks.</p>
-    <div class="hero-meta"><span class="chip">orders.csv · stores.csv</span><span class="chip">45 minutes (most of it is the installer)</span><span class="chip">First SQL</span></div>
+    <span class="ex-num">Exercise 1.4 · Your database</span>
+    <h2>Connect to your database and ask your first questions</h2>
+    <p class="muted">Pick your database, connect to it, load <code>orders.csv</code> into it, and find every problem from Exercise 1.2 with a line of SQL. This is the moment it all clicks.</p>
+    <div class="hero-meta"><span class="chip">orders.csv · stores.csv</span><span class="chip">30 minutes (after the one-time setup)</span><span class="chip">First SQL</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 200" role="img" aria-label="orders.csv is loaded into a SQL Server database called KettleLab. In VS Code the user types a SQL question about the orders table and SQL Server returns a small result grid showing 31 rows.">
+      <div class="ex-illus"><svg viewBox="0 0 720 200" role="img" aria-label="orders.csv is loaded into your database, KettleLab. In the editor the user types a SQL question about the orders table and the database returns a small result grid showing 31 rows.">
         <defs><marker id="l14a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
         <g transform="translate(14,46)"><path class="ill-paper" d="M0 0h56l16 16v80H0z"/><path class="ill-line" d="M10 32h50M10 46h42M10 60h50M10 74h36"/><text x="36" y="114" text-anchor="middle" class="t-mono" font-size="10.5">orders.csv</text></g>
         <path class="ln-accent" d="M92 96 H124" marker-end="url(#l14a)"/>
@@ -462,7 +468,7 @@
         <g transform="translate(130,52)">
           <path class="b-accent" d="M0 12 V84 A44 12 0 0 0 88 84 V12"/>
           <ellipse class="b-accent" cx="44" cy="12" rx="44" ry="12"/>
-          <text x="44" y="52" text-anchor="middle" class="t-head" font-size="12">SQL Server</text>
+          <text x="44" y="52" text-anchor="middle" class="t-head" font-size="12">Database</text>
           <text x="44" y="70" text-anchor="middle" class="t-mono" font-size="10">KettleLab</text>
         </g>
         <path class="ln-accent" d="M222 96 H252" marker-end="url(#l14a)"/>
@@ -479,121 +485,30 @@
           <text x="460" y="155" fill="#6fd08c" font-size="10.5">(1 row affected)</text>
         </g>
       </svg></div>
-      <p>Today you get a real database server running on your own computer and write your very first SQL. Exciting! Quick introductions first. <strong><a href="../glossary.html#sql">SQL</a></strong> (Structured Query Language, said “S-Q-L” or “sequel”) is the language for asking questions of structured data. Almost every database you will meet speaks it, including Azure SQL and Microsoft Fabric. <strong>SQL Server</strong> is Microsoft's database server, the same engine that runs inside Azure SQL Database. Its free <strong><a href="../glossary.html#sql-server-developer-edition">Developer edition</a></strong> has every feature and is meant exactly for learning and testing (not for running a real business). And <strong>VS Code</strong> with the <strong>SQL Server (mssql)</strong> extension is the window where you type SQL and see the answers, on Windows and macOS alike.</p>
-      <div class="block trainer"><div class="bh">Why a real server, not a toy?</div><p>I could give you a tiny tool that reads a file in one line. But you're not here for toys. The server you install today speaks <strong><a href="../glossary.html#t-sql-transact-sql">T-SQL</a></strong>, the same dialect as Azure SQL Database in Lab 04, it's on job descriptions everywhere, and everything you learn on it carries straight to the cloud. Yes, the install takes a little patience. Make a chai while it runs. It's worth it.</p></div>
+      <p>Today you connect to a real database server running on your own computer and write your very first SQL. Exciting! Quick introductions first. <strong><a href="../glossary.html#sql">SQL</a></strong> (Structured Query Language, said “S-Q-L” or “sequel”) is the language for asking questions of structured data. Almost every database you will meet speaks it, including all three of ours:</p>
+      <ul>
+        <li><strong>SQL Server</strong>: Microsoft's database server, the same engine that runs inside Azure SQL Database. Its free <strong><a href="../glossary.html#sql-server-developer-edition">Developer edition</a></strong> has every feature and is meant for learning and testing. Its SQL dialect is called <strong><a href="../glossary.html#t-sql-transact-sql">T-SQL</a></strong>.</li>
+        <li><strong>PostgreSQL</strong>: free and open source, loved by developers, and very close to the SQL standard. Azure runs it as Azure Database for PostgreSQL.</li>
+        <li><strong>MySQL</strong>: free and open source, the database behind a huge number of websites. Azure runs it as Azure Database for MySQL.</li>
+      </ul>
+      <div class="block trainer"><div class="bh">Why a real server, not a toy?</div><p>I could give you a tiny tool that reads a file in one line. But you're not here for toys. Each of these servers is on job descriptions everywhere, and in Lab 04 you'll put the very same kind of database in the cloud. About 90% of the SQL you write is identical on all three; where they differ, I'll show you all three and tell you why. Honestly, those differences are some of the best lessons in this lab.</p></div>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>orders.csv</code> and <code>stores.csv</code> in your working folder: <code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS and Linux. Not in <code>Documents</code>, not in <code>Downloads</code>: SQL Server reads them from <code>kettle</code> (see <a href="#before">One folder, every lab</a>). Missing one? Download it from the <a href="#before">Files for this lab</a> box.</p>
-      <p>You will also need about 10 GB of free disk space and an internet connection for the installers. You need administrator rights on this computer: if you're asked for an admin password you don't have, see the work-laptop note in <a href="#before">Before you start</a>. Nothing from an earlier lab: this exercise installs everything from scratch.</p>
+      <p><code>orders.csv</code> and <code>stores.csv</code> in your working folder: <code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS and Linux. Not in <code>Documents</code>, not in <code>Downloads</code>: your database server reads them from <code>kettle</code> (see <a href="#before">One folder, every lab</a>). Missing one? Download it from the <a href="#before">Files for this lab</a> box.</p>
+      <p>And one database, installed and allowed to read that folder, with <a href="../setup.html">Set up your database</a>. Nothing from an earlier lab.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
-      <h3>Steps: install SQL Server, then connect from VS Code</h3>
-      <div class="block def"><div class="bh">What is a terminal?</div><p>Don't panic, it's friendlier than it looks. A <strong><a href="../glossary.html#terminal">terminal</a></strong> is simply a window where you type commands instead of clicking. On Windows it is called <strong>PowerShell</strong> (inside the <em>Terminal</em> app); on macOS it is the <strong>Terminal</strong> app. You type a command, press <kbd>Enter</kbd>, and it prints a reply.</p></div>
-
-      <h4>3a · Install the database server</h4>
-      <div class="routes">
-        <div role="tablist" aria-label="Install SQL Server">
-          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button>
-        </div>
-        <div role="tabpanel">
-          <ol>
-            <li>Open the official <a href="https://www.microsoft.com/sql-server/sql-server-downloads" rel="noopener">SQL Server downloads page</a>. Find the free <strong>Developer</strong> edition and click its download button. (Newer installers may call it <em>Standard Developer</em> or <em>Enterprise Developer</em>: either is fine. Do <strong>not</strong> pick an evaluation edition, which expires.)</li>
-            <li>Open your <em>Downloads</em> folder and double-click the small file you downloaded (its name starts with <code>SQL</code>, for example <code>SQL2022-SSEI-Dev.exe</code>; the exact name changes between versions). If Windows asks “Do you want to allow this app to make changes?”, click <strong>Yes</strong>.</li>
-            <li>The first screen asks you to <em>select an installation type</em>. Click <strong>Basic</strong>. Accept the licence terms, keep the suggested install location, and click <strong>Install</strong>.</li>
-            <li>Now wait. It downloads and installs for about 10 to 20 minutes. Perfect chai time.</li>
-            <li>When it finishes you see a summary with <strong>Instance name: MSSQLSERVER</strong>. An <a href="../glossary.html#instance">instance</a> is one running copy of SQL Server, and yours is the default one. You reach it simply as <code><a href="../glossary.html#localhost">localhost</a></code>, which means “this computer”. Ignore the other buttons (<em>Connect now</em>, <em>Customize</em>, <em>Install SSMS</em>) and click <strong>Close</strong>; if it asks whether you're sure, click <strong>Yes</strong>. (You don't need SSMS for this handbook; it's optional.)</li>
-            <li>SQL Server now starts automatically every time Windows starts. Nothing else to do.</li>
-            <li>Check it's running: press <kbd>Windows</kbd>, type <code>Services</code> and open the <strong>Services</strong> app. Scroll to <strong>SQL Server (MSSQLSERVER)</strong>: its <em>Status</em> column should say <strong>Running</strong>.</li>
-          </ol>
-          <p class="muted">You don't need Docker on Windows. The <code>kettle-sql</code> container you'll see mentioned in later labs is the Mac and Linux route; on Windows, wherever a lab says “container”, use the Windows tab instead.</p>
-        </div>
-        <div role="tabpanel" hidden>
-          <p>SQL Server doesn't install directly on macOS, so we run Microsoft's official Linux version inside <strong>Docker</strong>. Docker runs a <a href="../glossary.html#docker-container">container</a>: think of a sealed lunch box holding a tiny Linux computer with SQL Server already inside. Sounds fancy; it's three steps.</p>
-          <ol>
-            <li>Install <a href="https://www.docker.com/products/docker-desktop/" rel="noopener">Docker Desktop</a> (free for personal and learning use; larger companies need a paid licence). On the download page pick the Mac version that matches your chip: <em>Apple silicon</em> or <em>Intel</em> (not sure? Apple menu › <strong>About This Mac</strong> shows <em>Chip: Apple M…</em> or <em>Processor: Intel…</em>). Open the downloaded <code>.dmg</code>, drag <strong>Docker</strong> into <strong>Applications</strong>, then open Docker from Applications. Accept the terms; you can skip signing in. Wait until the whale icon appears in the menu bar and Docker Desktop says the engine is running.</li>
-            <li><strong>Apple silicon Mac (M1, M2, M3, M4…)?</strong> In Docker Desktop open <strong>Settings › General</strong> and turn on <strong>Use Rosetta for x86_64/amd64 emulation on Apple Silicon</strong>, then <strong>Apply &amp; restart</strong>. (At the time of writing, the SQL Server image needs this on Apple silicon. Intel Macs can skip it.)</li>
-            <li>Open <strong>Terminal</strong> (press <kbd>Cmd</kbd> + <kbd>Space</kbd>, type <code>Terminal</code>, press <kbd>Return</kbd>) and run the commands below, one line at a time. The first line makes the working folder (harmless if you already have <code>~/kettle</code>); the second downloads SQL Server and starts it, sharing <code>~/kettle</code> with it as <code>/kettle</code>. The first time, the download takes a few minutes.</li>
-          </ol>
-          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c"># 1. the working folder (Lab 01 "Before you start" may already have made it)</span>
-<span class="p">$ </span>mkdir -p ~/kettle
-<span class="c"># 2. download and start SQL Server in a container called kettle-sql</span>
-<span class="p">$ </span>docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Kettle#Chai2026" -p 1433:1433 --name kettle-sql -v ~/kettle:/kettle -d mcr.microsoft.com/mssql/server:2022-latest
-<span class="c"># 3. wait about 30 seconds, then check it is ready</span>
-<span class="p">$ </span>docker logs kettle-sql | grep "ready for client connections"</pre></div>
-          <div class="output"><div class="out-bar">What you should see after the docker run line</div>
-<pre>Unable to find image 'mcr.microsoft.com/mssql/server:2022-latest' locally
-2022-latest: Pulling from mssql/server
-…  (a few download progress lines)
-WARNING: The requested image's platform (linux/amd64) does not match …   &lt;- Apple silicon only: expected, ignore it
-3f9c2a…   &lt;- one long line of letters and numbers: the container's id</pre></div>
-          <p>That long id means it worked. When step 3 prints a line ending in <em>SQL Server is now ready for client connections</em>, you're done. If it prints nothing, wait another 30 seconds and run it again.</p>
-          <details class="sql-why"><summary>Read the docker run line like this</summary>
-            <ul>
-              <li><code>-e "ACCEPT_EULA=Y"</code> accepts Microsoft's licence; <code>-e "MSSQL_SA_PASSWORD=…"</code> sets the password of <code>sa</code>, the built-in administrator login.</li>
-              <li><code>-p 1433:1433</code> opens <a href="../glossary.html#port">port</a> 1433. A port is a door number on your computer, and SQL Server listens at door 1433, so VS Code on your Mac can reach it as <code>localhost,1433</code>.</li>
-              <li><code>--name kettle-sql</code> gives the container a name you'll type again later (<code>docker start kettle-sql</code>).</li>
-              <li><code>-v ~/kettle:/kettle</code> is the important one: your Mac's <code>~/kettle</code> folder appears <em>inside</em> the container as <code>/kettle</code>. That's why the SQL in this workbook says <code>/kettle/orders.csv</code> on the container tab: same file, seen from inside.</li>
-              <li><code>-d</code> runs it in the background, and the last part names Microsoft's official SQL Server 2022 image.</li>
-            </ul>
-            <p>Check it's running at any time with <code>docker ps</code>: you should see a line with <code>kettle-sql</code> and a status starting <em>Up</em>. You'll also see it in Docker Desktop under <strong>Containers</strong>.</p>
-          </details>
-          <div class="block trap"><div class="bh">About that password</div><p><code>Kettle#Chai2026</code> is a practice password for a container on your own laptop, nothing more. Never reuse it for anything real, and never put a real password in a lab, a screenshot or a GitHub repo.</p></div>
-          <p class="muted">After a restart of your Mac, open Docker Desktop first (SQL Server only runs while Docker is running), then start the container again with <code>docker start kettle-sql</code> (or press ▶ next to it in Docker Desktop). Never run the long <code>docker run</code> line a second time: that tries to make a <em>new</em> container and fails because the name <code>kettle-sql</code> is taken (the only exception is the “start again” fix in step 6, which removes the old container first).</p>
-        </div>
-        <div role="tabpanel" hidden>
-          <p>Use the same container as macOS: install Docker Engine for your distribution (the official <a href="https://docs.docker.com/engine/install/" rel="noopener">Docker Engine install guide</a> has a page per distribution), then run the commands from the macOS tab (<code>mkdir -p ~/kettle</code>, the <code>docker run …</code> line and the <code>docker logs</code> check). You may need <code>sudo</code> in front of <code>docker</code> unless your user is in the <code>docker</code> group (<code>sudo</code> means “run as administrator”; it asks for your password). Microsoft also publishes native packages for some distributions on the official installation pages, but the container keeps every lab path identical, so I recommend it.</p>
-        </div>
-      </div>
-
-      <h4>3b · Install VS Code and the SQL Server extension</h4>
-      <ol>
-        <li>Install <a href="https://code.visualstudio.com/" rel="noopener">Visual Studio Code</a> if you don't have it yet, and open it. Windows: run the downloaded installer and keep the defaults. macOS: open the downloaded file and drag <strong>Visual Studio Code</strong> into <strong>Applications</strong>.</li>
-        <li>Open the <strong>Extensions</strong> view: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> on Windows, <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> on macOS. (Or click the icon of four little squares in the bar on the far left.)</li>
-        <li>Type <code>mssql</code> in the search box at the top of that panel. Click <strong>SQL Server (mssql)</strong>, published by <strong>Microsoft</strong> (check the publisher name, there are look-alikes), then click <strong>Install</strong>. It may install a few helper extensions with it; that's normal.</li>
-        <li>A new database icon appears in the bar on the far left: that's the <strong>SQL Server</strong> view. Hover over the icons if you can't spot it: its tooltip says <em>SQL Server</em>.</li>
-      </ol>
-
-      <h4>3c · Connect to your server</h4>
-      <p>Before you start, make sure the server is running: on Windows it already is; on a Mac, Docker Desktop must be open and <code>docker ps</code> must list <code>kettle-sql</code>. Then click the <strong>SQL Server</strong> icon on the far left and click <strong>Add Connection</strong> (the <strong>+</strong> button at the top of that panel). A connection form opens in the editor area. Pick the tab for your computer, fill in the form like this, then click <strong>Connect</strong>. Field names move around a little between extension versions; the values are what matter. Leave any field I don't mention (such as <em>Encrypt</em> or <em>Port</em>) at its default.</p>
-      <p class="muted">Older versions of the extension ask the same questions one at a time in a small box at the top of the window instead of a form. Give the same values and press <kbd>Enter</kbd> after each.</p>
-      <div class="routes">
-        <div role="tablist" aria-label="Connection details">
-          <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (container)</button>
-        </div>
-        <div role="tabpanel">
-          <div class="table-wrap"><table>
-            <thead><tr><th>Field</th><th>Value</th></tr></thead>
-            <tbody>
-              <tr><td>Server name</td><td><code>localhost</code></td></tr>
-              <tr><td>Authentication type</td><td><strong>Windows Authentication</strong> (some versions say <em>Integrated</em>)</td></tr>
-              <tr><td>Trust server certificate</td><td><strong>Ticked</strong>. Your laptop's server has a home-made security ID card (a self-signed certificate), and ticking this says “I trust it, it's mine”.</td></tr>
-              <tr><td>Database</td><td>leave empty (default)</td></tr>
-              <tr><td>Profile name</td><td><code>Kettle local</code></td></tr>
-            </tbody>
-          </table></div>
-        </div>
-        <div role="tabpanel" hidden>
-          <div class="table-wrap"><table>
-            <thead><tr><th>Field</th><th>Value</th></tr></thead>
-            <tbody>
-              <tr><td>Server name</td><td><code>localhost,1433</code> (a comma, not a colon): this computer, door 1433</td></tr>
-              <tr><td>Authentication type</td><td><strong>SQL Login</strong></td></tr>
-              <tr><td>User name / Password</td><td><code>sa</code> / <code>Kettle#Chai2026</code> (tick <strong>Save password</strong>, so you aren't asked every time)</td></tr>
-              <tr><td>Trust server certificate</td><td><strong>Ticked</strong></td></tr>
-              <tr><td>Database</td><td>leave empty (default)</td></tr>
-              <tr><td>Profile name</td><td><code>Kettle local</code></td></tr>
-            </tbody>
-          </table></div>
-        </div>
-      </div>
-      <ol>
-        <li>Your connection <strong>Kettle local</strong> appears in the SQL Server view with a green dot. Right-click it and choose <strong>New Query</strong>. An empty editor tab opens, already connected.</li>
-        <li>Type <code>SELECT @@VERSION;</code> and run it: click the <strong>▷ Run</strong> (Execute) button at the top right of the editor, or press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> (<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> on macOS).</li>
-      </ol>
+      <h3>Steps: pick your database and make sure it is installed</h3>
+      <p>Click the tab of the database you want. Your click is remembered, so every SQL box in the handbook now shows <em>your</em> database. Can't decide? <a href="../setup.html#pick">Set up your database › Which one?</a> helps you choose in two minutes; any of the three is a great choice.</p>
+<div class="routes">
+<div role="tablist" aria-label="Check your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
+      <p><strong>Not installed yet?</strong> Follow <a href="../setup.html#sql-server">Set up your database › SQL Server</a>, including <a href="../setup.html#load-files">Let it read your files</a>, then come back.</p>
+      <p class="muted">What you have after setup: SQL Server 2022 Developer edition, running natively on Windows or in the <code>kettle-sql</code> Docker container on macOS and Linux, and VS Code with the <strong>SQL Server (mssql)</strong> extension and a saved connection called <strong>Kettle local</strong>.</p>
+      <p><strong>Check it:</strong> in VS Code, click the <strong>SQL Server</strong> icon in the far-left bar, right-click <strong>Kettle local</strong> › <strong>New Query</strong>, type <code>SELECT @@VERSION;</code> and click <strong>▷ Run</strong>.</p>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SELECT @@VERSION;</dt><dd>“Show me one value: the server's version.” Names starting with <code>@@</code> are built-in values the server keeps about itself, and the semicolon ends the statement.</dd>
@@ -606,7 +521,7 @@ WARNING: The requested image's platform (linux/amd64) does not match …   &lt;-
   … Developer Edition (64-bit) on Linux (Ubuntu …)     &lt;- the container</pre></div>
       <p>The words that matter are <strong>Developer Edition</strong>. If you installed a newer version you will see 2025 and a different build number: perfect too. If you see that line, take a moment: you've just installed and connected to a real database server. Well done!</p>
 
-      <h4>3d · Optional: the same check from the command line</h4>
+      <details class="reveal"><summary>Optional · the same check from the command line</summary><div class="rv">
       <p>Later projects use <strong>sqlcmd</strong>, Microsoft's command-line tool, to run whole <code>.sql</code> files. Install it now if you like; it takes a minute. These boxes go in a terminal, not in VS Code: on Windows press <kbd>Windows</kbd>, type <code>Terminal</code> and press <kbd>Enter</kbd>; on a Mac open the <strong>Terminal</strong> app. Type only what comes after <code>PS&gt;</code> or <code>$</code>. If it works, you see the same version text as in VS Code, printed in the terminal.</p>
       <div class="routes">
         <div role="tablist" aria-label="Install sqlcmd">
@@ -627,16 +542,56 @@ WARNING: The requested image's platform (linux/amd64) does not match …   &lt;-
       </div>
       <p class="muted"><code>-S</code> names the server to connect to, <code>-E</code> means “log in as me (Windows)”, <code>-U</code> and <code>-P</code> give a SQL login, <code>-C</code> trusts the local self-signed certificate and <code>-Q</code> runs one query (the same <code>SELECT @@VERSION</code> as above) and exits.</p>
 
+      </div></details>
+</div>
+<div role="tabpanel" hidden>
+      <p><strong>Not installed yet?</strong> Follow <a href="../setup.html#postgresql">Set up your database › PostgreSQL</a>, including <a href="../setup.html#load-files">Let it read your files</a>, then come back.</p>
+      <p class="muted">What you have after setup: PostgreSQL 17 (the Windows installer, Postgres.app on a Mac, your Linux packages, or the <code>kettle-pg</code> Docker container), and VS Code with the <strong>PostgreSQL</strong> extension by Microsoft and a saved connection called <strong>Kettle local</strong>.</p>
+      <p><strong>Check it:</strong> in VS Code, click the elephant (<strong>PostgreSQL</strong>) icon in the far-left bar, right-click <strong>Kettle local</strong> › <strong>New Query</strong>, type the line below and click <strong>Run Query</strong>.</p>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT version();</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>SELECT version();</dt><dd>“Show me one value: the server's version.” <code>version()</code> is a built-in function, and the semicolon ends the statement.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> before any real work, ask the smallest possible question that proves you're connected to the right server.</p>
+</details>
+<div class="output"><div class="out-bar">What you should see (one cell in the Results panel; details differ by computer)</div>
+<pre>PostgreSQL 17.x on x86_64-windows, compiled by msvc-…, 64-bit     &lt;- Windows
+PostgreSQL 17.x on aarch64-apple-darwin…                            &lt;- Apple silicon Mac
+PostgreSQL 17.x … on x86_64-pc-linux-gnu, compiled by gcc …         &lt;- Linux or Docker</pre></div>
+</div>
+<div role="tabpanel" hidden>
+      <p><strong>Not installed yet?</strong> Follow <a href="../setup.html#mysql">Set up your database › MySQL</a>, including <a href="../setup.html#load-files">Let it read your files</a>, then come back.</p>
+      <p class="muted">What you have after setup: MySQL 8.4 LTS (the <code>MySQL84</code> Windows service, Homebrew on a Mac, or the <code>kettle-mysql</code> Docker container on Linux), with its file folder set to your <code>kettle</code> folder, and <strong>MySQL Workbench</strong> with a saved connection called <strong>Kettle local</strong>.</p>
+      <p><strong>Check it:</strong> open MySQL Workbench and click the <strong>Kettle local</strong> tile. A SQL editor tab opens. Type the line below and click the lightning-bolt <strong>Execute</strong> button above it.</p>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT VERSION();</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>SELECT VERSION();</dt><dd>“Show me one value: the server's version.” <code>VERSION()</code> is a built-in function, and the semicolon ends the statement.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> before any real work, ask the smallest possible question that proves you're connected to the right server.</p>
+</details>
+<div class="output"><div class="out-bar">What you should see (in the result grid)</div>
+<pre>VERSION()
+8.4.x</pre></div>
+</div>
+</div>
+      <p>If you see a version line, take a moment: you're connected to a real database server that you control. Well done! From here on, “your query tab” means this tab: a VS Code query editor for SQL Server and PostgreSQL, a Workbench SQL editor tab for MySQL.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands: load the files, then ask your first questions</h3>
-      <p>Right, let's ask some questions. Type (or copy and paste) each box into your query editor and run it. “Query editor” means the tab you opened in 3c with <strong>Kettle local</strong> › <strong>New Query</strong>; if you closed it, open a new one the same way. Each time, clear the tab first (<kbd>Ctrl</kbd> + <kbd>A</kbd>, then <kbd>Delete</kbd>; <kbd>Cmd</kbd> + <kbd>A</kbd> on a Mac), paste the new box, and click <strong>▷ Run</strong>. Answers appear in a <strong>Results</strong> panel below the editor; messages such as <em>(31 rows affected)</em> appear in its <strong>Messages</strong> tab. I recommend typing at least one yourself: your fingers learn SQL faster than your eyes do. Two things to know about the editor: if you <strong>select</strong> some lines and press Run, only those lines run; with nothing selected, the whole editor runs.</p>
+      <p>Right, let's ask some questions. Every box from here has a tab for each database; yours is already selected. Type (or copy and paste) each box into your query tab from step 3 and run it. Each time, clear the tab first (<kbd>Ctrl</kbd> + <kbd>A</kbd>, then <kbd>Delete</kbd>; <kbd>Cmd</kbd> + <kbd>A</kbd> on a Mac), paste the new box, and click the run button: <strong>▷ Run</strong> (SQL Server), <strong>Run Query</strong> (PostgreSQL) or the lightning-bolt <strong>Execute</strong> (MySQL Workbench). Answers appear in a results grid below the editor; messages such as <em>(31 rows affected)</em> appear in a messages area (<strong>Messages</strong> in VS Code, <strong>Action Output</strong> in Workbench). <a href="../setup.html#vs-code">Set up your database › The editor</a> and <a href="../labs.html#wb-run">Run a box and read the answer</a> show where each one is. I recommend typing at least one yourself: your fingers learn SQL faster than your eyes do. Two things to know about the editor: if you <strong>select</strong> some lines and press Run, only those lines run; with nothing selected, the whole editor runs.</p>
 
       <h4>4a · Create a database and load the two files</h4>
-      <p>A database server can hold many databases. We'll make one called <code>KettleLab</code> for Labs 01 and 02, with a <a href="../glossary.html#schema">schema</a> (a named folder inside the database) called <code>stg</code>, short for <em>staging</em>. Here's my golden rule for files you didn't create: <strong>load everything as text first, trust nothing, then check</strong>. So every column in the <a href="../glossary.html#staging-table">staging tables</a> is <code>NVARCHAR</code> (text). We'll do it in three small runs, so if one fails you know exactly which.</p>
-      <div class="block trap"><div class="bh">Careful: “schema” has two meanings</div><p>In Chapter 01 it was a table's plan; inside SQL Server it is also a named folder of tables (<code>dbo</code> is the default one).</p></div>
+      <p>A database server can hold many databases. We'll make one called <code>KettleLab</code> (<code>kettlelab</code> in PostgreSQL and MySQL) for Labs 01 and 02, with a <a href="../glossary.html#schema">schema</a> (a named folder inside the database) called <code>stg</code>, short for <em>staging</em>. Here's my golden rule for files you didn't create: <strong>load everything as text first, trust nothing, then check</strong>. So every column in the <a href="../glossary.html#staging-table">staging tables</a> is text (<code>NVARCHAR</code> in SQL Server, <code>VARCHAR</code> in the other two). We'll do it in three small runs, so if one fails you know exactly which.</p>
+      <div class="block trap"><div class="bh">Careful: “schema” has two meanings</div><p>In Chapter 01 it was a table's plan; inside a database it is also a named folder of tables (the default one is <code>dbo</code> in SQL Server and <code>public</code> in PostgreSQL; MySQL is different, as you'll see in run 2).</p></div>
       <p><strong>Run 1 · make the database and step inside it.</strong></p>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE DATABASE KettleLab;
 GO
@@ -645,7 +600,34 @@ GO</pre></div>
       <div class="output"><div class="out-bar">What you should see (Messages tab)</div>
 <pre>Commands completed successfully.</pre></div>
       <p><code>GO</code> is not SQL: it tells the editor “send everything above as one batch, then carry on”. Some statements, like <code>CREATE SCHEMA</code> in the next run, insist on being first in their batch.</p>
-      <p><strong>Run 2 · make the staging folder and two empty all-text tables.</strong> Clear the tab and run this in the same tab.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE DATABASE kettlelab;</pre></div>
+<div class="output"><div class="out-bar">What you should see (Messages)</div>
+<pre>CREATE DATABASE</pre></div>
+      <p><strong>Now step inside it.</strong> PostgreSQL has no <code>USE</code>: a query tab is connected to one database, and you choose which when you open it. In the PostgreSQL view, right-click <strong>Kettle local</strong> › <strong>Refresh</strong>, expand <strong>Kettle local</strong> › <strong>Databases</strong>, right-click <strong>kettlelab</strong> › <strong>New Query</strong>. Use that new tab from now on. (In <code>psql</code>, the terminal tool, you would type <code>\c kettlelab</code>.) Check where you are:</p>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT current_database();</pre></div>
+<div class="output"><div class="out-bar">What you should see</div>
+<pre>current_database
+kettlelab</pre></div>
+      <p class="muted">Lower-case names are a PostgreSQL habit: it folds unquoted names to lower case anyway, so <code>KettleLab</code> would become <code>kettlelab</code> behind your back.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE DATABASE kettlelab;
+USE kettlelab;</pre></div>
+<div class="output"><div class="out-bar">What you should see (Action Output panel at the bottom; timings differ)</div>
+<pre>CREATE DATABASE kettlelab    1 row(s) affected
+USE kettlelab                0 row(s) affected</pre></div>
+      <p class="muted">MySQL readers use lower-case names, like PostgreSQL, because on Linux MySQL treats <code>KettleLab</code> and <code>kettlelab</code> as two different databases. Lower case everywhere means one less surprise.</p>
+</div>
+</div>
+      <p><strong>Run 2 · make the staging folder and two empty all-text tables.</strong> Clear the tab and run this in the same tab (PostgreSQL: the <strong>kettlelab</strong> tab).</p>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE SCHEMA stg;
 GO
@@ -659,7 +641,43 @@ CREATE TABLE stg.stores (
     opened_on NVARCHAR(50), seats NVARCHAR(50), has_drive_thru NVARCHAR(50));</pre></div>
       <div class="output"><div class="out-bar">What you should see (Messages tab)</div>
 <pre>Commands completed successfully.</pre></div>
-      <p><strong>Run 3 · load the two files.</strong> Only the file path differs between Windows and the container, so pick your tab. Copy the <code>WITH (…)</code> options as they are; I explain them in <em>Read it like this</em> below.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE SCHEMA stg;
+<span class="c">-- two all-text staging tables, one column per CSV column, same order</span>
+CREATE TABLE stg.orders (
+    order_id VARCHAR(50), order_ts VARCHAR(50), store_id VARCHAR(50),
+    channel VARCHAR(50), item_id VARCHAR(50), quantity VARCHAR(50),
+    unit_price_inr VARCHAR(50), payment_method VARCHAR(50), customer_id VARCHAR(50));
+CREATE TABLE stg.stores (
+    store_id VARCHAR(50), store_name VARCHAR(100), city VARCHAR(50),
+    opened_on VARCHAR(50), seats VARCHAR(50), has_drive_thru VARCHAR(50));</pre></div>
+<div class="output"><div class="out-bar">What you should see (Messages)</div>
+<pre>CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE</pre></div>
+</div>
+<div role="tabpanel" hidden>
+      <div class="block plain"><div class="bh">MySQL has no folders inside a database</div><p>Here's one real difference. In MySQL, “schema” and “database” mean exactly the same thing, so there is no <code>stg</code> folder <em>inside</em> <code>kettlelab</code>. No problem: we keep one database for the lab and put the folder name at the front of the table name instead. So wherever the other databases say <code>stg.orders</code>, MySQL says <code>stg_orders</code>. Same idea, an underscore instead of a dot.</p></div>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- two all-text staging tables, one column per CSV column, same order</span>
+CREATE TABLE stg_orders (
+    order_id VARCHAR(50), order_ts VARCHAR(50), store_id VARCHAR(50),
+    channel VARCHAR(50), item_id VARCHAR(50), quantity VARCHAR(50),
+    unit_price_inr VARCHAR(50), payment_method VARCHAR(50), customer_id VARCHAR(50));
+CREATE TABLE stg_stores (
+    store_id VARCHAR(50), store_name VARCHAR(100), city VARCHAR(50),
+    opened_on VARCHAR(50), seats VARCHAR(50), has_drive_thru VARCHAR(50));</pre></div>
+<div class="output"><div class="out-bar">What you should see (Action Output)</div>
+<pre>CREATE TABLE stg_orders ...   0 row(s) affected
+CREATE TABLE stg_stores ...   0 row(s) affected</pre></div>
+</div>
+</div>
+      <p><strong>Run 3 · load the two files.</strong> Only the file path differs between computers, so pick your computer's tab too. Copy the loading options exactly as they are; <em>Read it like this</em> below explains them.</p>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="routes">
         <div role="tablist" aria-label="Load the files">
           <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (container)</button>
@@ -697,9 +715,115 @@ BULK INSERT stg.stores FROM '/kettle/stores.csv'
         </dl>
         <p class="think"><b>The thinking:</b> “I want to ask questions of two files” → a database to hold them → a staging area for raw copies → tables shaped exactly like the files, all text so nothing is rejected → load each file once. Checking and typing come <em>after</em> the data is safely inside.</p>
       </details>
-      <div class="block tip"><div class="bh">Which database am I in?</div><p>Every query editor tab remembers its own database. The <code>USE KettleLab;</code> line switched this tab. If you open a <em>new</em> query tab later, run <code>USE KettleLab;</code> first (or pick <strong>KettleLab</strong> in the database selector the extension shows for that editor), otherwise SQL Server looks in <code>master</code> and says it can't find <code>stg.orders</code>.</p><p>To see what you built, click the <strong>SQL Server</strong> view on the far left and expand <strong>Kettle local</strong> › <strong>Databases</strong> › <strong>KettleLab</strong> › <strong>Tables</strong>. You should see <code>stg.orders</code> and <code>stg.stores</code>. (If they don't show, right-click <strong>Kettle local</strong> › <strong>Refresh</strong>.)</p></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="routes">
+<div role="tablist" aria-label="Load the files"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button></div>
+<div role="tabpanel">
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- load the files (HEADER true skips the header line)</span>
+COPY stg.orders FROM 'C:/kettle/orders.csv' WITH (FORMAT csv, HEADER true);
+COPY stg.stores FROM 'C:/kettle/stores.csv' WITH (FORMAT csv, HEADER true);</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- put your Mac user name in place of &lt;you&gt; (in Terminal, echo ~/kettle prints the full path)</span>
+<span class="c">-- load the files (HEADER true skips the header line)</span>
+COPY stg.orders FROM '/Users/&lt;you&gt;/kettle/orders.csv' WITH (FORMAT csv, HEADER true);
+COPY stg.stores FROM '/Users/&lt;you&gt;/kettle/stores.csv' WITH (FORMAT csv, HEADER true);</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- put your Linux user name in place of &lt;you&gt; (echo ~/kettle prints the full path)</span>
+<span class="c">-- load the files (HEADER true skips the header line)</span>
+COPY stg.orders FROM '/home/&lt;you&gt;/kettle/orders.csv' WITH (FORMAT csv, HEADER true);
+COPY stg.stores FROM '/home/&lt;you&gt;/kettle/stores.csv' WITH (FORMAT csv, HEADER true);</pre></div>
+</div>
+</div>
+<p class="muted">Running PostgreSQL in Docker (the <code>kettle-pg</code> container)? Use the path the container sees: <code>/kettle/…</code>.</p>
+<div class="output"><div class="out-bar">What you should see (Messages)</div>
+<pre>COPY 31
+COPY 12</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>COPY stg.orders FROM '…orders.csv'</dt><dd><code>COPY</code> asks the <em>server</em> to open the file itself and pour every line into the table as a row. That is why the path is the full path as the server sees it (never <code>~</code>), and why the server needed permission to read your folder in setup.</dd>
+    <dt>WITH (FORMAT csv, HEADER true)</dt><dd>How to read it: it's a CSV file (commas between values, <code>"</code> quotes allowed), and its first line is the header, so skip it. An empty field loads as <code>NULL</code>.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “I want to ask questions of two files” → a database to hold them → a staging area for raw copies → tables shaped exactly like the files, all text so nothing is rejected → load each file once. Checking and typing come <em>after</em> the data is safely inside.</p>
+</details>
+      <p>Notice: 31 rows, not 30. Hold that thought.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="routes">
+<div role="tablist" aria-label="Load the files"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button></div>
+<div role="tabpanel">
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- load the files (IGNORE 1 LINES skips the header line)</span>
+LOAD DATA INFILE 'C:/kettle/orders.csv' INTO TABLE stg_orders
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES
+  (order_id, order_ts, store_id, channel, item_id, quantity, @price, payment_method, @customer)
+  SET unit_price_inr = NULLIF(@price, ''), customer_id = NULLIF(@customer, '');
+LOAD DATA INFILE 'C:/kettle/stores.csv' INTO TABLE stg_stores
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- put your Mac user name in place of &lt;you&gt; (in Terminal, echo ~/kettle prints the full path)</span>
+<span class="c">-- load the files (IGNORE 1 LINES skips the header line)</span>
+LOAD DATA INFILE '/Users/&lt;you&gt;/kettle/orders.csv' INTO TABLE stg_orders
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES
+  (order_id, order_ts, store_id, channel, item_id, quantity, @price, payment_method, @customer)
+  SET unit_price_inr = NULLIF(@price, ''), customer_id = NULLIF(@customer, '');
+LOAD DATA INFILE '/Users/&lt;you&gt;/kettle/stores.csv' INTO TABLE stg_stores
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- load the files (IGNORE 1 LINES skips the header line)</span>
+LOAD DATA INFILE '/kettle/orders.csv' INTO TABLE stg_orders
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES
+  (order_id, order_ts, store_id, channel, item_id, quantity, @price, payment_method, @customer)
+  SET unit_price_inr = NULLIF(@price, ''), customer_id = NULLIF(@customer, '');
+LOAD DATA INFILE '/kettle/stores.csv' INTO TABLE stg_stores
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES;</pre></div>
+</div>
+</div>
+<p class="muted">On Linux, MySQL runs in the <code>kettle-mysql</code> container, so the path is the one the container sees: <code>/kettle/…</code>. Running it in Docker on Windows or a Mac too? Use <code>/kettle/…</code> there as well.</p>
+<div class="output"><div class="out-bar">What you should see (Action Output)</div>
+<pre>31 row(s) affected Records: 31  Deleted: 0  Skipped: 0  Warnings: 0
+12 row(s) affected Records: 12  Deleted: 0  Skipped: 0  Warnings: 0</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>LOAD DATA INFILE '…orders.csv' INTO TABLE stg_orders</dt><dd>Ask the <em>server</em> to open the file itself and add every line as a row. It only opens files in the folder named by its <code>secure_file_priv</code> setting, which setup pointed at your <code>kettle</code> folder.</dd>
+    <dt>FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'</dt><dd>Values are separated by commas and may be wrapped in <code>"</code> quotes.</dd>
+    <dt>LINES TERMINATED BY '\n' IGNORE 1 LINES</dt><dd>Each row ends with a line break; skip the first line (the header).</dd>
+    <dt>(order_id, …, @price, payment_method, @customer)</dt><dd>The file's nine columns in order. Two of them go into holding boxes called <em>user variables</em> (the <code>@</code> names) instead of straight into the table…</dd>
+    <dt>SET unit_price_inr = NULLIF(@price, ''), customer_id = NULLIF(@customer, '')</dt><dd>…because MySQL loads an empty CSV field as empty text, not as “no value”. <code>NULLIF(x, '')</code> means “if x is empty, store NULL instead”. Now a missing price is a real <code>NULL</code>, exactly as in the other two databases.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “I want to ask questions of two files” → a database to hold them → tables shaped exactly like the files, all text so nothing is rejected → load each file once, turning empty fields into proper NULLs. Checking and typing come <em>after</em> the data is safely inside.</p>
+</details>
+      <p>Notice: 31 rows, not 30. Hold that thought.</p>
+</div>
+</div>
+      <div class="block tip"><div class="bh">Which database am I in?</div>
+<div class="routes">
+<div role="tablist" aria-label="Which database am I in"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
+      <p>Every query editor tab remembers its own database. The <code>USE KettleLab;</code> line switched this tab. If you open a <em>new</em> query tab later, run <code>USE KettleLab;</code> first (or pick <strong>KettleLab</strong> in the database selector the extension shows for that editor), otherwise SQL Server looks in <code>master</code> and says it can't find <code>stg.orders</code>.</p><p>To see what you built, click the <strong>SQL Server</strong> view on the far left and expand <strong>Kettle local</strong> › <strong>Databases</strong> › <strong>KettleLab</strong> › <strong>Tables</strong>. You should see <code>stg.orders</code> and <code>stg.stores</code>. (If they don't show, right-click <strong>Kettle local</strong> › <strong>Refresh</strong>.)</p>
+</div>
+<div role="tabpanel" hidden>
+      <p>Each PostgreSQL query tab is tied to one database. Open new tabs from <strong>kettlelab</strong> (right-click it › <strong>New Query</strong>), not from <strong>Kettle local</strong>, or PostgreSQL looks in <code>postgres</code> and says <em>relation "stg.orders" does not exist</em>. <code>SELECT current_database();</code> tells you where you are.</p><p>To see what you built, expand <strong>kettlelab</strong> › <strong>Schemas</strong> › <strong>stg</strong> › <strong>Tables</strong> in the PostgreSQL view (right-click › <strong>Refresh</strong> if they don't show).</p>
+</div>
+<div role="tabpanel" hidden>
+      <p>Every new Workbench tab starts with no database chosen. Run <code>USE kettlelab;</code> first, or double-click <strong>kettlelab</strong> in the <strong>Schemas</strong> list on the left so it turns bold, otherwise MySQL says <em>No database selected</em>. <code>SELECT DATABASE();</code> tells you where you are.</p><p>To see what you built, expand <strong>kettlelab</strong> › <strong>Tables</strong> in the Schemas list (click the small refresh arrows if they don't show).</p>
+</div>
+</div>
+      </div>
 
       <h4>4b · Look at the first five rows</h4>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT TOP (5) * FROM stg.orders ORDER BY order_id;</pre></div>
       <details class="sql-why"><summary>Read it like this</summary>
@@ -710,9 +834,38 @@ BULK INSERT stg.stores FROM '/kettle/stores.csv'
         </dl>
         <p class="think"><b>The thinking:</b> after loading anything, my first move is always “show me a few rows”, to check the columns landed in the right places before I trust a single count.</p>
       </details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT * FROM stg.orders ORDER BY order_id LIMIT 5;</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>SELECT * FROM stg.orders</dt><dd><code>SELECT *</code> means “all columns”, from the staging table you just loaded.</dd>
+    <dt>ORDER BY order_id</dt><dd>Decides <em>which</em> rows come first: the smallest order numbers. (Without ORDER BY, a database may return rows in any order it likes.)</dd>
+    <dt>LIMIT 5</dt><dd>“Only the first five rows.” SQL Server writes this as <code>TOP (5)</code> at the front; PostgreSQL and MySQL write <code>LIMIT 5</code> at the end.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> after loading anything, my first move is always “show me a few rows”, to check the columns landed in the right places before I trust a single count.</p>
+</details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT * FROM stg_orders ORDER BY order_id LIMIT 5;</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>SELECT * FROM stg_orders</dt><dd><code>SELECT *</code> means “all columns”, from the staging table you just loaded.</dd>
+    <dt>ORDER BY order_id</dt><dd>Decides <em>which</em> rows come first: the smallest order numbers. (Without ORDER BY, a database may return rows in any order it likes.)</dd>
+    <dt>LIMIT 5</dt><dd>“Only the first five rows.” SQL Server writes this as <code>TOP (5)</code> at the front; PostgreSQL and MySQL write <code>LIMIT 5</code> at the end.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> after loading anything, my first move is always “show me a few rows”, to check the columns landed in the right places before I trust a single count.</p>
+</details>
+</div>
+</div>
 
       <h4>4c · Which values refuse to become proper types?</h4>
-      <p>A real table needs one data type per column: whole numbers, dates, text. Our staging columns are all text on purpose. So let's ask SQL Server which <code>order_ts</code> values would <em>fail</em> to become a date and time. <code>TRY_CONVERT</code> tries the conversion and gives back <code><a href="../glossary.html#null">NULL</a></code> instead of an error when it can't. NULL is the database word for “no value here”: not zero, not a space. Style <code>120</code> means the format <code>yyyy-mm-dd hh:mi:ss</code>.</p>
+      <p>A real table needs one data type per column: whole numbers, dates, text. Our staging columns are all text on purpose. So let's ask the database which <code>order_ts</code> values would <em>fail</em> to become a date and time, written <code>yyyy-mm-dd hh:mi:ss</code>. Each database has its own safe way to try, and each gives back <code><a href="../glossary.html#null">NULL</a></code> instead of an error when it can't. NULL is the database word for “no value here”: not zero, not a space. In SQL Server it's <code>TRY_CONVERT</code> (style <code>120</code> means that format); in PostgreSQL, a pattern check; in MySQL, <code>STR_TO_DATE</code>.</p>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT order_id, order_ts,
        TRY_CONVERT(datetime2(0), order_ts, 120) AS as_datetime
@@ -727,17 +880,66 @@ WHERE TRY_CONVERT(datetime2(0), order_ts, 120) IS NULL;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “Which values would break a proper date column?” → try the conversion safely on every row → keep only the failures. Asking for the <em>failures</em>, not the successes, gives you a short list to look at.</p>
       </details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT order_id, order_ts,
+       CASE WHEN order_ts ~ '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$'
+            THEN CAST(order_ts AS timestamp) END AS as_datetime
+FROM stg.orders
+WHERE order_ts !~ '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$';</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>CASE WHEN order_ts ~ '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$' THEN CAST(order_ts AS timestamp) END</dt><dd>PostgreSQL has no “try” conversion: a failed <code>CAST</code> stops the whole query with an error. So we check the shape first. <code>~</code> means “matches this pattern” (a <em>regular expression</em>): four digits, dash, two digits, dash, two digits, a space, then hh:mm:ss. Only text with that shape is converted; anything else gets <code>NULL</code> (a <code>CASE</code> with no <code>ELSE</code> gives NULL).</dd>
+    <dt>WHERE order_ts !~ '…'</dt><dd><code>!~</code> means “does <em>not</em> match the pattern”: keep only the rows that would fail.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> ask for the <em>failures</em>, not the successes, and check the shape before converting, because PostgreSQL refuses to guess.</p>
+</details>
+      <p class="muted"><strong>The date trap, PostgreSQL edition:</strong> try <code>SELECT CAST('02/11/2026 09:55' AS timestamp);</code> on its own. PostgreSQL <em>does</em> convert it, guided by its <code>DateStyle</code> setting: <code>MDY</code> (the US default) gives 11 February, <code>DMY</code> gives 2 November. <code>SHOW DateStyle;</code> tells you yours. Either way it's a guess, and that's exactly why we check the shape instead.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT order_id, order_ts,
+       STR_TO_DATE(order_ts, '%Y-%m-%d %H:%i:%s') AS as_datetime
+FROM stg_orders
+WHERE STR_TO_DATE(order_ts, '%Y-%m-%d %H:%i:%s') IS NULL;</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>STR_TO_DATE(order_ts, '%Y-%m-%d %H:%i:%s') AS as_datetime</dt><dd>Read the text using this exact pattern: <code>%Y</code> four-digit year, <code>%m</code> month, <code>%d</code> day, <code>%H:%i:%s</code> hours, minutes, seconds. If the text doesn't fit, the answer is <code>NULL</code> (plus a warning) instead of an error.</dd>
+    <dt>WHERE STR_TO_DATE(…) IS NULL</dt><dd>Keep only the rows where the reading failed. <code>IS NULL</code> is how SQL asks “has no value?” (<code>= NULL</code> never works).</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “Which values would break a proper date column?” → try the conversion safely on every row → keep only the failures.</p>
+</details>
+</div>
+</div>
       <div class="output"><div class="out-bar">Expected output</div>
 <pre>order_id  order_ts           as_datetime
 --------  -----------------  -----------
 10020     02/11/2026 09:55   NULL</pre></div>
-      <p>Thirty values convert happily; one doesn't. Read that again, because it's a big lesson: <strong>one inconsistent value is enough to stop a whole column becoming a proper date column</strong>. If we had loaded straight into a <code>datetime2</code> column, the load would have failed or that row would be lost. That's exactly why we stage as text first.</p>
+      <p>Thirty values convert happily; one doesn't. Read that again, because it's a big lesson: <strong>one inconsistent value is enough to stop a whole column becoming a proper date column</strong>. If we had loaded straight into a date-time column, the load would have failed, that row would be lost, or (worse) it would have been quietly read as the wrong date. That's exactly why we stage as text first.</p>
 
       <h4>4d · Count rows and unique ids</h4>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT COUNT(*) AS row_count,
        COUNT(DISTINCT order_id) AS unique_ids
 FROM stg.orders;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT COUNT(*) AS row_count,
+       COUNT(DISTINCT order_id) AS unique_ids
+FROM stg.orders;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT COUNT(*) AS row_count,
+       COUNT(DISTINCT order_id) AS unique_ids
+FROM stg_orders;</pre></div>
+</div>
+</div>
       <div class="output"><div class="out-bar">Expected output</div>
 <pre>row_count  unique_ids
 ---------  ----------
@@ -754,6 +956,9 @@ FROM stg.orders;</pre></div>
 
       <h4>4e · Find each problem with one query</h4>
       <p>Before you run anything, look back at your answers from Exercise 1.2 and write down which <code>order_id</code> you expect each query to return. Then run them and tick them off.</p>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · select one query at a time, then Run</span><span class="pb-actions"><button class="copy-btn" type="button">Copy all</button></span></div>
 <pre><span class="c">-- uniqueness: ids that appear more than once</span>
 SELECT order_id, COUNT(*) AS copies FROM stg.orders GROUP BY order_id HAVING COUNT(*) &gt; 1;
@@ -778,7 +983,64 @@ ORDER BY orders DESC;
 
 <span class="c">-- consistency: dates not written as 2026-…</span>
 SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre></div>
-      <p class="muted">Lines starting with <code>--</code> are comments: notes for humans that SQL Server ignores. Pasting them is fine. If you run the whole box at once, the extension shows one result grid per query, stacked; scroll down through them. To run just one query, drag the mouse over its line (or lines) so it's highlighted, then click <strong>▷ Run</strong>.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · select one query at a time, then Run</span><span class="pb-actions"><button class="copy-btn" type="button">Copy all</button></span></div>
+<pre><span class="c">-- uniqueness: ids that appear more than once</span>
+SELECT order_id, COUNT(*) AS copies FROM stg.orders GROUP BY order_id HAVING COUNT(*) &gt; 1;
+
+<span class="c">-- validity: quantities that cannot be true</span>
+SELECT order_id, quantity FROM stg.orders WHERE CAST(quantity AS integer) &lt;= 0;
+
+<span class="c">-- completeness: missing prices (an empty CSV field loads as NULL)</span>
+SELECT order_id, unit_price_inr FROM stg.orders WHERE unit_price_inr IS NULL;
+
+<span class="c">-- accuracy: store ids that are not in the store list</span>
+SELECT order_id, store_id FROM stg.orders WHERE store_id NOT IN (SELECT store_id FROM stg.stores);
+
+<span class="c">-- consistency: how is each payment method written? (look closely at the result!)</span>
+SELECT payment_method, COUNT(*) AS orders FROM stg.orders GROUP BY payment_method ORDER BY orders DESC;
+
+<span class="c">-- consistency, take two: what if we ignore upper and lower case?</span>
+SELECT UPPER(payment_method) AS payment_method, COUNT(*) AS orders
+FROM stg.orders
+GROUP BY UPPER(payment_method)
+ORDER BY orders DESC;
+
+<span class="c">-- consistency: dates not written as 2026-…</span>
+SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · select one query at a time, then Execute</span><span class="pb-actions"><button class="copy-btn" type="button">Copy all</button></span></div>
+<pre><span class="c">-- uniqueness: ids that appear more than once</span>
+SELECT order_id, COUNT(*) AS copies FROM stg_orders GROUP BY order_id HAVING COUNT(*) &gt; 1;
+
+<span class="c">-- validity: quantities that cannot be true</span>
+SELECT order_id, quantity FROM stg_orders WHERE CAST(quantity AS SIGNED) &lt;= 0;
+
+<span class="c">-- completeness: missing prices (NULLIF in the load turned empty fields into NULL)</span>
+SELECT order_id, unit_price_inr FROM stg_orders WHERE unit_price_inr IS NULL;
+
+<span class="c">-- accuracy: store ids that are not in the store list</span>
+SELECT order_id, store_id FROM stg_orders WHERE store_id NOT IN (SELECT store_id FROM stg_stores);
+
+<span class="c">-- consistency: how is each payment method written? (look closely at the result!)</span>
+SELECT payment_method, COUNT(*) AS orders FROM stg_orders GROUP BY payment_method ORDER BY orders DESC;
+
+<span class="c">-- consistency, take two: compare upper and lower case exactly</span>
+SELECT payment_method COLLATE utf8mb4_0900_as_cs AS payment_method, COUNT(*) AS orders
+FROM stg_orders
+GROUP BY payment_method COLLATE utf8mb4_0900_as_cs
+ORDER BY orders DESC;
+
+<span class="c">-- consistency: dates not written as 2026-…</span>
+SELECT order_id, order_ts FROM stg_orders WHERE order_ts NOT LIKE '2026-%';</pre></div>
+</div>
+</div>
+      <p class="muted">Lines starting with <code>--</code> are comments: notes for humans that the database ignores. Pasting them is fine. If you run the whole box at once, you get one result grid per query (stacked in VS Code, one result tab each in Workbench). To run just one query, drag the mouse over its line (or lines) so it's highlighted, then click the run button.</p>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>GROUP BY order_id HAVING COUNT(*) &gt; 1</dt><dd>Uniqueness. <code>GROUP BY</code> puts all rows with the same <code>order_id</code> into one pile, and <code>COUNT(*)</code> counts each pile. <code>HAVING</code> filters the <em>piles</em> (not the rows): keep only piles with more than one row.</dd>
@@ -791,12 +1053,37 @@ SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre
         </dl>
         <p class="think"><b>The thinking:</b> take each quality dimension from Exercise 1.2 and turn it into a yes/no question about a row (“is this quantity impossible?”) or about a group (“does this id appear twice?”). Row questions use <code>WHERE</code>; group questions use <code>GROUP BY</code> with <code>HAVING</code>. Each query returns only the rows that fail, so an empty result means “all good”.</p>
       </details>
+</div>
+<div role="tabpanel" hidden>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>WHERE CAST(quantity AS integer) &lt;= 0</dt><dd>Validity. Turn the text into a whole number and keep quantities of zero or less. PostgreSQL has no <code>TRY_CAST</code>; this works because every quantity in the file is a whole number. If one were <code>'two'</code>, the query would stop with <em>invalid input syntax for type integer</em>, which is its way of pointing at the bad value.</dd>
+    <dt>GROUP BY payment_method</dt><dd>Consistency. PostgreSQL compares text <em>exactly</em>, so <code>UPI</code> and <code>Upi</code> are two different piles straight away.</dd>
+    <dt>GROUP BY UPPER(payment_method)</dt><dd>Take two: <code>UPPER</code> turns every value into capitals before grouping, so the two spellings merge into one pile of 16. That's how you would <em>fix</em> the inconsistency in a report.</dd>
+    <dt>GROUP BY … HAVING, IS NULL, NOT IN, NOT LIKE</dt><dd>The other checks work exactly as in SQL Server: piles with more than one row, rows with no price, stores not on the list, dates that don't start with <code>2026-</code>.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> take each quality dimension from Exercise 1.2 and turn it into a yes/no question about a row (WHERE) or about a group (GROUP BY with HAVING). Each query returns only the rows that fail, so an empty result means “all good”.</p>
+</details>
+</div>
+<div role="tabpanel" hidden>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>WHERE CAST(quantity AS SIGNED) &lt;= 0</dt><dd>Validity. <code>SIGNED</code> is MySQL's word for a whole number that may be negative. (MySQL is lenient: text that isn't a number becomes 0 with a warning, rather than an error.)</dd>
+    <dt>WHERE unit_price_inr IS NULL</dt><dd>Completeness. This finds 10022 only because the load turned its empty field into NULL with <code>NULLIF</code>.</dd>
+    <dt>GROUP BY payment_method</dt><dd>Consistency. MySQL's default <strong>collation</strong> (<code>utf8mb4_0900_ai_ci</code>; <code>ci</code> = case-insensitive) treats <code>UPI</code> and <code>Upi</code> as equal, so they land in one pile of 16.</dd>
+    <dt>COLLATE utf8mb4_0900_as_cs</dt><dd>Take two: compare <em>case-sensitively</em> (<code>cs</code>), so <code>Upi</code> gets its own pile. It appears twice because the column you show and the column you group by must match.</dd>
+    <dt>GROUP BY … HAVING, NOT IN, NOT LIKE</dt><dd>Work exactly as in SQL Server.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> take each quality dimension from Exercise 1.2 and turn it into a yes/no question about a row (WHERE) or about a group (GROUP BY with HAVING). Each query returns only the rows that fail, so an empty result means “all good”.</p>
+</details>
+</div>
+</div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Compare with the expected result</h3>
       <details class="reveal expected"><summary>Expected output for 4b and 4e</summary><div class="rv">
-        <p class="muted">VS Code shows results in a grid, and column widths will differ from mine. Compare the values, not the layout.</p>
+        <p class="muted">Your editor shows results in a grid, and column widths will differ from mine. Compare the values, not the layout.</p>
         <p><strong>4b</strong> · first five rows:</p>
         <div class="output"><div class="out-bar">SELECT TOP (5) * … ORDER BY order_id</div>
 <pre>order_id  order_ts             store_id  channel   item_id  quantity  unit_price_inr  payment_method  customer_id
@@ -806,7 +1093,7 @@ SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre
 10003     2026-11-02 08:15:03  S03       app       M05      1         80              card            C2210
 10004     2026-11-02 08:21:55  S06       till      M02      2         70              UPI             C3307
 10005     2026-11-02 08:22:10  S09       delivery  M06      2         140             card            C4120</pre></div>
-        <p>An empty cell in the CSV is shown as <code>NULL</code>: the database word for “no value”.</p>
+        <p>An empty cell in the CSV is shown as <code>NULL</code>: the database word for “no value”. (PostgreSQL's grid may show NULL as an empty or greyed cell; MySQL got its NULLs from <code>NULLIF</code> in the load.)</p>
         <p><strong>4e</strong> · the six problems:</p>
         <div class="table-wrap"><table>
           <thead><tr><th>Query</th><th>Rows returned</th><th>Dimension</th></tr></thead>
@@ -815,31 +1102,60 @@ SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre
             <tr><td><code>quantity &lt;= 0</code></td><td><code>10018 | -2</code></td><td>Validity</td></tr>
             <tr><td><code>unit_price_inr IS NULL</code></td><td><code>10022 | NULL</code></td><td>Completeness</td></tr>
             <tr><td>Store not in list</td><td><code>10023 | S13</code></td><td>Accuracy / integrity</td></tr>
-            <tr><td>Payment methods (first query)</td><td><code>UPI | 16</code>, <code>card | 9</code>, <code>cash | 6</code></td><td>Looks fine… but isn't</td></tr>
-            <tr><td>Payment methods (exact case)</td><td><code>UPI | 15</code>, <code>card | 9</code>, <code>cash | 6</code>, <code>Upi | 1</code></td><td>Consistency</td></tr>
+            <tr><td>Payment methods (first query)</td><td>SQL Server and MySQL: <code>UPI | 16</code>, <code>card | 9</code>, <code>cash | 6</code><br>PostgreSQL: <code>UPI | 15</code>, <code>card | 9</code>, <code>cash | 6</code>, <code>Upi | 1</code></td><td>Looks fine… but isn't (PostgreSQL: caught already)</td></tr>
+            <tr><td>Payment methods (take two)</td><td>SQL Server and MySQL (exact case): <code>UPI | 15</code>, <code>card | 9</code>, <code>cash | 6</code>, <code>Upi | 1</code><br>PostgreSQL (<code>UPPER</code>): <code>UPI | 16</code>, <code>CARD | 9</code>, <code>CASH | 6</code></td><td>Consistency</td></tr>
             <tr><td>Odd dates</td><td><code>10020 | 02/11/2026 09:55</code></td><td>Consistency (format)</td></tr>
           </tbody>
         </table></div>
-        <p>Did the first payment query fool you? It fooled me the first time too. SQL Server's default <strong><a href="../glossary.html#collation">collation</a></strong> (its rules for comparing text) is <em>case-insensitive</em>, so <code>UPI</code> and <code>Upi</code> count as the same value and land in one group of 16. Handy for searching, dangerous for data quality checks. Adding <code>COLLATE Latin1_General_CS_AS</code> (CS = case-sensitive) splits them, and the odd one out appears. 15 + 9 + 6 + 1 = 31, every row.</p>
+        <p>Did the first payment query fool you? It fooled me the first time too. Every database has a <strong><a href="../glossary.html#collation">collation</a></strong>: its rules for comparing text. And here our three databases honestly behave differently:</p>
+        <ul>
+          <li><strong>SQL Server and MySQL</strong> compare text <em>case-insensitively</em> by default, so <code>UPI</code> and <code>Upi</code> count as the same value and land in one group of 16. Handy for searching, dangerous for data quality checks. A case-sensitive collation (<code>COLLATE Latin1_General_CS_AS</code> or <code>COLLATE utf8mb4_0900_as_cs</code>; CS = case-sensitive) splits them, and the odd one out appears.</li>
+          <li><strong>PostgreSQL</strong> compares text <em>exactly</em> by default, so the very first query already shows <code>Upi | 1</code> on its own line. The trap runs the other way round: in PostgreSQL, a search for <code>WHERE payment_method = 'UPI'</code> silently misses order 10029. Take two, <code>UPPER(…)</code>, shows how you'd merge them for a report.</li>
+        </ul>
+        <p>Either way: 15 + 9 + 6 + 1 = 31, every row. And the lesson is the same on every database: know whether your comparisons care about case, before your report does it for you.</p>
         <div class="block plain"><div class="bh">What you just did</div><p>Stop and enjoy this for a second. In Exercise 1.2 you found these problems by eye in 31 rows. The same queries would find them in 31 million rows, in seconds. That, in one line, is why we learn SQL.</p></div>
       </div></details>
     </div></div>
 
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
+      <p>Install problems live in <a href="../setup.html#trouble">Set up your database › If something goes wrong</a>. These are the ones I see in this exercise:</p>
+<div class="routes">
+<div role="tablist" aria-label="Fixes for your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <ul>
-        <li><strong>The Windows installer fails or hangs.</strong> Restart the computer and run it again; it resumes. Make sure you have about 10 GB of free disk space. On a work laptop, your IT team may block installs: ask them to install SQL Server Developer edition for you (it needs administrator rights).</li>
-        <li><strong>VS Code says it can't connect / “A network-related or instance-specific error”.</strong> The server isn't running. Windows: press <kbd>Windows</kbd>, type <code>Services</code>, find <strong>SQL Server (MSSQLSERVER)</strong> and click <strong>Start</strong>. Container: run <code>docker start kettle-sql</code>, wait 30 seconds, try again.</li>
+        <li><strong>VS Code says it can't connect / “A network-related or instance-specific error”.</strong> The server isn't running. Windows: press <kbd>Windows</kbd>, type <code>Services</code>, find <strong>SQL Server (MSSQLSERVER)</strong> and click <strong>Start</strong>. Container: run <code>docker start kettle-sql</code>, wait 30 seconds, try again. More fixes: <a href="../setup.html#trouble">Set up your database › If something goes wrong</a>.</li>
         <li><strong>“The certificate chain was issued by an authority that is not trusted”.</strong> Edit the connection and tick <strong>Trust server certificate</strong> (or click <em>Enable Trust Server Certificate</em> when the extension offers it). With sqlcmd, add <code>-C</code>.</li>
-        <li><strong>“Login failed for user 'sa'” (container).</strong> Either the container is still starting (check <code>docker logs kettle-sql</code> for “ready for client connections”) or the password didn't meet SQL Server's policy and the server never started. The logs will say so. Remove the container with <code>docker rm -f kettle-sql</code> and run the <code>docker run</code> line again exactly as written.</li>
-        <li><strong>“docker: command not found” or “Cannot connect to the Docker daemon” (Mac, Linux).</strong> Docker isn't running. Open Docker Desktop from Applications, wait for the whale icon to settle, and try again. On Linux, start the Docker service or add <code>sudo</code> in front of <code>docker</code>.</li>
-        <li><strong>“The container name "/kettle-sql" is already in use”.</strong> You already made the container earlier, which is good news. Don't run <code>docker run</code> again; just run <code>docker start kettle-sql</code>.</li>
         <li><strong>“Cannot bulk load because the file … could not be opened. Operating system error code 3 / 2”.</strong> The file isn't where the path says. Windows: check that <code>C:\kettle\orders.csv</code> exists (and that Windows didn't save it as <code>orders.csv.txt</code>). Container: the file must be inside <code>~/kettle</code> on your Mac, and the path in SQL must start with <code>/kettle/</code>.</li>
-        <li><strong>“… Operating system error code 5 (Access is denied.)” (Windows).</strong> The SQL Server service isn't allowed to read the folder. Open PowerShell <em>as administrator</em> and run <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R</code>, then try again.</li>
+        <li><strong>“… Operating system error code 5 (Access is denied.)” (Windows).</strong> The SQL Server service isn't allowed to read the folder. Open PowerShell <em>as administrator</em> and run <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER:(OI)(CI)R"</code> (keep the quotes exactly as shown), then try again. Details: <a href="../setup.html#load-files">Let it read your files</a>.</li>
         <li><strong>“Invalid object name 'stg.orders'”.</strong> This tab is pointing at another database, usually <code>master</code>. Run <code>USE KettleLab;</code> and try again.</li>
         <li><strong>“There is already an object named 'orders'” or “Database 'KettleLab' already exists”.</strong> You ran a 4a run twice. That's fine: the first time worked, so move on to the next run. To start completely fresh, run <code>USE master; DROP DATABASE KettleLab;</code> and then runs 1 to 3 of 4a again.</li>
         <li><strong>The last column looks odd, or a value has an invisible extra character.</strong> The file was opened and re-saved by a spreadsheet, which changed the line endings. Download a fresh copy of the file (don't edit it), or replace <code>'0x0a'</code> with <code>'\n'</code> in the BULK INSERT.</li>
       </ul>
+</div>
+<div role="tabpanel" hidden>
+      <ul>
+        <li><strong>“Connection refused” or “could not connect to server”.</strong> The server isn't running. Windows: in Services, start <strong>postgresql-x64-17</strong>. Mac: open Postgres.app and click <strong>Start</strong>. Linux: <code>sudo systemctl start postgresql</code>. Docker: <code>docker start kettle-pg</code>. More fixes: <a href="../setup.html#trouble">Set up your database › If something goes wrong</a>.</li>
+        <li><strong>“could not open file "…" for reading: Permission denied”.</strong> The server isn't allowed to read your folder yet: do your step in <a href="../setup.html#load-files">Let it read your files</a>.</li>
+        <li><strong>“could not open file "…" for reading: No such file or directory”.</strong> The path is wrong. Use the full path (no <code>~</code>), forward slashes, your real user name in place of <code>&lt;you&gt;</code>, and check the file name. Docker: the path must start with <code>/kettle/</code>.</li>
+        <li><strong>“relation "stg.orders" does not exist”.</strong> This tab is connected to another database, usually <code>postgres</code>. Open a new tab from <strong>kettlelab</strong> (right-click › <strong>New Query</strong>) and check with <code>SELECT current_database();</code>.</li>
+        <li><strong>“database "kettlelab" already exists” or “relation "orders" already exists”.</strong> You ran a 4a run twice. Fine: the first time worked, so move on. To start fresh, open a tab on <strong>Kettle local</strong> (the <code>postgres</code> database), run <code>DROP DATABASE kettlelab;</code> and do runs 1 to 3 again.</li>
+        <li><strong>“extra data after last expected column” or “missing data for column”.</strong> The file isn't the original <code>orders.csv</code> (often re-saved by a spreadsheet). Download a fresh copy and run run 3 again; if the table already holds rows, empty it first with <code>TRUNCATE stg.orders;</code>.</li>
+        <li><strong>The counts are 62 and 24.</strong> You ran run 3 twice. Run <code>TRUNCATE stg.orders, stg.stores;</code> and run 3 once more.</li>
+      </ul>
+</div>
+<div role="tabpanel" hidden>
+      <ul>
+        <li><strong>“Can't connect to MySQL server on '127.0.0.1:3306'”.</strong> The server isn't running. Windows: in Services, start <strong>MySQL84</strong>. Mac: <code>brew services start mysql@8.4</code>. Linux (Docker): <code>docker start kettle-mysql</code>. More fixes: <a href="../setup.html#trouble">Set up your database › If something goes wrong</a>.</li>
+        <li><strong>“The MySQL server is running with the --secure-file-priv option so it cannot execute this statement”.</strong> The file is outside the folder MySQL may read. Run <code>SELECT @@secure_file_priv;</code>: it must show your <code>kettle</code> folder. If not, redo <a href="../setup.html#load-files">Let it read your files</a> (and restart MySQL).</li>
+        <li><strong>“File '…' not found (OS errno 2)” or “errno 13 - Permission denied”.</strong> Check the full path (no <code>~</code>, forward slashes, your real user name in place of <code>&lt;you&gt;</code>; on Linux, <code>/kettle/…</code>). On Windows, re-run the <code>icacls</code> line from <a href="../setup.html#load-files">Let it read your files</a>.</li>
+        <li><strong>“No database selected” or “Table 'kettlelab.stg_orders' doesn't exist”.</strong> Run <code>USE kettlelab;</code> first, or check you used the underscore name <code>stg_orders</code>, not <code>stg.orders</code>.</li>
+        <li><strong>“Can't create database 'kettlelab'; database exists” or “Table 'stg_orders' already exists”.</strong> You ran a 4a run twice. Fine: move on. To start fresh, run <code>DROP DATABASE kettlelab;</code> and runs 1 to 3 again.</li>
+        <li><strong>The counts are 62 and 24.</strong> You ran run 3 twice. Run <code>TRUNCATE TABLE stg_orders; TRUNCATE TABLE stg_stores;</code> and run 3 once more.</li>
+        <li><strong>The last column of every row ends in an invisible character, or <code>customer_id</code> is never NULL.</strong> The file has Windows line endings (often after a spreadsheet re-saved it). Download a fresh copy, or change <code>'\n'</code> to <code>'\r\n'</code> in the LOAD DATA lines.</li>
+      </ul>
+</div>
+</div>
     </div></div>
   </div>
 </section>
@@ -847,7 +1163,7 @@ SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre
 <!-- ===================== 1.5 ===================== -->
 <section class="ex" id="ex-1-5">
   <div class="ex-head">
-    <span class="ex-num">Exercise 1.5 · SQL Server</span>
+    <span class="ex-num">Exercise 1.5 · Your database</span>
     <h2>Same data, different formats</h2>
     <p class="muted">Turn rows into JSON, save one result as CSV, JSON and Excel and compare the files, then query JSON and JSON Lines with SQL. Same data, several outfits.</p>
     <div class="hero-meta"><span class="chip">orders.csv · app-events.json · fridge-readings.jsonl</span><span class="chip">25 minutes</span><span class="chip">Chapter 01.6</span></div>
@@ -855,11 +1171,11 @@ SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="SQL Server turns the orders table into JSON text and saves the same result as CSV, JSON and Excel files. Then it reads app-events.json and fridge-readings.jsonl with SQL.">
+      <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="Your database turns the orders table into JSON text and saves the same result as CSV, JSON and Excel files. Then it reads app-events.json and fridge-readings.jsonl with SQL.">
         <defs><marker id="l15a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
         <g transform="translate(14,40)"><path class="ill-paper" d="M0 0h44l12 12v54H0z"/><text x="28" y="86" text-anchor="middle" class="t-mono" font-size="10">stg.orders</text></g>
         <path class="ln" d="M78 74 H112" marker-end="url(#l15a)"/>
-        <rect class="b-accent" x="118" y="50" width="104" height="48" rx="10"/><text x="170" y="79" text-anchor="middle" class="t-head" font-size="13">SQL Server</text>
+        <rect class="b-accent" x="118" y="50" width="104" height="48" rx="10"/><text x="170" y="79" text-anchor="middle" class="t-head" font-size="13">Your database</text>
         <path class="ln" d="M222 62 L262 30" marker-end="url(#l15a)"/><path class="ln" d="M222 74 H262" marker-end="url(#l15a)"/><path class="ln" d="M222 86 L262 118" marker-end="url(#l15a)"/>
         <g transform="translate(268,8)"><path class="b-surface" d="M0 0h40l10 10v34H0z"/><text x="25" y="58" text-anchor="middle" class="t-mono" font-size="9.5">.csv</text></g>
         <g transform="translate(268,58)"><path class="b-amber" d="M0 0h40l10 10v30H0z"/><text x="25" y="52" text-anchor="middle" class="t-mono" font-size="9.5">.json</text></g>
@@ -876,21 +1192,24 @@ SELECT order_id, order_ts FROM stg.orders WHERE order_ts NOT LIKE '2026-%';</pre
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
       <p>The <code>KettleLab</code> database from <a href="#ex-1-4">Exercise 1.4</a>, plus <code>app-events.json</code> and <code>fridge-readings.jsonl</code> in your working folder (<code>C:\kettle</code> or <code>~/kettle</code>; download buttons are in the <a href="#before">Files for this lab</a> box). You will save three new files, <code>orders-export.csv</code>, <code>orders-export.json</code> and <code>orders-export.xlsx</code>, into the same folder.</p>
-      <p><strong>Check you have KettleLab:</strong> in the SQL Server view expand <strong>Kettle local</strong> › <strong>Databases</strong>. If <code>KettleLab</code> isn't there, or <code>stg.orders</code> is missing under its <strong>Tables</strong>, go back and do the three runs of 4a in <a href="#ex-1-4">Exercise 1.4</a> first. On a Mac, remember the server only answers while Docker Desktop is open and <code>kettle-sql</code> is started.</p>
+      <p><strong>Check you have KettleLab:</strong> run the row-count box from 4d of <a href="#ex-1-4">Exercise 1.4</a> again. 31 rows? You're ready. An error saying the table doesn't exist means you need to do the three runs of 4a in Exercise 1.4 first. Running your database in Docker? The container must be started (<a href="../setup.html#trouble">how</a>).</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In VS Code, click the <strong>SQL Server</strong> view, right-click <strong>Kettle local</strong> › <strong>New Query</strong>, and run <code>USE KettleLab;</code> (one line: “work inside KettleLab from now on in this tab”).</li>
+        <li>Open a query tab inside your Lab database: SQL Server, a <strong>Kettle local</strong> › <strong>New Query</strong> tab and then <code>USE KettleLab;</code>; PostgreSQL, right-click <strong>kettlelab</strong> › <strong>New Query</strong>; MySQL, a Workbench tab on <strong>Kettle local</strong> and then <code>USE kettlelab;</code>.</li>
         <li>Run the boxes in step 4 in order, in that same tab. Clear the tab before pasting each new box.</li>
-        <li>In 4b you save files from the results grid. Afterwards, open <code>orders-export.xlsx</code> in Notepad or TextEdit (not Excel!). Have a look (it's a bit of a shock the first time), then close it <em>without saving</em>.</li>
+        <li>In 4b you save three files. Afterwards, open <code>orders-export.xlsx</code> in Notepad or TextEdit (not Excel!). Have a look (it's a bit of a shock the first time), then close it <em>without saving</em>.</li>
       </ol>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
       <h4>4a · Turn table rows into JSON</h4>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- straight from staging: every value is text</span>
 SELECT TOP (2) order_id, order_ts, store_id, quantity, unit_price_inr
@@ -912,12 +1231,77 @@ FOR JSON PATH;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “What would these rows look like as JSON?” → same query you already know → add one clause at the end to change the outfit. Then change only the column types and run it again, so the one difference in the output is clearly caused by the one change you made.</p>
       </details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- straight from staging: every value is text</span>
+SELECT json_agg(t) AS orders_json
+FROM (SELECT order_id, order_ts, store_id, quantity, unit_price_inr
+      FROM stg.orders ORDER BY order_id LIMIT 2) AS t;
+
+<span class="c">-- now with proper number types</span>
+SELECT json_agg(t) AS orders_json
+FROM (SELECT CAST(order_id AS integer) AS order_id, order_ts, store_id,
+             CAST(quantity AS integer) AS quantity,
+             CAST(unit_price_inr AS integer) AS unit_price_inr
+      FROM stg.orders ORDER BY order_id LIMIT 2) AS t;</pre></div>
+      <p>Each query gives one cell holding the JSON text. Click the cell to see all of it.</p>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>SELECT … FROM stg.orders ORDER BY order_id LIMIT 2</dt><dd>The inner query: the first two orders, five columns. The brackets around it make a little table we call <code>t</code>.</dd>
+    <dt>json_agg(t)</dt><dd>“Turn every row of <code>t</code> into one <code>{ }</code> object and put them all inside one <code>[ ]</code> array.” Each column becomes a <code>"name": value</code> pair.</dd>
+    <dt>CAST(quantity AS integer) AS quantity</dt><dd>In the second query: turn the text into a whole number first, keeping the same column name. Numbers in, numbers out: so the JSON loses its quotes.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “What would these rows look like as JSON?” → the same rows you already know → wrap them in one function that changes the outfit. Then change only the column types, so the one difference in the output is clearly caused by the one change you made.</p>
+</details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- straight from staging: every value is text</span>
+SELECT JSON_ARRAYAGG(JSON_OBJECT('order_id', order_id, 'order_ts', order_ts,
+         'store_id', store_id, 'quantity', quantity, 'unit_price_inr', unit_price_inr)) AS orders_json
+FROM (SELECT * FROM stg_orders ORDER BY order_id LIMIT 2) AS t;
+
+<span class="c">-- now with proper number types</span>
+SELECT JSON_ARRAYAGG(JSON_OBJECT('order_id', CAST(order_id AS SIGNED), 'order_ts', order_ts,
+         'store_id', store_id, 'quantity', CAST(quantity AS SIGNED),
+         'unit_price_inr', CAST(unit_price_inr AS SIGNED))) AS orders_json
+FROM (SELECT * FROM stg_orders ORDER BY order_id LIMIT 2) AS t;</pre></div>
+      <p>Each query gives one cell holding the JSON text. Right-click the cell › <strong>Open Value in Viewer</strong> to see all of it.</p>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>FROM (SELECT * FROM stg_orders ORDER BY order_id LIMIT 2) AS t</dt><dd>The inner query: the first two orders. The brackets make a little table we call <code>t</code>.</dd>
+    <dt>JSON_OBJECT('order_id', order_id, …)</dt><dd>Build one <code>{ }</code> object per row from name-and-value pairs: you write each name in quotes, then the column it comes from.</dd>
+    <dt>JSON_ARRAYAGG(…)</dt><dd>Collect all those objects into one <code>[ ]</code> array.</dd>
+    <dt>CAST(quantity AS SIGNED)</dt><dd>In the second query: turn the text into a whole number first. Numbers in, numbers out: so the JSON loses its quotes.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “What would these rows look like as JSON?” → the same rows you already know → build an object per row, then an array. Then change only the column types, so the one difference in the output is clearly caused by the one change you made.</p>
+</details>
+</div>
+</div>
 
       <h4>4b · Save one result in three formats</h4>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT * FROM stg.orders ORDER BY order_id;</pre></div>
       <p>Now look at the small icons beside the results grid (hover over them to see their names). Use <strong>Save as CSV</strong>, then <strong>Save as JSON</strong>, then <strong>Save as Excel</strong>, and save them into your working folder as <code>orders-export.csv</code>, <code>orders-export.json</code> and <code>orders-export.xlsx</code>.</p>
       <p class="muted">This query is the same as 4b in Exercise 1.4, but with every row and no <code>TOP</code>: all 31 rows, in order. Each Save button opens a normal save window on <em>your</em> computer (even on a Mac with the container, because VS Code writes the file, not SQL Server). Go to <code>C:\kettle</code> or your home folder's <code>kettle</code>, type the file name, and click <strong>Save</strong>.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT * FROM stg.orders ORDER BY order_id;</pre></div>
+      <p>Now look at the small icons beside the results grid (hover over them to see their names). Save the result as CSV, then as JSON, then as Excel, into your working folder as <code>orders-export.csv</code>, <code>orders-export.json</code> and <code>orders-export.xlsx</code>. VS Code writes these files, not the server, so a normal save window opens on your computer.</p>
+      <p class="muted">Your extension version has no Excel button? Open <code>orders-export.csv</code> in Excel and choose <strong>File</strong> › <strong>Save As</strong> › <strong>Excel Workbook (.xlsx)</strong>. Same lesson.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT * FROM stg_orders ORDER BY order_id;</pre></div>
+      <p>Above the result grid, click the <strong>Export</strong> button (its tooltip says <em>Export recordset to an external file</em>). Save as <strong>CSV</strong> into your working folder as <code>orders-export.csv</code>, then click Export again and save as <strong>JSON</strong> as <code>orders-export.json</code>. Workbench writes these files, not the server, so a normal save window opens on your computer.</p>
+      <p>For the Excel file, open <code>orders-export.csv</code> in Excel and choose <strong>File</strong> › <strong>Save As</strong> › <strong>Excel Workbook (.xlsx)</strong>, named <code>orders-export.xlsx</code>. (Workbench's own “Excel” choice writes a readable XML file, not the zipped <code>.xlsx</code> kind we want to look inside.)</p>
+</div>
+</div>
 
       <h4>4c · Compare the file sizes</h4>
       <p>This one goes in a terminal, not VS Code (Windows: press <kbd>Windows</kbd>, type <code>Terminal</code>, press <kbd>Enter</kbd>; Mac: the <strong>Terminal</strong> app). It lists every file in your working folder whose name starts with <code>orders</code>.</p>
@@ -940,6 +1324,9 @@ FOR JSON PATH;</pre></div>
 
       <h4>4d · Query JSON and JSON Lines with SQL</h4>
       <p>First, pull each file into a table with one big text column. Only the path differs, so pick your tab:</p>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="routes">
         <div role="tablist" aria-label="Load the JSON files">
           <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (container)</button>
@@ -982,7 +1369,131 @@ BULK INSERT stg.fridge_raw FROM '/kettle/fridge-readings.jsonl'
         </dl>
         <p class="think"><b>The thinking:</b> a JSON array is one document, so store it as one value; JSON Lines is one document per line, so store one row per line. Either way, get the raw text inside the database first, then let SQL take it apart.</p>
       </details>
+</div>
+<div role="tabpanel" hidden>
+<div class="routes">
+<div role="tablist" aria-label="Load the JSON files"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button></div>
+<div role="tabpanel">
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- a whole JSON document: read the file as one big value</span>
+DROP TABLE IF EXISTS stg.app_events_raw;
+CREATE TABLE stg.app_events_raw (doc jsonb);
+INSERT INTO stg.app_events_raw
+SELECT CAST(pg_read_file('C:/kettle/app-events.json') AS jsonb);
+
+<span class="c">-- JSON Lines: one JSON object per line, so one row per line</span>
+DROP TABLE IF EXISTS stg.fridge_raw;
+CREATE TABLE stg.fridge_raw (line jsonb);
+COPY stg.fridge_raw FROM 'C:/kettle/fridge-readings.jsonl'
+  WITH (FORMAT csv, DELIMITER E'\x01', QUOTE E'\x02');</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- put your Mac user name in place of &lt;you&gt; (in Terminal, echo ~/kettle prints the full path)</span>
+<span class="c">-- a whole JSON document: read the file as one big value</span>
+DROP TABLE IF EXISTS stg.app_events_raw;
+CREATE TABLE stg.app_events_raw (doc jsonb);
+INSERT INTO stg.app_events_raw
+SELECT CAST(pg_read_file('/Users/&lt;you&gt;/kettle/app-events.json') AS jsonb);
+
+<span class="c">-- JSON Lines: one JSON object per line, so one row per line</span>
+DROP TABLE IF EXISTS stg.fridge_raw;
+CREATE TABLE stg.fridge_raw (line jsonb);
+COPY stg.fridge_raw FROM '/Users/&lt;you&gt;/kettle/fridge-readings.jsonl'
+  WITH (FORMAT csv, DELIMITER E'\x01', QUOTE E'\x02');</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- put your Linux user name in place of &lt;you&gt; (echo ~/kettle prints the full path)</span>
+<span class="c">-- a whole JSON document: read the file as one big value</span>
+DROP TABLE IF EXISTS stg.app_events_raw;
+CREATE TABLE stg.app_events_raw (doc jsonb);
+INSERT INTO stg.app_events_raw
+SELECT CAST(pg_read_file('/home/&lt;you&gt;/kettle/app-events.json') AS jsonb);
+
+<span class="c">-- JSON Lines: one JSON object per line, so one row per line</span>
+DROP TABLE IF EXISTS stg.fridge_raw;
+CREATE TABLE stg.fridge_raw (line jsonb);
+COPY stg.fridge_raw FROM '/home/&lt;you&gt;/kettle/fridge-readings.jsonl'
+  WITH (FORMAT csv, DELIMITER E'\x01', QUOTE E'\x02');</pre></div>
+</div>
+</div>
+<p class="muted">Running PostgreSQL in Docker (the <code>kettle-pg</code> container)? Use the path the container sees: <code>/kettle/…</code>.</p>
+      <p class="muted">You should see <em>INSERT 0 1</em> and <em>COPY 20</em> in Messages.</p>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>CREATE TABLE stg.app_events_raw (doc jsonb);</dt><dd>A table with one column of type <code>jsonb</code>: PostgreSQL's own JSON type. It checks the JSON is valid on the way in and stores it ready for fast questions.</dd>
+    <dt>pg_read_file('…app-events.json')</dt><dd>“Server, open this file yourself and give me its whole text as one value.” Only an administrator login such as <code>postgres</code> (or your Mac user with Postgres.app) may do this.</dd>
+    <dt>CAST(… AS jsonb)</dt><dd>Turn that text into a JSON value before storing it.</dd>
+    <dt>COPY stg.fridge_raw FROM '…fridge-readings.jsonl' WITH (FORMAT csv, DELIMITER E'\x01', QUOTE E'\x02')</dt><dd>The same loader as in Exercise 1.4, with a little trick: we tell it that columns are separated by an invisible character (<code>\x01</code>) and quoted by another (<code>\x02</code>). Neither ever appears in the file, so each whole line lands, untouched, in the single <code>line</code> column.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> a JSON array is one document, so store it as one value; JSON Lines is one document per line, so store one row per line. Either way, get the raw JSON inside the database first, then let SQL take it apart.</p>
+</details>
+</div>
+<div role="tabpanel" hidden>
+<div class="routes">
+<div role="tablist" aria-label="Load the JSON files"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button></div>
+<div role="tabpanel">
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- a whole JSON document: read the file as one big value</span>
+DROP TABLE IF EXISTS stg_app_events_raw;
+CREATE TABLE stg_app_events_raw (doc JSON);
+INSERT INTO stg_app_events_raw
+SELECT CONVERT(LOAD_FILE('C:/kettle/app-events.json') USING utf8mb4);
+
+<span class="c">-- JSON Lines: one JSON object per line, so one row per line</span>
+DROP TABLE IF EXISTS stg_fridge_raw;
+CREATE TABLE stg_fridge_raw (line JSON);
+LOAD DATA INFILE 'C:/kettle/fridge-readings.jsonl' INTO TABLE stg_fridge_raw
+  LINES TERMINATED BY '\n' (line);</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- put your Mac user name in place of &lt;you&gt; (in Terminal, echo ~/kettle prints the full path)</span>
+<span class="c">-- a whole JSON document: read the file as one big value</span>
+DROP TABLE IF EXISTS stg_app_events_raw;
+CREATE TABLE stg_app_events_raw (doc JSON);
+INSERT INTO stg_app_events_raw
+SELECT CONVERT(LOAD_FILE('/Users/&lt;you&gt;/kettle/app-events.json') USING utf8mb4);
+
+<span class="c">-- JSON Lines: one JSON object per line, so one row per line</span>
+DROP TABLE IF EXISTS stg_fridge_raw;
+CREATE TABLE stg_fridge_raw (line JSON);
+LOAD DATA INFILE '/Users/&lt;you&gt;/kettle/fridge-readings.jsonl' INTO TABLE stg_fridge_raw
+  LINES TERMINATED BY '\n' (line);</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- a whole JSON document: read the file as one big value</span>
+DROP TABLE IF EXISTS stg_app_events_raw;
+CREATE TABLE stg_app_events_raw (doc JSON);
+INSERT INTO stg_app_events_raw
+SELECT CONVERT(LOAD_FILE('/kettle/app-events.json') USING utf8mb4);
+
+<span class="c">-- JSON Lines: one JSON object per line, so one row per line</span>
+DROP TABLE IF EXISTS stg_fridge_raw;
+CREATE TABLE stg_fridge_raw (line JSON);
+LOAD DATA INFILE '/kettle/fridge-readings.jsonl' INTO TABLE stg_fridge_raw
+  LINES TERMINATED BY '\n' (line);</pre></div>
+</div>
+</div>
+<p class="muted">On Linux, MySQL runs in the <code>kettle-mysql</code> container, so the path is the one the container sees: <code>/kettle/…</code>. Running it in Docker on Windows or a Mac too? Use <code>/kettle/…</code> there as well.</p>
+      <p class="muted">In Action Output you should see <em>1 row(s) affected</em> for the insert and <em>20 row(s) affected</em> for the load.</p>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>CREATE TABLE stg_app_events_raw (doc JSON);</dt><dd>A table with one column of type <code>JSON</code>: MySQL checks the JSON is valid on the way in.</dd>
+    <dt>LOAD_FILE('…app-events.json')</dt><dd>“Server, open this file yourself and give me its contents as one value.” If it isn't allowed to (wrong path, or outside the <code>secure_file_priv</code> folder), it quietly returns <code>NULL</code>.</dd>
+    <dt>CONVERT(… USING utf8mb4)</dt><dd><code>LOAD_FILE</code> hands back raw bytes; this reads them as normal text (UTF-8) so they can become JSON.</dd>
+    <dt>LOAD DATA INFILE '…fridge-readings.jsonl' INTO TABLE stg_fridge_raw LINES TERMINATED BY '\n' (line)</dt><dd>The loader from Exercise 1.4: one row per line, and the whole line goes into the single <code>line</code> column.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> a JSON array is one document, so store it as one value; JSON Lines is one document per line, so store one row per line. Either way, get the raw JSON inside the database first, then let SQL take it apart.</p>
+</details>
+</div>
+</div>
       <p>Now the question. It works the same on every computer. Run it and read the result; you don't need to write this kind of SQL yourself yet.</p>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- how many app events of each type? OPENJSON turns the array into rows</span>
 SELECT ev.event_type, COUNT(*) AS events
@@ -990,7 +1501,31 @@ FROM stg.app_events_raw AS r
 CROSS APPLY OPENJSON(r.doc) WITH (event_type varchar(30)) AS ev
 GROUP BY ev.event_type
 ORDER BY ev.event_type;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- how many app events of each type? jsonb_array_elements turns the array into rows</span>
+SELECT ev -&gt;&gt; 'event_type' AS event_type, COUNT(*) AS events
+FROM stg.app_events_raw AS r
+CROSS JOIN LATERAL jsonb_array_elements(r.doc) AS ev
+GROUP BY ev -&gt;&gt; 'event_type'
+ORDER BY event_type;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- how many app events of each type? JSON_TABLE turns the array into rows</span>
+SELECT ev.event_type, COUNT(*) AS events
+FROM stg_app_events_raw AS r
+CROSS JOIN JSON_TABLE(r.doc, '$[*]' COLUMNS (
+    event_type VARCHAR(30) PATH '$.event_type')) AS ev
+GROUP BY ev.event_type
+ORDER BY ev.event_type;</pre></div>
+</div>
+</div>
       <details class="reveal"><summary>Want more? Two more questions for the curious</summary><div class="rv">
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- remember flattening e-90006 on paper in Exercise 1.3? SQL can follow the paths too</span>
 SELECT ev.*
@@ -1011,7 +1546,55 @@ SELECT JSON_VALUE(line, '$.store_id')  AS store_id,
 FROM stg.fridge_raw
 WHERE CAST(JSON_VALUE(line, '$.temp_c') AS decimal(4,1)) &gt; 5
 ORDER BY ts;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- remember flattening e-90006 on paper in Exercise 1.3? SQL can follow the paths too</span>
+SELECT ev -&gt;&gt; 'event_id'                      AS event_id,
+       ev -&gt;&gt; 'event_type'                    AS event_type,
+       ev -&gt; 'user' -&gt;&gt; 'customer_id'         AS customer_id,
+       ev -&gt; 'user' -&gt;&gt; 'city'                AS city,
+       CAST(ev -&gt; 'payment' -&gt;&gt; 'amount_inr' AS integer) AS amount_inr
+FROM stg.app_events_raw AS r
+CROSS JOIN LATERAL jsonb_array_elements(r.doc) AS ev
+WHERE ev -&gt;&gt; 'event_id' = 'e-90006';
+
+<span class="c">-- which fridge readings were above 5 °C? -&gt;&gt; pulls one field out of each line</span>
+SELECT line -&gt;&gt; 'store_id'  AS store_id,
+       line -&gt;&gt; 'ts'        AS ts,
+       CAST(line -&gt;&gt; 'temp_c' AS numeric(4,1)) AS temp_c,
+       line -&gt;&gt; 'door_open' AS door_open
+FROM stg.fridge_raw
+WHERE CAST(line -&gt;&gt; 'temp_c' AS numeric(4,1)) &gt; 5
+ORDER BY ts;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- remember flattening e-90006 on paper in Exercise 1.3? SQL can follow the paths too</span>
+SELECT ev.*
+FROM stg_app_events_raw AS r
+CROSS JOIN JSON_TABLE(r.doc, '$[*]' COLUMNS (
+    event_id    VARCHAR(20) PATH '$.event_id',
+    event_type  VARCHAR(30) PATH '$.event_type',
+    customer_id VARCHAR(10) PATH '$.user.customer_id',
+    city        VARCHAR(30) PATH '$.user.city',
+    amount_inr  INT         PATH '$.payment.amount_inr')) AS ev
+WHERE ev.event_id = 'e-90006';
+
+<span class="c">-- which fridge readings were above 5 °C? -&gt;&gt; pulls one field out of each line</span>
+SELECT line -&gt;&gt; '$.store_id'  AS store_id,
+       line -&gt;&gt; '$.ts'        AS ts,
+       CAST(line -&gt;&gt; '$.temp_c' AS DECIMAL(4,1)) AS temp_c,
+       line -&gt;&gt; '$.door_open' AS door_open
+FROM stg_fridge_raw
+WHERE CAST(line -&gt;&gt; '$.temp_c' AS DECIMAL(4,1)) &gt; 5
+ORDER BY ts;</pre></div>
+</div>
+</div>
       </div></details>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <p><code>OPENJSON</code> turns a JSON array into rows, and its <code>WITH</code> list says which fields you want as columns, with their types. A path like <code>'$.user.city'</code> means “start at the top (<code>$</code>), go into <code>user</code>, take <code>city</code>”: exactly the dotted names you wrote by hand in Exercise 1.3. <code>JSON_VALUE</code> does the same for one value at a time.</p>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
@@ -1025,6 +1608,34 @@ ORDER BY ts;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “How many events of each type?” → unpack the JSON into rows → choose only the fields the question needs → count as usual. Once JSON becomes rows, every SQL skill you already have just works.</p>
       </details>
+</div>
+<div role="tabpanel" hidden>
+      <p><code>jsonb_array_elements</code> turns a JSON array into rows, one per element. Then the arrow operators pull fields out: <code>-&gt;</code> steps into an object and keeps it as JSON; <code>-&gt;&gt;</code> takes a value out as text. So <code>ev -&gt; 'user' -&gt;&gt; 'city'</code> means “go into <code>user</code>, take <code>city</code>”: exactly the dotted names you wrote by hand in Exercise 1.3.</p>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>FROM stg.app_events_raw AS r</dt><dd>Start from the table holding the whole JSON document, and call it <code>r</code> for short.</dd>
+    <dt>CROSS JOIN LATERAL jsonb_array_elements(r.doc) AS ev</dt><dd>For that document, unpack the array into one row per event, called <code>ev</code>. <code>LATERAL</code> lets the function use <code>r</code> from the left side: “for each row on the left, run this and attach the results”.</dd>
+    <dt>ev -&gt;&gt; 'event_type' … GROUP BY ev -&gt;&gt; 'event_type'</dt><dd>Take each event's type as text, and make one pile per type, counted.</dd>
+    <dt>ev -&gt; 'user' -&gt;&gt; 'customer_id'</dt><dd>In the second query: follow the path into a nested object. A field that isn't there simply gives <code>NULL</code>.</dd>
+    <dt>CAST(line -&gt;&gt; 'temp_c' AS numeric(4,1))</dt><dd>In the third query: from each line, take one value. It comes out as text, so the <code>CAST</code> turns it into a number with one decimal place before comparing it with 5.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “How many events of each type?” → unpack the JSON into rows → take only the fields the question needs → count as usual. Once JSON becomes rows, every SQL skill you already have just works.</p>
+</details>
+</div>
+<div role="tabpanel" hidden>
+      <p><code>JSON_TABLE</code> turns a JSON array into rows, and its <code>COLUMNS</code> list says which fields you want as columns, with their types and paths. A path like <code>'$.user.city'</code> means “start at the top (<code>$</code>), go into <code>user</code>, take <code>city</code>”: exactly the dotted names you wrote by hand in Exercise 1.3. <code>'$[*]'</code> means “every element of the top-level array”. The <code>-&gt;&gt;</code> arrow does the same for one value at a time.</p>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>FROM stg_app_events_raw AS r</dt><dd>Start from the table holding the whole JSON document, and call it <code>r</code> for short.</dd>
+    <dt>CROSS JOIN JSON_TABLE(r.doc, '$[*]' COLUMNS (event_type VARCHAR(30) PATH '$.event_type')) AS ev</dt><dd>For that document, unpack every element of the array into one row, and pull out the field <code>event_type</code> as a text column.</dd>
+    <dt>GROUP BY ev.event_type … COUNT(*)</dt><dd>One pile per event type, counted.</dd>
+    <dt>customer_id VARCHAR(10) PATH '$.user.customer_id'</dt><dd>In the second query: a path tells MySQL where a field lives when it's inside a nested object. A field that isn't there gives <code>NULL</code>.</dd>
+    <dt>CAST(line -&gt;&gt; '$.temp_c' AS DECIMAL(4,1))</dt><dd>In the third query: from each line, take one value as text, then turn it into a number with one decimal place before comparing it with 5.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “How many events of each type?” → unpack the JSON into rows → choose only the fields the question needs → count as usual. Once JSON becomes rows, every SQL skill you already have just works.</p>
+</details>
+</div>
+</div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -1038,9 +1649,10 @@ ORDER BY ts;</pre></div>
 
 [{"order_id":10001,"order_ts":"2026-11-02 08:05:12","store_id":"S01","quantity":2,"unit_price_inr":60},
  {"order_id":10002,"order_ts":"2026-11-02 08:07:40","store_id":"S01","quantity":3,"unit_price_inr":50}]</pre></div>
-        <p>Spot the difference? In the first, numbers wear quotes (<code>"2"</code>) because our staging columns are text. In the second they don't. JSON carries a tiny bit of type information, and SQL Server writes it from your column types. Same rows, different outfit.</p>
+        <p>Spot the difference? In the first, numbers wear quotes (<code>"2"</code>) because our staging columns are text. In the second they don't. JSON carries a tiny bit of type information, and the database writes it from your column types. Same rows, different outfit.</p>
+        <p><strong>MySQL looks a little different</strong>, and that's fine: it adds a space after every <code>:</code> and <code>,</code>, and it stores the names inside each object in its own order (shortest name first, then alphabetical), so <code>quantity</code> comes before <code>store_id</code>: <code>{"order_id": "10001", "order_ts": "2026-11-02 08:05:12", "quantity": "2", "store_id": "S01", "unit_price_inr": "60"}</code>. In JSON the order of names inside an object never matters; programs find values by name, not position.</p>
         <p><strong>Opening the .xlsx file in Notepad</strong> shows mostly unreadable symbols, starting with the letters <code>PK</code>. Don't worry, nothing is broken. An Excel file is a zipped bundle of XML files. Zipping turns it into a binary file: bytes meant for programs, not people. <strong>Parquet</strong>, the format data lakes use, is binary too; you'll meet it properly in Lab 06.</p>
-        <p><strong>4c:</strong> <code>orders.csv</code> is about 1,770 bytes (the exact figure depends on how your computer saved the line endings), and <code>orders-export.csv</code> is about the same. <code>orders-export.json</code> is several times larger, because every row repeats every column name (and the extension adds spaces and line breaks to make it readable). <code>orders-export.xlsx</code> is a few kilobytes and <strong>may not be smaller than the CSV</strong>. Students always ask me about this one. It's expected, not a mistake:</p>
+        <p><strong>4c:</strong> <code>orders.csv</code> is about 1,770 bytes (the exact figure depends on how your computer saved the line endings), and <code>orders-export.csv</code> is about the same (MySQL Workbench's CSV may be a little bigger: it wraps values in quotes). <code>orders-export.json</code> is several times larger, because every row repeats every column name (and the extension adds spaces and line breaks to make it readable). <code>orders-export.xlsx</code> is a few kilobytes and <strong>may not be smaller than the CSV</strong>. Students always ask me about this one. It's expected, not a mistake:</p>
         <div class="grid g2">
           <div class="card t-amber"><h4>Why the binary file is not smaller here</h4><p>An Excel or Parquet file carries a fixed amount of extra information: the structure, styles or schema, statistics and other metadata. With only 31 rows, that overhead is larger than the savings.</p></div>
           <div class="card t-green"><h4>Why binary columnar formats win at scale</h4><p>With millions of rows, a columnar format such as Parquet stores similar values together, so they compress heavily, and a query that needs one column reads only that column. That is why data lakes and lakehouses store analytical data as Parquet.</p></div>
@@ -1053,7 +1665,7 @@ add_to_cart       2
 app_open          2
 checkout          3
 remove_from_cart  1</pre></div>
-        <p>Eight events in total. And notice: SQL Server didn't mind that events have different fields. Where an event has no <code>payment</code>, a path like <code>'$.payment.amount_inr'</code> simply gives <code>NULL</code>.</p>
+        <p>Eight events in total. And notice: your database didn't mind that events have different fields. Where an event has no <code>payment</code>, a path to <code>payment.amount_inr</code> simply gives <code>NULL</code>.</p>
         <p><strong>4d · event e-90006, flattened by SQL:</strong></p>
         <div class="output"><div class="out-bar">Expected output</div>
 <pre>event_id  event_type  customer_id  city    amount_inr
@@ -1061,7 +1673,7 @@ remove_from_cart  1</pre></div>
 e-90006   checkout    C4188        Mumbai  240</pre></div>
         <p>The same values you found on paper in Exercise 1.3. Lovely, isn't it?</p>
         <p><strong>4d · warm fridge readings:</strong></p>
-        <div class="output"><div class="out-bar">Expected output</div>
+        <div class="output"><div class="out-bar">Expected output (the same on all three databases)</div>
 <pre>store_id  ts                    temp_c  door_open
 --------  --------------------  ------  ---------
 S03       2026-11-02T09:04:00Z  5.4     true
@@ -1076,11 +1688,14 @@ S03       2026-11-02T09:08:00Z  5.1     false</pre></div>
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>“Cannot bulk load … Operating system error code 3 / 5”.</strong> Same fixes as Exercise 1.4: check the path and the file name, and on Windows grant the service read access with the <code>icacls</code> line from 1.4.</li>
+        <li><strong>The file can't be opened or read</strong> (SQL Server “Operating system error code 3 / 5”, PostgreSQL “could not open file”, MySQL “secure-file-priv” or “File not found”). Same fixes as <a href="#ex-1-4">Exercise 1.4, step 6</a>: check the full path and the file name, and the permission step in <a href="../setup.html#load-files">Let it read your files</a>.</li>
+        <li><strong>MySQL: the event query returns no rows at all.</strong> <code>LOAD_FILE</code> couldn't open the file and quietly stored <code>NULL</code>. Check with <code>SELECT doc IS NULL FROM stg_app_events_raw;</code>: <code>1</code> means it's empty. Fix the path (it must be inside the <code>secure_file_priv</code> folder) and run the load box again.</li>
+        <li><strong>PostgreSQL: “permission denied for function pg_read_file”.</strong> You're logged in as a user who isn't an administrator. Connect as <code>postgres</code> (or, with Postgres.app, your own Mac user), as in setup.</li>
+        <li><strong>PostgreSQL: “invalid input syntax for type json”.</strong> The file was edited, or saved with an odd encoding. Download a fresh copy and run the load box again.</li>
         <li><strong>“The file … is being used by another process”.</strong> The file is open in another program (often Excel). Close it there and run the command again.</li>
-        <li><strong>“OPENJSON is not a recognized built-in function name” or a compatibility-level message.</strong> You're in an old database. Run <code>USE KettleLab;</code> first; a database created by SQL Server 2016 or later understands JSON.</li>
+        <li><strong>SQL Server: “OPENJSON is not a recognized built-in function name” or a compatibility-level message.</strong> You're in an old database. Run <code>USE KettleLab;</code> first; a database created by SQL Server 2016 or later understands JSON.</li>
         <li><strong>“JSON text is not properly formatted”.</strong> The file was edited and a bracket or comma went missing. Download a fresh copy from the practice files page.</li>
-        <li><strong>I can't find the Save as… icons.</strong> They sit at the right edge (or top) of the results grid and appear when the grid has rows. Hover each one to read its name. Can't find Excel? CSV and JSON are enough for the lesson.</li>
+        <li><strong>I can't find the Save as… or Export icons.</strong> In VS Code they sit at the right edge (or top) of the results grid and appear when the grid has rows; in Workbench the Export button is in the small toolbar just above the grid. Hover each one to read its name. Can't find Excel? CSV and JSON are enough for the lesson.</li>
         <li><strong>You want to start again.</strong> Totally fine. Delete the three <code>orders-export</code> files; the original files are untouched by everything in this lab.</li>
       </ul>
     </div></div>
@@ -1098,11 +1713,11 @@ S03       2026-11-02T09:08:00Z  5.1     false</pre></div>
 
   <h3>Your steps (4 to 6 evenings)</h3>
   <ol>
-    <li><strong>Get the big file.</strong> Download <a href="../practice-files/datasets/orders-2026.zip" download><code>orders-2026.zip</code></a> (about 106,000 order rows for all of 2026), plus <a href="../practice-files/datasets/order-lines-2026.zip" download><code>order-lines-2026.zip</code></a> and <a href="../practice-files/datasets/stores-2026.csv" download><code>stores-2026.csv</code></a>. Double-click each <code>.zip</code> to extract the CSV inside into your <code>kettle</code> folder (SQL Server can't read compressed files). Then create a fresh database, <code>CREATE DATABASE KettleBrewery;</code>, so your project stays separate from the lab.</li>
-    <li><strong>Load and profile it first.</strong> Stage each file as all-text tables with <code>BULK INSERT</code>, exactly like 4a today. Then, before fixing anything, count rows, distinct ids, nulls per column and the values that fail <code>TRY_CONVERT</code>, just like 4c and 4d. Save each query in a <code>.sql</code> file in your repo, not just in an unsaved editor tab.</li>
-    <li><strong>Run the six checks at scale.</strong> Uniqueness, validity, completeness, accuracy (store ids that don't match the store list exactly), consistency (date formats, upper and lower case) and timeliness (any orders dated in the future?). Hint: the same queries from 4e work here with only small changes (and remember the case-insensitive collation trap). If you find 397 duplicate rows, you're on the right track.</li>
+    <li><strong>Get the big file.</strong> Download <a href="../practice-files/datasets/orders-2026.zip" download><code>orders-2026.zip</code></a> (about 106,000 order rows for all of 2026), plus <a href="../practice-files/datasets/order-lines-2026.zip" download><code>order-lines-2026.zip</code></a> and <a href="../practice-files/datasets/stores-2026.csv" download><code>stores-2026.csv</code></a>. Double-click each <code>.zip</code> to extract the CSV inside into your <code>kettle</code> folder (database servers can't read compressed files). Then create a fresh database, <code>CREATE DATABASE KettleBrewery;</code> (<code>kettlebrewery</code> in PostgreSQL and MySQL), so your project stays separate from the lab.</li>
+    <li><strong>Load and profile it first.</strong> Stage each file as all-text tables with your database's loader (<code>BULK INSERT</code>, <code>COPY</code> or <code>LOAD DATA</code>), exactly like 4a today. Then, before fixing anything, count rows, distinct ids, nulls per column and the timestamps that fail the safe date check, just like 4c and 4d. Save each query in a <code>.sql</code> file in your repo, not just in an unsaved editor tab.</li>
+    <li><strong>Run the six checks at scale.</strong> Uniqueness, validity, completeness, accuracy (store ids that don't match the store list exactly), consistency (date formats, upper and lower case) and timeliness (any orders dated in the future?). Hint: the same queries from 4e work here with only small changes (and remember the collation trap: does your database care about upper and lower case?). If you find 397 duplicate rows, you're on the right track.</li>
     <li><strong>Put a price on each problem.</strong> Join orders to order lines and work out how many rupees each problem would add or remove from revenue. Managers don't care about “397 duplicates”; they care about “₹X counted twice”.</li>
-    <li><strong>Write the fixes and a clean copy.</strong> Build a typed <code>clean.orders</code> table with <code>INSERT … SELECT</code> and <code>TRY_CONVERT</code> (style <code>103</code> reads <code>dd/mm/yyyy</code> dates), export it with <strong>Save as CSV</strong> as in Exercise 1.5, and keep a list of every rule you applied, so anyone can repeat it.</li>
+    <li><strong>Write the fixes and a clean copy.</strong> Build a typed <code>clean.orders</code> table (<code>clean_orders</code> in MySQL) with <code>INSERT … SELECT</code>, reading <code>dd/mm/yyyy</code> dates on purpose: <code>TRY_CONVERT(datetime2, order_ts, 103)</code> in SQL Server, <code>to_timestamp(order_ts, 'DD/MM/YYYY HH24:MI')</code> in PostgreSQL, <code>STR_TO_DATE(order_ts, '%d/%m/%Y %H:%i')</code> in MySQL. Export it as CSV as in Exercise 1.5, and keep a list of every rule you applied, so anyone can repeat it.</li>
     <li><strong>Write it up.</strong> A <code>README.md</code> with the problem, the six findings in a table, before-and-after revenue, and how to run your queries. Add one or two screenshots of your query results.</li>
   </ol>
 
@@ -1127,7 +1742,7 @@ S03       2026-11-02T09:08:00Z  5.1     false</pre></div>
 
   <h3>Two resume bullets (fill in your own numbers)</h3>
   <ul>
-    <li>Audited [106,000+] retail order records with T-SQL on SQL Server, finding [6] classes of data-quality issues, including [397] duplicate rows, worth [₹X] of misstated revenue.</li>
+    <li>Audited [106,000+] retail order records with SQL on [SQL Server / PostgreSQL / MySQL], finding [6] classes of data-quality issues, including [397] duplicate rows, worth [₹X] of misstated revenue.</li>
     <li>Built a repeatable staging-and-cleaning workflow that produces an analysis-ready typed table, reducing manual checks from [N hours] to [one command].</li>
   </ul>
   <div class="block next">
@@ -1139,19 +1754,19 @@ S03       2026-11-02T09:08:00Z  5.1     false</pre></div>
 <section id="recap">
   <h2>What you practised</h2>
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 170" role="img" aria-label="Recap of five skills: recognise the shape and source of a file, read raw text before trusting a spreadsheet, take nested JSON apart, load files into SQL Server and query them with SQL, and save one result as CSV, JSON and Excel">
+    <svg viewBox="0 0 720 170" role="img" aria-label="Recap of five skills: recognise the shape and source of a file, read raw text before trusting a spreadsheet, take nested JSON apart, load files into your database and query them with SQL, and save one result as CSV, JSON and Excel">
       <g font-size="12">
         <rect class="b-teal" x="6" y="14" width="134" height="140" rx="12"/><text x="73" y="44" text-anchor="middle" class="t-mono t-teal" font-size="11">1.1</text><text x="73" y="70" text-anchor="middle" font-weight="600">Recognise</text><text x="73" y="94" text-anchor="middle" class="t-muted" font-size="11.5">shape, source</text><text x="73" y="110" text-anchor="middle" class="t-muted" font-size="11.5">and format</text>
         <rect class="b-amber" x="150" y="14" width="134" height="140" rx="12"/><text x="217" y="44" text-anchor="middle" class="t-mono t-amber" font-size="11">1.2</text><text x="217" y="70" text-anchor="middle" font-weight="600">Inspect</text><text x="217" y="94" text-anchor="middle" class="t-muted" font-size="11.5">raw text first,</text><text x="217" y="110" text-anchor="middle" class="t-muted" font-size="11.5">6 quality checks</text>
         <rect class="b-violet" x="294" y="14" width="134" height="140" rx="12"/><text x="361" y="44" text-anchor="middle" class="t-mono t-violet" font-size="11">1.3</text><text x="361" y="70" text-anchor="middle" font-weight="600">Flatten</text><text x="361" y="94" text-anchor="middle" class="t-muted" font-size="11.5">nested JSON</text><text x="361" y="110" text-anchor="middle" class="t-muted" font-size="11.5">into a row</text>
-        <rect class="b-accent" x="438" y="14" width="134" height="140" rx="12"/><text x="505" y="44" text-anchor="middle" class="t-mono t-accent" font-size="11">1.4</text><text x="505" y="70" text-anchor="middle" font-weight="600">Query</text><text x="505" y="94" text-anchor="middle" class="t-muted" font-size="11.5">first SQL in</text><text x="505" y="110" text-anchor="middle" class="t-muted" font-size="11.5">SQL Server</text>
+        <rect class="b-accent" x="438" y="14" width="134" height="140" rx="12"/><text x="505" y="44" text-anchor="middle" class="t-mono t-accent" font-size="11">1.4</text><text x="505" y="70" text-anchor="middle" font-weight="600">Query</text><text x="505" y="94" text-anchor="middle" class="t-muted" font-size="11.5">first SQL in</text><text x="505" y="110" text-anchor="middle" class="t-muted" font-size="11.5">your database</text>
         <rect class="b-green" x="582" y="14" width="132" height="140" rx="12"/><text x="648" y="44" text-anchor="middle" class="t-mono t-green" font-size="11">1.5</text><text x="648" y="70" text-anchor="middle" font-weight="600">Convert</text><text x="648" y="94" text-anchor="middle" class="t-muted" font-size="11.5">CSV, Excel,</text><text x="648" y="110" text-anchor="middle" class="t-muted" font-size="11.5">JSON, JSON Lines</text>
       </g>
     </svg>
   </figure>
-  <p>Look at you: files sorted, problems found, your first SQL written. Great work! Keep your <code>kettle</code> folder and the <code>KettleLab</code> database (and, on a Mac or Linux, the <code>kettle-sql</code> container that holds it), because Lab 02 builds on all of them. Don't delete anything. And if you skipped the portfolio steps above, go back to them: that's how today's work ends up on your GitHub. To revisit any idea, go back to <a href="../modules/01-what-is-data.html">Chapter 01 · What Is Data?</a>.</p>
+  <p>Look at you: files sorted, problems found, your first SQL written. Great work! Keep your <code>kettle</code> folder and the <code>KettleLab</code> database (and, if you use Docker, the container that holds it), because Lab 02 builds on all of them. Don't delete anything. And if you skipped the portfolio steps above, go back to them: that's how today's work ends up on your GitHub. To revisit any idea, go back to <a href="../modules/01-what-is-data.html">Chapter 01 · What Is Data?</a>.</p>
   <details class="reveal cloud"><summary>Optional · see it on Azure</summary><div class="rv">
-    <p>Finished early and curious where a database like <code>KettleLab</code> would live in the cloud? Azure SQL Database runs the same engine you just installed, so let's peek at the form, without creating anything. You need an Azure account for this, so skip it happily if you don't have one; <a href="lab-04.html">Lab 04</a> does it properly, step by step, with a budget alert first.</p>
+    <p>Finished early and curious where a database like <code>KettleLab</code> would live in the cloud? Azure runs all three of our databases as services: Azure SQL Database (the SQL Server engine), Azure Database for PostgreSQL and Azure Database for MySQL. Let's peek at one form, without creating anything. You need an Azure account for this, so skip it happily if you don't have one; <a href="lab-04.html">Lab 04</a> builds the one that matches your database properly, step by step, with a budget alert first.</p>
     <ol>
       <li>Sign in to the <a href="https://portal.azure.com" rel="noopener">Azure portal</a>.</li>
       <li>In the search bar at the top, type <code>SQL databases</code> and choose <strong>SQL databases</strong> from the list.</li>

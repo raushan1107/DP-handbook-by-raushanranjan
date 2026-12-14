@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Set up your practice database for the Data, Decoded labs: SQL Server, PostgreSQL or MySQL on Windows, macOS or Linux, connected to VS Code or MySQL Workbench, and allowed to read files from your kettle folder. Every click and command explained.">
+<meta name="author" content="Raushan Ranjan">
+<meta name="theme-color" content="#0b6a8f">
+<link rel="canonical" href="https://raushan1107.github.io/DP-handbook-by-raushanranjan/setup.html">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<title>Set up your database | Data, Decoded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-base="." data-page="practise">
+<div id="site-header"></div>
+<main id="main">
+<div class="page has-toc" data-toc-title="Setup">
+<article class="content">
+
+<header class="chapter-head">
+  <div class="crumbs"><a href="index.html">Handbook</a> / <a href="labs.html">Workbook</a> / Set up your database</div>
+  <span class="eyebrow">Workbook · Setup</span>
+  <h1>Set up your database</h1>
+  <p class="lead">Every lab that runs real SQL needs a database server on your own computer. You get to choose which one: <strong>SQL Server</strong>, <strong>PostgreSQL</strong> or <strong>MySQL</strong>. All three are free, all three speak SQL, and the labs give you a tab for each. Pick one, install it with me here, connect your SQL tool to it (VS Code, or MySQL Workbench for MySQL), and you're set for the whole book. Come back to this page whenever a lab says “Not installed yet?”.</p>
+  <div class="hero-meta"><span class="chip accent">Pick one of three</span><span class="chip">Windows · macOS · Linux</span><span class="chip">About 30–45 minutes</span><span class="chip">Free</span><span class="chip">Every click explained</span></div>
+  <hr class="rule">
+</header>
+
+<nav class="toc-inline" data-auto></nav>
+
+<section id="pick">
+  <h2>Which one should I pick?</h2>
+  <div class="block plain"><div class="bh">This page at a glance</div><ul>
+    <li><strong>Aim:</strong> one database server running on your computer, connected to your SQL tool, and able to read files from your <code>kettle</code> folder.</li>
+    <li><strong>You will:</strong> pick a database; install it and your SQL tool (VS Code or MySQL Workbench); connect and run a one-line check; let it read your practice files.</li>
+    <li><strong>Where you work:</strong> on your own computer, in an installer, a <a href="glossary.html#terminal">terminal</a> and VS Code (MySQL: MySQL Workbench).</li>
+    <li><strong>You need:</strong> administrator rights to install software, an internet connection, about 30–45 minutes, and free disk space (about 10 GB for SQL Server, about 2 GB for PostgreSQL or MySQL).</li>
+  </ul></div>
+  <p>Here's the honest truth I tell every class: for learning SQL, it hardly matters. About 90% of what you type is identical in all three. The labs show you the other 10% side by side, and that difference is itself a useful thing to know at work. So don't agonise. Read three short paragraphs, pick one, and go.</p>
+  <ul>
+    <li><strong>SQL Server</strong> is Microsoft's database, and its free <a href="glossary.html#sql-server-developer-edition">Developer edition</a> has every feature. It's the same engine underneath Azure SQL Database, so it's the natural choice if you're preparing for DP-900 or you work somewhere that runs on Microsoft. The catch: it's the heaviest of the three, and it runs natively only on Windows. On a Mac or Linux it runs inside <a href="glossary.html#docker-container">Docker</a>, and on an Apple silicon Mac (M1, M2, M3, M4…) that means emulation, which works but is slower.</li>
+    <li><strong>PostgreSQL</strong> (say “post-gress”, often just “Postgres”) is free and open source, run by a community rather than one company. Developers love it, it follows the SQL standard closely, and it installs natively and lightly on all three systems, Apple silicon included. Azure offers it as Azure Database for PostgreSQL flexible server. If you're on a Mac or a low-spec laptop and just want to learn SQL, this is my pick.</li>
+    <li><strong>MySQL</strong> is free and open source too (Oracle looks after it). It sits behind a huge number of websites and web apps, so it's very common in web development jobs. It's light and runs natively on Windows and macOS. Azure offers it as Azure Database for MySQL flexible server. One quirk to know up front: in MySQL, a “schema” and a “database” are the same thing, so the labs name some tables a little differently. They explain it when it first matters.</li>
+  </ul>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>SQL Server</th><th>PostgreSQL</th><th>MySQL</th></tr></thead>
+    <tbody>
+      <tr><td><strong>What it is</strong></td><td>Microsoft's database; free Developer edition for learning</td><td>Free, open source, community-run</td><td>Free, open source (Community edition), from Oracle</td></tr>
+      <tr><td><strong>Who uses it</strong></td><td>Banks, enterprises, anyone on the Microsoft stack</td><td>Start-ups to large companies; a developer favourite</td><td>Websites and web apps everywhere</td></tr>
+      <tr><td><strong>Azure equivalent</strong></td><td>Azure SQL Database</td><td>Azure Database for PostgreSQL flexible server</td><td>Azure Database for MySQL flexible server</td></tr>
+      <tr><td><strong>Version in this book</strong></td><td>SQL Server 2022 Developer</td><td>PostgreSQL 17 (newer is fine)</td><td>MySQL 8.4 LTS</td></tr>
+      <tr><td><strong>Disk space</strong></td><td>About 6 GB on Windows; Docker Desktop plus the image on Mac and Linux</td><td>Under 1 GB</td><td>About 1 GB</td></tr>
+      <tr><td><strong>Memory (RAM)</strong></td><td>Wants about 2 GB to itself</td><td>A few hundred MB</td><td>A few hundred MB</td></tr>
+      <tr><td><strong>On a Mac</strong></td><td>Only inside Docker; Apple silicon needs emulation</td><td>Native app (Postgres.app)</td><td>Native, through Homebrew</td></tr>
+    </tbody>
+  </table></div>
+  <div class="block tip"><div class="bh">My recommendation</div><ul>
+    <li><strong>Preparing for DP-900, or working on the Microsoft stack?</strong> SQL Server. The exam talks about Azure SQL and T-SQL, and you'll be typing exactly that.</li>
+    <li><strong>Just learning SQL?</strong> Any of the three. Go with the one your job, course or friends use.</li>
+    <li><strong>Laptop with 8 GB of RAM or less?</strong> PostgreSQL or MySQL. They're much lighter than SQL Server, especially SQL Server plus Docker.</li>
+    <li><strong>Apple silicon Mac?</strong> PostgreSQL or MySQL run natively and fast. SQL Server works only through Docker with emulation (at the time of writing).</li>
+  </ul></div>
+  <div class="block safe"><div class="bh">About Docker Desktop's licence</div><p>Docker Desktop is free for personal use, learning, non-commercial open source and small businesses (fewer than 250 employees <em>and</em> under $10 million a year in revenue). Staff at larger companies need a paid subscription, so on a work laptop, check with IT first. You only need Docker for SQL Server on a Mac or Linux, or if you choose a “Docker” tab below. Docker sets these terms, so check <a href="https://docs.docker.com/subscription/desktop-license/" rel="noopener">the current licence page</a>.</p></div>
+  <p><strong>Changed your mind later?</strong> No problem. See <a href="#switching">Switching databases later</a>. And whichever you pick, click its tab once in any lab: the book remembers your choice and shows your database everywhere.</p>
+</section>
+
+<section id="vs-code">
+  <h2>Your SQL tool</h2>
+  <p>Your SQL tool is the window where you type SQL and see the answers. For SQL Server and PostgreSQL that's <strong>VS Code</strong> plus a free extension (an add-on that teaches VS Code to talk to that database). For MySQL it's <strong>MySQL Workbench</strong>, Oracle's own free app. You need only the one for your database.</p>
+  <div class="routes">
+    <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+    <div role="tabpanel">
+      <ol>
+        <li>Install <a href="https://code.visualstudio.com/" rel="noopener">Visual Studio Code</a> if you don't have it yet, and open it. Windows: run the downloaded installer and keep the defaults. macOS: open the downloaded file and drag <strong>Visual Studio Code</strong> into <strong>Applications</strong>. Linux: the download page has a <code>.deb</code> and an <code>.rpm</code> package; double-click the one for your system.</li>
+        <li>Open the <strong>Extensions</strong> view: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> on Windows and Linux, <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> on macOS. (Or click the icon of four little squares in the bar on the far left.)</li>
+        <li>Type <code>mssql</code> in the search box. Click <strong>SQL Server (mssql)</strong>, published by <strong>Microsoft</strong> (check the publisher name, there are look-alikes), then <strong>Install</strong>. It may install a few helper extensions with it; that's normal. A new database icon appears in the bar on the far left: its tooltip says <em>SQL Server</em>.</li>
+      </ol>
+      <p>You'll run SQL in a query tab: <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> (or <strong>▷ Run</strong>) runs the whole tab, or only the lines you've selected. Answers appear in the <strong>Results</strong> tab below; messages and errors in <strong>Messages</strong>.</p>
+    </div>
+    <div role="tabpanel" hidden>
+      <ol>
+        <li>Install <a href="https://code.visualstudio.com/" rel="noopener">Visual Studio Code</a> if you don't have it yet, and open it. Windows: run the downloaded installer and keep the defaults. macOS: open the downloaded file and drag <strong>Visual Studio Code</strong> into <strong>Applications</strong>. Linux: the download page has a <code>.deb</code> and an <code>.rpm</code> package; double-click the one for your system.</li>
+        <li>Open the <strong>Extensions</strong> view: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> on Windows and Linux, <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> on macOS. (Or click the icon of four little squares in the bar on the far left.)</li>
+        <li>Type <code>postgresql</code> in the search box. Click <strong>PostgreSQL</strong>, published by <strong>Microsoft</strong> (its id is <code>ms-ossdata.vscode-pgsql</code>; check the publisher, there are look-alikes), then <strong>Install</strong>. An elephant icon appears in the bar on the far left: that's the <strong>PostgreSQL</strong> view. (Shortcut to it: <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>D</kbd>, or <kbd>Cmd</kbd> + <kbd>Alt</kbd> + <kbd>D</kbd> on a Mac.)</li>
+      </ol>
+      <p>You'll run SQL in a query tab: <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> (or <strong>Run Query</strong>) runs the whole tab, or only the lines you've selected. Answers appear in the <strong>Results</strong> panel below; messages and errors in <strong>Messages</strong>.</p>
+    </div>
+    <div role="tabpanel" hidden>
+      <p><strong>MySQL Workbench</strong> is Oracle's free, official app for working with MySQL. We use version 26, the current one (it replaced both the older Workbench 8.0 and the MySQL extension for VS Code). It installs like any other app:</p>
+      <div class="routes">
+        <div role="tablist" aria-label="Install MySQL Workbench"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button></div>
+        <div role="tabpanel">
+          <ol>
+            <li>Open the official <a href="https://dev.mysql.com/downloads/workbench/" rel="noopener">MySQL Workbench download page</a>, choose <strong>Microsoft Windows</strong> and download the <strong>MSI Installer</strong>. Click <strong>No thanks, just start my download</strong> if it offers an account.</li>
+            <li>Double-click the <code>.msi</code>, click <strong>Next</strong> through the pages keeping the defaults, then <strong>Install</strong> and <strong>Yes</strong> when Windows asks to allow changes. Open <strong>MySQL Workbench</strong> from the Start menu.</li>
+            <li>If it complains about a missing library, install the two prerequisites the download page lists: Microsoft .NET Framework and the <a href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist" rel="noopener">Visual C++ Redistributable</a>. Most PCs already have both.</li>
+          </ol>
+        </div>
+        <div role="tabpanel" hidden>
+          <ol>
+            <li>Open the official <a href="https://dev.mysql.com/downloads/workbench/" rel="noopener">MySQL Workbench download page</a>, choose <strong>macOS</strong> and download the <strong>DMG Archive</strong>. Click <strong>No thanks, just start my download</strong> if it offers an account.</li>
+            <li>Open the <code>.dmg</code> and drag <strong>MySQL Workbench</strong> into <strong>Applications</strong>, then open it from there. If macOS asks whether you're sure you want to open an app downloaded from the internet, click <strong>Open</strong>.</li>
+          </ol>
+          <p class="muted"><strong>Intel Mac?</strong> At the time of writing, the download page offers Workbench 26 for Apple silicon only. Pick the older <strong>MySQL Workbench 8.0</strong> for macOS from Oracle's <a href="https://downloads.mysql.com/archives/workbench/" rel="noopener">archive page</a> instead: its screens look different, but the same connection values and every MySQL box in the labs work there too.</p>
+        </div>
+        <div role="tabpanel" hidden>
+          <ol>
+            <li>Open the official <a href="https://dev.mysql.com/downloads/workbench/" rel="noopener">MySQL Workbench download page</a> and pick your system under <strong>Select Operating System</strong>: <strong>Debian Linux</strong> (also for Ubuntu) for a <code>.deb</code>, or <strong>Linux - Generic</strong> for an <code>.rpm</code> (Fedora, Red Hat) or a ZIP.</li>
+            <li>Install the package: double-click it, or in Terminal run <code>sudo apt install ./mysql-workbench-*.deb</code> (or <code>sudo dnf install ./mysql-workbench-*.rpm</code>) in your Downloads folder. Then open <strong>MySQL Workbench</strong> from your applications menu.</li>
+          </ol>
+        </div>
+      </div>
+      <p>You'll run SQL in a <strong>SQL Script</strong> editor tab (the connection steps are in <a href="#mysql">MySQL › Connect</a>). Its toolbar has two run buttons: one runs everything in the editor (or only your selection), the other runs only the statement your cursor is in. Hover over a button to see its name and keyboard shortcut. Answers appear in a results grid under the editor, one tab per <code>SELECT</code>, with messages and errors alongside.</p>
+      <div class="block tip"><div class="bh">Screens may move a little</div><p>Workbench 26 is brand new and Oracle is still writing its manual, so button names and shortcuts may shift between releases. The steps say what each one does: look for the control that does that job.</p></div>
+    </div>
+  </div>
+  <p>Now install the database itself: <a href="#sql-server">SQL Server</a>, <a href="#postgresql">PostgreSQL</a> or <a href="#mysql">MySQL</a>.</p>
+</section>
+
+<!-- ===================== SQL Server ===================== -->
+<section id="sql-server">
+  <h2>SQL Server</h2>
+  <p>Microsoft's database server, free <a href="glossary.html#sql-server-developer-edition">Developer edition</a>. On Windows it installs natively; on macOS and Linux it runs inside Docker.</p>
+  <div class="block def"><div class="bh">What is a terminal?</div><p>Don't panic, it's friendlier than it looks. A <strong><a href="glossary.html#terminal">terminal</a></strong> is simply a window where you type commands instead of clicking. On Windows it is called <strong>PowerShell</strong> (inside the <em>Terminal</em> app); on macOS and Linux it is the <strong>Terminal</strong> app. You type a command, press <kbd>Enter</kbd>, and it prints a reply. In the boxes below, type only what comes after <code>PS&gt;</code> or <code>$</code>: that bit is the prompt.</p></div>
+
+  <h3>Install</h3>
+  <div class="routes">
+    <div role="tablist" aria-label="Install SQL Server">
+      <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button>
+    </div>
+    <div role="tabpanel">
+      <ol>
+        <li>Open the official <a href="https://www.microsoft.com/sql-server/sql-server-downloads" rel="noopener">SQL Server downloads page</a>. Find the free <strong>Developer</strong> edition and click its download button. (Newer installers may call it <em>Standard Developer</em> or <em>Enterprise Developer</em>: either is fine. Do <strong>not</strong> pick an evaluation edition, which expires.)</li>
+        <li>Open your <em>Downloads</em> folder and double-click the small file you downloaded (its name starts with <code>SQL</code>, for example <code>SQL2022-SSEI-Dev.exe</code>; the exact name changes between versions). If Windows asks “Do you want to allow this app to make changes?”, click <strong>Yes</strong>.</li>
+        <li>The first screen asks you to <em>select an installation type</em>. Click <strong>Basic</strong>. Accept the licence terms, keep the suggested install location, and click <strong>Install</strong>.</li>
+        <li>Now wait. It downloads and installs for about 10 to 20 minutes. Perfect chai time.</li>
+        <li>When it finishes you see a summary with <strong>Instance name: MSSQLSERVER</strong>. An <a href="glossary.html#instance">instance</a> is one running copy of SQL Server, and yours is the default one. You reach it simply as <code><a href="glossary.html#localhost">localhost</a></code>, which means “this computer”. Ignore the other buttons (<em>Connect now</em>, <em>Customize</em>, <em>Install SSMS</em>) and click <strong>Close</strong>; if it asks whether you're sure, click <strong>Yes</strong>. (You don't need SSMS for this handbook; it's optional.)</li>
+        <li>SQL Server now starts automatically every time Windows starts. Nothing else to do.</li>
+        <li>Check it's running: press <kbd>Windows</kbd>, type <code>Services</code> and open the <strong>Services</strong> app. Scroll to <strong>SQL Server (MSSQLSERVER)</strong>: its <em>Status</em> column should say <strong>Running</strong>.</li>
+      </ol>
+      <p class="muted">No password to set: on Windows, SQL Server trusts the Windows account you're signed in with. You don't need Docker on Windows.</p>
+    </div>
+    <div role="tabpanel" hidden>
+      <p>SQL Server doesn't install directly on macOS, so we run Microsoft's official Linux version inside <strong>Docker</strong>. Docker runs a <a href="glossary.html#docker-container">container</a>: think of a sealed lunch box holding a tiny Linux computer with SQL Server already inside. Sounds fancy; it's three steps.</p>
+      <ol>
+        <li>Install <a href="https://www.docker.com/products/docker-desktop/" rel="noopener">Docker Desktop</a> (see the <a href="#pick">licence note</a>). On the download page pick the Mac version that matches your chip: <em>Apple silicon</em> or <em>Intel</em> (not sure? Apple menu › <strong>About This Mac</strong> shows <em>Chip: Apple M…</em> or <em>Processor: Intel…</em>). Open the downloaded <code>.dmg</code>, drag <strong>Docker</strong> into <strong>Applications</strong>, then open Docker from Applications. Accept the terms; you can skip signing in. Wait until the whale icon appears in the menu bar and Docker Desktop says the engine is running.</li>
+        <li><strong>Apple silicon Mac (M1, M2, M3, M4…)?</strong> In Docker Desktop open <strong>Settings › General</strong> and turn on <strong>Use Rosetta for x86_64/amd64 emulation on Apple Silicon</strong>, then <strong>Apply &amp; restart</strong>. (At the time of writing, the SQL Server image needs this on Apple silicon. Intel Macs can skip it.)</li>
+        <li>Open <strong>Terminal</strong> (press <kbd>Cmd</kbd> + <kbd>Space</kbd>, type <code>Terminal</code>, press <kbd>Return</kbd>) and run the commands below, one line at a time. The first line makes the working folder (harmless if you already have <code>~/kettle</code>); the second downloads SQL Server and starts it, sharing <code>~/kettle</code> with it as <code>/kettle</code>. The first time, the download takes a few minutes.</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># 1. the working folder (you may already have it)</span>
+<span class="p">$ </span>mkdir -p ~/kettle
+<span class="c"># 2. download and start SQL Server in a container called kettle-sql</span>
+<span class="p">$ </span>docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Kettle#Chai2026" -p 1433:1433 --name kettle-sql -v ~/kettle:/kettle -d mcr.microsoft.com/mssql/server:2022-latest
+<span class="c"># 3. wait about 30 seconds, then check it is ready</span>
+<span class="p">$ </span>docker logs kettle-sql | grep "ready for client connections"</pre></div>
+      <div class="output"><div class="out-bar">What you should see after the docker run line</div>
+<pre>Unable to find image 'mcr.microsoft.com/mssql/server:2022-latest' locally
+2022-latest: Pulling from mssql/server
+…  (a few download progress lines)
+WARNING: The requested image's platform (linux/amd64) does not match …   &lt;- Apple silicon only: expected, ignore it
+3f9c2a…   &lt;- one long line of letters and numbers: the container's id</pre></div>
+      <p>That long id means it worked. When step 3 prints a line ending in <em>SQL Server is now ready for client connections</em>, you're done. If it prints nothing, wait another 30 seconds and run it again.</p>
+      <details class="sql-why"><summary>Read the docker run line like this</summary>
+        <ul>
+          <li><code>-e "ACCEPT_EULA=Y"</code> accepts Microsoft's licence; <code>-e "MSSQL_SA_PASSWORD=…"</code> sets the password of <code>sa</code>, the built-in administrator login. You'll type this password into VS Code in a moment.</li>
+          <li><code>-p 1433:1433</code> opens <a href="glossary.html#port">port</a> 1433. A port is a door number on your computer, and SQL Server listens at door 1433, so VS Code on your Mac can reach it as <code>localhost,1433</code>.</li>
+          <li><code>--name kettle-sql</code> gives the container a name you'll type again later (<code>docker start kettle-sql</code>).</li>
+          <li><code>-v ~/kettle:/kettle</code> is the important one: your Mac's <code>~/kettle</code> folder appears <em>inside</em> the container as <code>/kettle</code>. That's why the SQL in this workbook says <code>/kettle/orders.csv</code> on the container route: same file, seen from inside.</li>
+          <li><code>-d</code> runs it in the background, and the last part names Microsoft's official SQL Server 2022 image.</li>
+        </ul>
+      </details>
+      <div class="block trap"><div class="bh">About that password</div><p><code>Kettle#Chai2026</code> is a practice password for a container on your own laptop, nothing more. Never reuse it for anything real, and never put a real password in a lab, a screenshot or a GitHub repo.</p></div>
+    </div>
+    <div role="tabpanel" hidden>
+      <p>Use the same container as macOS: install Docker Engine for your distribution (the official <a href="https://docs.docker.com/engine/install/" rel="noopener">Docker Engine install guide</a> has a page per distribution), then run the commands from the macOS tab (<code>mkdir -p ~/kettle</code>, the <code>docker run …</code> line and the <code>docker logs</code> check). You may need <code>sudo</code> in front of <code>docker</code> unless your user is in the <code>docker</code> group (<code>sudo</code> means “run as administrator”; it asks for your password). Microsoft also publishes native packages for some distributions on the official installation pages, but the container keeps every lab path identical, so I recommend it.</p>
+    </div>
+  </div>
+
+  <h3>Connect from VS Code</h3>
+  <p>Make sure the server is running (Windows: it already is; Mac and Linux: <code>docker ps</code> lists <code>kettle-sql</code>). Click the <strong>SQL Server</strong> icon on the far left, then <strong>Add Connection</strong> (the <strong>+</strong> at the top of that panel). Fill in the form, then click <strong>Connect</strong>. Field names move around a little between extension versions; the values are what matter. Leave any field I don't mention at its default.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Field</th><th>Windows</th><th>macOS and Linux (container)</th></tr></thead>
+    <tbody>
+      <tr><td>Server name</td><td><code>localhost</code></td><td><code>localhost,1433</code> (a comma, not a colon)</td></tr>
+      <tr><td>Authentication type</td><td><strong>Windows Authentication</strong> (some versions say <em>Integrated</em>)</td><td><strong>SQL Login</strong></td></tr>
+      <tr><td>User name / Password</td><td>none</td><td><code>sa</code> / <code>Kettle#Chai2026</code>, and tick <strong>Save password</strong></td></tr>
+      <tr><td>Trust server certificate</td><td colspan="2"><strong>Ticked</strong>. Your laptop's server has a home-made security ID card (a self-signed certificate), and ticking this says “I trust it, it's mine”.</td></tr>
+      <tr><td>Database</td><td colspan="2">leave empty (default)</td></tr>
+      <tr><td>Profile name</td><td colspan="2"><code>Kettle local</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Check it works</h3>
+  <p><strong>Kettle local</strong> appears with a green dot. Right-click it and choose <strong>New Query</strong>, type the line below and click <strong>▷ Run</strong> (or press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>).</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT @@VERSION;</pre></div>
+  <div class="output"><div class="out-bar">What you should see (one cell in the Results grid; your numbers will differ)</div>
+<pre>Microsoft SQL Server 2022 (RTM-CUxx) (KBxxxxxxx) - 16.0.xxxx.x (X64)
+  … Developer Edition (64-bit) on Windows 11 …        &lt;- Windows
+  … Developer Edition (64-bit) on Linux (Ubuntu …)     &lt;- the container</pre></div>
+  <p>The words that matter are <strong>Developer Edition</strong>. A newer version (2025) is perfect too. Next: <a href="#load-files">let it read your files</a>.</p>
+
+  <h3>Start and stop</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Route</th><th>Start</th><th>Stop</th><th>After a restart</th></tr></thead>
+    <tbody>
+      <tr><td>Windows</td><td><strong>Services</strong> app › <strong>SQL Server (MSSQLSERVER)</strong> › <strong>Start</strong></td><td>Same place › <strong>Stop</strong></td><td>Starts by itself. To save memory, set its <em>Startup type</em> to <strong>Manual</strong> (right-click › Properties) and start it only when you study.</td></tr>
+      <tr><td>macOS and Linux</td><td>Open Docker Desktop first (Linux: the Docker service), then <code>docker start kettle-sql</code></td><td><code>docker stop kettle-sql</code></td><td>Start it yourself. Never run the long <code>docker run</code> line again: the name <code>kettle-sql</code> is taken, so just <code>docker start</code> it.</td></tr>
+    </tbody>
+  </table></div>
+
+  <details class="reveal"><summary>Uninstall it later</summary><div class="rv">
+    <ul>
+      <li><strong>Windows:</strong> <strong>Settings › Apps › Installed apps</strong>, find <strong>Microsoft SQL Server 2022 (64-bit)</strong>, choose <strong>Uninstall</strong>, then <strong>Remove</strong>. In the wizard pick the instance <code>MSSQLSERVER</code> and <strong>Select All</strong> features. Afterwards you can also uninstall the other “Microsoft SQL Server …” helper entries it added.</li>
+      <li><strong>Container:</strong> <code>docker rm -f kettle-sql</code> removes the container and every database in it; <code>docker rmi mcr.microsoft.com/mssql/server:2022-latest</code> frees the disk space the image used.</li>
+    </ul>
+  </div></details>
+</section>
+
+<!-- ===================== PostgreSQL ===================== -->
+<section id="postgresql">
+  <h2>PostgreSQL</h2>
+  <p>Free and open source, and native on every system. On Windows we use the official installer, on a Mac a friendly little app called Postgres.app, and on Linux your package manager. Docker works everywhere too if you already like it.</p>
+
+  <h3>Install</h3>
+  <div class="routes">
+    <div role="tablist" aria-label="Install PostgreSQL">
+      <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button><button role="tab" type="button">Docker (any computer)</button>
+    </div>
+    <div role="tabpanel">
+      <ol>
+        <li>Open the official <a href="https://www.postgresql.org/download/windows/" rel="noopener">PostgreSQL Windows download page</a> and click <strong>Download the installer</strong>. It takes you to EDB, the company that builds the official installer. In the table, find version <strong>17</strong> and click the download for <strong>Windows x86-64</strong>.</li>
+        <li>Double-click the downloaded file (its name starts with <code>postgresql-17</code>). Click <strong>Yes</strong> when Windows asks to allow changes, then <strong>Next</strong>.</li>
+        <li><strong>Installation Directory:</strong> keep the suggestion (<code>C:\Program Files\PostgreSQL\17</code>). <strong>Next</strong>.</li>
+        <li><strong>Select Components:</strong> keep <em>PostgreSQL Server</em> and <em>Command Line Tools</em> ticked. You can untick <em>pgAdmin 4</em> and <em>Stack Builder</em>: we use VS Code instead. <strong>Next</strong>.</li>
+        <li><strong>Data Directory:</strong> keep the suggestion. This is where your databases will live. <strong>Next</strong>.</li>
+        <li><strong>Password:</strong> type <code>Kettle#Chai2026</code> in both boxes. This is the password of <code>postgres</code>, PostgreSQL's built-in administrator (called the <em>superuser</em>). You'll type it into VS Code shortly, so don't lose it.</li>
+        <li><strong>Port:</strong> keep <code>5432</code>, PostgreSQL's usual <a href="glossary.html#port">port</a> (door number). <strong>Locale:</strong> keep the default. Click <strong>Next</strong> through the summary and the <em>Ready to Install</em> page, and wait a few minutes.</li>
+        <li>On the last page, untick <strong>Launch Stack Builder at exit</strong> (we don't need it) and click <strong>Finish</strong>.</li>
+        <li>Check it's running: open the <strong>Services</strong> app (press <kbd>Windows</kbd>, type <code>Services</code>). Find <strong>postgresql-x64-17</strong>: its <em>Status</em> should say <strong>Running</strong>.</li>
+      </ol>
+      <div class="block trap"><div class="bh">About that password</div><p><code>Kettle#Chai2026</code> is a practice password for a server on your own laptop, nothing more. Never reuse it for anything real.</p></div>
+    </div>
+    <div role="tabpanel" hidden>
+      <p><strong>Postgres.app</strong> is the easiest route on a Mac, and it's listed on the official PostgreSQL download page. It runs as you, so it can read your <code>~/kettle</code> folder with no extra steps. Works on Apple silicon and Intel.</p>
+      <ol>
+        <li>Download it from <a href="https://postgresapp.com/" rel="noopener">postgresapp.com</a> (the default download is fine). Open the <code>.dmg</code> and drag <strong>Postgres</strong> into <strong>Applications</strong>. It must live in Applications, or some features won't work.</li>
+        <li>Open <strong>Postgres</strong> from Applications and click <strong>Initialize</strong>. That creates and starts a server. It may use a version newer than 17: that's fine, everything in this book works on 17 or newer.</li>
+        <li>That's it: an elephant appears in your menu bar while the server runs. There is no password: Postgres.app trusts connections from your own Mac. The user name is your Mac user name (type <code>whoami</code> in Terminal if you're not sure).</li>
+        <li><strong>Optional, for the command line:</strong> to use <code>psql</code> (PostgreSQL's terminal tool) from Terminal, run this once, enter your Mac password when asked, then close and reopen Terminal.</li>
+      </ol>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS (optional)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">$ </span>sudo mkdir -p /etc/paths.d &amp;&amp; echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp</pre></div>
+      <p class="muted">The first time VS Code connects, Postgres.app shows a small dialog asking whether to let it in. Click <strong>OK</strong>. It remembers your answer.</p>
+    </div>
+    <div role="tabpanel" hidden>
+      <p>On Ubuntu or Debian, add PostgreSQL's official package repository (so you get version 17, not whatever your system shipped with) and install from it. Other distributions: follow your distribution's page on <a href="https://www.postgresql.org/download/linux/" rel="noopener">postgresql.org/download/linux</a>, then come back for the password step.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · Ubuntu or Debian</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># 1. add the official PostgreSQL repository (press Enter when it asks)</span>
+<span class="p">$ </span>sudo apt install -y postgresql-common
+<span class="p">$ </span>sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
+<span class="c"># 2. install PostgreSQL 17; it starts by itself</span>
+<span class="p">$ </span>sudo apt update
+<span class="p">$ </span>sudo apt install -y postgresql-17
+<span class="c"># 3. give the postgres administrator a password, for VS Code</span>
+<span class="p">$ </span>sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'Kettle#Chai2026';"
+<span class="o">ALTER ROLE</span></pre></div>
+      <p><code>sudo</code> means “run as administrator” and asks for your own password. In step 3, <code>sudo -u postgres psql</code> opens <code>psql</code> (PostgreSQL's terminal tool) as the Linux user <code>postgres</code>, which the installer created, and <code>-c</code> runs one command: it sets the password of <code>postgres</code>, PostgreSQL's built-in administrator. <code>ALTER ROLE</code> means it worked. <code>Kettle#Chai2026</code> is a practice password for your own laptop only.</p>
+    </div>
+    <div role="tabpanel" hidden>
+      <p>Already have Docker (Docker Desktop on Windows or Mac, Docker Engine on Linux)? One line gives you PostgreSQL 17 in a container called <code>kettle-pg</code>, sharing your kettle folder as <code>/kettle</code>. Use the line for your computer.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS or Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">$ </span>mkdir -p ~/kettle
+<span class="p">$ </span>docker run --name kettle-pg -e "POSTGRES_PASSWORD=Kettle#Chai2026" -p 5432:5432 -v ~/kettle:/kettle -d postgres:17</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">PS&gt; </span>docker run --name kettle-pg -e "POSTGRES_PASSWORD=Kettle#Chai2026" -p 5432:5432 -v C:\kettle:/kettle -d postgres:17</pre></div>
+      <p>It prints one long id: that means it worked. Wait about 10 seconds, then <code>docker logs kettle-pg</code> should end with <em>database system is ready to accept connections</em>. The parts mean the same as in the SQL Server line: <code>-e</code> sets the password of <code>postgres</code>, the built-in administrator; <code>-p 5432:5432</code> opens door 5432; <code>-v</code> shares your kettle folder as <code>/kettle</code>; <code>postgres:17</code> is the official image. On Linux, add <code>sudo</code> in front of <code>docker</code> if needed.</p>
+    </div>
+  </div>
+
+  <h3>Connect from VS Code</h3>
+  <p>Click the elephant (<strong>PostgreSQL</strong>) icon on the far left. Hover over the <strong>Connections</strong> heading and click <strong>Add New Connection</strong> (the <strong>+</strong>). The form opens on its <strong>Parameters</strong> tab. Fill it in, then click <strong>Save &amp; Connect</strong>. Leave any field I don't mention, such as the port (5432), at its default.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Field</th><th>Windows, Linux and Docker</th><th>macOS (Postgres.app)</th></tr></thead>
+    <tbody>
+      <tr><td>Server name</td><td colspan="2"><code>localhost</code></td></tr>
+      <tr><td>Authentication Type</td><td><strong>Password</strong></td><td><strong>Password</strong>, with the password left empty (or <strong>None</strong>, if offered)</td></tr>
+      <tr><td>User name</td><td><code>postgres</code></td><td>your Mac user name</td></tr>
+      <tr><td>Password</td><td><code>Kettle#Chai2026</code>, and tick <strong>Save Password</strong></td><td>leave empty</td></tr>
+      <tr><td>Database name</td><td colspan="2"><code>postgres</code> (the built-in starting database; later labs make their own)</td></tr>
+      <tr><td>Connection Name</td><td colspan="2"><code>Kettle local</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Check it works</h3>
+  <p><strong>Kettle local</strong> appears in the <strong>Connections</strong> list with a green dot. Right-click it and choose <strong>New Query</strong>, type the line below and press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> (or click <strong>Run Query</strong> at the top of the editor).</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT version();</pre></div>
+  <div class="output"><div class="out-bar">What you should see (one cell in the Results panel; details differ by computer)</div>
+<pre>PostgreSQL 17.x on x86_64-windows, compiled by msvc-…, 64-bit     &lt;- Windows
+PostgreSQL 17.x on aarch64-apple-darwin…                            &lt;- Apple silicon Mac
+PostgreSQL 17.x … on x86_64-pc-linux-gnu, compiled by gcc …         &lt;- Linux or Docker</pre></div>
+  <p>The words that matter are <strong>PostgreSQL 17</strong> (or a higher number). Next: <a href="#load-files">let it read your files</a>.</p>
+
+  <h3>Start and stop</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Route</th><th>Start</th><th>Stop</th><th>After a restart</th></tr></thead>
+    <tbody>
+      <tr><td>Windows</td><td><strong>Services</strong> app › <strong>postgresql-x64-17</strong> › <strong>Start</strong></td><td>Same place › <strong>Stop</strong></td><td>Starts by itself (set <em>Startup type</em> to <strong>Manual</strong> if you'd rather not).</td></tr>
+      <tr><td>macOS (Postgres.app)</td><td>Open Postgres.app, click <strong>Start</strong></td><td>Click <strong>Stop</strong>, or quit the app</td><td>Open the app again.</td></tr>
+      <tr><td>Linux</td><td><code>sudo systemctl start postgresql</code></td><td><code>sudo systemctl stop postgresql</code></td><td>Starts by itself.</td></tr>
+      <tr><td>Docker</td><td><code>docker start kettle-pg</code></td><td><code>docker stop kettle-pg</code></td><td>Open Docker first, then start it. Don't run the <code>docker run</code> line again.</td></tr>
+    </tbody>
+  </table></div>
+
+  <details class="reveal"><summary>Uninstall it later</summary><div class="rv">
+    <ul>
+      <li><strong>Windows:</strong> <strong>Settings › Apps › Installed apps</strong> › <strong>PostgreSQL 17</strong> › <strong>Uninstall</strong>, and choose the entire application. Your databases stay behind in <code>C:\Program Files\PostgreSQL\17\data</code>; delete that folder too if you want them gone.</li>
+      <li><strong>macOS:</strong> quit Postgres.app (menu-bar elephant › Quit) and drag it from Applications to the Trash. Your databases live in <code>~/Library/Application Support/Postgres</code>; delete that folder to remove them. If you did the optional command-line step, also run <code>sudo rm /etc/paths.d/postgresapp</code>.</li>
+      <li><strong>Linux:</strong> <code>sudo apt purge postgresql-17</code>. It asks whether to delete your databases as well.</li>
+      <li><strong>Docker:</strong> <code>docker rm -f kettle-pg</code> (removes it and its databases), then <code>docker rmi postgres:17</code>.</li>
+    </ul>
+  </div></details>
+</section>
+
+<!-- ===================== MySQL ===================== -->
+<section id="mysql">
+  <h2>MySQL</h2>
+  <p>Free and open source, version <strong>8.4 LTS</strong> (“long-term support”: the steady version that gets fixes for years). On Windows we use the official installer, on a Mac Homebrew, and on Linux Docker, which saves you a fiddly file-permission fight later.</p>
+
+  <h3>Install</h3>
+  <div class="routes">
+    <div role="tablist" aria-label="Install MySQL">
+      <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button><button role="tab" type="button">Docker (any computer)</button>
+    </div>
+    <div role="tabpanel">
+      <ol>
+        <li>Open the official <a href="https://dev.mysql.com/downloads/mysql/" rel="noopener">MySQL Community Server download page</a>. In <strong>Select Version</strong> pick the newest <strong>8.4.x LTS</strong>; in <strong>Select Operating System</strong> pick <strong>Microsoft Windows</strong>. Download <strong>Windows (x86, 64-bit), MSI Installer</strong>. On the next page click <strong>No thanks, just start my download</strong>: no account needed.</li>
+        <li>Double-click the downloaded <code>.msi</code>. Click <strong>Next</strong>, accept the licence, choose <strong>Typical</strong>, then <strong>Install</strong>, and <strong>Yes</strong> when Windows asks to allow changes.</li>
+        <li>On the last page, leave <strong>Run MySQL Configurator</strong> ticked and click <strong>Finish</strong>. The MySQL server won't start until this configurator has run.</li>
+        <li>In <strong>MySQL Configurator</strong>, click <strong>Next</strong> through each page, keeping the defaults, except here:
+          <ul>
+            <li><strong>Type and Networking:</strong> <em>Config Type</em> <strong>Development Computer</strong>, port <code>3306</code>.</li>
+            <li><strong>Accounts and Roles:</strong> type <code>Kettle#Chai2026</code> as the <strong>root</strong> password, twice. <code>root</code> is MySQL's built-in administrator, and you'll type this password into MySQL Workbench.</li>
+            <li><strong>Windows Service:</strong> keep it as a Windows service, named <code>MySQL84</code>, starting at system startup, running as the <strong>Standard System Account</strong>. Note the service name: you'll use it to restart MySQL.</li>
+            <li><strong>Sample Databases:</strong> skip them.</li>
+          </ul></li>
+        <li>On <strong>Apply Configuration</strong> click <strong>Execute</strong> and wait until every step has a green tick. Then <strong>Next</strong> and <strong>Finish</strong>.</li>
+        <li>Check it's running: open the <strong>Services</strong> app and find <strong>MySQL84</strong>: <em>Running</em>.</li>
+      </ol>
+      <div class="block trap"><div class="bh">About that password</div><p><code>Kettle#Chai2026</code> is a practice password for a server on your own laptop, nothing more. Never reuse it for anything real.</p></div>
+    </div>
+    <div role="tabpanel" hidden>
+      <p>On a Mac we use <a href="https://brew.sh" rel="noopener">Homebrew</a>, the free package manager most Mac developers use. No Homebrew yet? Paste the one-line install command from <a href="https://brew.sh" rel="noopener">brew.sh</a> into Terminal first, and follow what it prints at the end. MySQL from Homebrew runs as you, so it can read your <code>~/kettle</code> folder later.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c"># 1. install MySQL 8.4 and start it (it also starts at every login)</span>
+<span class="p">$ </span>brew install mysql@8.4
+<span class="p">$ </span>brew services start mysql@8.4
+<span class="c"># 2. wait 10 seconds, then give root a password, for MySQL Workbench</span>
+<span class="p">$ </span>"$(brew --prefix mysql@8.4)/bin/mysql" -u root -e "ALTER USER 'root'@'localhost' IDENTIFIED BY 'Kettle#Chai2026';"</pre></div>
+      <p>Homebrew installs MySQL with an empty password for <code>root</code>, MySQL's built-in administrator. Step 2 runs MySQL's terminal tool (<code>mysql</code>) once to set our practice password. It prints nothing when it works. (<code>$(brew --prefix mysql@8.4)</code> is just “the folder where Homebrew put MySQL”; Homebrew keeps versioned tools out of your normal path, so we spell it out.)</p>
+    </div>
+    <div role="tabpanel" hidden>
+      <p>On Linux I recommend the <strong>Docker</strong> tab. Native MySQL packages work, but the server then runs as its own user behind extra security rules (AppArmor on Ubuntu), and letting it read a folder in your home directory becomes a fight that isn't worth it on day one. The container sidesteps all of that, and every lab path stays identical to the Mac.</p>
+      <p>Install Docker Engine for your distribution (the official <a href="https://docs.docker.com/engine/install/" rel="noopener">Docker Engine install guide</a>), then follow the Docker tab. Prefer native anyway? MySQL's official <a href="https://dev.mysql.com/doc/mysql-apt-repo-quick-guide/en/" rel="noopener">APT repository guide</a> installs 8.4 on Ubuntu and Debian; you'll then need to sort out file access yourself.</p>
+    </div>
+    <div role="tabpanel" hidden>
+      <p>One line gives you MySQL 8.4 in a container called <code>kettle-mysql</code>, sharing your kettle folder as <code>/kettle</code> and already allowed to read files from it. Use the line for your computer.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS or Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">$ </span>mkdir -p ~/kettle
+<span class="p">$ </span>docker run --name kettle-mysql -e "MYSQL_ROOT_PASSWORD=Kettle#Chai2026" -p 3306:3306 -v ~/kettle:/kettle -d mysql:8.4 --secure-file-priv=/kettle</pre></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">PS&gt; </span>docker run --name kettle-mysql -e "MYSQL_ROOT_PASSWORD=Kettle#Chai2026" -p 3306:3306 -v C:\kettle:/kettle -d mysql:8.4 --secure-file-priv=/kettle</pre></div>
+      <p>It prints one long id: that means it worked. The first start takes about 30 seconds; <code>docker logs kettle-mysql</code> then shows a line with <em>ready for connections</em> and <em>port: 3306</em>. <code>-e</code> sets the password of <code>root</code>, MySQL's built-in administrator; <code>-p 3306:3306</code> opens door 3306; <code>-v</code> shares your kettle folder as <code>/kettle</code>; and the last part, <code>--secure-file-priv=/kettle</code>, tells MySQL that <code>/kettle</code> is the one folder it may load files from (more in <a href="#load-files">Let it read your files</a>). On Linux, add <code>sudo</code> in front of <code>docker</code> if needed.</p>
+    </div>
+  </div>
+
+  <h3>Connect from MySQL Workbench</h3>
+  <p>Open MySQL Workbench (install it from <a href="#vs-code">Your SQL tool</a> first). On its start screen, find the list of connections and click <strong>+</strong> to add a new one. Fill in the form, then click <strong>OK</strong> (or <strong>Save</strong>). These values are the same on every computer; leave any field I don't mention at its default.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Field</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Database type (if asked)</td><td><strong>MySQL</strong></td></tr>
+      <tr><td>Name / Caption</td><td><code>Kettle local</code></td></tr>
+      <tr><td>Host name</td><td><code>127.0.0.1</code>. It means the same as <code>localhost</code> (“this computer”), spelled as a number, which sidesteps a MySQL quirk where <code>localhost</code> sometimes takes a different route.</td></tr>
+      <tr><td>Port</td><td><code>3306</code> (protocol, if asked: <code>mysql</code>)</td></tr>
+      <tr><td>User name</td><td><code>root</code></td></tr>
+      <tr><td>Password</td><td>click <strong>Store Password</strong> (or <em>Store in Vault/Keychain</em>) and enter <code>Kettle#Chai2026</code></td></tr>
+      <tr><td>Default schema</td><td>leave empty</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Check it works</h3>
+  <p>Click <strong>Kettle local</strong> to open it. Workbench opens an editor tab for the connection; if it's a notebook, use the <strong>+</strong> at the top of the editor to open a new <strong>SQL Script</strong> instead, which works like a query tab. Type the line below and click the run button for <em>everything</em> (hover over the toolbar buttons to find it).</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT VERSION();</pre></div>
+  <div class="output"><div class="out-bar">What you should see (one cell in the result grid)</div>
+<pre>VERSION()
+8.4.x</pre></div>
+  <p>Any <strong>8.4</strong> number is right. Next: <a href="#load-files">let it read your files</a>.</p>
+
+  <h3>Start and stop</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Route</th><th>Start</th><th>Stop</th><th>After a restart</th></tr></thead>
+    <tbody>
+      <tr><td>Windows</td><td><strong>Services</strong> app › <strong>MySQL84</strong> › <strong>Start</strong></td><td>Same place › <strong>Stop</strong></td><td>Starts by itself (set <em>Startup type</em> to <strong>Manual</strong> if you'd rather not).</td></tr>
+      <tr><td>macOS (Homebrew)</td><td><code>brew services start mysql@8.4</code></td><td><code>brew services stop mysql@8.4</code></td><td>Starts at login until you stop it.</td></tr>
+      <tr><td>Docker (Linux and others)</td><td><code>docker start kettle-mysql</code></td><td><code>docker stop kettle-mysql</code></td><td>Open Docker first, then start it. Don't run the <code>docker run</code> line again.</td></tr>
+    </tbody>
+  </table></div>
+
+  <details class="reveal"><summary>Uninstall it later</summary><div class="rv">
+    <ul>
+      <li><strong>Windows:</strong> open <strong>MySQL Configurator</strong> from the Start menu; if it offers to <strong>Remove</strong> the server, do that first (it removes the <code>MySQL84</code> service). Then <strong>Settings › Apps › Installed apps</strong> › <strong>MySQL Server 8.4</strong> › <strong>Uninstall</strong>. Your databases stay in the hidden folder <code>C:\ProgramData\MySQL</code>; delete it if you want them gone.</li>
+      <li><strong>macOS:</strong> <code>brew services stop mysql@8.4</code>, then <code>brew uninstall mysql@8.4</code>. Your databases live in <code>$(brew --prefix)/var/mysql</code>; delete that folder to remove them.</li>
+      <li><strong>Docker:</strong> <code>docker rm -f kettle-mysql</code> (removes it and its databases), then <code>docker rmi mysql:8.4</code>.</li>
+    </ul>
+  </div></details>
+</section>
+
+<!-- ===================== Load files ===================== -->
+<section id="load-files">
+  <h2>Let it read your files</h2>
+  <p>Here's something that surprises everyone. When a lab loads <code>orders.csv</code>, it isn't VS Code or Workbench that opens the file: it's the <strong>database server itself</strong>. And the server runs as its own background user (Windows calls it a <em>service account</em>), like a chef who isn't allowed into your bedroom. So we give it a key to exactly one room: your <a href="labs.html#wb-folder">working folder</a>, <code>C:\kettle</code> on Windows or <code>~/kettle</code> on macOS and Linux. Do this once, and every lab's file loading just works.</p>
+  <p>Two rules for every engine: write the <strong>full path</strong> in SQL (the server doesn't understand <code>~</code>), and on a Docker route the folder is always <code>/kettle</code>. Each tab ends with a check that proves it worked. You need <code>stores.csv</code> in your kettle folder for it (download it from the <a href="practice-files.html">Practice files</a> page if it isn't there yet).</p>
+  <div class="routes">
+    <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+    <div role="tabpanel">
+      <div class="routes">
+        <div role="tablist" aria-label="Your computer"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button></div>
+        <div role="tabpanel">
+          <p>SQL Server runs as the service account <code>NT Service\MSSQLSERVER</code>. Folders under <code>C:\</code> are usually readable already, but this one line makes sure. Open PowerShell <em>as administrator</em>: press <kbd>Windows</kbd>, type <code>Terminal</code>, right-click it, choose <strong>Run as administrator</strong> and click <strong>Yes</strong>. Then run:</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell (administrator) · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">PS&gt; </span>icacls C:\kettle /grant "NT Service\MSSQLSERVER:(OI)(CI)R"
+<span class="o">processed file: C:\kettle</span>
+<span class="o">Successfully processed 1 files; Failed processing 0 files</span></pre></div>
+          <p class="muted"><code>icacls</code> changes who may open a folder. <code>/grant … R</code> gives read access, and <code>(OI)(CI)</code> passes it on to every file and folder inside. Keep the whole account-and-rights part inside the quotes, exactly as shown: PowerShell misreads the brackets otherwise. In SQL, write paths like <code>C:\kettle\orders.csv</code>.</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · check</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT LEFT(BulkColumn, 24) AS first_bytes
+FROM OPENROWSET(BULK 'C:\kettle\stores.csv', SINGLE_CLOB) AS f;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+          <p>Nothing to do: the <code>-v ~/kettle:/kettle</code> part of the <code>docker run</code> line already shared your folder with the container. In SQL, write paths like <code>/kettle/orders.csv</code>.</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · check</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT LEFT(BulkColumn, 24) AS first_bytes
+FROM OPENROWSET(BULK '/kettle/stores.csv', SINGLE_CLOB) AS f;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+          <p>Same as macOS: the container already sees your folder as <code>/kettle</code>. In SQL, write paths like <code>/kettle/orders.csv</code>.</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · check</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT LEFT(BulkColumn, 24) AS first_bytes
+FROM OPENROWSET(BULK '/kettle/stores.csv', SINGLE_CLOB) AS f;</pre></div>
+        </div>
+      </div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>OPENROWSET(BULK '…', SINGLE_CLOB) AS f</dt><dd>“Server, open this file yourself and hand me its whole text as one value.” The value arrives in a column called <code>BulkColumn</code>.</dd>
+          <dt>LEFT(BulkColumn, 24)</dt><dd>Show only the first 24 characters, so the answer stays small.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> the labs will ask the server to read files, so test exactly that, with the smallest possible question.</p>
+      </details>
+      <div class="output"><div class="out-bar">What you should see (Results)</div>
+<pre>first_bytes
+store_id,store_name,city</pre></div>
+    </div>
+    <div role="tabpanel" hidden>
+      <div class="routes">
+        <div role="tablist" aria-label="Your computer"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button><button role="tab" type="button">Docker (any computer)</button></div>
+        <div role="tabpanel">
+          <p>The PostgreSQL installer runs the server as Windows' built-in <code>NT AUTHORITY\NETWORK SERVICE</code> account. Give it read access to your folder: open PowerShell <em>as administrator</em> (press <kbd>Windows</kbd>, type <code>Terminal</code>, right-click › <strong>Run as administrator</strong> › <strong>Yes</strong>) and run:</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell (administrator) · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">PS&gt; </span>icacls C:\kettle /grant "NT AUTHORITY\NETWORK SERVICE:(OI)(CI)R"
+<span class="o">processed file: C:\kettle</span>
+<span class="o">Successfully processed 1 files; Failed processing 0 files</span></pre></div>
+          <p class="muted"><code>/grant … R</code> gives read access, and <code>(OI)(CI)</code> passes it on to everything inside. Keep the quotes exactly as shown. In SQL, write paths with forward slashes, like <code>C:/kettle/orders.csv</code>: PostgreSQL is happy with them on Windows, and they avoid backslash surprises.</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · check</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>DROP TABLE IF EXISTS check_stores;
+CREATE TEMP TABLE check_stores (store_id text, store_name text, city text, opened_on text, seats text, has_drive_thru text);
+COPY check_stores FROM 'C:/kettle/stores.csv' WITH (FORMAT csv, HEADER true);
+SELECT COUNT(*) AS stores FROM check_stores;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+          <p>Nothing to do: Postgres.app runs as you, so it can read your own folder. In SQL, write the full path, like <code>/Users/&lt;you&gt;/kettle/orders.csv</code>. Not sure of yours? In Terminal, <code>echo ~/kettle</code> prints it.</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · check (put your user name in the path)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>DROP TABLE IF EXISTS check_stores;
+CREATE TEMP TABLE check_stores (store_id text, store_name text, city text, opened_on text, seats text, has_drive_thru text);
+COPY check_stores FROM '/Users/&lt;you&gt;/kettle/stores.csv' WITH (FORMAT csv, HEADER true);
+SELECT COUNT(*) AS stores FROM check_stores;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+          <p>The server runs as the Linux user <code>postgres</code>, and on many systems your home folder is closed to other users. These two lines let other users <em>pass through</em> your home folder (without seeing what's in it) and read the kettle folder:</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">$ </span>chmod o+x ~
+<span class="p">$ </span>chmod -R o+rX ~/kettle
+<span class="c"># prove it: read the first line as the postgres user</span>
+<span class="p">$ </span>sudo -u postgres head -1 ~/kettle/stores.csv
+<span class="o">store_id,store_name,city,opened_on,seats,has_drive_thru</span></pre></div>
+          <p class="muted">In SQL, write the full path, like <code>/home/&lt;you&gt;/kettle/orders.csv</code> (<code>echo ~/kettle</code> prints yours). If you add new files later and get “Permission denied”, run the second line again.</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · check (put your user name in the path)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>DROP TABLE IF EXISTS check_stores;
+CREATE TEMP TABLE check_stores (store_id text, store_name text, city text, opened_on text, seats text, has_drive_thru text);
+COPY check_stores FROM '/home/&lt;you&gt;/kettle/stores.csv' WITH (FORMAT csv, HEADER true);
+SELECT COUNT(*) AS stores FROM check_stores;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+          <p>Nothing to do: the <code>-v</code> part of the <code>docker run</code> line already shared your folder as <code>/kettle</code>. In SQL, write paths like <code>/kettle/orders.csv</code>.</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · check</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>DROP TABLE IF EXISTS check_stores;
+CREATE TEMP TABLE check_stores (store_id text, store_name text, city text, opened_on text, seats text, has_drive_thru text);
+COPY check_stores FROM '/kettle/stores.csv' WITH (FORMAT csv, HEADER true);
+SELECT COUNT(*) AS stores FROM check_stores;</pre></div>
+        </div>
+      </div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>DROP TABLE IF EXISTS check_stores;</dt><dd>Clear away the test table if you've run this before, so you can run the box as often as you like.</dd>
+          <dt>CREATE TEMP TABLE check_stores (…)</dt><dd>A throwaway table with one text column per column in <code>stores.csv</code>. <code>TEMP</code> means it vanishes by itself when you disconnect.</dd>
+          <dt>COPY check_stores FROM '…' WITH (FORMAT csv, HEADER true)</dt><dd>“Server, open this file yourself and pour its rows into the table. It's a CSV, and its first line is the header, so skip it.”</dd>
+          <dt>SELECT COUNT(*) AS stores</dt><dd>Count the rows that arrived.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> the labs load files with <code>COPY</code>, so test exactly that on a tiny file, and count what landed.</p>
+      </details>
+      <div class="output"><div class="out-bar">What you should see</div>
+<pre>COPY 12          &lt;- Messages: 12 rows copied
+stores
+12               &lt;- Results: 12 cafés, S01 to S12</pre></div>
+    </div>
+    <div role="tabpanel" hidden>
+      <p>MySQL has one extra safety rule: it loads files only from the folder named in its <code>secure_file_priv</code> setting. We point that setting at your kettle folder, then restart MySQL so it notices.</p>
+      <div class="routes">
+        <div role="tablist" aria-label="Your computer"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button><button role="tab" type="button">Docker (any computer)</button></div>
+        <div role="tabpanel">
+          <ol>
+            <li><strong>Give MySQL read access.</strong> It runs as Windows' built-in <code>NT AUTHORITY\NETWORK SERVICE</code> account. Open PowerShell <em>as administrator</em> (press <kbd>Windows</kbd>, type <code>Terminal</code>, right-click › <strong>Run as administrator</strong> › <strong>Yes</strong>) and run the first line of the box below.</li>
+            <li><strong>Point MySQL at the folder.</strong> In the same window, run the second line. It opens MySQL's settings file, <code>my.ini</code>, in Notepad with administrator rights (the folder <code>C:\ProgramData</code> is hidden, so this is the easy way in).</li>
+            <li>In Notepad, press <kbd>Ctrl</kbd> + <kbd>F</kbd> and search for <code>secure-file-priv</code>. Change that whole line to <code>secure-file-priv="C:/kettle"</code> (forward slashes). If there's no such line, add it on a new line just under the line <code>[mysqld]</code>. Save (<kbd>Ctrl</kbd> + <kbd>S</kbd>) and close Notepad.</li>
+            <li><strong>Restart MySQL</strong> with the third line, so it reads the new setting. No message means it worked.</li>
+          </ol>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell (administrator) · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">PS&gt; </span>icacls C:\kettle /grant "NT AUTHORITY\NETWORK SERVICE:(OI)(CI)R"
+<span class="p">PS&gt; </span>notepad "C:\ProgramData\MySQL\MySQL Server 8.4\my.ini"
+<span class="p">PS&gt; </span>Restart-Service MySQL84</pre></div>
+          <p class="muted">Gave the service another name on the configurator's <em>Windows Service</em> page? Use that name in the last line. In SQL, write paths with forward slashes, like <code>C:/kettle/orders.csv</code>.</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · check</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT @@secure_file_priv;
+SELECT CONVERT(LEFT(LOAD_FILE('C:/kettle/stores.csv'), 24) USING utf8mb4) AS first_bytes;</pre></div>
+          <div class="output"><div class="out-bar">What you should see</div>
+<pre>@@secure_file_priv
+C:\kettle\
+
+first_bytes
+store_id,store_name,city</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+          <p>Homebrew's MySQL runs as you, so it can already open your folder. Add the setting to Homebrew's MySQL settings file, <code>my.cnf</code>, and restart. The first line appends one line to the end of that file; <code>$HOME</code> becomes your full home path, such as <code>/Users/&lt;you&gt;</code>.</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">$ </span>echo "secure-file-priv = $HOME/kettle" &gt;&gt; "$(brew --prefix)/etc/my.cnf"
+<span class="p">$ </span>brew services restart mysql@8.4</pre></div>
+          <p class="muted">In SQL, write the full path, like <code>/Users/&lt;you&gt;/kettle/orders.csv</code> (<code>echo ~/kettle</code> prints yours).</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · check (put your user name in the path)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT @@secure_file_priv;
+SELECT CONVERT(LEFT(LOAD_FILE('/Users/&lt;you&gt;/kettle/stores.csv'), 24) USING utf8mb4) AS first_bytes;</pre></div>
+          <div class="output"><div class="out-bar">What you should see</div>
+<pre>@@secure_file_priv
+/Users/&lt;you&gt;/kettle/
+
+first_bytes
+store_id,store_name,city</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+          <p>On Linux you're using the Docker route (see the <a href="#mysql">MySQL install</a> Linux tab), so follow the <strong>Docker</strong> tab here: it's already done.</p>
+        </div>
+        <div role="tabpanel" hidden>
+          <p>Nothing to do: the <code>docker run</code> line shared your folder as <code>/kettle</code> and ended with <code>--secure-file-priv=/kettle</code>. In SQL, write paths like <code>/kettle/orders.csv</code>.</p>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · check</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT @@secure_file_priv;
+SELECT CONVERT(LEFT(LOAD_FILE('/kettle/stores.csv'), 24) USING utf8mb4) AS first_bytes;</pre></div>
+          <div class="output"><div class="out-bar">What you should see</div>
+<pre>@@secure_file_priv
+/kettle/
+
+first_bytes
+store_id,store_name,city</pre></div>
+        </div>
+      </div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>SELECT @@secure_file_priv;</dt><dd>“Which folder may you load files from?” It should name your kettle folder. <code>NULL</code> means file loading is switched off; an empty answer means any folder (works, but less safe).</dd>
+          <dt>LOAD_FILE('…')</dt><dd>“Server, open this file yourself and give me its contents.” If the server isn't allowed to, it quietly returns <code>NULL</code>.</dd>
+          <dt>LEFT(…, 24) and CONVERT(… USING utf8mb4)</dt><dd>Keep the first 24 characters, and show them as readable text rather than raw bytes.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> first ask where MySQL may look, then ask it to actually open a file there. A <code>NULL</code> in the second answer means the setting or the folder permission isn't right yet.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Trouble ===================== -->
+<section id="trouble">
+  <h2>If something goes wrong</h2>
+  <p>The problems I see most in class, and how to fix each one. Find your database's tab.</p>
+  <div class="routes">
+    <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+    <div role="tabpanel">
+      <ul>
+        <li><strong>The Windows installer fails or hangs.</strong> Restart the computer and run it again; it resumes. Make sure you have about 10 GB of free disk space. On a work laptop, your IT team may block installs: ask them to install SQL Server Developer edition for you.</li>
+        <li><strong>VS Code says it can't connect / “A network-related or instance-specific error”.</strong> The server isn't running. Windows: in <strong>Services</strong>, start <strong>SQL Server (MSSQLSERVER)</strong>. Container: run <code>docker start kettle-sql</code>, wait 30 seconds, try again.</li>
+        <li><strong>“The certificate chain was issued by an authority that is not trusted”.</strong> Edit the connection and tick <strong>Trust server certificate</strong>.</li>
+        <li><strong>“Login failed for user 'sa'” (container).</strong> Either it's still starting (check <code>docker logs kettle-sql</code> for “ready for client connections”) or the password didn't meet SQL Server's rules and the server never started; the logs say so. Remove it with <code>docker rm -f kettle-sql</code> and run the <code>docker run</code> line again exactly as written.</li>
+        <li><strong>“docker: command not found” or “Cannot connect to the Docker daemon”.</strong> Docker isn't running. Open Docker Desktop and wait for the whale icon to settle. On Linux, start the Docker service or add <code>sudo</code>.</li>
+        <li><strong>“The container name "/kettle-sql" is already in use”.</strong> Good news: you made it earlier. Just run <code>docker start kettle-sql</code>.</li>
+        <li><strong>“… Operating system error code 5 (Access is denied.)”.</strong> Do the Windows step in <a href="#load-files">Let it read your files</a>.</li>
+        <li><strong>“… could not be opened. Operating system error code 3 / 2”.</strong> The file isn't where the path says. Windows: check <code>C:\kettle\stores.csv</code> exists (and wasn't saved as <code>stores.csv.txt</code>). Container: the file must be inside <code>~/kettle</code>, and the path in SQL must start with <code>/kettle/</code>.</li>
+      </ul>
+    </div>
+    <div role="tabpanel" hidden>
+      <ul>
+        <li><strong>“Connection refused” or “could not connect to server”.</strong> The server isn't running. Windows: in <strong>Services</strong>, start <strong>postgresql-x64-17</strong>. Mac: open Postgres.app and click <strong>Start</strong>. Linux: <code>sudo systemctl start postgresql</code>. Docker: <code>docker start kettle-pg</code>.</li>
+        <li><strong>“password authentication failed for user "postgres"”.</strong> The password doesn't match the one you set (watch the capital K and C, and the <code>#</code>). Edit the connection and type it again. Forgot what you typed in the Windows installer? On a fresh practice install, the quickest fix is to uninstall, delete the <code>data</code> folder, and install again.</li>
+        <li><strong>Mac: “role "postgres" does not exist” or VS Code is refused.</strong> With Postgres.app, the user name is your Mac user name, not <code>postgres</code>. If you clicked <em>Don't Allow</em> on Postgres.app's permission dialog, open Postgres.app's settings and allow Visual Studio Code.</li>
+        <li><strong>“could not open file "…" for reading: Permission denied”.</strong> The server can't read your folder yet: do your step in <a href="#load-files">Let it read your files</a>.</li>
+        <li><strong>“could not open file "…" for reading: No such file or directory”.</strong> The path is wrong. Use the full path (no <code>~</code>), forward slashes, and check the file name. Docker: the path must start with <code>/kettle/</code>.</li>
+        <li><strong>Docker: “port is already allocated”.</strong> Something (usually a PostgreSQL you installed natively) already uses door 5432. Stop that one, or run the container with <code>-p 5433:5432</code> and set the port to <code>5433</code> in VS Code.</li>
+      </ul>
+    </div>
+    <div role="tabpanel" hidden>
+      <ul>
+        <li><strong>“Can't connect to MySQL server on '127.0.0.1:3306'”.</strong> The server isn't running. Windows: in <strong>Services</strong>, start <strong>MySQL84</strong>. Mac: <code>brew services start mysql@8.4</code>. Docker: <code>docker start kettle-mysql</code>.</li>
+        <li><strong>“Access denied for user 'root'@'localhost'”.</strong> The password doesn't match. In MySQL Workbench, edit the connection, clear the stored password and store it again.</li>
+        <li><strong>MySQL won't start after you edited <code>my.ini</code> or <code>my.cnf</code>.</strong> The folder named in <code>secure-file-priv</code> must exist, or MySQL refuses to start. Check the folder is there and the line is spelled exactly as shown, then start it again.</li>
+        <li><strong>“The MySQL server is running with the --secure-file-priv option so it cannot execute this statement”.</strong> The file is outside the allowed folder. Run <code>SELECT @@secure_file_priv;</code>: if it doesn't show your kettle folder, redo <a href="#load-files">Let it read your files</a> (did you restart MySQL?).</li>
+        <li><strong>“File '…' not found (OS errno 2 - No such file or directory)”.</strong> The path is wrong. Use the full path (no <code>~</code>) and check the file name. Docker: the path must start with <code>/kettle/</code>.</li>
+        <li><strong>“OS errno 13 - Permission denied”, or <code>LOAD_FILE</code> returns <code>NULL</code>.</strong> Windows: run the <code>icacls</code> line from <a href="#load-files">Let it read your files</a> as administrator. Elsewhere, check the setting with <code>SELECT @@secure_file_priv;</code>.</li>
+        <li><strong>MySQL Workbench won't open or install.</strong> On Windows, install the .NET Framework and Visual C++ Redistributable from <a href="#vs-code">Your SQL tool</a>. On an Intel Mac, use Workbench 8.0 from the archive (same page).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="switching">
+  <h2>Switching databases later</h2>
+  <p>Picked one and now curious about another? Go for it: comparing them is a great way to learn. A few things to know:</p>
+  <ul>
+    <li><strong>They can live side by side.</strong> Each listens at its own door (<a href="glossary.html#port">port</a>): SQL Server 1433, PostgreSQL 5432, MySQL 3306. Install the second one from its section above, and add a second connection in its SQL tool with a different name, such as <code>Kettle local (PostgreSQL)</code>.</li>
+    <li><strong>The book follows your tab.</strong> Click a database's tab once, in any lab, and every page switches to it. Your choice is saved only in this browser.</li>
+    <li><strong>Your tables don't move across.</strong> Each database keeps its own data. The quickest way to catch up is to redo the labs' build steps on the new one: each lab starts by building what it needs, and <a href="labs.html#wb-databases">Databases from earlier labs</a> lists what each one expects.</li>
+    <li><strong>Azure follows too.</strong> In Lab 04, SQL Server readers use Azure SQL Database, PostgreSQL readers Azure Database for PostgreSQL flexible server, and MySQL readers Azure Database for MySQL flexible server.</li>
+    <li><strong>Done with one?</strong> Each section above has an “Uninstall it later” box, so you can free the space.</li>
+  </ul>
+  <div class="block voice"><div class="voice-head"><span class="avatar" aria-hidden="true">RR</span><div><b>From the trainer</b><span>Raushan Ranjan (MCT)</span></div></div>
+    <p>In my classes, the people who end up strongest at SQL are often the ones who tried the same query on two databases and asked “why is this different?”. So whichever you picked, you've picked right. Now go and load some data.</p>
+  </div>
+
+</section>
+
+  <nav class="page-nav">
+    <a href="labs.html#workbench"><small>Back</small>← Your workbench</a>
+    <a class="next" href="labs/lab-01.html"><small>Start</small>Lab 01 · Meet Kettle &amp; Co.'s Data →</a>
+  </nav>
+
+</article>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

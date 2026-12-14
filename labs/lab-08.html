@@ -57,7 +57,13 @@
     </div>
   </div>
   <h3>Before you start</h3>
-  <p>Good news first: this lab stands on its own. You need three small CSV files and Power BI Desktop, nothing else: no SQL Server, no database from an earlier lab, no Azure account. You'll create one file, <code>kettle-sales.pbix</code>, in Exercise 8.1 and save it after every exercise. Keep <a href="../modules/08-visualising-data.html#dax">Chapter 08.7</a> open for the DAX.</p>
+  <div class="block plain"><div class="bh">This lab at a glance</div><ul>
+    <li><strong>Aim:</strong> turn a month of Kettle &amp; Co. orders into an interactive, accessible sales report.</li>
+    <li><strong>You will:</strong> load and type three CSV files; build a star model with a date table; write four DAX measures; design, read and check a report page.</li>
+    <li><strong>Where you work:</strong> in Power BI Desktop. The whole lab reads CSV files: no database needed, whether you use SQL Server, PostgreSQL, MySQL or none. Only the optional portfolio extra at the end connects Power BI to your Lab 06 database.</li>
+    <li><strong>You need:</strong> a Windows computer (Mac readers: see the tab above), Power BI Desktop (Exercise 8.1 installs it) and the three files below.</li>
+  </ul></div>
+  <p>Good news first: this lab stands on its own. You need three small CSV files and Power BI Desktop, nothing else: no database (SQL Server, PostgreSQL or MySQL), nothing from an earlier lab, no Azure account. You'll create one file, <code>kettle-sales.pbix</code>, in Exercise 8.1 and save it after every exercise. Keep <a href="../modules/08-visualising-data.html#dax">Chapter 08.7</a> open for the DAX.</p>
   <div class="files-box"><div class="bh">Files for this lab</div>
     <div class="file-row"><div><code>orders-nov-2026.csv</code><p>A clean month of orders: 3,466 rows, November 2026 · from <a href="lab-06.html#ex-6-1">Lab 06</a> · loaded in 8.2</p></div>
       <a class="btn small" href="../practice-files/orders-nov-2026.csv" download>Download</a></div>
@@ -668,7 +674,47 @@ Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</p
   <h3>Extend it in six steps</h3>
   <p class="muted">A few Power BI features below weren't in this lab. Each gets a few plain words here; look up any of them on <a href="https://learn.microsoft.com/power-bi/" rel="noopener">Microsoft Learn's Power BI documentation</a> when you reach it.</p>
   <ol class="steps">
-    <li><strong>Load a whole year.</strong> Replace the November file with the Project Brewery data in <a href="../practice-files/datasets/README.md">practice-files/datasets</a>: <code>orders-2026.zip</code> plus <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code> and <code>customers.zip</code>. Double-click each <code>.zip</code> to extract its CSV first. (Optional, and only if you did Lab 06; otherwise the CSVs are perfect. Check <a href="../labs.html#wb-databases">your databases</a> first, then connect Power BI to the clean <code>gold</code> tables in your Lab 06 <code>KettleLakehouse</code> database with <strong>Get data → SQL Server</strong>: server <code>localhost</code>, or <code>localhost,1433</code> for the Docker container, database <code>KettleLakehouse</code>; the gold tables are built in <a href="lab-06.html#ex-6-3">Lab 06, Exercise 6.3</a>). Clean the known issues in Power Query: duplicate orders, odd date formats, messy store ids.</li>
+    <li><strong>Load a whole year.</strong> Replace the November file with the Project Brewery data in <a href="../practice-files/datasets/README.md">practice-files/datasets</a>: <code>orders-2026.zip</code> plus <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code> and <code>customers.zip</code>. Double-click each <code>.zip</code> to extract its CSV first. (Optional, and only if you did Lab 06; otherwise the CSVs are perfect: see the box below.) Clean the known issues in Power Query: duplicate orders, odd date formats, messy store ids.
+      <details class="reveal"><summary>Optional: connect Power BI to your Lab 06 KettleLakehouse</summary><div class="rv">
+        <p>Instead of CSV files, read the clean <code>gold</code> tables you built in <a href="lab-06.html#ex-6-3">Lab 06, Exercise 6.3</a>. Check <a href="../labs.html#wb-databases">your databases</a> first. Your gold tables hold November; once you've grown them to the whole year (Lab 06's portfolio project), the same connection brings in the year. Pick your database:</p>
+        <div class="routes">
+          <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+          <div role="tabpanel">
+        <ol>
+          <li>Make sure SQL Server is running (<a href="../labs.html#wb-connect">How to start it</a>).</li>
+          <li>In Power BI Desktop: <strong>Home → Get data → SQL Server</strong>.</li>
+          <li><strong>Server</strong>: <code>localhost</code> (Windows install) or <code>localhost,1433</code> (Docker container). <strong>Database</strong>: <code>KettleLakehouse</code>. Keep <strong>Import</strong> and click <strong>OK</strong>.</li>
+          <li>Sign in. Windows install: the <strong>Windows</strong> tab, <strong>Use my current credentials</strong>. Docker: the <strong>Database</strong> tab, user <code>sa</code>, password <code>Kettle#Chai2026</code>. Click <strong>Connect</strong>.</li>
+          <li>If a window says it couldn't connect with encryption, click <strong>OK</strong> to connect without it. That's fine for a database on your own laptop.</li>
+          <li>In the <strong>Navigator</strong>, tick <code>gold.fact_sales</code>, <code>gold.dim_date</code>, <code>gold.dim_store</code> and <code>gold.dim_item</code>, then click <strong>Transform Data</strong>.</li>
+        </ol>
+        <p class="muted">No extra install: the SQL Server connector is built into Power BI Desktop.</p>
+          </div>
+          <div role="tabpanel" hidden>
+        <ol>
+          <li>Make sure PostgreSQL is running (<a href="../labs.html#wb-connect">How to start it</a>).</li>
+          <li>In Power BI Desktop: <strong>Home → Get data → More…</strong>, choose <strong>Database</strong> on the left, then <strong>PostgreSQL database</strong>, and click <strong>Connect</strong>.</li>
+          <li><strong>Server</strong>: <code>localhost</code>. <strong>Database</strong>: <code>kettlelakehouse</code>. Keep <strong>Import</strong> and click <strong>OK</strong>.</li>
+          <li>Sign in on the <strong>Database</strong> tab: user <code>postgres</code>, password <code>Kettle#Chai2026</code> (the one from <a href="../setup.html#postgresql">Set up › PostgreSQL</a>). Click <strong>Connect</strong>.</li>
+          <li>If a window says the connection isn't encrypted, click <strong>OK</strong> to carry on. That's fine for a database on your own laptop.</li>
+          <li>In the <strong>Navigator</strong>, tick <code>gold.fact_sales</code>, <code>gold.dim_date</code>, <code>gold.dim_store</code> and <code>gold.dim_item</code>, then click <strong>Transform Data</strong>.</li>
+        </ol>
+        <p class="muted">No extra install: Power BI Desktop has shipped the PostgreSQL driver (Npgsql) built in since December 2019 (<a href="https://learn.microsoft.com/power-query/connectors/postgresql" rel="noopener">Microsoft Learn</a>). <code>is_weekend</code> arrives as True/False, which Power BI handles happily.</p>
+          </div>
+          <div role="tabpanel" hidden>
+        <ol>
+          <li><strong>One extra install first.</strong> Power BI's MySQL connector needs Oracle's free <strong>MySQL Connector/NET</strong>. Download the 64-bit Windows installer from <a href="https://dev.mysql.com/downloads/connector/net/" rel="noopener">dev.mysql.com/downloads/connector/net</a>, run it with the defaults, then close and reopen Power BI Desktop. Without it, Power BI says “This connector requires one or more additional components to be installed”. Check the current requirement on <a href="https://learn.microsoft.com/power-query/connectors/mysql-database" rel="noopener">Microsoft Learn's MySQL connector page</a>.</li>
+          <li>Make sure MySQL is running (<a href="../labs.html#wb-connect">How to start it</a>).</li>
+          <li>In Power BI Desktop: <strong>Home → Get data → More…</strong>, choose <strong>Database</strong> on the left, then <strong>MySQL database</strong>, and click <strong>Connect</strong>.</li>
+          <li><strong>Server</strong>: <code>127.0.0.1</code>. <strong>Database</strong>: <code>kettlelakehouse</code>. Click <strong>OK</strong>.</li>
+          <li>Sign in on the <strong>Database</strong> tab: user <code>root</code>, password <code>Kettle#Chai2026</code> (the one from <a href="../setup.html#mysql">Set up › MySQL</a>). Click <strong>Connect</strong>. If a window says the connection isn't encrypted, click <strong>OK</strong>.</li>
+          <li>In the <strong>Navigator</strong>, tick <code>gold_fact_sales</code>, <code>gold_dim_date</code>, <code>gold_dim_store</code> and <code>gold_dim_item</code> (the names may start with <code>kettlelakehouse.</code>), then click <strong>Transform Data</strong>.</li>
+        </ol>
+        <p class="muted">Installed Connector/NET and Power BI still asks for it? Users report that some 9.x releases aren't picked up; uninstall it and install a 64-bit 8.0.x release from the same page's <strong>Archives</strong> tab, then restart Power BI. <code>is_weekend</code> arrives as 1/0: in Power Query, change its type to True/False if you like.</p>
+          </div>
+        </div>
+        <p>Power BI then builds the model from the star schema you already designed: relate <code>fact_sales</code> to each dimension on its id and to <code>dim_date</code> on <code>order_date</code>, and your revenue measure becomes a simple <code>SUM</code> of <code>revenue_inr</code>.</p>
+      </div></details></li>
     <li><strong>Grow the model.</strong> Build the date table for all of 2026 with a month column and a sort order. Add a customer dimension (tier, opt-in) and join prices by validity date (each price row says from when to when it applied, so an order picks the price that was valid on its day), since prices change in July.</li>
     <li><strong>Write measures leaders actually ask for.</strong> Month-on-month change, running total, share of total, average revenue per open day (fair to the three cafés that opened mid-year), refund rate. Keep them in a display folder (a named folder in the Data pane that groups measures) so the model stays tidy.</li>
     <li><strong>Design three pages.</strong> An executive overview (KPI cards plus the monthly trend), a store page (fifteen cafés, with new ones clearly marked), and a product page (seasonality: cold drinks in summer, chai in the monsoon, the Diwali spike). Every title states the message.</li>

@@ -52,6 +52,12 @@
 
 <section id="before">
   <h2>Before you start</h2>
+  <div class="block plain"><div class="bh">This lab at a glance</div><ul>
+    <li><strong>Aim:</strong> store Kettle &amp; Co.'s files in a data lake and its app events in a document database, the way each kind of data wants to be stored.</li>
+    <li><strong>You will:</strong> build a data lake and upload files; set access, tiers and a lifecycle rule; load and query JSON in Cosmos DB; delete it all.</li>
+    <li><strong>Where you work:</strong> In Azure, in the cloud (needs a free Azure account). No SQL Server, PostgreSQL or MySQL needed: this lab works the same whichever database you picked. Only the optional portfolio project at the end uses your own database on this laptop.</li>
+    <li><strong>You need:</strong> a browser, your Azure sign-in, and the files below in your working folder.</li>
+  </ul></div>
   <p>We carry on in the same Azure subscription and resource group as <a href="lab-04.html">Lab 04</a>: first a small data lake, then a document database.</p>
   <div class="ready"><div class="bh">Ready? Two-minute check</div><ul>
     <li><strong>You can sign in at <a href="https://portal.azure.com" rel="noopener">portal.azure.com</a></strong> with a free account or Azure for Students (<a href="../modules/00-before-you-begin.html#step-azure">Before You Begin · Azure</a>). Exercises 5.5–5.7 also work with <em>Try Azure Cosmos DB free</em>, which needs no subscription.</li>
@@ -758,7 +764,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
         <p><code>FROM c</code> names each document <code>c</code>; dots reach inside it (<code>c.user.city</code>). Each query's “Read it like this” explains the rest.</p>
       </div>
       <div class="block imagine"><div class="bh">Tables versus documents: what changes when you query JSON</div>
-        <p>In Lab 04, <code>FROM dbo.orders AS o</code> meant “walk through the rows of the orders table, and call the current row <code>o</code>”. Here, <code>FROM c</code> means “walk through the JSON documents in <em>this container</em>, and call the current document <code>c</code>”. There is no table name, because you already chose the container by clicking <code>appEvents</code> before opening the query tab. So <code>c</code> is simply the whole document you saw in Exercise 5.6, from <code>{</code> to <code>}</code>.</p>
+        <p>In Lab 04, <code>FROM orders AS o</code> (written <code>dbo.orders</code> on SQL Server) meant “walk through the rows of the orders table, and call the current row <code>o</code>”. Here, <code>FROM c</code> means “walk through the JSON documents in <em>this container</em>, and call the current document <code>c</code>”. There is no table name, because you already chose the container by clicking <code>appEvents</code> before opening the query tab. So <code>c</code> is simply the whole document you saw in Exercise 5.6, from <code>{</code> to <code>}</code>.</p>
         <ul>
           <li><strong>No fixed columns.</strong> A table promises every row has the same columns. Documents don't: <code>e-90001</code> has no <code>cart</code>. Ask for a property an item lacks and Cosmos DB simply leaves it out of that result, rather than showing NULL.</li>
           <li><strong>Dots instead of joins.</strong> In Lab 04, a city lived in another table, so you joined. Here it lives <em>inside</em> the document, so you walk in with dots: <code>c.user.city</code>.</li>
@@ -903,13 +909,13 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="Deleting the resource group rg-data-decoded deletes everything inside it: the storage account, the Cosmos DB account and anything left from Lab 04, such as the SQL server and database">
+      <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="Deleting the resource group rg-data-decoded deletes everything inside it: the storage account, the Cosmos DB account and anything left from Lab 04, such as the database server">
         <defs><marker id="l58a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
         <rect class="b-rose" x="20" y="20" width="420" height="100" rx="14"/>
         <text x="36" y="44" class="t-mono t-rose" font-size="11.5">rg-data-decoded</text>
         <g font-size="11.5"><rect class="b-surface" x="36" y="56" width="120" height="48" rx="8"/><text x="96" y="84" text-anchor="middle">storage account</text>
         <rect class="b-surface" x="166" y="56" width="120" height="48" rx="8"/><text x="226" y="84" text-anchor="middle">Cosmos DB</text>
-        <rect class="b-surface" x="296" y="56" width="128" height="48" rx="8"/><text x="360" y="78" text-anchor="middle">Lab 04 leftovers</text><text x="360" y="94" text-anchor="middle" class="t-muted" font-size="10.5">(SQL server, DB)</text></g>
+        <rect class="b-surface" x="296" y="56" width="128" height="48" rx="8"/><text x="360" y="78" text-anchor="middle">Lab 04 leftovers</text><text x="360" y="94" text-anchor="middle" class="t-muted" font-size="10.5">(database server)</text></g>
         <path class="ln" d="M446 70 H530" marker-end="url(#l58a)"/>
         <rect class="b-soft" x="540" y="34" width="160" height="72" rx="12" stroke-dasharray="6 4"/>
         <text x="620" y="66" text-anchor="middle" font-size="13" font-weight="600">nothing left</text><text x="620" y="86" text-anchor="middle" class="t-muted" font-size="11">nothing to pay for</text>
@@ -923,7 +929,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In the portal search bar type <code>Resource groups</code> and open <code>rg-data-decoded</code>. Read the list of resources: everything here will be deleted. You should see your storage account (type <em>Storage account</em>) and your Cosmos DB account (type <em>Azure Cosmos DB account</em>), plus any SQL server or database left over from Lab 04.</li>
+        <li>In the portal search bar type <code>Resource groups</code> and open <code>rg-data-decoded</code>. Read the list of resources: everything here will be deleted. You should see your storage account (type <em>Storage account</em>) and your Cosmos DB account (type <em>Azure Cosmos DB account</em>), plus any server or database left over from Lab 04 (a SQL server and database, or a PostgreSQL or MySQL flexible server).</li>
         <li>Select <strong>Delete resource group</strong> on the toolbar.</li>
         <li>In the panel, type the name <code>rg-data-decoded</code> to confirm. If there is an option to <em>apply force delete</em>, you can leave it unticked (force delete shuts down virtual machines faster; you have none). Select <strong>Delete</strong>, then confirm again if asked.</li>
         <li>Watch the <strong>Notifications</strong> bell (top right). Deleting a Cosmos DB account can take several minutes.</li>
@@ -972,12 +978,15 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
   <h3>Steps to extend it (one to two weeks)</h3>
   <ol>
     <li><strong>Land the data like a pro.</strong> Use the dated-folder layout from Exercise 5.2 for <code>practice-files/datasets/app-events-2026-q4.zip</code> (one JSON Lines file inside, about 67 MB once unzipped), either in your storage account or in a local <code>lake/raw/events/</code> folder that mirrors it. Write down your layout rule in the README.</li>
-    <li><strong>Flatten the JSON in SQL Server.</strong> Unzip the file into your working folder (<code>C:\kettle</code> or <code>~/kettle</code>) and load every line, as plain text, into a one-column staging table in a database such as <code>KettleBrewery</code>. Then use <code>OPENJSON … WITH (…)</code> to pull the nested fields (<code>device.os</code>, <code>device.app_version</code>, <code>user.city</code>, <code>error_code</code>, <code>amount_inr</code>) into a flat <code>app_events</code> table. The starter below does the hard part. Hint: about 270,000 events, so check your row count matches before you go further, and use <code>ISJSON(line) = 1</code> to catch any broken line.</li>
+    <li><strong>Flatten the JSON in your database.</strong> Unzip the file into your working folder (<code>C:\kettle</code> or <code>~/kettle</code>) and load every line, as plain text, into a one-column staging table in a database such as <code>KettleBrewery</code> (<code>kettlebrewery</code> on PostgreSQL and MySQL). Then pull the nested fields (<code>device.os</code>, <code>device.app_version</code>, <code>user.city</code>, <code>error_code</code>, <code>amount_inr</code>) into a flat <code>app_events</code> table: SQL Server uses <code>OPENJSON … WITH (…)</code>, PostgreSQL the <code>-&gt;</code> and <code>-&gt;&gt;</code> arrows of <code>jsonb</code>, MySQL <code>JSON_TABLE</code>. The starter below does the hard part. Hint: about 270,000 events, so check your row count matches before you go further, and skip any broken line (<code>ISJSON</code>, <code>IS JSON</code> or <code>JSON_VALID</code>).</li>
     <li><strong>Build the funnel.</strong> Count sessions at each step: <code>app_open</code> → <code>view_menu</code> → <code>add_to_cart</code> → <code>checkout_started</code> → <code>checkout_completed</code>. Show the drop-off at each step, by week. Hint: you'll find more sessions adding to cart than viewing the menu (think of a “reorder” button). Real data is like that. Decide whether a session must pass every step in order or simply reach it, and explain your choice in the README. Interviewers love that kind of thinking.</li>
     <li><strong>Find the bad release.</strong> Calculate the checkout failure rate (<code>checkout_failed</code> ÷ <code>checkout_started</code>) by OS, app version and day. One combination will stand out a lot. Find the dates it started and stopped, and which <code>error_code</code> dominates. I won't spoil the answer!</li>
     <li><strong>Bring Cosmos DB back in (optional, small).</strong> Load a sample of a few hundred events into your Cosmos DB container and compare the request charge of a query on the partition key with a cross-partition one. Put the RU numbers in a small table. It shows you understand <em>why</em> partition keys matter, not just the definition.</li>
     <li><strong>Write the incident memo.</strong> One page for Anika: what broke, when, how many checkouts failed, a rough ₹ estimate of lost orders (use <code>amount_inr</code> on the failed events), and a rule you'd alert on next time (for example “failure rate above X% for one version for an hour”).</li>
   </ol>
+  <div class="routes">
+    <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+    <div role="tabpanel">
   <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · starter for step 2 (Windows path; on macOS or Linux, SQL Server runs in Docker and sees ~/kettle as '/kettle/…')</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- 0. In your project database: CREATE DATABASE KettleBrewery; then USE it, and CREATE SCHEMA stg; once</span>
 <span class="c">-- 1. One line of JSON per row. FIELDTERMINATOR 0x0b (a character that never appears)</span>
@@ -1020,6 +1029,100 @@ SELECT COUNT(*) AS events FROM dbo.app_events;</pre></div>
     <p class="think"><b>The thinking:</b> land the raw text first (nothing can go wrong there) → turn JSON into columns once, so every later query is plain SQL → make it fast → count to prove nothing was lost.</p>
   </details>
   <p class="muted">On a Mac (SQL Server on Linux in Docker), leave out <code>CODEPAGE = '65001'</code>; the file is plain ASCII. Load and flatten times vary a lot between laptops: expect anything from a few seconds to a couple of minutes.</p>
+    </div>
+    <div role="tabpanel" hidden>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · starter for step 2 (Windows path; on macOS or Linux use '/Users/&lt;you&gt;/kettle/…' or '/home/&lt;you&gt;/kettle/…', and '/kettle/…' if your server runs in Docker)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- 0. Once: CREATE DATABASE kettlebrewery; then connect to it (PostgreSQL has no USE)</span>
+<span class="c">-- 1. One line of JSON per row. The odd delimiter and quote (\x01, \x02) never appear</span>
+<span class="c">--    in the file, which tells COPY "there are no columns here, keep the whole line".</span>
+CREATE SCHEMA IF NOT EXISTS stg;
+CREATE TABLE stg.app_events_raw (line TEXT);
+COPY stg.app_events_raw (line) FROM 'C:/kettle/app-events-2026-q4.jsonl'
+WITH (FORMAT csv, DELIMITER E'\x01', QUOTE E'\x02');
+
+<span class="c">-- 2. Flatten: one column per field; -&gt; steps into an object, -&gt;&gt; takes a value as text</span>
+CREATE TABLE app_events AS
+SELECT j-&gt;&gt;'event_id'               AS event_id,
+       j-&gt;&gt;'event_type'             AS event_type,
+       (j-&gt;&gt;'ts')::timestamptz      AS ts,             <span class="c">-- the Z at the end means UTC</span>
+       j-&gt;&gt;'session_id'             AS session_id,
+       j-&gt;'user'-&gt;&gt;'customer_id'    AS customer_id,
+       j-&gt;'user'-&gt;&gt;'city'           AS city,
+       j-&gt;'device'-&gt;&gt;'os'           AS os,
+       j-&gt;'device'-&gt;&gt;'app_version'  AS app_version,
+       j-&gt;&gt;'error_code'             AS error_code,      <span class="c">-- NULL when the event has none</span>
+       (j-&gt;&gt;'amount_inr')::int      AS amount_inr
+FROM (SELECT line::jsonb AS j
+      FROM stg.app_events_raw
+      WHERE line IS JSON) AS r;
+
+<span class="c">-- 3. No columnstore in PostgreSQL: fresh statistics are enough at this size</span>
+ANALYZE app_events;
+SELECT COUNT(*) AS events FROM app_events;</pre></div>
+  <details class="sql-why"><summary>Read it like this</summary>
+    <dl>
+      <dt>CREATE TABLE stg.app_events_raw (line TEXT);</dt><dd>A staging table in the <code>stg</code> schema with just one text column: each JSON line lands here untouched.</dd>
+      <dt>COPY … FROM '…' WITH (FORMAT csv, DELIMITER E'\x01', QUOTE E'\x02')</dt><dd>The PostgreSQL <em>server</em> reads the file from disk (so its service account needs read access to your kettle folder: <a href="../setup.html#load-files">Set up your database › Load files</a>). A new row at every line break, never split into columns.</dd>
+      <dt>line::jsonb</dt><dd>Turn the text into <code>jsonb</code>, PostgreSQL's stored-and-parsed JSON type.</dd>
+      <dt>j-&gt;'user'-&gt;&gt;'city'</dt><dd>Step into <code>user</code> (<code>-&gt;</code> keeps it as JSON), then take <code>city</code> as text (<code>-&gt;&gt;</code>). The same dot idea as <code>c.user.city</code> in Cosmos DB.</dd>
+      <dt>(j-&gt;&gt;'ts')::timestamptz</dt><dd>Read the text as a timestamp with time zone. PostgreSQL stores it in UTC and shows it in your session's time zone, so on an Indian laptop 07:00Z shows as 12:30+05:30. Same moment.</dd>
+      <dt>WHERE line IS JSON</dt><dd>Skip any line that isn't valid JSON, so one broken line can't stop the load.</dd>
+      <dt>CREATE TABLE app_events AS SELECT …</dt><dd>Create a new table from the result of this query, in one go.</dd>
+      <dt>ANALYZE app_events; SELECT COUNT(*) …</dt><dd>Let the planner learn the table's shape, then count: it should be about 270,000.</dd>
+    </dl>
+    <p class="think"><b>The thinking:</b> land the raw text first (nothing can go wrong there) → turn JSON into columns once, so every later query is plain SQL → count to prove nothing was lost.</p>
+  </details>
+    </div>
+    <div role="tabpanel" hidden>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · starter for step 2 (Windows path; on macOS or Linux use '/Users/&lt;you&gt;/kettle/…' or '/home/&lt;you&gt;/kettle/…', and '/kettle/…' if your server runs in Docker)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- 0. One database for the project. MySQL has no schemas inside it, so the</span>
+<span class="c">--    staging table gets a stg_ prefix instead of a stg. schema.</span>
+CREATE DATABASE IF NOT EXISTS kettlebrewery;
+USE kettlebrewery;
+
+<span class="c">-- 1. One line of JSON per row: the file has no tabs, so "split at tabs" keeps each line whole</span>
+CREATE TABLE stg_app_events_raw (line LONGTEXT);
+LOAD DATA INFILE 'C:/kettle/app-events-2026-q4.jsonl'
+INTO TABLE stg_app_events_raw
+CHARACTER SET utf8mb4
+FIELDS TERMINATED BY '\t' ESCAPED BY ''
+LINES TERMINATED BY '\n'
+(line);
+
+<span class="c">-- 2. Flatten: one column per field, nested fields reached with a JSON path</span>
+CREATE TABLE app_events AS
+SELECT j.event_id, j.event_type,
+       STR_TO_DATE(j.ts_text, '%Y-%m-%dT%H:%i:%sZ') AS ts,   <span class="c">-- in UTC</span>
+       j.session_id, j.customer_id, j.city, j.os, j.app_version,
+       j.error_code, j.amount_inr
+FROM stg_app_events_raw AS r,
+     JSON_TABLE(IF(JSON_VALID(r.line), r.line, NULL), '$' COLUMNS (
+         event_id     VARCHAR(20) PATH '$.event_id',
+         event_type   VARCHAR(30) PATH '$.event_type',
+         ts_text      VARCHAR(25) PATH '$.ts',
+         session_id   VARCHAR(20) PATH '$.session_id',
+         customer_id  VARCHAR(10) PATH '$.user.customer_id',
+         city         VARCHAR(40) PATH '$.user.city',
+         os           VARCHAR(20) PATH '$.device.os',
+         app_version  VARCHAR(10) PATH '$.device.app_version',
+         error_code   VARCHAR(30) PATH '$.error_code',     <span class="c">-- NULL when the event has none</span>
+         amount_inr   INT         PATH '$.amount_inr'
+     )) AS j;
+
+SELECT COUNT(*) AS events FROM app_events;</pre></div>
+  <details class="sql-why"><summary>Read it like this</summary>
+    <dl>
+      <dt>CREATE TABLE stg_app_events_raw (line LONGTEXT);</dt><dd>A staging table with just one wide text column: each JSON line lands here untouched.</dd>
+      <dt>LOAD DATA INFILE … FIELDS TERMINATED BY '\t' ESCAPED BY '' LINES TERMINATED BY '\n'</dt><dd>The MySQL <em>server</em> reads the file from disk (it must sit in the folder <code>secure_file_priv</code> allows: <a href="../setup.html#load-files">Set up your database › Load files</a>). A new row at every line break; no tabs in the file, so each line stays whole; <code>ESCAPED BY ''</code> leaves backslashes alone.</dd>
+      <dt>JSON_TABLE(…, '$' COLUMNS ( city VARCHAR(40) PATH '$.user.city', … ))</dt><dd>For each raw line, parse the JSON and pull out the named fields as typed columns. <code>'$.user.city'</code> is a path: start at the top (<code>$</code>), go into <code>user</code>, take <code>city</code>. The same dot idea as <code>c.user.city</code> in Cosmos DB.</dd>
+      <dt>IF(JSON_VALID(r.line), r.line, NULL)</dt><dd>Hand <code>JSON_TABLE</code> only valid JSON; a broken line becomes NULL and simply yields no row, so it can't stop the load.</dd>
+      <dt>STR_TO_DATE(j.ts_text, '%Y-%m-%dT%H:%i:%sZ')</dt><dd>Turn text like <code>2026-10-01T10:16:28Z</code> into a <code>DATETIME</code>. MySQL's <code>DATETIME</code> has no time zone, so remember these are UTC times.</dd>
+      <dt>SELECT COUNT(*) AS events FROM app_events;</dt><dd>Count the rows: it should be about 270,000.</dd>
+    </dl>
+    <p class="think"><b>The thinking:</b> land the raw text first (nothing can go wrong there) → turn JSON into columns once, so every later query is plain SQL → count to prove nothing was lost. (No columnstore in MySQL: at this size, plain tables are quick enough.)</p>
+  </details>
+    </div>
+  </div>
   <div class="block trap"><div class="bh">Cost and secrets</div><p>If you use Azure, keep the budget alert on and delete the resource group at the end of each session (Exercise 5.8). Never commit storage account keys, SAS links or Cosmos DB keys: keep them in a <code>.env</code> file listed in <code>.gitignore</code>.</p></div>
   <h3>Suggested repo layout</h3>
   <div class="output"><div class="out-bar">app-checkout-funnel/</div>
@@ -1036,7 +1139,7 @@ SELECT COUNT(*) AS events FROM dbo.app_events;</pre></div>
 └── .gitignore                .env, lake/, data/</pre></div>
   <h3>Résumé bullets (fill in your own numbers)</h3>
   <ul>
-    <li>Processed [270K] semi-structured app events (JSON) in SQL Server with OPENJSON into a columnstore-indexed checkout funnel, measuring step-by-step drop-off across [N] weeks and [M] app versions.</li>
+    <li>Processed [270K] semi-structured app events (JSON) in [SQL Server with OPENJSON / PostgreSQL with jsonb / MySQL with JSON_TABLE] into a checkout funnel, measuring step-by-step drop-off across [N] weeks and [M] app versions.</li>
     <li>Identified a faulty mobile release whose checkout failure rate was [X]× the baseline over [N] days, estimated [₹Y] in lost orders, and proposed an alert threshold to catch it within an hour.</li>
   </ul>
   <div class="block next">
@@ -1078,7 +1181,7 @@ SELECT COUNT(*) AS events FROM dbo.app_events;</pre></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Data</th><th>Lab 01–02 (laptop)</th><th>Lab 04 (Azure)</th><th>Lab 05 (Azure)</th></tr></thead>
     <tbody>
-      <tr><td>Orders</td><td>CSV file, loaded into SQL Server on your laptop</td><td>Tables in Azure SQL Database</td><td>Raw copy in the lake, <code>raw/sales/…</code></td></tr>
+      <tr><td>Orders</td><td>CSV file, loaded into your database (SQL Server, PostgreSQL or MySQL) on your laptop</td><td>Tables in your Azure database (Azure SQL Database, or a PostgreSQL or MySQL flexible server)</td><td>Raw copy in the lake, <code>raw/sales/…</code></td></tr>
       <tr><td>App events</td><td>JSON file</td><td>—</td><td>Documents in Cosmos DB, and raw copy in the lake</td></tr>
       <tr><td>Fridge readings</td><td>JSON Lines file</td><td>—</td><td>Raw copy in the lake, <code>raw/events/…</code></td></tr>
       <tr><td>Reviews</td><td>Text file</td><td>—</td><td>Blob in the lake, cool tier</td></tr>

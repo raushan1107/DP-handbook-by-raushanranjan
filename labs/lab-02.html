@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Hands-on lab for core data concepts: classify workloads, run and roll back a real database transaction, clean and aggregate orders with SQL, and process fridge sensor readings as a batch and as a stream with SQL Server (T-SQL).">
+<meta name="description" content="Hands-on lab for core data concepts: classify workloads, run and roll back a real database transaction, clean and aggregate orders with SQL, and process fridge sensor readings as a batch and as a stream, with SQL on SQL Server, PostgreSQL or MySQL.">
 <meta name="author" content="Raushan Ranjan">
 <meta name="theme-color" content="#0b6a8f">
 <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
@@ -24,7 +24,7 @@
   <span class="eyebrow">Workbook · Lab 02</span>
   <h1>Workloads in Practice</h1>
   <p class="lead">Welcome back! This is the hands-on side of <a href="../modules/02-core-concepts.html">Chapter 02</a>, where the big words (OLTP, OLAP, batch, stream) become things you actually <em>do</em>. Together we'll name the workload behind ten real Kettle &amp; Co. tasks, run a database <a href="../glossary.html#transaction">transaction</a> on a real server and watch it roll back, answer a head-office question from messy data, and process fridge readings first as a batch and then the way a stream processor would.</p>
-  <div class="hero-meta"><span class="chip accent">5 exercises</span><span class="chip">SQL Server</span><span class="chip">Fictional files</span><span class="chip">Expected result for each</span><span class="chip">About 1 hour 45 minutes (two sittings is fine)</span></div>
+  <div class="hero-meta"><span class="chip accent">5 exercises</span><span class="chip">SQL Server · PostgreSQL · MySQL</span><span class="chip">Fictional files</span><span class="chip">Expected result for each</span><span class="chip">About 1 hour 45 minutes (two sittings is fine)</span></div>
   <hr class="rule">
 </header>
 
@@ -53,10 +53,16 @@
 
 <section id="before">
   <h2>Before you start</h2>
+  <div class="block plain"><div class="bh">This lab at a glance</div><ul>
+    <li><strong>Aim:</strong> see OLTP, OLAP, batch and stream with your own eyes, on Kettle &amp; Co.'s data.</li>
+    <li><strong>You will:</strong> name the workload behind ten tasks; roll back and commit a real transaction and prove it survives a restart; clean orders bronze → silver → gold to get ₹4,410; compare a batch average with five-minute windows.</li>
+    <li><strong>Where you work:</strong> Exercises 2.1 and 2.5 on paper: no database needed. Exercises 2.2–2.4 in your own database on this laptop (SQL Server, PostgreSQL or MySQL; pick yours below).</li>
+    <li><strong>You need:</strong> the <code>KettleLab</code> database from Lab 01, the four files below, and (optional, for the restart in 2.2) administrator rights.</li>
+  </ul></div>
   <p>This lab picks up where <a href="lab-01.html">Lab 01</a> left off. Exercises 2.1 and 2.5 need only a pen and paper, so you can always start with those while anything installs.</p>
   <div class="ready"><div class="bh">Ready? Two-minute check</div><ul>
-    <li><strong>SQL Server is running and a Kettle local query tab is open.</strong> <span class="how"><a href="../labs.html#wb-connect">How to start and connect</a> · set up in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a></span></li>
-    <li><strong>The <code>KettleLab</code> database from Lab 01</strong>, with <code>stg.orders</code> (31 rows) and <code>stg.stores</code> (12 rows). The setup box below counts them for you. <span class="how">Missing? <a href="../labs.html#wb-databases">Get it back</a></span></li>
+    <li><strong>Your database is running and a query tab on Kettle local is open.</strong> <span class="how"><a href="../labs.html#wb-connect">How to start and connect</a> · installed with <a href="../setup.html">Set up your database</a></span></li>
+    <li><strong>The <code>KettleLab</code> database from Lab 01</strong> (<code>kettlelab</code> in PostgreSQL and MySQL), with <code>stg.orders</code> (31 rows) and <code>stg.stores</code> (12 rows); in MySQL, <code>stg_orders</code> and <code>stg_stores</code>. The setup box below counts them for you. <span class="how">Missing? <a href="../labs.html#wb-databases">Get it back</a></span></li>
     <li><strong>The four files below are in your working folder.</strong> <span class="how"><a href="../labs.html#wb-folder">Where that is</a></span></li>
   </ul></div>
   <div class="files-box"><div class="bh">Files for this lab</div>
@@ -70,7 +76,10 @@
       <a class="btn small" href="../practice-files/fridge-readings.jsonl" download>Download</a></div>
   </div>
   <h3>Setup · load the menu and the fridge readings</h3>
-  <p>Lab 01 gave you the orders and stores. Let's add the two files this lab also needs. The box empties and reloads the tables, so it's safe to run again whenever you like. Pick your tab for the path: <strong>Windows</strong> if SQL Server is installed on Windows, <strong>container</strong> if you run it in Docker (Mac, Linux). Make sure <code>menu.csv</code> and <code>fridge-readings.jsonl</code> are in your <code>kettle</code> folder, paste the whole box into your query tab, and click <strong>▷ Run</strong> with nothing selected.</p>
+  <p>Lab 01 gave you the orders and stores. Let's add the two files this lab also needs. The box empties and reloads the tables, so it's safe to run again whenever you like. Pick your database, then your computer: only the file path differs. Make sure <code>menu.csv</code> and <code>fridge-readings.jsonl</code> are in your <code>kettle</code> folder, paste the whole box into your query tab (PostgreSQL: a tab opened from <strong>kettlelab</strong>), and run it with nothing selected.</p>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
   <div class="routes">
     <div role="tablist" aria-label="Setup box">
       <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (container)</button>
@@ -112,11 +121,136 @@ SELECT (SELECT COUNT(*) FROM stg.orders)     AS orders_rows,
        (SELECT COUNT(*) FROM stg.fridge_raw) AS fridge_rows;</pre></div>
     </div>
   </div>
+</div>
+<div role="tabpanel" hidden>
+<div class="routes">
+<div role="tablist" aria-label="Setup box"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button></div>
+<div role="tabpanel">
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- run in a query tab connected to kettlelab</span>
+DROP TABLE IF EXISTS stg.menu;
+CREATE TABLE stg.menu (item_id VARCHAR(50), item_name VARCHAR(100), category VARCHAR(50),
+                       price_inr VARCHAR(50), is_veg VARCHAR(50));
+COPY stg.menu FROM 'C:/kettle/menu.csv' WITH (FORMAT csv, HEADER true);
+DROP TABLE IF EXISTS stg.fridge_raw;
+CREATE TABLE stg.fridge_raw (line jsonb);
+COPY stg.fridge_raw FROM 'C:/kettle/fridge-readings.jsonl'
+  WITH (FORMAT csv, DELIMITER E'\x01', QUOTE E'\x02');
+<span class="c">-- check all four staging tables</span>
+SELECT (SELECT COUNT(*) FROM stg.orders)     AS orders_rows,
+       (SELECT COUNT(*) FROM stg.stores)     AS stores_rows,
+       (SELECT COUNT(*) FROM stg.menu)       AS menu_rows,
+       (SELECT COUNT(*) FROM stg.fridge_raw) AS fridge_rows;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- put your Mac user name in place of &lt;you&gt; (in Terminal, echo ~/kettle prints the full path)</span>
+<span class="c">-- run in a query tab connected to kettlelab</span>
+DROP TABLE IF EXISTS stg.menu;
+CREATE TABLE stg.menu (item_id VARCHAR(50), item_name VARCHAR(100), category VARCHAR(50),
+                       price_inr VARCHAR(50), is_veg VARCHAR(50));
+COPY stg.menu FROM '/Users/&lt;you&gt;/kettle/menu.csv' WITH (FORMAT csv, HEADER true);
+DROP TABLE IF EXISTS stg.fridge_raw;
+CREATE TABLE stg.fridge_raw (line jsonb);
+COPY stg.fridge_raw FROM '/Users/&lt;you&gt;/kettle/fridge-readings.jsonl'
+  WITH (FORMAT csv, DELIMITER E'\x01', QUOTE E'\x02');
+<span class="c">-- check all four staging tables</span>
+SELECT (SELECT COUNT(*) FROM stg.orders)     AS orders_rows,
+       (SELECT COUNT(*) FROM stg.stores)     AS stores_rows,
+       (SELECT COUNT(*) FROM stg.menu)       AS menu_rows,
+       (SELECT COUNT(*) FROM stg.fridge_raw) AS fridge_rows;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- put your Linux user name in place of &lt;you&gt; (echo ~/kettle prints the full path)</span>
+<span class="c">-- run in a query tab connected to kettlelab</span>
+DROP TABLE IF EXISTS stg.menu;
+CREATE TABLE stg.menu (item_id VARCHAR(50), item_name VARCHAR(100), category VARCHAR(50),
+                       price_inr VARCHAR(50), is_veg VARCHAR(50));
+COPY stg.menu FROM '/home/&lt;you&gt;/kettle/menu.csv' WITH (FORMAT csv, HEADER true);
+DROP TABLE IF EXISTS stg.fridge_raw;
+CREATE TABLE stg.fridge_raw (line jsonb);
+COPY stg.fridge_raw FROM '/home/&lt;you&gt;/kettle/fridge-readings.jsonl'
+  WITH (FORMAT csv, DELIMITER E'\x01', QUOTE E'\x02');
+<span class="c">-- check all four staging tables</span>
+SELECT (SELECT COUNT(*) FROM stg.orders)     AS orders_rows,
+       (SELECT COUNT(*) FROM stg.stores)     AS stores_rows,
+       (SELECT COUNT(*) FROM stg.menu)       AS menu_rows,
+       (SELECT COUNT(*) FROM stg.fridge_raw) AS fridge_rows;</pre></div>
+</div>
+</div>
+<p class="muted">Running PostgreSQL in Docker (the <code>kettle-pg</code> container)? Use the path the container sees: <code>/kettle/…</code>.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="routes">
+<div role="tablist" aria-label="Setup box"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button></div>
+<div role="tabpanel">
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlelab;
+DROP TABLE IF EXISTS stg_menu;
+CREATE TABLE stg_menu (item_id VARCHAR(50), item_name VARCHAR(100), category VARCHAR(50),
+                       price_inr VARCHAR(50), is_veg VARCHAR(50));
+LOAD DATA INFILE 'C:/kettle/menu.csv' INTO TABLE stg_menu
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES;
+DROP TABLE IF EXISTS stg_fridge_raw;
+CREATE TABLE stg_fridge_raw (line JSON);
+LOAD DATA INFILE 'C:/kettle/fridge-readings.jsonl' INTO TABLE stg_fridge_raw
+  LINES TERMINATED BY '\n' (line);
+<span class="c">-- check all four staging tables</span>
+SELECT (SELECT COUNT(*) FROM stg_orders)     AS orders_rows,
+       (SELECT COUNT(*) FROM stg_stores)     AS stores_rows,
+       (SELECT COUNT(*) FROM stg_menu)       AS menu_rows,
+       (SELECT COUNT(*) FROM stg_fridge_raw) AS fridge_rows;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- put your Mac user name in place of &lt;you&gt; (in Terminal, echo ~/kettle prints the full path)</span>
+USE kettlelab;
+DROP TABLE IF EXISTS stg_menu;
+CREATE TABLE stg_menu (item_id VARCHAR(50), item_name VARCHAR(100), category VARCHAR(50),
+                       price_inr VARCHAR(50), is_veg VARCHAR(50));
+LOAD DATA INFILE '/Users/&lt;you&gt;/kettle/menu.csv' INTO TABLE stg_menu
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES;
+DROP TABLE IF EXISTS stg_fridge_raw;
+CREATE TABLE stg_fridge_raw (line JSON);
+LOAD DATA INFILE '/Users/&lt;you&gt;/kettle/fridge-readings.jsonl' INTO TABLE stg_fridge_raw
+  LINES TERMINATED BY '\n' (line);
+<span class="c">-- check all four staging tables</span>
+SELECT (SELECT COUNT(*) FROM stg_orders)     AS orders_rows,
+       (SELECT COUNT(*) FROM stg_stores)     AS stores_rows,
+       (SELECT COUNT(*) FROM stg_menu)       AS menu_rows,
+       (SELECT COUNT(*) FROM stg_fridge_raw) AS fridge_rows;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlelab;
+DROP TABLE IF EXISTS stg_menu;
+CREATE TABLE stg_menu (item_id VARCHAR(50), item_name VARCHAR(100), category VARCHAR(50),
+                       price_inr VARCHAR(50), is_veg VARCHAR(50));
+LOAD DATA INFILE '/kettle/menu.csv' INTO TABLE stg_menu
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES;
+DROP TABLE IF EXISTS stg_fridge_raw;
+CREATE TABLE stg_fridge_raw (line JSON);
+LOAD DATA INFILE '/kettle/fridge-readings.jsonl' INTO TABLE stg_fridge_raw
+  LINES TERMINATED BY '\n' (line);
+<span class="c">-- check all four staging tables</span>
+SELECT (SELECT COUNT(*) FROM stg_orders)     AS orders_rows,
+       (SELECT COUNT(*) FROM stg_stores)     AS stores_rows,
+       (SELECT COUNT(*) FROM stg_menu)       AS menu_rows,
+       (SELECT COUNT(*) FROM stg_fridge_raw) AS fridge_rows;</pre></div>
+</div>
+</div>
+<p class="muted">On Linux, MySQL runs in the <code>kettle-mysql</code> container, so the path is the one the container sees: <code>/kettle/…</code>. Running it in Docker on Windows or a Mac too? Use <code>/kettle/…</code> there as well.</p>
+</div>
+</div>
   <div class="output"><div class="out-bar">What you should see</div>
 <pre>orders_rows  stores_rows  menu_rows  fridge_rows
 -----------  -----------  ---------  -----------
 31           12           10         20</pre></div>
-  <p class="muted">Errors here? The fixes are in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4, step 6</a>: usually a file path, the Windows <code>icacls</code> permission line, or a tab that isn't in <code>KettleLab</code>. Missing <code>stg.orders</code>? Run box 4a from Lab 01 first.</p>
+  <p class="muted">Errors here? The fixes are in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4, step 6</a>: usually a file path, the folder permission from <a href="../setup.html#load-files">Let it read your files</a>, or a tab that isn't in your Lab database. Missing <code>stg.orders</code>? Run box 4a from Lab 01 first.</p>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
   <details class="sql-why"><summary>Read it like this</summary>
     <dl>
       <dt>USE KettleLab;</dt><dd>Work inside the Lab 01 database.</dd>
@@ -128,6 +262,30 @@ SELECT (SELECT COUNT(*) FROM stg.orders)     AS orders_rows,
     </dl>
     <p class="think"><b>The thinking:</b> “Have I got all four inputs, complete?” → load what's missing → count every table in one glance and compare with the known sizes of the files (31, 12, 10, 20).</p>
   </details>
+</div>
+<div role="tabpanel" hidden>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>COPY stg.menu FROM '…menu.csv' WITH (FORMAT csv, HEADER true)</dt><dd>Load the menu into an all-text table, skipping the header line: the same loader as Lab 01, box 4a.</dd>
+    <dt>CREATE TABLE stg.fridge_raw (line jsonb); COPY … DELIMITER E'\x01', QUOTE E'\x02'</dt><dd>One JSON column, one row per line of the JSON Lines file. The two invisible characters never appear in the file, so no line is ever split (the same trick as Lab 01, Exercise 1.5).</dd>
+    <dt>DROP TABLE IF EXISTS …</dt><dd>Delete any earlier copy first. That's what makes the box safe to repeat.</dd>
+    <dt>SELECT (SELECT COUNT(*) FROM stg.orders) AS orders_rows, …</dt><dd>Four little counting queries in brackets, each giving one number, side by side in a single row.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “Have I got all four inputs, complete?” → load what's missing → count every table in one glance and compare with the known sizes of the files (31, 12, 10, 20).</p>
+</details>
+</div>
+<div role="tabpanel" hidden>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>LOAD DATA INFILE '…menu.csv' INTO TABLE stg_menu … IGNORE 1 LINES</dt><dd>Load the menu into an all-text table, skipping the header line: the same loader as Lab 01, box 4a. (The menu has no empty fields, so no <code>NULLIF</code> is needed.)</dd>
+    <dt>CREATE TABLE stg_fridge_raw (line JSON); LOAD DATA … (line)</dt><dd>One JSON column, one row per line of the JSON Lines file (the same as Lab 01, Exercise 1.5).</dd>
+    <dt>DROP TABLE IF EXISTS …</dt><dd>Delete any earlier copy first. That's what makes the box safe to repeat.</dd>
+    <dt>SELECT (SELECT COUNT(*) FROM stg_orders) AS orders_rows, …</dt><dd>Four little counting queries in brackets, each giving one number, side by side in a single row.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “Have I got all four inputs, complete?” → load what's missing → count every table in one glance and compare with the known sizes of the files (31, 12, 10, 20).</p>
+</details>
+</div>
+</div>
 </section>
 
 <!-- ===================== 2.1 ===================== -->
@@ -218,10 +376,10 @@ SELECT (SELECT COUNT(*) FROM stg.orders)     AS orders_rows,
 <!-- ===================== 2.2 ===================== -->
 <section class="ex" id="ex-2-2">
   <div class="ex-head">
-    <span class="ex-num">Exercise 2.2 · SQL Server</span>
+    <span class="ex-num">Exercise 2.2 · Your database</span>
     <h2>Feel a transaction: commit and rollback</h2>
     <p class="muted">Build a proper typed table, add an order inside a transaction, undo it with ROLLBACK, then add it for real with COMMIT and prove it survives a full restart of the database server. Reading about ACID is one thing; feeling it is another.</p>
-    <div class="hero-meta"><span class="chip">KettleLab · dbo.orders</span><span class="chip">25 minutes</span><span class="chip">Chapter 02.3</span></div>
+    <div class="hero-meta"><span class="chip">KettleLab · orders</span><span class="chip">25 minutes</span><span class="chip">Chapter 02.3</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -249,29 +407,32 @@ SELECT (SELECT COUNT(*) FROM stg.orders)     AS orders_rows,
         <path class="ln" d="M88 124 H106" marker-end="url(#l22a)"/><path class="ln" d="M188 124 H206" marker-end="url(#l22a)"/><path class="ln" d="M306 124 H324" marker-end="url(#l22a)"/><path class="ln" d="M420 124 H438" marker-end="url(#l22a)"/>
         <text x="540" y="129" class="t-muted" font-size="11.5">saved means saved</text>
       </svg></div>
-      <p>I want you to see two of the <a href="../glossary.html#acid">ACID</a> promises with your own eyes. Atomicity: changes inside a transaction that is rolled back leave no trace. Durability: once committed, the change is still there even after the whole database server is switched off and on again. And because SQL Server is a real multi-user server, there's a bonus at the end: you'll <em>see</em> isolation too.</p>
+      <p>I want you to see two of the <a href="../glossary.html#acid">ACID</a> promises with your own eyes. Atomicity: changes inside a transaction that is rolled back leave no trace. Durability: once committed, the change is still there even after the whole database server is switched off and on again. And because your database is a real multi-user server, there's a bonus at the end: you'll <em>see</em> isolation too.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>The <code>stg.orders</code> staging table in <code>KettleLab</code> (31 rows, loaded from <code>orders.csv</code> in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>). Box A builds a new, properly typed table, <code>dbo.orders</code>, from it. Not sure you have <code>stg.orders</code>? The check box in <a href="#before">Before you start</a> tells you in one run, and says how to rebuild it.</p>
+      <p>The <code>stg.orders</code> staging table in <code>KettleLab</code> (<code>stg_orders</code> in MySQL; 31 rows, loaded from <code>orders.csv</code> in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>). Box A builds a new, properly typed table called <code>orders</code> from it (SQL Server calls it <code>dbo.orders</code>: <code>dbo</code> is its default schema). Not sure you have <code>stg.orders</code>? The check box in <a href="#before">Before you start</a> tells you in one run, and says how to rebuild it.</p>
       <div class="block def"><div class="bh">Where does the data actually live?</div>
-        <p>Every SQL Server database is stored as files on disk: a <strong>data file</strong> (<code>.mdf</code>) holding the tables, and a <strong>transaction log</strong> (<code>.ldf</code>) where every change is written down <em>before</em> it counts. That log is the magic behind this exercise. It lets SQL Server undo an unfinished transaction (rollback), and replay finished ones after a crash or restart (durability). You never open these files yourself; the server looks after them.</p>
+        <p>Every database is stored as files on disk: <strong>data files</strong> holding the tables, and a <strong>transaction log</strong> where every change is written down <em>before</em> it counts. SQL Server calls them <code>.mdf</code> and <code>.ldf</code> files; PostgreSQL calls its log the <em>write-ahead log</em> (WAL); MySQL calls it the <em>redo log</em>. That log is the magic behind this exercise. It lets the server undo an unfinished transaction (rollback), and replay finished ones after a crash or restart (durability). You never open these files yourself; the server looks after them.</p>
       </div>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Open a query tab on <strong>Kettle local</strong> in VS Code (see <a href="#before">Before you start</a>).</li>
+        <li>Open your query tab inside your Lab database (see <a href="#before">Before you start</a>).</li>
         <li>Paste box A into the tab and run it all (nothing selected) to build the typed table and check its shape.</li>
         <li>Clear the tab, paste box B, and run it <strong>one statement at a time</strong>: drag the mouse over one line ending in a semicolon (skip the grey <code>--</code> comment lines; selecting them too is harmless) so it's highlighted, then press Run. Then the next line, and so on, top to bottom. Please don't rush this bit: read each result before the next one. Your query tab keeps the same connection between runs, so the transaction stays open while you look around.</li>
-        <li>In the same tab, clear it (<kbd>Ctrl</kbd> + <kbd>A</kbd>, then <kbd>Delete</kbd>; Mac: <kbd>Cmd</kbd> + <kbd>A</kbd>), paste box C, and Run with nothing selected. Then restart the server with box D (in a terminal, not VS Code), come back to VS Code, clear the tab again, paste box E and run it to reconnect and check.</li>
+        <li>In the same tab, clear it (<kbd>Ctrl</kbd> + <kbd>A</kbd>, then <kbd>Delete</kbd>; Mac: <kbd>Cmd</kbd> + <kbd>A</kbd>), paste box C, and Run with nothing selected. Then restart the server with box D (in a terminal, not your editor), come back to your editor, clear the tab again, paste box E and run it to reconnect and check.</li>
       </ol>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A · build a typed table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>USE KettleLab;
 GO
@@ -326,10 +487,120 @@ customer_id     nvarchar</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “I need a table that behaves like a real order system” → give each column a proper type → fill it from staging, converting as I go → prove it worked twice: count the rows, and ask the database to describe the table back to me.</p>
       </details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · A · build a typed table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- A real table with real types. No primary key yet: that's Lab 03's job.</span>
+DROP TABLE IF EXISTS orders;
+CREATE TABLE orders (
+    order_id       INTEGER,
+    order_ts       VARCHAR(30),
+    store_id       VARCHAR(10),
+    channel        VARCHAR(20),
+    item_id        VARCHAR(10),
+    quantity       INTEGER,
+    unit_price_inr INTEGER,
+    payment_method VARCHAR(20),
+    customer_id    VARCHAR(10));
+<span class="c">-- Copy the staged rows across, converting text to numbers on the way</span>
+INSERT INTO orders
+SELECT CAST(order_id AS integer), order_ts, store_id, channel, item_id,
+       CAST(quantity AS integer), CAST(unit_price_inr AS integer),
+       payment_method, customer_id
+FROM stg.orders;
+<span class="c">-- How many rows? Which type does each column have?</span>
+SELECT COUNT(*) AS order_rows FROM orders;
+SELECT column_name, data_type
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'orders'
+ORDER BY ordinal_position;</pre></div>
+<div class="output"><div class="out-bar">What you should see</div>
+<pre>order_rows
+----------
+31
+
+column_name     data_type
+--------------  -----------------
+order_id        integer
+order_ts        character varying
+store_id        character varying
+channel         character varying
+item_id         character varying
+quantity        integer
+unit_price_inr  integer
+payment_method  character varying
+customer_id     character varying</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>CREATE TABLE orders ( order_id INTEGER, … )</dt><dd>An empty table where each column has a real type: <code>INTEGER</code> for whole numbers, <code>VARCHAR(n)</code> for text up to <em>n</em> characters. With no schema named, it goes into <code>public</code>, PostgreSQL's default schema (SQL Server's <code>dbo</code>).</dd>
+    <dt>INSERT INTO orders SELECT … FROM stg.orders;</dt><dd>Copy every staged row into the new table, the nine values in the new table's column order.</dd>
+    <dt>CAST(quantity AS integer)</dt><dd>Turn text into a whole number on the way in. (No “try” here: PostgreSQL would stop with an error on a value like <code>'two'</code>. Our file has none.)</dd>
+    <dt>FROM information_schema.columns WHERE table_schema = 'public' …</dt><dd>A built-in list describing every column of every table, filtered to ours. PostgreSQL calls text columns <code>character varying</code>, the long name of <code>VARCHAR</code>.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “I need a table that behaves like a real order system” → give each column a proper type → fill it from staging, converting as I go → prove it worked twice: count the rows, and ask the database to describe the table back to me.</p>
+</details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · A · build a typed table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlelab;
+<span class="c">-- A real table with real types. No primary key yet: that's Lab 03's job.</span>
+DROP TABLE IF EXISTS orders;
+CREATE TABLE orders (
+    order_id       INT,
+    order_ts       VARCHAR(30),
+    store_id       VARCHAR(10),
+    channel        VARCHAR(20),
+    item_id        VARCHAR(10),
+    quantity       INT,
+    unit_price_inr INT,
+    payment_method VARCHAR(20),
+    customer_id    VARCHAR(10));
+<span class="c">-- Copy the staged rows across, converting text to numbers on the way</span>
+INSERT INTO orders
+SELECT CAST(order_id AS SIGNED), order_ts, store_id, channel, item_id,
+       CAST(quantity AS SIGNED), CAST(unit_price_inr AS SIGNED),
+       payment_method, customer_id
+FROM stg_orders;
+<span class="c">-- How many rows? Which type does each column have?</span>
+SELECT COUNT(*) AS order_rows FROM orders;
+SELECT COLUMN_NAME AS column_name, DATA_TYPE AS data_type
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'kettlelab' AND TABLE_NAME = 'orders'
+ORDER BY ORDINAL_POSITION;</pre></div>
+<div class="output"><div class="out-bar">What you should see</div>
+<pre>order_rows
+----------
+31
+
+column_name     data_type
+--------------  ---------
+order_id        int
+order_ts        varchar
+store_id        varchar
+channel         varchar
+item_id         varchar
+quantity        int
+unit_price_inr  int
+payment_method  varchar
+customer_id     varchar</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>CREATE TABLE orders ( order_id INT, … )</dt><dd>An empty table where each column has a real type: <code>INT</code> for whole numbers, <code>VARCHAR(n)</code> for text up to <em>n</em> characters. In MySQL there is no <code>dbo</code>: tables sit straight in the database, <code>kettlelab</code>.</dd>
+    <dt>INSERT INTO orders SELECT … FROM stg_orders;</dt><dd>Copy every staged row into the new table, the nine values in the new table's column order.</dd>
+    <dt>CAST(quantity AS SIGNED)</dt><dd>Turn text into a whole number on the way in (<code>SIGNED</code> = may be negative).</dd>
+    <dt>FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'kettlelab' …</dt><dd>A built-in list describing every column of every table. In MySQL, <code>TABLE_SCHEMA</code> is the database name, because schema and database are the same thing.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “I need a table that behaves like a real order system” → give each column a proper type → fill it from staging, converting as I go → prove it worked twice: count the rows, and ask the database to describe the table back to me.</p>
+</details>
+</div>
+</div>
       <div class="block plain"><div class="bh">Why is order_ts still text?</div>
-        <p>Thirty rows have dates like <code>2026-11-02 08:05:12</code>, but order 10020 has <code>02/11/2026 09:55</code>. Remember that troublemaker from <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>? If I made <code>order_ts</code> a <code>datetime2</code> column today, SQL Server would read it month-first on a default (US English) server, and that row would silently become <strong>11 February</strong>: no error, just a wrong date. You'll watch exactly that happen in <a href="lab-03.html#ex-3-3">Lab 03, Exercise 3.3</a>. So for now I've chosen text on purpose, and in Lab 03 we'll fix the value properly and give the column its real type. See how one messy value is now affecting a design decision? It also means the INSERT below gives the time as text in quotes.</p>
+        <p>Thirty rows have dates like <code>2026-11-02 08:05:12</code>, but order 10020 has <code>02/11/2026 09:55</code>. Remember that troublemaker from <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>? If I made <code>order_ts</code> a <code>datetime2</code> column today, SQL Server would read it month-first on a default (US English) server, and that row would silently become <strong>11 February</strong>: no error, just a wrong date. (PostgreSQL would follow its <code>DateStyle</code> setting, so 11 February or 2 November depending on your computer; MySQL would refuse the row with <em>Incorrect datetime value</em>.) You'll watch exactly that happen in <a href="lab-03.html#ex-3-3">Lab 03, Exercise 3.3</a>. So for now I've chosen text on purpose, and in Lab 03 we'll fix the value properly and give the column its real type. See how one messy value is now affecting a design decision? It also means the INSERT below gives the time as text in quotes.</p>
       </div>
 
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · a transaction that is rolled back (one statement at a time)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Start a transaction: nothing below is permanent yet</span>
 BEGIN TRANSACTION;
@@ -374,6 +645,101 @@ order_rows
         <p class="think"><b>The thinking:</b> “Several changes that must succeed or fail as one” → open a transaction → make the changes → look before deciding → undo the lot. The check at the end matters: never assume a rollback worked, count.</p>
       </details>
 
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · B · a transaction that is rolled back (one statement at a time)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Start a transaction: nothing below is permanent yet</span>
+BEGIN;
+<span class="c">-- A new app order from customer C1043 at Baner (S02): all 9 columns, in order</span>
+INSERT INTO orders VALUES (10031, '2026-11-02 11:00:00', 'S02', 'app', 'M01', 1, 60, 'UPI', 'C1043');
+<span class="c">-- The customer changes the quantity to 2</span>
+UPDATE orders SET quantity = 2 WHERE order_id = 10031;
+<span class="c">-- Inside the transaction, we can see our own change, and that a transaction is open</span>
+SELECT order_id, store_id, quantity, unit_price_inr FROM orders WHERE order_id = 10031;
+SELECT now() &lt;&gt; statement_timestamp() AS in_transaction;
+<span class="c">-- Something went wrong at the till: undo everything since BEGIN</span>
+ROLLBACK;
+<span class="c">-- Is 10031 still there? How many rows now?</span>
+SELECT COUNT(*) AS found FROM orders WHERE order_id = 10031;
+SELECT COUNT(*) AS order_rows FROM orders;</pre></div>
+<div class="output"><div class="out-bar">What you should see (the four result grids, in order)</div>
+<pre>order_id  store_id  quantity  unit_price_inr
+--------  --------  --------  --------------
+10031     S02       2         60
+
+in_transaction
+--------------
+true
+
+found
+-----
+0
+
+order_rows
+----------
+31</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>BEGIN;</dt><dd>“Start a draft.” From here on, every change in this tab is provisional until I say <code>COMMIT</code> or <code>ROLLBACK</code>. (SQL Server spells it <code>BEGIN TRANSACTION</code>; PostgreSQL accepts both.)</dd>
+    <dt>INSERT INTO orders VALUES (10031, …); UPDATE … WHERE order_id = 10031;</dt><dd>Add one row, then change its quantity, but only on the row whose id is 10031. (Without <code>WHERE</code>, <code>UPDATE</code> changes <em>every</em> row. Always write the WHERE first.)</dd>
+    <dt>SELECT now() &lt;&gt; statement_timestamp() AS in_transaction;</dt><dd>A little trick. <code>now()</code> is frozen at the moment the transaction began; <code>statement_timestamp()</code> is the moment this statement began. If they differ, we are inside a transaction that started earlier: <code>true</code>.</dd>
+    <dt>ROLLBACK;</dt><dd>“Throw the draft away.” Every change since <code>BEGIN</code> is undone, together.</dd>
+    <dt>SELECT COUNT(*) …</dt><dd>Prove it: no row with id 10031, and 31 rows in total.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “Several changes that must succeed or fail as one” → open a transaction → make the changes → look before deciding → undo the lot. Never assume a rollback worked: count.</p>
+</details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · B · a transaction that is rolled back (one statement at a time)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Workbench's safety net refuses UPDATE on a table without a key: switch it off for this tab</span>
+SET SQL_SAFE_UPDATES = 0;
+<span class="c">-- Start a transaction: nothing below is permanent yet</span>
+START TRANSACTION;
+<span class="c">-- A new app order from customer C1043 at Baner (S02): all 9 columns, in order</span>
+INSERT INTO orders VALUES (10031, '2026-11-02 11:00:00', 'S02', 'app', 'M01', 1, 60, 'UPI', 'C1043');
+<span class="c">-- The customer changes the quantity to 2</span>
+UPDATE orders SET quantity = 2 WHERE order_id = 10031;
+<span class="c">-- Inside the transaction, we can see our own change, and that a transaction is open</span>
+SELECT order_id, store_id, quantity, unit_price_inr FROM orders WHERE order_id = 10031;
+SELECT STATE AS my_transaction FROM performance_schema.events_transactions_current
+WHERE THREAD_ID = PS_CURRENT_THREAD_ID();
+<span class="c">-- Something went wrong at the till: undo everything since START TRANSACTION</span>
+ROLLBACK;
+<span class="c">-- Is 10031 still there? How many rows now?</span>
+SELECT COUNT(*) AS found FROM orders WHERE order_id = 10031;
+SELECT COUNT(*) AS order_rows FROM orders;</pre></div>
+<div class="output"><div class="out-bar">What you should see (the four result grids, in order)</div>
+<pre>order_id  store_id  quantity  unit_price_inr
+--------  --------  --------  --------------
+10031     S02       2         60
+
+my_transaction
+--------------
+ACTIVE
+
+found
+-----
+0
+
+order_rows
+----------
+31</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>SET SQL_SAFE_UPDATES = 0;</dt><dd>Workbench switches on a safety net that refuses <code>UPDATE</code> and <code>DELETE</code> unless the <code>WHERE</code> uses a key column. Our table has no key yet (that's Lab 03), so we switch it off for this tab.</dd>
+    <dt>START TRANSACTION;</dt><dd>“Start a draft.” From here on, every change in this tab is provisional until I say <code>COMMIT</code> or <code>ROLLBACK</code>.</dd>
+    <dt>INSERT INTO orders VALUES (10031, …); UPDATE … WHERE order_id = 10031;</dt><dd>Add one row, then change its quantity, but only on the row whose id is 10031. (Without <code>WHERE</code>, <code>UPDATE</code> changes <em>every</em> row.)</dd>
+    <dt>SELECT STATE AS my_transaction FROM performance_schema.events_transactions_current WHERE THREAD_ID = PS_CURRENT_THREAD_ID();</dt><dd>Ask MySQL's built-in monitoring tables about <em>this</em> connection's current transaction. <code>ACTIVE</code> means “you're in the middle of one”.</dd>
+    <dt>ROLLBACK;</dt><dd>“Throw the draft away.” Every change since <code>START TRANSACTION</code> is undone, together.</dd>
+    <dt>SELECT COUNT(*) …</dt><dd>Prove it: no row with id 10031, and 31 rows in total.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “Several changes that must succeed or fail as one” → open a transaction → make the changes → look before deciding → undo the lot. Never assume a rollback worked: count.</p>
+</details>
+</div>
+</div>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C · a transaction that is committed</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>BEGIN TRANSACTION;
 INSERT INTO dbo.orders VALUES (10031, '2026-11-02 11:00:00', 'S02', 'app', 'M01', 2, 60, 'UPI', 'C1043');
@@ -387,7 +753,42 @@ COMMIT;</pre></div>
         <p class="think"><b>The thinking:</b> this time nothing went wrong at the till, so instead of undoing I confirm. Run the box once only, as one piece (nothing selected): you should see <em>(1 row affected)</em> in Messages.</p>
       </details>
 
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · C · a transaction that is committed</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>BEGIN;
+INSERT INTO orders VALUES (10031, '2026-11-02 11:00:00', 'S02', 'app', 'M01', 2, 60, 'UPI', 'C1043');
+<span class="c">-- Make it permanent</span>
+COMMIT;</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>BEGIN; INSERT …</dt><dd>Same as box B, but this time the order goes in with quantity 2 straight away.</dd>
+    <dt>COMMIT;</dt><dd>“Make the draft final.” PostgreSQL writes the change to its log on disk before it says done, and from that moment it stays, even through a crash.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> this time nothing went wrong at the till, so instead of undoing I confirm. Run the box once only, as one piece (nothing selected).</p>
+</details>
+<p class="muted">You should see <em>COMMIT</em> in Messages.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · C · a transaction that is committed</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>START TRANSACTION;
+INSERT INTO orders VALUES (10031, '2026-11-02 11:00:00', 'S02', 'app', 'M01', 2, 60, 'UPI', 'C1043');
+<span class="c">-- Make it permanent</span>
+COMMIT;</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>START TRANSACTION; INSERT …</dt><dd>Same as box B, but this time the order goes in with quantity 2 straight away.</dd>
+    <dt>COMMIT;</dt><dd>“Make the draft final.” MySQL writes the change to its log on disk before it says done, and from that moment it stays, even through a crash.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> this time nothing went wrong at the till, so instead of undoing I confirm. Run the box once only, as one piece (nothing selected).</p>
+</details>
+<p class="muted">You should see <em>1 row(s) affected</em> in Action Output.</p>
+</div>
+</div>
       <p><strong>D · switch the whole server off and on again.</strong> This is the real durability test: not just closing a window, but restarting the database engine itself.</p>
+<div class="routes">
+<div role="tablist" aria-label="Restart your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="routes">
         <div role="tablist" aria-label="Restart SQL Server">
           <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (container)</button>
@@ -407,6 +808,53 @@ COMMIT;</pre></div>
         </div>
       </div>
 
+</div>
+<div role="tabpanel" hidden>
+<div class="routes">
+<div role="tablist" aria-label="Restart PostgreSQL"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button></div>
+<div role="tabpanel">
+<p>Restarting a service needs an <em>administrator</em>. Press <kbd>Windows</kbd>, type <code>Terminal</code>, right-click it and choose <strong>Run as administrator</strong>. Then:</p>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell (administrator) · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">PS&gt; </span>Restart-Service -Name postgresql-x64-17</pre></div>
+<p class="muted">Prefer clicking? In the <strong>Services</strong> app, right-click <strong>postgresql-x64-17</strong> and choose <strong>Restart</strong>.</p>
+</div>
+<div role="tabpanel" hidden>
+<p>Postgres.app is the server, so restart the app's server: click the elephant in the menu bar › <strong>Open Postgres</strong>, click <strong>Stop</strong>, wait until it says stopped, then click <strong>Start</strong>.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">$ </span>sudo systemctl restart postgresql</pre></div>
+</div>
+</div>
+<p class="muted">Docker route (any computer): <code>docker restart kettle-pg</code>, then wait about 10 seconds.</p>
+<p class="muted">No admin rights (common on work or college laptops)? Skip box D. Close your editor completely, reopen it, open a new query tab on your Lab database and run box E. It's a weaker test, because the server itself kept running, but the committed row should still be there.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="routes">
+<div role="tablist" aria-label="Restart MySQL"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS</button><button role="tab" type="button">Linux</button></div>
+<div role="tabpanel">
+<p>Restarting a service needs an <em>administrator</em>. Press <kbd>Windows</kbd>, type <code>Terminal</code>, right-click it and choose <strong>Run as administrator</strong>. Then:</p>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell (administrator) · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">PS&gt; </span>Restart-Service -Name MySQL84</pre></div>
+<p class="muted">Prefer clicking? In the <strong>Services</strong> app, right-click <strong>MySQL84</strong> and choose <strong>Restart</strong>.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">$ </span>brew services restart mysql@8.4</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · Linux</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">$ </span>docker restart kettle-mysql
+<span class="c"># wait about 30 seconds for MySQL to start again</span></pre></div>
+</div>
+</div>
+<p class="muted">Running MySQL in Docker on Windows or a Mac? <code>docker restart kettle-mysql</code> there too.</p>
+<p class="muted">No admin rights (common on work or college laptops)? Skip box D. Close your editor completely, reopen it, open a new query tab on your Lab database and run box E. It's a weaker test, because the server itself kept running, but the committed row should still be there.</p>
+</div>
+</div>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · E · reconnect and check</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>USE KettleLab;
 SELECT order_id, order_ts, store_id, quantity FROM dbo.orders WHERE order_id = 10031;
@@ -420,6 +868,36 @@ SELECT COUNT(*) AS order_rows FROM dbo.orders;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> durability means “survives a restart”, so the test is simple: restart, then look for the exact row you committed and count once more.</p>
       </details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · E · reconnect and check</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT order_id, order_ts, store_id, quantity FROM orders WHERE order_id = 10031;
+SELECT COUNT(*) AS order_rows FROM orders;</pre></div>
+<p class="muted">The first run after a restart may fail with <em>terminating connection due to administrator command</em> or <em>server closed the connection unexpectedly</em>. That's just the editor noticing the server went away. Run it again and it reconnects.</p>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>SELECT … FROM orders WHERE order_id = 10031;</dt><dd>Is the committed order still there, with quantity 2?</dd>
+    <dt>SELECT COUNT(*) AS order_rows FROM orders;</dt><dd>And is the total now 31 + 1 = 32? (No <code>USE</code> needed: the tab reconnects to <code>kettlelab</code> by itself.)</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> durability means “survives a restart”, so the test is simple: restart, then look for the exact row you committed and count once more.</p>
+</details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · E · reconnect and check</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlelab;
+SELECT order_id, order_ts, store_id, quantity FROM orders WHERE order_id = 10031;
+SELECT COUNT(*) AS order_rows FROM orders;</pre></div>
+<p class="muted">The first run after a restart may fail with <em>Lost connection to MySQL server</em> or <em>MySQL server has gone away</em>. That's just Workbench noticing the server went away. Run it again and it reconnects.</p>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>USE kettlelab;</dt><dd>After a restart the connection is new, so point it at our database again.</dd>
+    <dt>SELECT … FROM orders WHERE order_id = 10031;</dt><dd>Is the committed order still there, with quantity 2?</dd>
+    <dt>SELECT COUNT(*) AS order_rows FROM orders;</dt><dd>And is the total now 31 + 1 = 32?</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> durability means “survives a restart”, so the test is simple: restart, then look for the exact row you committed and count once more.</p>
+</details>
+</div>
+</div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -439,6 +917,9 @@ order_rows
         </div>
         <p class="muted">Your grid's layout will look different from mine. The numbers must match.</p>
         <div class="block tip"><div class="bh">Going further · see isolation with two tabs</div>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
           <p>Open a <strong>second</strong> query tab on Kettle local, the same way as your first: click the <strong>SQL Server</strong> icon in the far-left bar, right-click <strong>Kettle local</strong> and choose <strong>New Query</strong> (<a href="../labs.html#wb-connect">how to connect</a>). Run <code>USE KettleLab;</code> in it. Now:</p>
           <ol>
             <li>In <strong>tab 1</strong> run <code>BEGIN TRANSACTION;</code> and then <code>UPDATE dbo.orders SET quantity = 5 WHERE order_id = 10031;</code>. Don't commit.</li>
@@ -454,8 +935,51 @@ order_rows
             </dl>
             <p class="think"><b>The thinking:</b> isolation is about <em>two</em> people at once, so you need two connections. Two query tabs are two connections, just like two tills.</p>
           </details>
+</div>
+<div role="tabpanel" hidden>
+          <p>Open a <strong>second</strong> query tab inside your Lab database: in the PostgreSQL view, right-click <strong>kettlelab</strong> › <strong>New Query</strong>. Now:</p>
+          <ol>
+            <li>In <strong>tab 1</strong> (your first tab) run <code>BEGIN;</code> and then <code>UPDATE orders SET quantity = 5 WHERE order_id = 10031;</code>. Don't commit.</li>
+            <li>In <strong>tab 2</strong> run <code>SELECT quantity FROM orders WHERE order_id = 10031;</code>. Surprise: it answers straight away with <strong>2</strong>, the committed value. It never sees the 5, and it doesn't wait either.</li>
+            <li>Still in <strong>tab 2</strong>, run <code>SELECT quantity FROM orders WHERE order_id = 10031 FOR UPDATE;</code>. This time it waits. The spinner keeps spinning.</li>
+            <li>Back in <strong>tab 1</strong>, run <code>ROLLBACK;</code>. Tab 2 instantly finishes and shows <strong>2</strong>.</li>
+          </ol>
+          <p>That's <strong>isolation</strong>, PostgreSQL style: one user's half-finished work never leaks into another user's answer. But notice the difference from SQL Server: here, plain readers <em>don't wait</em>. PostgreSQL keeps the last committed version of the row for them, a technique called <em>multi-version concurrency control</em> (MVCC). Only someone who wants to <em>change</em> the row (that's what <code>FOR UPDATE</code> announces) has to queue. Azure SQL Database works the same way with its <em>read committed snapshot</em> setting. Same promise, different technique.</p>
+          <details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>Tab 1: BEGIN; UPDATE … SET quantity = 5 …</dt><dd>Start a draft and change 10031 to 5, but don't finish. The row gets a <em>lock</em>: “being changed”.</dd>
+    <dt>Tab 2: SELECT quantity … WHERE order_id = 10031;</dt><dd>A second connection reads the row. It gets the last committed version (2) without waiting.</dd>
+    <dt>Tab 2: SELECT … FOR UPDATE;</dt><dd>“I intend to change this row.” Only one transaction may change a row at a time, so it waits for tab 1's lock.</dd>
+    <dt>Tab 1: ROLLBACK;</dt><dd>The draft is thrown away, the lock is released, and tab 2 gets the committed value.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> isolation is about <em>two</em> people at once, so you need two connections. Two query tabs are two connections, just like two tills.</p>
+</details>
+</div>
+<div role="tabpanel" hidden>
+          <p>Open a <strong>second</strong> query tab inside your Lab database: in Workbench choose <strong>File</strong> › <strong>New Query Tab</strong> and run <code>USE kettlelab;</code> in it. Now:</p>
+          <ol>
+            <li>In <strong>tab 1</strong> (your first tab, where box B switched off safe updates) run <code>START TRANSACTION;</code> and then <code>UPDATE orders SET quantity = 5 WHERE order_id = 10031;</code>. Don't commit.</li>
+            <li>In <strong>tab 2</strong> run <code>SELECT quantity FROM orders WHERE order_id = 10031;</code>. Surprise: it answers straight away with <strong>2</strong>, the committed value. It never sees the 5, and it doesn't wait either.</li>
+            <li>Still in <strong>tab 2</strong>, run <code>SELECT quantity FROM orders WHERE order_id = 10031 FOR UPDATE;</code>. This time it waits. The spinner keeps spinning.</li>
+            <li>Back in <strong>tab 1</strong>, run <code>ROLLBACK;</code>. Tab 2 instantly finishes and shows <strong>2</strong>.</li>
+          </ol>
+          <p>That's <strong>isolation</strong>, MySQL style: one user's half-finished work never leaks into another user's answer. But notice the difference from SQL Server: here, plain readers <em>don't wait</em>. MySQL keeps the last committed version of the row for them, a technique called <em>multi-version concurrency control</em> (MVCC). Only someone who wants to <em>change</em> the row (that's what <code>FOR UPDATE</code> announces) has to queue. Azure SQL Database works the same way with its <em>read committed snapshot</em> setting. Same promise, different technique.</p>
+          <details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>Tab 1: START TRANSACTION; UPDATE … SET quantity = 5 …</dt><dd>Start a draft and change 10031 to 5, but don't finish. The row gets a <em>lock</em>: “being changed”.</dd>
+    <dt>Tab 2: SELECT quantity … WHERE order_id = 10031;</dt><dd>A second connection reads the row. It gets the last committed version (2) without waiting.</dd>
+    <dt>Tab 2: SELECT … FOR UPDATE;</dt><dd>“I intend to change this row.” Only one transaction may change a row at a time, so it waits for tab 1's lock.</dd>
+    <dt>Tab 1: ROLLBACK;</dt><dd>The draft is thrown away, the lock is released, and tab 2 gets the committed value.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> isolation is about <em>two</em> people at once, so you need two connections. Two query tabs are two connections, just like two tills.</p>
+</details>
+</div>
+</div>
         </div>
         <div class="block tip"><div class="bh">Going further · a failing statement</div>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
           <p>Run these one at a time: <code>SET XACT_ABORT ON;</code>, then <code>BEGIN TRANSACTION;</code>, then a good insert of order 10032 (copy box C's insert and change the id), then <code>INSERT INTO dbo.orders VALUES (10033, 'x', 'S01', 'app', 'M01', 'two', 60, 'UPI', NULL);</code>. The last insert fails because <code>'two'</code> is not a number, and with <code>XACT_ABORT</code> on, SQL Server rolls back the <em>whole</em> transaction. Check: <code>SELECT COUNT(*) FROM dbo.orders WHERE order_id = 10032;</code> gives 0, and <code>SELECT @@TRANCOUNT;</code> gives 0. One bad step undid the good one. That's atomicity looking after you. All or nothing.</p>
           <p>Here's a little secret many developers learn the hard way: <em>without</em> <code>SET XACT_ABORT ON</code>, SQL Server stops only the failing statement and leaves the transaction open, with 10032 still inside it, waiting for you to decide. That's why I always switch it on in transaction code.</p>
           <details class="sql-why"><summary>Read it like this</summary>
@@ -466,6 +990,16 @@ order_rows
             </dl>
             <p class="think"><b>The thinking:</b> real code fails halfway sometimes. The question is “what happens to the half that worked?” With <code>XACT_ABORT</code> on, the answer is always “undone”, which is exactly what you want for a payment.</p>
           </details>
+</div>
+<div role="tabpanel" hidden>
+          <p>Run these one at a time: <code>BEGIN;</code>, then a good insert of order 10032 (copy box C's insert and change the id), then <code>INSERT INTO orders VALUES (10033, 'x', 'S01', 'app', 'M01', 'two', 60, 'UPI', NULL);</code>. The last insert fails: <em>invalid input syntax for type integer: "two"</em>. Now try anything at all, even <code>SELECT COUNT(*) FROM orders WHERE order_id = 10032;</code>. PostgreSQL answers <em>current transaction is aborted, commands ignored until end of transaction block</em>.</p>
+          <p>That's PostgreSQL being strict, in a good way: once any statement in a transaction fails, the whole transaction is doomed. Run <code>COMMIT;</code> and PostgreSQL replies <code>ROLLBACK</code>, because a failed transaction can never be committed. Now the count gives 0. One bad step undid the good one, with no setting needed. All or nothing.</p>
+</div>
+<div role="tabpanel" hidden>
+          <p>Run these one at a time: <code>START TRANSACTION;</code>, then a good insert of order 10032 (copy box C's insert and change the id), then <code>INSERT INTO orders VALUES (10033, 'x', 'S01', 'app', 'M01', 'two', 60, 'UPI', NULL);</code>. The last insert fails: <em>Error 1366: Incorrect integer value: 'two' for column 'quantity'</em>. Now run <code>SELECT COUNT(*) FROM orders WHERE order_id = 10032;</code>: it gives <strong>1</strong>. The good insert is still there, inside a transaction that is still open, waiting for you to decide.</p>
+          <p>Here's the little secret: MySQL cancels only the failing <em>statement</em>, not the transaction (SQL Server does the same unless you switch on <code>XACT_ABORT</code>). Run <code>ROLLBACK;</code> and the count is 0. In real code you catch the error and roll back yourself; inside a MySQL stored procedure, an error handler (<code>DECLARE EXIT HANDLER FOR SQLEXCEPTION … ROLLBACK</code>) does exactly that. That's how you get all or nothing for a payment.</p>
+</div>
+</div>
         </div>
       </div></details>
     </div></div>
@@ -476,12 +1010,18 @@ order_rows
         <thead><tr><th>You see</th><th>Do this</th></tr></thead>
         <tbody>
           <tr><td><code>Invalid object name 'stg.orders'</code></td><td>This tab isn't in KettleLab, or you skipped Lab 01. Run <code>USE KettleLab;</code>. Still missing? Do <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4, box 4a</a> first.</td></tr>
-          <tr><td>Can't connect at all, or “A network-related or instance-specific error”</td><td>The server isn't running. Windows: start <strong>SQL Server (MSSQLSERVER)</strong> in the Services app. Container: <code>docker start kettle-sql</code>, wait 30 seconds.</td></tr>
+          <tr><td>Can't connect at all, “A network-related or instance-specific error”, “Connection refused” or “Can't connect to MySQL server”</td><td>The server isn't running. Start it as in <a href="../setup.html#trouble">Set up your database › If something goes wrong</a> (Windows services <strong>SQL Server (MSSQLSERVER)</strong>, <strong>postgresql-x64-17</strong> or <strong>MySQL84</strong>; Postgres.app; <code>docker start kettle-sql</code>, <code>kettle-pg</code> or <code>kettle-mysql</code>), wait 30 seconds.</td></tr>
           <tr><td><code>Cannot open MSSQLSERVER service</code> when restarting</td><td>PowerShell isn't running as administrator. Close it and reopen with <strong>Run as administrator</strong>, or use the Services app.</td></tr>
-          <tr><td>The count after the restart is 33 or more</td><td>You ran box C more than once. Run <code>DELETE FROM dbo.orders WHERE order_id &gt;= 10031;</code> and repeat box C once, or start clean with box A (it rebuilds the table).</td></tr>
+          <tr><td>The count after the restart is 33 or more</td><td>You ran box C more than once. Run <code>DELETE FROM dbo.orders WHERE order_id &gt;= 10031;</code> (PostgreSQL and MySQL: <code>DELETE FROM orders WHERE order_id &gt;= 10031;</code>) and repeat box C once, or start clean with box A (it rebuilds the table).</td></tr>
           <tr><td><code>The ROLLBACK TRANSACTION request has no corresponding BEGIN TRANSACTION</code></td><td>There's nothing to roll back: you already did, or you ran ROLLBACK twice. Harmless. Check with <code>SELECT @@TRANCOUNT;</code>.</td></tr>
           <tr><td>A query in another tab never finishes</td><td>An open transaction is holding a lock (that's the isolation bonus). Run <code>COMMIT;</code> or <code>ROLLBACK;</code> in the tab that ran <code>BEGIN TRANSACTION</code>. Closing that tab also rolls it back.</td></tr>
           <tr><td><code>Login failed for user 'sa'</code> after the container restart</td><td>The server is still starting. Wait 30 seconds and run the box again.</td></tr>
+          <tr><td>PostgreSQL: <code>relation "stg.orders" does not exist</code> or <code>relation "orders" does not exist</code></td><td>This tab is connected to another database. Open a tab from <strong>kettlelab</strong> (right-click › <strong>New Query</strong>); check with <code>SELECT current_database();</code>.</td></tr>
+          <tr><td>PostgreSQL: <code>WARNING: there is no transaction in progress</code></td><td>Nothing to roll back or commit: you already did. Harmless.</td></tr>
+          <tr><td>PostgreSQL: <code>current transaction is aborted, commands ignored until end of transaction block</code></td><td>A statement inside your transaction failed earlier. Run <code>ROLLBACK;</code>, then start the box again from the top.</td></tr>
+          <tr><td>MySQL: <code>Error 1175: You are using safe update mode</code></td><td>Workbench's safety net. Run <code>SET SQL_SAFE_UPDATES = 0;</code> in this tab (box B's first line) and try again.</td></tr>
+          <tr><td>MySQL: <code>No database selected</code> or <code>Table 'kettlelab.orders' doesn't exist</code></td><td>Run <code>USE kettlelab;</code> (and box A, if you haven't yet).</td></tr>
+          <tr><td>MySQL: <code>Cannot find any service with service name 'MySQL84'</code></td><td>You gave the service another name in MySQL Configurator. Look it up in the Services app (it starts with <em>MySQL</em>) and use that name.</td></tr>
         </tbody>
       </table></div>
     </div></div>
@@ -491,7 +1031,7 @@ order_rows
 <!-- ===================== 2.3 ===================== -->
 <section class="ex" id="ex-2-3">
   <div class="ex-head">
-    <span class="ex-num">Exercise 2.3 · SQL Server</span>
+    <span class="ex-num">Exercise 2.3 · Your database</span>
     <h2>Ask an analytical question: revenue by city</h2>
     <p class="muted">Anika asks: “Which city earned most on 2 November?” Sounds easy, right? We'll answer it twice: once from the raw file, once after cleaning. Then compare, and get a small surprise.</p>
     <div class="hero-meta"><span class="chip">stg.orders</span><span class="chip">stg.stores</span><span class="chip">stg.menu</span><span class="chip">20 minutes</span><span class="chip">Chapter 02.4, 02.6</span></div>
@@ -524,13 +1064,13 @@ order_rows
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>The staging tables <code>stg.orders</code>, <code>stg.stores</code> and <code>stg.menu</code> (see <a href="#before">Before you start</a>). This exercise reads the <em>staging</em> copy of the orders, which still matches the file exactly, so it doesn't matter that you added order 10031 to <code>dbo.orders</code> in Exercise 2.2.</p>
+      <p>The staging tables <code>stg.orders</code>, <code>stg.stores</code> and <code>stg.menu</code> (<code>stg_orders</code>, <code>stg_stores</code> and <code>stg_menu</code> in MySQL; see <a href="#before">Before you start</a>). This exercise reads the <em>staging</em> copy of the orders, which still matches the file exactly, so it doesn't matter that you added order 10031 to the <code>orders</code> table in Exercise 2.2.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Open a query tab on <strong>Kettle local</strong> and run <code>USE KettleLab;</code>.</li>
+        <li>Open your query tab inside your Lab database (see <a href="#before">Before you start</a>).</li>
         <li>Run the view box first, on its own, in your query tab. It creates a <strong><a href="../glossary.html#view">view</a></strong>: a saved query that behaves like a table. Ours shows the staged orders with number columns typed as numbers, so the sums below just work.</li>
         <li>Run box A to get the raw answer. Write the total down.</li>
         <li>Run box B to find the rows that should not be counted.</li>
@@ -543,6 +1083,9 @@ order_rows
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · the view (run once)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>USE KettleLab;
 GO
@@ -564,6 +1107,48 @@ GO</pre></div>
         <p class="think"><b>The thinking:</b> I'm about to write four queries that all need numbers, not text. Rather than repeat the conversions four times, I write them once in a view and query the view like a table.</p>
       </details>
 
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · the view (run once)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- The file's rows, as they are, with number columns typed as numbers</span>
+CREATE OR REPLACE VIEW orders_file AS
+SELECT CAST(order_id AS integer)       AS order_id,
+       order_ts, store_id, channel, item_id,
+       CAST(quantity AS integer)       AS quantity,
+       CAST(unit_price_inr AS integer) AS unit_price_inr,
+       payment_method, customer_id
+FROM stg.orders;</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>CREATE OR REPLACE VIEW orders_file AS</dt><dd>Save the query below under the name <code>orders_file</code>. <code>OR REPLACE</code> means “replace it if it already exists”, so running the box twice is fine. A view stores the <em>question</em>, not a copy of the data.</dd>
+    <dt>SELECT CAST(order_id AS integer) AS order_id, …</dt><dd>Every staged column, with the three number columns turned into whole numbers and given back their own names. (No <code>GO</code> needed: PostgreSQL is happy with a view in the middle of a script.)</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> I'm about to write four queries that all need numbers, not text. Rather than repeat the conversions four times, I write them once in a view and query the view like a table.</p>
+</details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · the view (run once)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlelab;
+<span class="c">-- The file's rows, as they are, with number columns typed as numbers</span>
+CREATE OR REPLACE VIEW orders_file AS
+SELECT CAST(order_id AS SIGNED)       AS order_id,
+       order_ts, store_id, channel, item_id,
+       CAST(quantity AS SIGNED)       AS quantity,
+       CAST(unit_price_inr AS SIGNED) AS unit_price_inr,
+       payment_method, customer_id
+FROM stg_orders;</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>CREATE OR REPLACE VIEW orders_file AS</dt><dd>Save the query below under the name <code>orders_file</code>. <code>OR REPLACE</code> means “replace it if it already exists”, so running the box twice is fine. A view stores the <em>question</em>, not a copy of the data.</dd>
+    <dt>SELECT CAST(order_id AS SIGNED) AS order_id, …</dt><dd>Every staged column, with the three number columns turned into whole numbers and given back their own names.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> I'm about to write four queries that all need numbers, not text. Rather than repeat the conversions four times, I write them once in a view and query the view like a table.</p>
+</details>
+</div>
+</div>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A · the raw answer</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Revenue straight from the file, problems and all</span>
 SELECT COUNT(*) AS order_lines,
@@ -585,6 +1170,35 @@ Warning: Null value is eliminated by an aggregate or other SET operation.</pre><
         <p class="think"><b>The thinking:</b> “How much did we earn?” → revenue is quantity × price per line → add up every line. This is the answer a hurried analyst would give. Write it down, because we're about to see why it's wrong.</p>
       </details>
 
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · A · the raw answer</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Revenue straight from the file, problems and all</span>
+SELECT COUNT(*) AS order_lines,
+       SUM(quantity * unit_price_inr) AS revenue_inr
+FROM orders_file;</pre></div>
+<div class="output"><div class="out-bar">What you should see</div>
+<pre>order_lines  revenue_inr
+-----------  -----------
+31           4580</pre></div>
+<p class="muted">No warning here: PostgreSQL skips the row with no price just as quietly, and doesn't even mention it. Sneakier! Keep it in mind: it's a clue.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · A · the raw answer</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Revenue straight from the file, problems and all</span>
+SELECT COUNT(*) AS order_lines,
+       SUM(quantity * unit_price_inr) AS revenue_inr
+FROM orders_file;</pre></div>
+<div class="output"><div class="out-bar">What you should see</div>
+<pre>order_lines  revenue_inr
+-----------  -----------
+31           4580</pre></div>
+<p class="muted">No warning here: MySQL skips the row with no price just as quietly, and doesn't even mention it. Sneakier! Keep it in mind: it's a clue.</p>
+</div>
+</div>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · find the problem rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Order ids that appear more than once</span>
 SELECT order_id, COUNT(*) AS copies
@@ -598,6 +1212,38 @@ WHERE quantity &lt;= 0
    OR unit_price_inr IS NULL
    OR store_id NOT IN (SELECT store_id FROM stg.stores)
 ORDER BY order_id;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · B · find the problem rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Order ids that appear more than once</span>
+SELECT order_id, COUNT(*) AS copies
+FROM orders_file
+GROUP BY order_id
+HAVING COUNT(*) &gt; 1;
+<span class="c">-- Rows with impossible or unusable values</span>
+SELECT order_id, store_id, quantity, unit_price_inr
+FROM orders_file
+WHERE quantity &lt;= 0
+   OR unit_price_inr IS NULL
+   OR store_id NOT IN (SELECT store_id FROM stg.stores)
+ORDER BY order_id;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · B · find the problem rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Order ids that appear more than once</span>
+SELECT order_id, COUNT(*) AS copies
+FROM orders_file
+GROUP BY order_id
+HAVING COUNT(*) &gt; 1;
+<span class="c">-- Rows with impossible or unusable values</span>
+SELECT order_id, store_id, quantity, unit_price_inr
+FROM orders_file
+WHERE quantity &lt;= 0
+   OR unit_price_inr IS NULL
+   OR store_id NOT IN (SELECT store_id FROM stg_stores)
+ORDER BY order_id;</pre></div>
+</div>
+</div>
       <div class="output"><div class="out-bar">What you should see</div>
 <pre>order_id  copies
 --------  ------
@@ -619,7 +1265,10 @@ order_id  store_id  quantity  unit_price_inr
         <p class="think"><b>The thinking:</b> before cleaning, list exactly what you're about to remove and why. One query for repeated rows (a group question), one for bad single rows (a row question, with every rule joined by <code>OR</code>).</p>
       </details>
 
-      <p>Now let's clean the orders the way a lakehouse does, one layer at a time. Each box below repeats the step before it and adds one new idea, so you can watch the row count fall.</p>
+      <p>Now let's clean the orders the way a lakehouse does, one layer at a time. Each box below repeats the step before it and adds one new idea, so you can watch the row count fall. The SQL is the same on all three databases; only the names change (<code>dbo.orders_file</code> in SQL Server, <code>orders_file</code> in the other two, and <code>stg_stores</code> / <code>stg_menu</code> in MySQL). So the <em>Read it like this</em> boxes are shared.</p>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C1 · bronze → silver, part 1: drop duplicates</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Keep one copy of rows that are identical in every column</span>
 WITH distinct_orders AS (
@@ -628,6 +1277,28 @@ WITH distinct_orders AS (
 SELECT COUNT(*) AS order_lines,
        SUM(quantity * unit_price_inr) AS revenue_inr
 FROM distinct_orders;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · C1 · bronze → silver, part 1: drop duplicates</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Keep one copy of rows that are identical in every column</span>
+WITH distinct_orders AS (
+    SELECT DISTINCT * FROM orders_file
+)
+SELECT COUNT(*) AS order_lines,
+       SUM(quantity * unit_price_inr) AS revenue_inr
+FROM distinct_orders;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · C1 · bronze → silver, part 1: drop duplicates</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Keep one copy of rows that are identical in every column</span>
+WITH distinct_orders AS (
+    SELECT DISTINCT * FROM orders_file
+)
+SELECT COUNT(*) AS order_lines,
+       SUM(quantity * unit_price_inr) AS revenue_inr
+FROM distinct_orders;</pre></div>
+</div>
+</div>
       <div class="output"><div class="out-bar">What you should see</div>
 <pre>order_lines  revenue_inr
 -----------  -----------
@@ -638,9 +1309,12 @@ FROM distinct_orders;</pre></div>
           <dt>SELECT DISTINCT * FROM dbo.orders_file</dt><dd><code>SELECT DISTINCT *</code> keeps one copy of rows that are identical in every column: goodbye, second 10016.</dd>
           <dt>SELECT COUNT(*), SUM(…) FROM distinct_orders;</dt><dd>Count and total what's left: 31 → 30 rows, and ₹140 less.</dd>
         </dl>
-        <p class="think"><b>The thinking:</b> fix one problem, then count. The same “Null value is eliminated” warning still shows in Messages, because 10022 hasn't gone yet.</p>
+        <p class="think"><b>The thinking:</b> fix one problem, then count. (SQL Server still shows its “Null value is eliminated” warning, because 10022 hasn't gone yet.)</p>
       </details>
 
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C2 · bronze → silver, part 2: drop bad rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>WITH distinct_orders AS (
     SELECT DISTINCT * FROM dbo.orders_file
@@ -654,6 +1328,38 @@ clean AS (
 SELECT COUNT(*) AS order_lines,
        SUM(quantity * unit_price_inr) AS revenue_inr
 FROM clean;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · C2 · bronze → silver, part 2: drop bad rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>WITH distinct_orders AS (
+    SELECT DISTINCT * FROM orders_file
+),
+<span class="c">-- New: keep only rows with a positive quantity and a known price</span>
+clean AS (
+    SELECT * FROM distinct_orders
+    WHERE quantity &gt; 0
+      AND unit_price_inr IS NOT NULL
+)
+SELECT COUNT(*) AS order_lines,
+       SUM(quantity * unit_price_inr) AS revenue_inr
+FROM clean;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · C2 · bronze → silver, part 2: drop bad rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>WITH distinct_orders AS (
+    SELECT DISTINCT * FROM orders_file
+),
+<span class="c">-- New: keep only rows with a positive quantity and a known price</span>
+clean AS (
+    SELECT * FROM distinct_orders
+    WHERE quantity &gt; 0
+      AND unit_price_inr IS NOT NULL
+)
+SELECT COUNT(*) AS order_lines,
+       SUM(quantity * unit_price_inr) AS revenue_inr
+FROM clean;</pre></div>
+</div>
+</div>
       <div class="output"><div class="out-bar">What you should see (this is the silver layer)</div>
 <pre>order_lines  revenue_inr
 -----------  -----------
@@ -662,9 +1368,12 @@ FROM clean;</pre></div>
         <dl>
           <dt>clean AS ( SELECT * FROM distinct_orders WHERE quantity &gt; 0 AND unit_price_inr IS NOT NULL )</dt><dd>A second named step, built on the first: keep only positive quantities that have a price. <code>AND</code> means both must be true. 10018 (quantity −2) and 10022 (no price) leave.</dd>
         </dl>
-        <p class="think"><b>The thinking:</b> 30 → 28 rows, and the total went <em>up</em> ₹130. Why up? Because 10018's −2 had been taking ₹130 off. No warning this time: the row with no price is gone.</p>
+        <p class="think"><b>The thinking:</b> 30 → 28 rows, and the total went <em>up</em> ₹130. Why up? Because 10018's −2 had been taking ₹130 off. And in SQL Server, no warning this time: the row with no price is gone.</p>
       </details>
 
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C3 · silver → gold: revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>WITH distinct_orders AS (
     SELECT DISTINCT * FROM dbo.orders_file
@@ -682,6 +1391,46 @@ FROM clean AS c
 JOIN stg.stores AS s ON c.store_id = s.store_id
 GROUP BY s.city
 ORDER BY revenue_inr DESC;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · C3 · silver → gold: revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>WITH distinct_orders AS (
+    SELECT DISTINCT * FROM orders_file
+),
+clean AS (
+    SELECT * FROM distinct_orders
+    WHERE quantity &gt; 0
+      AND unit_price_inr IS NOT NULL
+)
+<span class="c">-- New: join to stores (drops S13, which has no match) and summarise by city</span>
+SELECT s.city,
+       COUNT(*) AS order_lines,
+       SUM(c.quantity * c.unit_price_inr) AS revenue_inr
+FROM clean AS c
+JOIN stg.stores AS s ON c.store_id = s.store_id
+GROUP BY s.city
+ORDER BY revenue_inr DESC;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · C3 · silver → gold: revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>WITH distinct_orders AS (
+    SELECT DISTINCT * FROM orders_file
+),
+clean AS (
+    SELECT * FROM distinct_orders
+    WHERE quantity &gt; 0
+      AND unit_price_inr IS NOT NULL
+)
+<span class="c">-- New: join to stores (drops S13, which has no match) and summarise by city</span>
+SELECT s.city,
+       COUNT(*) AS order_lines,
+       SUM(c.quantity * c.unit_price_inr) AS revenue_inr
+FROM clean AS c
+JOIN stg_stores AS s ON c.store_id = s.store_id
+GROUP BY s.city
+ORDER BY revenue_inr DESC;</pre></div>
+</div>
+</div>
       <p class="muted">You should see four rows, one per city, whose <code>order_lines</code> add up to 27. Compare the numbers with the expected result in step 5.</p>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
@@ -693,6 +1442,9 @@ ORDER BY revenue_inr DESC;</pre></div>
         <p class="think"><b>The thinking:</b> “Which city earned most?” → revenue lives in orders, but city lives in stores → clean the orders step by step (bronze → silver), join to stores to get the city, then group by city and sum (gold). Writing each cleaning step as its own named CTE lets you read the query like a recipe, top to bottom.</p>
       </details>
 
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · D · cleaned total and revenue by category</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- The same cleaning, then the grand total</span>
 WITH clean AS (
@@ -716,6 +1468,58 @@ JOIN stg.stores AS s ON c.store_id = s.store_id
 JOIN stg.menu   AS m ON c.item_id  = m.item_id
 GROUP BY m.category
 ORDER BY revenue_inr DESC;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · D · cleaned total and revenue by category</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- The same cleaning, then the grand total</span>
+WITH clean AS (
+    SELECT * FROM (SELECT DISTINCT * FROM orders_file) AS d
+    WHERE quantity &gt; 0 AND unit_price_inr IS NOT NULL
+)
+SELECT COUNT(*) AS order_lines,
+       SUM(c.quantity * c.unit_price_inr) AS revenue_inr
+FROM clean AS c
+JOIN stg.stores AS s ON c.store_id = s.store_id;
+<span class="c">-- And by menu category, joining the menu as well</span>
+WITH clean AS (
+    SELECT * FROM (SELECT DISTINCT * FROM orders_file) AS d
+    WHERE quantity &gt; 0 AND unit_price_inr IS NOT NULL
+)
+SELECT m.category,
+       COUNT(*) AS order_lines,
+       SUM(c.quantity * c.unit_price_inr) AS revenue_inr
+FROM clean AS c
+JOIN stg.stores AS s ON c.store_id = s.store_id
+JOIN stg.menu   AS m ON c.item_id  = m.item_id
+GROUP BY m.category
+ORDER BY revenue_inr DESC;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · D · cleaned total and revenue by category</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- The same cleaning, then the grand total</span>
+WITH clean AS (
+    SELECT * FROM (SELECT DISTINCT * FROM orders_file) AS d
+    WHERE quantity &gt; 0 AND unit_price_inr IS NOT NULL
+)
+SELECT COUNT(*) AS order_lines,
+       SUM(c.quantity * c.unit_price_inr) AS revenue_inr
+FROM clean AS c
+JOIN stg_stores AS s ON c.store_id = s.store_id;
+<span class="c">-- And by menu category, joining the menu as well</span>
+WITH clean AS (
+    SELECT * FROM (SELECT DISTINCT * FROM orders_file) AS d
+    WHERE quantity &gt; 0 AND unit_price_inr IS NOT NULL
+)
+SELECT m.category,
+       COUNT(*) AS order_lines,
+       SUM(c.quantity * c.unit_price_inr) AS revenue_inr
+FROM clean AS c
+JOIN stg_stores AS s ON c.store_id = s.store_id
+JOIN stg_menu   AS m ON c.item_id  = m.item_id
+GROUP BY m.category
+ORDER BY revenue_inr DESC;</pre></div>
+</div>
+</div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>WITH clean AS ( SELECT * FROM (SELECT DISTINCT * …) AS d WHERE … )</dt><dd>Same cleaning as boxes C1 and C2, squeezed into one CTE: the inner brackets remove duplicates, the <code>WHERE</code> removes bad quantities and missing prices.</dd>
@@ -756,7 +1560,7 @@ Coffee       2            240</pre></div>
         </div>
         <div class="look-for">
           <div class="good"><h4>Check your numbers</h4><ul><li>City rows add up: 1,950 + 1,150 + 720 + 590 = 4,410.</li><li>Category rows add up to the same 4,410 and 27 lines.</li></ul></div>
-          <div class="bad"><h4>Notice</h4><ul><li>Pune moved from ₹600 (raw) to ₹590: one duplicate and one negative row were both in Pune.</li><li>A dashboard built on the raw data would have been wrong without any error message. No red text, just one quiet warning most people never read. That's what makes dirty data scary.</li></ul></div>
+          <div class="bad"><h4>Notice</h4><ul><li>Pune moved from ₹600 (raw) to ₹590: one duplicate and one negative row were both in Pune.</li><li>A dashboard built on the raw data would have been wrong without any error message. No red text: at most one quiet warning in SQL Server, and none at all in PostgreSQL or MySQL. That's what makes dirty data scary.</li></ul></div>
         </div>
       </div></details>
     </div></div>
@@ -768,10 +1572,10 @@ Coffee       2            240</pre></div>
         <tbody>
           <tr><td>Pune shows 600 and the total is 4,580 or 4,420</td><td>A cleaning step is missing. Check you have both <code>SELECT DISTINCT</code> and the <code>WHERE quantity &gt; 0</code> line.</td></tr>
           <tr><td>A fifth row with an empty (NULL) city</td><td>You used <code>LEFT JOIN</code>. Use a plain <code>JOIN</code> to drop S13, or keep LEFT JOIN on purpose to <em>see</em> unmatched rows.</td></tr>
-          <tr><td><code>Incorrect syntax near the keyword 'with'… the previous statement must be terminated with a semicolon</code></td><td>The statement before <code>WITH</code> has no <code>;</code> at the end. Add it, or run the box on its own.</td></tr>
-          <tr><td><code>'CREATE VIEW' must be the first statement in a query batch</code></td><td>Keep the <code>GO</code> lines around the view, or run the view box on its own.</td></tr>
-          <tr><td><code>Invalid object name 'stg.menu'</code></td><td>Run the setup box in <a href="#before">Before you start</a>.</td></tr>
-          <tr><td>The warning “Null value is eliminated…”</td><td>Not an error. It's the missing price in 10022 being skipped by <code>SUM</code>.</td></tr>
+          <tr><td>SQL Server: <code>Incorrect syntax near the keyword 'with'… the previous statement must be terminated with a semicolon</code></td><td>The statement before <code>WITH</code> has no <code>;</code> at the end. Add it, or run the box on its own.</td></tr>
+          <tr><td>SQL Server: <code>'CREATE VIEW' must be the first statement in a query batch</code></td><td>Keep the <code>GO</code> lines around the view, or run the view box on its own.</td></tr>
+          <tr><td><code>Invalid object name 'stg.menu'</code>, PostgreSQL <code>relation "stg.menu" does not exist</code>, MySQL <code>Table 'kettlelab.stg_menu' doesn't exist</code></td><td>Run the setup box in <a href="#before">Before you start</a> (PostgreSQL: in a tab opened from <strong>kettlelab</strong>).</td></tr>
+          <tr><td>SQL Server: the warning “Null value is eliminated…”</td><td>Not an error. It's the missing price in 10022 being skipped by <code>SUM</code>.</td></tr>
         </tbody>
       </table></div>
     </div></div>
@@ -781,10 +1585,10 @@ Coffee       2            240</pre></div>
 <!-- ===================== 2.4 ===================== -->
 <section class="ex" id="ex-2-4">
   <div class="ex-head">
-    <span class="ex-num">Exercise 2.4 · SQL Server</span>
+    <span class="ex-num">Exercise 2.4 · Your database</span>
     <h2>Batch versus stream with the fridge readings</h2>
     <p class="muted">Ask three questions of the same ten minutes of sensor data: a batch summary, an alert list, and a five-minute tumbling <a href="../glossary.html#window-in-streaming">window</a> like a stream processor would produce. This is my favourite exercise in this lab.</p>
-    <div class="hero-meta"><span class="chip">stg.fridge_raw (fridge-readings.jsonl)</span><span class="chip">20 minutes</span><span class="chip">Chapter 02.5</span></div>
+    <div class="hero-meta"><span class="chip">fridge_raw (fridge-readings.jsonl)</span><span class="chip">20 minutes</span><span class="chip">Chapter 02.5</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -806,14 +1610,14 @@ Coffee       2            240</pre></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p><code>fridge-readings.jsonl</code>: 20 readings, one per line, from two fridges (S03 Indiranagar and S06 Connaught Place), one per minute from 09:00 to 09:09. The setup box in <a href="#before">Before you start</a> loaded it into <code>stg.fridge_raw</code>, one line per row. It's the same file you queried in Lab 01, Exercise 1.5; if it isn't in your <code>kettle</code> folder, get it from the <a href="#before">Files for this lab</a> box and run the setup box.</p>
+      <p><code>fridge-readings.jsonl</code>: 20 readings, one per line, from two fridges (S03 Indiranagar and S06 Connaught Place), one per minute from 09:00 to 09:09. The setup box in <a href="#before">Before you start</a> loaded it into <code>stg.fridge_raw</code> (<code>stg_fridge_raw</code> in MySQL), one line per row. It's the same file you queried in Lab 01, Exercise 1.5; if it isn't in your <code>kettle</code> folder, get it from the <a href="#before">Files for this lab</a> box and run the setup box.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Open a query tab on <strong>Kettle local</strong> and run <code>USE KettleLab;</code>.</li>
-        <li>Run box A. It creates a view, <code>dbo.readings</code>, that turns each JSON line into a proper row, telling SQL Server the type of each field. The time arrives as text ending in <code>Z</code>, which means UTC: the world's reference clock (India runs 5 hours 30 minutes ahead of it). We read it as a date-time with a time zone and keep the UTC time, so everyone gets the same minutes, whatever their computer's time zone.</li>
+        <li>Open your query tab inside your Lab database (see <a href="#before">Before you start</a>).</li>
+        <li>Run box A. It creates a view, <code>readings</code> (<code>dbo.readings</code> in SQL Server), that turns each JSON line into a proper row, telling the database the type of each field. The time arrives as text ending in <code>Z</code>, which means UTC: the world's reference clock (India runs 5 hours 30 minutes ahead of it). We read it as a date-time with a time zone and keep the UTC time, so everyone gets the same minutes, whatever their computer's time zone.</li>
         <li>Run box B (Q1, batch) and box C (Q2, alerts).</li>
         <li>Run box D (Q3, windows). Read the comment lines first: they explain how the windows are made.</li>
         <li>Answer in one sentence: why does Q1 look reassuring for S03 when Q3 does not? Think like the Indiranagar store manager.</li>
@@ -822,6 +1626,9 @@ Coffee       2            240</pre></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A · read the readings</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>USE KettleLab;
 GO
@@ -853,6 +1660,67 @@ SELECT COUNT(*) AS readings FROM dbo.readings;</pre></div>
         <p class="think"><b>The thinking:</b> sensor data arrives as JSON text. Turn it into proper typed rows once, in a view, and every question after that is ordinary SQL.</p>
       </details>
 
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · A · read the readings</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- One JSON object per row of stg.fridge_raw; we state each field's type ourselves</span>
+CREATE OR REPLACE VIEW readings AS
+SELECT line -&gt;&gt; 'device_id' AS device_id,
+       line -&gt;&gt; 'store_id'  AS store_id,
+       CAST(line -&gt;&gt; 'ts' AS timestamptz) AT TIME ZONE 'UTC' AS ts,  -- keep the UTC time
+       CAST(line -&gt;&gt; 'temp_c' AS numeric(4,1)) AS temp_c,
+       CAST(line -&gt;&gt; 'door_open' AS boolean)   AS door_open
+FROM stg.fridge_raw;
+SELECT COUNT(*) AS readings FROM readings;</pre></div>
+<div class="output"><div class="out-bar">What you should see</div>
+<pre>readings
+--------
+20</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>CREATE OR REPLACE VIEW readings AS</dt><dd>Save the query below as a view, so later boxes can just say <code>FROM readings</code>.</dd>
+    <dt>line -&gt;&gt; 'store_id'</dt><dd>From each line's JSON, take the field as text (the arrow from Lab 01, Exercise 1.5).</dd>
+    <dt>CAST(line -&gt;&gt; 'ts' AS timestamptz) AT TIME ZONE 'UTC'</dt><dd>Read the time as a date-time <em>with</em> a time zone (<code>timestamptz</code>; the <code>Z</code> means UTC), then ask for its clock time in UTC. Everyone sees 09:00–09:09, whatever their computer's time zone.</dd>
+    <dt>CAST(… AS numeric(4,1)), CAST(… AS boolean)</dt><dd>A number with one decimal place, and <code>boolean</code>, PostgreSQL's true/false type.</dd>
+    <dt>SELECT COUNT(*) AS readings FROM readings;</dt><dd>Check: one row per line, 20 in all.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> sensor data arrives as JSON text. Turn it into proper typed rows once, in a view, and every question after that is ordinary SQL.</p>
+</details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · A · read the readings</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlelab;
+<span class="c">-- One JSON object per row of stg_fridge_raw; we state each field's type ourselves</span>
+CREATE OR REPLACE VIEW readings AS
+SELECT r.device_id, r.store_id,
+       STR_TO_DATE(r.ts, '%Y-%m-%dT%H:%i:%sZ') AS ts,  -- keep the UTC time, drop the "Z"
+       r.temp_c, r.door_open
+FROM stg_fridge_raw AS f
+CROSS JOIN JSON_TABLE(f.line, '$' COLUMNS (
+    device_id VARCHAR(20)  PATH '$.device_id',
+    store_id  VARCHAR(10)  PATH '$.store_id',
+    ts        VARCHAR(30)  PATH '$.ts',
+    temp_c    DECIMAL(4,1) PATH '$.temp_c',
+    door_open BOOLEAN      PATH '$.door_open')) AS r;
+SELECT COUNT(*) AS readings FROM readings;</pre></div>
+<div class="output"><div class="out-bar">What you should see</div>
+<pre>readings
+--------
+20</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>CREATE OR REPLACE VIEW readings AS</dt><dd>Save the query below as a view, so later boxes can just say <code>FROM readings</code>.</dd>
+    <dt>CROSS JOIN JSON_TABLE(f.line, '$' COLUMNS ( … )) AS r</dt><dd>For each line, unpack the JSON object (<code>$</code> is the whole object) into five typed columns: text, a number with one decimal place, and <code>BOOLEAN</code>, which MySQL stores as 1/0.</dd>
+    <dt>STR_TO_DATE(r.ts, '%Y-%m-%dT%H:%i:%sZ')</dt><dd>Read the time text with this exact pattern, including the literal <code>T</code> and <code>Z</code>, and keep the clock time as written (UTC). Everyone sees 09:00–09:09.</dd>
+    <dt>SELECT COUNT(*) AS readings FROM readings;</dt><dd>Check: one row per line, 20 in all.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> sensor data arrives as JSON text. Turn it into proper typed rows once, in a view, and every question after that is ordinary SQL.</p>
+</details>
+</div>
+</div>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · Q1 batch summary</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT store_id,
        COUNT(*)                          AS readings,
@@ -861,6 +1729,30 @@ SELECT COUNT(*) AS readings FROM dbo.readings;</pre></div>
 FROM dbo.readings
 GROUP BY store_id
 ORDER BY store_id;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · B · Q1 batch summary</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT store_id,
+       COUNT(*)                          AS readings,
+       CAST(AVG(temp_c) AS decimal(5,2)) AS avg_temp_c,
+       MAX(temp_c)                       AS max_temp_c
+FROM readings
+GROUP BY store_id
+ORDER BY store_id;</pre></div>
+<p class="muted">The same SQL as SQL Server's, without <code>dbo.</code>: <code>CAST</code>, <code>AVG</code> and <code>MAX</code> work the same way everywhere.</p>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · B · Q1 batch summary</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT store_id,
+       COUNT(*)                          AS readings,
+       CAST(AVG(temp_c) AS decimal(5,2)) AS avg_temp_c,
+       MAX(temp_c)                       AS max_temp_c
+FROM readings
+GROUP BY store_id
+ORDER BY store_id;</pre></div>
+<p class="muted">The same SQL as SQL Server's, without <code>dbo.</code>: <code>CAST</code>, <code>AVG</code> and <code>MAX</code> work the same way everywhere.</p>
+</div>
+</div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>GROUP BY store_id</dt><dd>One pile per café: all ten S03 readings together, all ten S06 readings together.</dd>
@@ -871,6 +1763,9 @@ ORDER BY store_id;</pre></div>
         <p class="think"><b>The thinking:</b> this is the classic batch question: wait until the data is all in, then summarise the whole lot per store. Notice it has no idea <em>when</em> anything happened inside those ten minutes.</p>
       </details>
 
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C · Q2 readings above 5 °C</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- CONVERT(char(5), ts, 108) shows just the hh:mm part, such as "09:04"</span>
 SELECT store_id,
@@ -889,6 +1784,49 @@ ORDER BY ts;</pre></div>
         <p class="think"><b>The thinking:</b> an alert is a rule about a single reading (“too warm?”), so it's a <code>WHERE</code>, not a <code>GROUP BY</code>. A stream processor runs exactly this kind of test on each reading the moment it arrives.</p>
       </details>
 
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · C · Q2 readings above 5 °C</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- to_char(ts, 'HH24:MI') shows just the hours and minutes, such as "09:04"</span>
+SELECT store_id,
+       to_char(ts, 'HH24:MI') AS minute,
+       temp_c,
+       door_open
+FROM readings
+WHERE temp_c &gt; 5
+ORDER BY ts;</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>to_char(ts, 'HH24:MI') AS minute</dt><dd>Write the time using a pattern: <code>HH24</code> hours (00–23), <code>MI</code> minutes. So 09:04.</dd>
+    <dt>WHERE temp_c &gt; 5</dt><dd>Keep only readings warmer than 5 °C. No grouping: every reading is judged on its own.</dd>
+    <dt>ORDER BY ts</dt><dd>In the order they happened.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> an alert is a rule about a single reading (“too warm?”), so it's a <code>WHERE</code>, not a <code>GROUP BY</code>. A stream processor runs exactly this kind of test on each reading the moment it arrives.</p>
+</details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · C · Q2 readings above 5 °C</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- DATE_FORMAT(ts, '%H:%i') shows just the hours and minutes, such as "09:04"</span>
+SELECT store_id,
+       DATE_FORMAT(ts, '%H:%i') AS minute,
+       temp_c,
+       door_open
+FROM readings
+WHERE temp_c &gt; 5
+ORDER BY ts;</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>DATE_FORMAT(ts, '%H:%i') AS minute</dt><dd>Write the time using a pattern: <code>%H</code> hours (00–23), <code>%i</code> minutes. So 09:04.</dd>
+    <dt>WHERE temp_c &gt; 5</dt><dd>Keep only readings warmer than 5 °C. No grouping: every reading is judged on its own.</dd>
+    <dt>ORDER BY ts</dt><dd>In the order they happened.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> an alert is a rule about a single reading (“too warm?”), so it's a <code>WHERE</code>, not a <code>GROUP BY</code>. A stream processor runs exactly this kind of test on each reading the moment it arrives.</p>
+</details>
+</div>
+</div>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · D · Q3 five-minute tumbling windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- DATE_BUCKET(minute, 5, ts) rounds each time DOWN to its 5-minute bucket:</span>
 <span class="c">-- 09:00–09:04 all become 09:00, and 09:05–09:09 all become 09:05</span>
@@ -913,6 +1851,58 @@ ORDER BY store_id, window_start;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “Was the fridge OK <em>during</em> the morning, not just on average?” → cut time into equal slices → summarise each slice separately. It's Q1 with one extra thing in the <code>GROUP BY</code>, and that one extra thing is what turns a batch summary into a stream-style answer.</p>
       </details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · D · Q3 five-minute tumbling windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- date_bin('5 minutes', ts, …) rounds each time DOWN to its 5-minute bucket,</span>
+<span class="c">-- counting buckets from midnight: 09:00–09:04 become 09:00, 09:05–09:09 become 09:05</span>
+<span class="c">-- Grouping by store AND bucket gives one row per store per window</span>
+SELECT store_id,
+       to_char(date_bin('5 minutes', ts, TIMESTAMP '2026-11-02'), 'HH24:MI') AS window_start,
+       COUNT(*)                          AS readings,
+       CAST(AVG(temp_c) AS decimal(5,2)) AS avg_temp_c,
+       MAX(temp_c)                       AS max_temp_c,
+       CASE WHEN MAX(temp_c) &gt; 5 THEN 'yes' ELSE 'no' END AS alert
+FROM readings
+GROUP BY store_id, window_start
+ORDER BY store_id, window_start;</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>date_bin('5 minutes', ts, TIMESTAMP '2026-11-02')</dt><dd>Round each reading's time down to the start of its 5-minute bucket, counting buckets from midnight (09:03 → 09:00, 09:07 → 09:05). Every reading lands in exactly one bucket: that's a <em>tumbling</em> window.</dd>
+    <dt>to_char(…, 'HH24:MI') AS window_start</dt><dd>Show the bucket's start as <code>hh:mi</code>.</dd>
+    <dt>COUNT(*), AVG(temp_c), MAX(temp_c)</dt><dd>The same aggregates as Q1, but now worked out per window.</dd>
+    <dt>CASE WHEN MAX(temp_c) &gt; 5 THEN 'yes' ELSE 'no' END AS alert</dt><dd>SQL's if-then-else: if the warmest reading in the window broke 5 °C, write <em>yes</em>, otherwise <em>no</em>.</dd>
+    <dt>GROUP BY store_id, window_start</dt><dd>One pile per café <em>per</em> window. PostgreSQL lets you group by the name you gave a column in the SELECT.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “Was the fridge OK <em>during</em> the morning, not just on average?” → cut time into equal slices → summarise each slice separately. It's Q1 with one extra thing in the <code>GROUP BY</code>, and that one extra thing turns a batch summary into a stream-style answer.</p>
+</details>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · D · Q3 five-minute tumbling windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- ts - INTERVAL (MINUTE(ts) % 5) MINUTE rounds each time DOWN to its 5-minute bucket:</span>
+<span class="c">-- 09:03 goes back 3 minutes to 09:00, 09:07 goes back 2 minutes to 09:05</span>
+<span class="c">-- Grouping by store AND bucket gives one row per store per window</span>
+SELECT store_id,
+       DATE_FORMAT(ts - INTERVAL (MINUTE(ts) % 5) MINUTE, '%H:%i') AS window_start,
+       COUNT(*)                          AS readings,
+       CAST(AVG(temp_c) AS decimal(5,2)) AS avg_temp_c,
+       MAX(temp_c)                       AS max_temp_c,
+       CASE WHEN MAX(temp_c) &gt; 5 THEN 'yes' ELSE 'no' END AS alert
+FROM readings
+GROUP BY store_id, window_start
+ORDER BY store_id, window_start;</pre></div>
+<details class="sql-why"><summary>Read it like this</summary>
+  <dl>
+    <dt>ts - INTERVAL (MINUTE(ts) % 5) MINUTE</dt><dd>MySQL has no bucket function, so we round down by hand. <code>MINUTE(ts) % 5</code> is the remainder after dividing the minute by 5 (09:03 → 3, 09:07 → 2); going back that many minutes lands on the bucket's start. (Our readings are on whole minutes; with seconds you would also take those off.) Every reading lands in exactly one bucket: a <em>tumbling</em> window.</dd>
+    <dt>DATE_FORMAT(…, '%H:%i') AS window_start</dt><dd>Show the bucket's start as <code>hh:mi</code>.</dd>
+    <dt>COUNT(*), AVG(temp_c), MAX(temp_c)</dt><dd>The same aggregates as Q1, but now worked out per window.</dd>
+    <dt>CASE WHEN MAX(temp_c) &gt; 5 THEN 'yes' ELSE 'no' END AS alert</dt><dd>SQL's if-then-else: if the warmest reading in the window broke 5 °C, write <em>yes</em>, otherwise <em>no</em>.</dd>
+    <dt>GROUP BY store_id, window_start</dt><dd>One pile per café <em>per</em> window. MySQL lets you group by the name you gave a column in the SELECT.</dd>
+  </dl>
+  <p class="think"><b>The thinking:</b> “Was the fridge OK <em>during</em> the morning, not just on average?” → cut time into equal slices → summarise each slice separately. It's Q1 with one extra thing in the <code>GROUP BY</code>, and that one extra thing turns a batch summary into a stream-style answer.</p>
+</details>
+</div>
+</div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -923,7 +1913,7 @@ ORDER BY store_id, window_start;</pre></div>
 --------  --------  ----------  ----------
 S03       10        5.09        7.1
 S06       10        3.57        3.7</pre></div>
-        <div class="output"><div class="out-bar">Q2 · readings above 5 °C (door_open: 1 = true, 0 = false)</div>
+        <div class="output"><div class="out-bar">Q2 · readings above 5 °C (door_open: 1 = true, 0 = false; PostgreSQL shows true / false)</div>
 <pre>store_id  minute  temp_c  door_open
 --------  ------  ------  ---------
 S03       09:04   5.4     1
@@ -953,10 +1943,13 @@ S06       09:05         5         3.56        3.6         no</pre></div>
           <p>The batch average of 5.09 °C for S03 blends a normal five minutes with a warm five minutes; the windows show it was fine until 09:04 and then averaged 5.82 °C from 09:05, so a stream processor would have alerted staff at 09:04 while the door was still open.</p>
         </div>
         <div class="block imagine"><div class="bh">What a real stream processor does differently</div>
-          <p>Now, a confession: you ran these queries over a finished set of rows. A stream processor such as Azure Stream Analytics or Fabric Real-Time Intelligence runs the <em>same kind of query</em> continuously: as each reading arrives from Event Hubs it is added to the current window, and the moment the 09:04 reading of 5.4 °C lands, the alert fires, without waiting for the window, the hour or the night to end. Stream Analytics even uses the same SQL-like language, with a built-in <code>TumblingWindow</code> function playing the part of our <code>DATE_BUCKET</code>.</p>
+          <p>Now, a confession: you ran these queries over a finished set of rows. A stream processor such as Azure Stream Analytics or Fabric Real-Time Intelligence runs the <em>same kind of query</em> continuously: as each reading arrives from Event Hubs it is added to the current window, and the moment the 09:04 reading of 5.4 °C lands, the alert fires, without waiting for the window, the hour or the night to end. Stream Analytics even uses the same SQL-like language, with a built-in <code>TumblingWindow</code> function playing the part of our <code>DATE_BUCKET</code> (or <code>date_bin</code>, or the MySQL minute trick).</p>
         </div>
         <div class="block tip"><div class="bh">Going further · a sliding window with a window function</div>
-          <p>A tumbling window jumps in fixed steps. A <strong>sliding</strong> window moves one reading at a time. SQL Server does that with a <em>window function</em>: <code>AVG(...) OVER (...)</code> averages the current reading with the four before it, without collapsing the rows. <code>LAG</code> peeks at the previous reading.</p>
+          <p>A tumbling window jumps in fixed steps. A <strong>sliding</strong> window moves one reading at a time. All three databases do that with a <em>window function</em>: <code>AVG(...) OVER (...)</code> averages the current reading with the four before it, without collapsing the rows. <code>LAG</code> peeks at the previous reading.</p>
+<div class="routes">
+<div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+<div role="tabpanel">
           <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · optional</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT CONVERT(char(5), ts, 108) AS minute,
        temp_c,
@@ -966,6 +1959,30 @@ S06       09:05         5         3.56        3.6         no</pre></div>
 FROM dbo.readings
 WHERE store_id = 'S03'
 ORDER BY ts;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · optional</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT to_char(ts, 'HH24:MI') AS minute,
+       temp_c,
+       temp_c - LAG(temp_c) OVER (ORDER BY ts) AS change_c,
+       CAST(AVG(temp_c) OVER (ORDER BY ts ROWS BETWEEN 4 PRECEDING AND CURRENT ROW)
+            AS decimal(5,2)) AS avg_last_5
+FROM readings
+WHERE store_id = 'S03'
+ORDER BY ts;</pre></div>
+</div>
+<div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · optional</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT DATE_FORMAT(ts, '%H:%i') AS minute,
+       temp_c,
+       temp_c - LAG(temp_c) OVER (ORDER BY ts) AS change_c,
+       CAST(AVG(temp_c) OVER (ORDER BY ts ROWS BETWEEN 4 PRECEDING AND CURRENT ROW)
+            AS decimal(5,2)) AS avg_last_5
+FROM readings
+WHERE store_id = 'S03'
+ORDER BY ts;</pre></div>
+</div>
+</div>
           <details class="sql-why"><summary>Read it like this</summary>
             <dl>
               <dt>LAG(temp_c) OVER (ORDER BY ts)</dt><dd>“The temperature of the previous reading, in time order.” Subtracting it from this reading gives the change since last minute. The first reading has no previous one, so it shows <code>NULL</code>.</dd>
@@ -997,12 +2014,14 @@ ORDER BY ts;</pre></div>
       <div class="table-wrap"><table>
         <thead><tr><th>You see</th><th>Do this</th></tr></thead>
         <tbody>
-          <tr><td><code>'DATE_BUCKET' is not a recognized built-in function name</code></td><td>Your SQL Server is older than 2022. Replace both <code>DATE_BUCKET(minute, 5, ts)</code> with <code>DATEADD(minute, DATEDIFF(minute, '2026-11-02', ts) / 5 * 5, CAST('2026-11-02' AS datetime2(0)))</code>. It counts the minutes since midnight, rounds down to a multiple of 5 (whole-number division) and adds them back: the same windows, by hand.</td></tr>
-          <tr><td><code>Invalid object name 'stg.fridge_raw'</code></td><td>Run the setup box in <a href="#before">Before you start</a>.</td></tr>
+          <tr><td>SQL Server: <code>'DATE_BUCKET' is not a recognized built-in function name</code></td><td>Your SQL Server is older than 2022. Replace both <code>DATE_BUCKET(minute, 5, ts)</code> with <code>DATEADD(minute, DATEDIFF(minute, '2026-11-02', ts) / 5 * 5, CAST('2026-11-02' AS datetime2(0)))</code>. It counts the minutes since midnight, rounds down to a multiple of 5 (whole-number division) and adds them back: the same windows, by hand.</td></tr>
+          <tr><td>PostgreSQL: <code>function date_bin(…) does not exist</code></td><td>Your PostgreSQL is older than 14. Replace <code>date_bin('5 minutes', ts, TIMESTAMP '2026-11-02')</code> with <code>date_trunc('hour', ts) + floor(date_part('minute', ts) / 5) * interval '5 minutes'</code>: start of the hour, plus whole 5-minute steps. Better still, install version 17 from <a href="../setup.html#postgresql">Set up your database</a>.</td></tr>
+          <tr><td><code>Invalid object name 'stg.fridge_raw'</code>, PostgreSQL <code>relation "stg.fridge_raw" does not exist</code>, MySQL <code>Table 'kettlelab.stg_fridge_raw' doesn't exist</code></td><td>Run the setup box in <a href="#before">Before you start</a>.</td></tr>
+          <tr><td>MySQL: <code>Invalid JSON text</code>; PostgreSQL: <code>invalid input syntax for type json</code></td><td>The file was edited. Download a fresh copy and re-run the setup box.</td></tr>
           <tr><td><code>readings</code> is not 20</td><td>The setup box loaded the file more than once, or loaded an edited copy. Download a fresh <code>fridge-readings.jsonl</code> and run the setup box again: it empties the table first.</td></tr>
-          <tr><td><code>JSON text is not properly formatted</code></td><td>The file was edited. Download a fresh copy and re-run the setup box.</td></tr>
-          <tr><td>Average shows <code>5.090000</code></td><td>You left out the <code>CAST(… AS decimal(5,2))</code>. Nothing is wrong: <code>AVG</code> of a decimal column returns extra decimal places, and the cast shows the value people expect.</td></tr>
-          <tr><td>Only one window per store</td><td>Check you grouped by the <code>DATE_BUCKET(…)</code> expression as well as <code>store_id</code>.</td></tr>
+          <tr><td>SQL Server: <code>JSON text is not properly formatted</code></td><td>The file was edited. Download a fresh copy and re-run the setup box.</td></tr>
+          <tr><td>Average shows <code>5.090000</code> (or <code>5.0900000000000000</code>)</td><td>You left out the <code>CAST(… AS decimal(5,2))</code>. Nothing is wrong: <code>AVG</code> of a decimal column returns extra decimal places, and the cast shows the value people expect.</td></tr>
+          <tr><td>Only one window per store</td><td>Check you grouped by the window (<code>DATE_BUCKET(…)</code> in SQL Server, <code>window_start</code> in the other two) as well as <code>store_id</code>.</td></tr>
         </tbody>
       </table></div>
     </div></div>
@@ -1115,7 +2134,7 @@ ORDER BY ts;</pre></div>
 
   <h3>Your steps (about a week of evenings)</h3>
   <ol>
-    <li><strong>Get the big file.</strong> Download <a href="../practice-files/datasets/fridge-telemetry-2026-11.zip" download><code>fridge-telemetry-2026-11.zip</code></a>: 30 fridges, a reading every 5 minutes, all of November. Extract <code>fridge-telemetry-2026-11.jsonl</code> (about 26 MB) into your <code>kettle</code> folder (<code>C:\kettle</code> or <code>~/kettle</code>, so SQL Server can read it). On Windows, right-click the zip and choose <strong>Extract All…</strong> (a double-click only opens it); on a Mac, double-click is fine. If <code>BULK INSERT</code> says “Access is denied”, re-run the <code>icacls</code> line from <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>. Then create a project database with <code>CREATE DATABASE KettleBrewery;</code>, and load it exactly like the setup box above: a one-column table, <code>BULK INSERT</code> with <code>FIELDTERMINATOR = '0x0b'</code>, then a view with <code>OPENJSON … WITH</code> like box A of Exercise 2.4. A quarter of a million rows loads in seconds.</li>
+    <li><strong>Get the big file.</strong> Download <a href="../practice-files/datasets/fridge-telemetry-2026-11.zip" download><code>fridge-telemetry-2026-11.zip</code></a>: 30 fridges, a reading every 5 minutes, all of November. Extract <code>fridge-telemetry-2026-11.jsonl</code> (about 26 MB) into your <code>kettle</code> folder (<code>C:\kettle</code> or <code>~/kettle</code>, so your database can read it). On Windows, right-click the zip and choose <strong>Extract All…</strong> (a double-click only opens it); on a Mac, double-click is fine. If loading says “Access is denied” or “Permission denied”, redo <a href="../setup.html#load-files">Let it read your files</a>. Then create a project database with <code>CREATE DATABASE KettleBrewery;</code> (<code>kettlebrewery</code> in PostgreSQL and MySQL), and load it exactly like the setup box above: a one-column table loaded one line per row, then a view like box A of Exercise 2.4. A quarter of a million rows loads in seconds.</li>
     <li><strong>Get to know the fleet.</strong> Count readings per fridge, and find the minimum, average and maximum temperature for each. Hint: a full month at one reading every 5 minutes is 8,640 readings. Does every fridge have that many?</li>
     <li><strong>Write three alert rules, not one.</strong> A simple “above 5 °C” rule is where we started. Real fridges fail in sneakier ways, so also look for (a) a fridge that slowly <em>drifts</em> warmer over days, (b) a fridge that goes <em>silent</em> (missing readings), and (c) a sensor that is <em>stuck</em> on the same value. I won't tell you which fridges misbehave. Finding them is the fun!
       <details class="reveal"><summary>Stuck? One hint per rule</summary><div class="rv"><ul>
@@ -1123,8 +2142,8 @@ ORDER BY ts;</pre></div>
         <li><strong>Silent:</strong> count readings per fridge per hour. A healthy hour has 12 (one every 5 minutes); fewer means readings are missing.</li>
         <li><strong>Stuck:</strong> per fridge per hour, <code>COUNT(DISTINCT temp_c) = 1</code> means all 12 readings were exactly the same. Real fridges wobble a little.</li>
       </ul></div></details></li>
-    <li><strong>Use windows, like Exercise 2.4.</strong> Group readings into hourly or daily windows per fridge with <code>DATE_BUCKET</code>, and use window functions such as <code>LAG</code> and <code>AVG(…) OVER (…)</code> to spot gaps and trends. Ignore short spikes when <code>door_open</code> is true, otherwise staff will get alerts every time someone grabs a cold drink, and they'll start ignoring them.</li>
-    <li><strong>Produce an alert log.</strong> One row per alert: fridge, store, rule, first seen, last seen. Save it as a table. To export it, run a <code>SELECT</code> on it and click the <strong>Save as CSV</strong> icon at the top right of the VS Code results grid. For one simple chart, save the worst fridge's hourly averages as a CSV the same way, open it in Excel and choose <strong>Insert → Line chart</strong>.</li>
+    <li><strong>Use windows, like Exercise 2.4.</strong> Group readings into hourly or daily windows per fridge (<code>DATE_BUCKET</code> in SQL Server, <code>date_bin</code> or <code>date_trunc</code> in PostgreSQL, <code>DATE_FORMAT</code> in MySQL), and use window functions such as <code>LAG</code> and <code>AVG(…) OVER (…)</code> to spot gaps and trends. Ignore short spikes when <code>door_open</code> is true, otherwise staff will get alerts every time someone grabs a cold drink, and they'll start ignoring them.</li>
+    <li><strong>Produce an alert log.</strong> One row per alert: fridge, store, rule, first seen, last seen. Save it as a table. To export it, run a <code>SELECT</code> on it and save the result grid as CSV (the <strong>Save as CSV</strong> icon in VS Code, the <strong>Export</strong> button in Workbench). For one simple chart, save the worst fridge's hourly averages as a CSV the same way, open it in Excel and choose <strong>Insert → Line chart</strong>.</li>
     <li><strong>Write it up.</strong> In your <code>README.md</code>, explain each rule in plain words, how early it would have warned the store managers, and what you would change to run it as a real stream (for example, Azure Event Hubs with Fabric Real-Time Intelligence or Stream Analytics).</li>
   </ol>
 
@@ -1150,7 +2169,7 @@ ORDER BY ts;</pre></div>
 
   <h3>Two resume bullets (fill in your own numbers)</h3>
   <ul>
-    <li>Analysed [259,000+] IoT temperature readings from [30] fridges with T-SQL on SQL Server, designing [3] alert rules that detected drift, outages and stuck sensors [N hours/days] before failure.</li>
+    <li>Analysed [259,000+] IoT temperature readings from [30] fridges with SQL on [SQL Server / PostgreSQL / MySQL], designing [3] alert rules that detected drift, outages and stuck sensors [N hours/days] before failure.</li>
     <li>Cut simulated false alarms by [X%] by excluding door-open events, and documented a path to real-time alerting on Azure.</li>
   </ul>
   <div class="block next">
@@ -1177,7 +2196,7 @@ ORDER BY ts;</pre></div>
     <p>Look at what you did: the same orders and readings served three different jobs. Recording a sale safely, answering a question correctly, and raising an alert in time. So, in one line: choosing the right workload for each job is most of what data architecture is. Well done!</p>
   </div>
   <div class="block tip"><div class="bh">Next: Chapter 03</div>
-    <p>You've already used quite a bit of SQL without me formally teaching it. Sneaky, I know. Chapter 03 takes the SQL you used here (SELECT, WHERE, GROUP BY, JOIN, transactions) and teaches it properly from the ground up, with tables, keys, constraints and normalisation. Lab 03 then builds a proper Kettle &amp; Co. database, <code>KettleModel</code>, so you can keep or drop <code>KettleLab</code> as you like.</p>
+    <p>You've already used quite a bit of SQL without me formally teaching it. Sneaky, I know. Chapter 03 takes the SQL you used here (SELECT, WHERE, GROUP BY, JOIN, transactions) and teaches it properly from the ground up, with tables, keys, constraints and normalisation. Lab 03 then builds a proper Kettle &amp; Co. database, <code>KettleModel</code> (<code>kettlemodel</code>), so you can keep or drop <code>KettleLab</code> as you like.</p>
   </div>
   <div class="block next">
     <div><strong>Revisit the ideas.</strong> Anything here felt like guesswork? Chapter 02 has the picture for every step.</div>

@@ -52,6 +52,12 @@
 
 <section id="before">
   <h2>Before you start</h2>
+  <div class="block plain"><div class="bh">This lab at a glance</div><ul>
+    <li><strong>Aim:</strong> see Azure's tenant, subscription, resource group and resources for real, then practise picking the right service for each job like an architect.</li>
+    <li><strong>You will:</strong> build and delete a small resource group; trace one app order; solve 12 design scenarios; design your own app with three decision records.</li>
+    <li><strong>Where you work:</strong> Exercises 7.1–7.3 happen in Azure, in the cloud (needs a free Azure account). Exercises 7.4–7.8 happen on paper and in a text editor: no database needed. Nothing from your laptop database is used, so it does not matter whether you picked SQL Server, PostgreSQL or MySQL.</li>
+    <li><strong>You need:</strong> your Azure account with the Lab 04 budget alert (Part A), <a href="../modules/07-azure-data-services.html">Chapter 07</a>, and paper or a text editor (Parts B and C).</li>
+  </ul></div>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 220" role="img" aria-label="The lab at a glance: Part A builds a resource group with a storage account and an App Service plan with a web app, then deletes it; Part B traces an order and solves three activity packs; Part C designs your own app with Architecture Decision Records">
       <g font-size="12">
@@ -636,7 +642,7 @@ app-kettle-lab07-rr  rg-kettle-lab07  centralindia  Microsoft.Web/sites</pre></d
           <tr><th>Data shape</th><td>Tables with relationships: <code>customers</code>, <code>orders</code>, <code>points_transactions</code> (one row per earn or burn).</td></tr>
           <tr><th>Speed</th><td>Normal app speed; correctness matters more than milliseconds.</td></tr>
           <tr><th>Scale</th><td>Tens of thousands of customers, a few rows per order: small for a relational database.</td></tr>
-          <tr><th>Service</th><td><strong>Azure SQL Database</strong> (or Azure Database for PostgreSQL).</td></tr>
+          <tr><th>Service</th><td><strong>Azure SQL Database</strong> (or Azure Database for PostgreSQL or MySQL flexible server: all three are relational and do transactions).</td></tr>
           <tr><th>Why not</th><td>Cosmos DB: possible, but cross-customer reports and joins to orders are harder, and auditors love SQL. Blob files: no transactions, no constraints.</td></tr>
         </tbody></table></div>
         <p><strong>My reasoning:</strong> the magic word in Lin's memo is <em>exact</em>. Never store a balance alone: store every movement as a row, and the balance is a <code>SUM</code>. Two orders at the same second? A transaction with the right isolation (the I in <a href="../glossary.html#acid">ACID</a>) makes them queue politely instead of losing points. This is what relational databases were born for.</p>

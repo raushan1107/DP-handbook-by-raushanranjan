@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Hands-on lab: set an Azure budget alert, create a free Azure SQL Database, load the Kettle & Co. sample data with the portal Query editor, query it in T-SQL, connect from VS Code, explore backups and security, and clean up.">
+<meta name="description" content="Hands-on lab: set an Azure budget alert, rebuild Kettle &amp; Co.'s database in the cloud on Azure SQL Database, Azure Database for PostgreSQL or Azure Database for MySQL (free offer or free tier), load the sample data, query it, connect from VS Code, explore backups and security, and clean up.">
 <meta name="author" content="Raushan Ranjan">
 <meta name="theme-color" content="#0b6a8f">
 <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
-<title>Lab 04 · Kettle &amp; Co. in Azure SQL Database | Data, Decoded</title>
+<title>Lab 04 · Kettle &amp; Co.'s Database in Azure | Data, Decoded</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
@@ -22,9 +22,9 @@
 <header class="chapter-head">
   <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../labs.html">Workbook</a> / Lab 04</div>
   <span class="eyebrow">Workbook · Lab 04</span>
-  <h1>Kettle &amp; Co. in Azure SQL Database</h1>
-  <p class="lead">This is the hands-on side of <a href="../modules/04-relational-azure.html">Chapter 04</a>, and today we go to the cloud! First I'll help you set up your Azure account safely, with a budget alert. Then you'll create a free Azure SQL Database and load Kettle &amp; Co.'s tables with one script. You'll ask the same questions you asked on your laptop, now in the cloud and in T-SQL. You'll connect from VS Code, peek at the database's safety net, and finally clean up so nothing keeps billing. Don't worry, I'll be with you at every click.</p>
-  <div class="hero-meta"><span class="chip accent">7 exercises</span><span class="chip">Azure portal</span><span class="chip">T-SQL</span><span class="chip">Free offer</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes</span><span class="chip cloud">Needs Azure account</span></div>
+  <h1>Kettle &amp; Co.'s Database in Azure</h1>
+  <p class="lead">This is the hands-on side of <a href="../modules/04-relational-azure.html">Chapter 04</a>, and today we go to the cloud! First I'll help you set up your Azure account safely, with a budget alert. Then you'll rebuild the database you made in Lab 03, this time in Azure, on the cloud cousin of the database you picked: <strong>Azure SQL Database</strong> if you use SQL Server, <strong>Azure Database for PostgreSQL</strong> if you use PostgreSQL, <strong>Azure Database for MySQL</strong> if you use MySQL. One script loads Kettle &amp; Co.'s tables, and you'll ask the same questions you asked on your laptop, now in the cloud. You'll connect from VS Code, peek at the database's safety net, and finally clean up so nothing keeps billing. Don't worry, I'll be with you at every click.</p>
+  <div class="hero-meta"><span class="chip accent">7 exercises</span><span class="chip">Azure portal</span><span class="chip">SQL Server, PostgreSQL or MySQL</span><span class="chip">Free offer or free tier</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes</span><span class="chip cloud">Needs Azure account</span></div>
   <hr class="rule">
 </header>
 
@@ -47,23 +47,45 @@
       <text x="360" y="112" text-anchor="middle" class="t-muted" font-size="12.5">Each step says why you are doing it, so you can adapt if the portal looks different from the drawings.</text>
     </svg>
   </figure>
-  <div class="block safe"><div class="bh">All data is fictional, and the lab is designed to cost nothing</div><p>Kettle &amp; Co. and every number are invented. We use the Azure SQL Database free offer and we start with a budget alert. And please, follow Exercise 4.7 (clean up) at the end, every single time. I'll keep reminding you, because it matters.</p></div>
+  <div class="block safe"><div class="bh">All data is fictional, and the lab is designed to cost nothing</div><p>Kettle &amp; Co. and every number are invented. We use the Azure SQL Database free offer (SQL Server readers) or the 12-month free tier of the PostgreSQL and MySQL flexible servers, and we start with a budget alert. And please, follow Exercise 4.7 (clean up) at the end, every single time. I'll keep reminding you, because it matters.</p></div>
 </section>
 
 <section id="before">
   <h2>Before you start</h2>
-  <p>This is your first Azure lab, so you don't need anything in Azure yet: Exercise 4.1 creates your account, the <a href="../glossary.html#resource-group">resource group</a> <code>rg-data-decoded</code> and the budget alert that Lab 05 reuses. You don't need Lab 03's database either; the script below rebuilds the same four tables in the cloud.</p>
+  <div class="block plain"><div class="bh">This lab at a glance</div><ul>
+    <li><strong>Aim:</strong> rebuild the Kettle &amp; Co. database you made on your laptop in Lab 03, this time in Azure, and use it safely.</li>
+    <li><strong>You will:</strong> set a budget alert; create a cloud database server; load the data with one script; query it, look at its safety net, then delete it.</li>
+    <li><strong>Where you work:</strong> In Azure, in the cloud (needs a free Azure account). Exercises 4.1, 4.2, 4.6 and 4.7 happen in the Azure portal. Exercises 4.3 to 4.5 run your SQL against the cloud copy of the database you built in Lab 03: in the portal's Query editor (SQL Server), in VS Code (PostgreSQL) or in MySQL Workbench (MySQL).</li>
+    <li><strong>You need:</strong> a browser, an email address, a phone, and your SQL tool: VS Code with the PostgreSQL extension (PostgreSQL), MySQL Workbench (MySQL), or optionally VS Code with the mssql extension (SQL Server).</li>
+  </ul></div>
+  <p>Here's the big idea of today: <strong>you will rebuild the database you made in Lab 03, this time in Azure.</strong> Same four tables, same rules, same 27 orders; the only thing that moves is where the database lives. You don't copy anything from your laptop: one script rebuilds the tables in the cloud, so you don't even need Lab 03's database. And this is your first Azure lab, so you don't need anything in Azure yet: Exercise 4.1 creates your account, the <a href="../glossary.html#resource-group">resource group</a> <code>rg-data-decoded</code> and the budget alert that Lab 05 reuses.</p>
+  <p>Which Azure service you use follows the database you picked in Lab 01. Choose your tab once; every tab on the page follows it.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>On your laptop (Labs 01–03)</th><th>In Azure (this lab)</th><th>Its script</th></tr></thead>
+    <tbody>
+      <tr><td>SQL Server</td><td>Azure SQL Database, with the free offer</td><td><code>kettle-azure-sql.sql</code></td></tr>
+      <tr><td>PostgreSQL</td><td>Azure Database for PostgreSQL flexible server, on the free tier</td><td><code>kettle-azure-postgresql.sql</code></td></tr>
+      <tr><td>MySQL</td><td>Azure Database for MySQL flexible server, on the free tier</td><td><code>kettle-azure-mysql.sql</code></td></tr>
+    </tbody>
+  </table></div>
   <div class="ready"><div class="bh">Ready? Two-minute check</div><ul>
     <li><strong>A browser, an email address you can receive mail at, and a phone</strong> for sign-in verification.</li>
     <li><strong>You have read the five Azure habits</strong> (budget first, one resource group, your own names, the portal moves, always clean up). <span class="how"><a href="../labs.html#wb-azure">Read them here</a></span></li>
-    <li><strong>Optional, for Exercise 4.5:</strong> VS Code with the SQL Server (mssql) extension. <span class="how">Set up in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a></span></li>
+    <li><strong>Your SQL tool:</strong> VS Code with the PostgreSQL extension, or MySQL Workbench for MySQL, needed from Exercise 4.3; VS Code with the mssql extension is optional (Exercise 4.5) for SQL Server. You don't need the database itself installed for this lab. <span class="how">Not installed yet? Follow <a href="../setup.html#vs-code">Set up your database › your SQL tool</a>, then come back.</span></li>
   </ul></div>
   <div class="files-box"><div class="bh">Files for this lab</div>
     <div class="file-row"><div><code>kettle-azure-sql.sql</code><p>Creates the four Kettle &amp; Co. tables and loads 12 stores, 10 menu items and the 27 clean orders · new · run in 4.3. Save it in your working folder (<code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS or Linux, where <code>~</code> means your home folder); you copy its text into the portal.</p></div>
       <a class="btn small" href="../practice-files/sql/kettle-azure-sql.sql" download>Download</a></div>
+    <div class="file-row"><div><code>kettle-azure-postgresql.sql</code><p>The same tables and rows for PostgreSQL · new · run in 4.3 (PostgreSQL readers only)</p></div>
+      <a class="btn small" href="../practice-files/sql/kettle-azure-postgresql.sql" download>Download</a></div>
+    <div class="file-row"><div><code>kettle-azure-mysql.sql</code><p>The same tables and rows for MySQL · new · run in 4.3 (MySQL readers only)</p></div>
+      <a class="btn small" href="../practice-files/sql/kettle-azure-mysql.sql" download>Download</a></div>
     <p class="where">Only for the optional portfolio project at the end: <a href="../practice-files/datasets/orders-2026.zip" download>orders-2026.zip</a>, <a href="../practice-files/datasets/order-lines-2026.zip" download>order-lines-2026.zip</a>, <a href="../practice-files/datasets/customers.zip" download>customers.zip</a> and <a href="../practice-files/datasets/stores-2026.csv" download>stores-2026.csv</a> from the Project Brewery datasets. You don't need them for Exercises 4.1 to 4.7.</p>
   </div>
-  <p>Open the script in a text editor and skim it. You'll recognise the design from <a href="lab-03.html">Lab 03</a>: <code>stores</code>, <code>menu_items</code>, <code>orders</code> and <code>order_lines</code>, with keys and checks, then the 27 orders. One small difference: this script lets SQL Server name its rules itself, so its error messages show generated names like <code>CK__order_lin__quant__…</code>.</p>
+  <p>Open your script in a text editor and skim it. You'll recognise the design from <a href="lab-03.html">Lab 03</a>: <code>stores</code>, <code>menu_items</code>, <code>orders</code> and <code>order_lines</code>, with keys and checks, then the 27 orders. One small difference: these scripts let the database name its rules itself, so error messages show generated names, like <code>CK__order_lin__quant__…</code> in SQL Server, <code>order_lines_quantity_check</code> in PostgreSQL or <code>order_lines_chk_1</code> in MySQL.</p>
+  <div class="routes">
+    <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+    <div role="tabpanel">
   <div class="block plain"><div class="bh">Same engine, different home</div>
     <p>Here's the thing I want you to really feel today. <strong>Azure SQL Database is the SQL Server engine</strong>, the same one on your laptop, run for you by Microsoft. So most of what you learnt in Labs 01 to 03 travels with you unchanged. A few things change because the server now lives in a Microsoft datacentre instead of on your desk:</p>
     <div class="table-wrap"><table>
@@ -77,6 +99,40 @@
       </tbody>
     </table></div>
     <p>So, in one line: the language stays, the housekeeping moves to Microsoft, and the network becomes your job.</p>
+  </div>
+    </div>
+    <div role="tabpanel" hidden>
+  <div class="block plain"><div class="bh">Same engine, different home</div>
+    <p>Here's the thing I want you to really feel today. <strong>Azure Database for PostgreSQL flexible server is the PostgreSQL engine</strong>, the same open-source PostgreSQL that's on your laptop, run for you by Microsoft. “Flexible server” is just the name of the service: you get a whole PostgreSQL <em>server</em> (here “server” means the running database program, not a computer you can touch), and you make databases inside it, exactly as on your laptop. So your SQL travels with you unchanged. A few things change because the server now lives in a Microsoft datacentre instead of on your desk:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Same as your local PostgreSQL</th><th>Different in Azure</th></tr></thead>
+      <tbody>
+        <tr><td>SQL: <code>SELECT</code>, <code>JOIN</code>, <code>LIMIT</code>, <code>GROUP BY</code>, views, indexes</td><td><strong>No <code>COPY … FROM 'C:/kettle/…'</code>.</strong> <code>COPY</code> makes the <em>server</em> read the file, and the cloud server can't see your disk. You push the data up from your laptop instead (in this lab, by running a script from VS Code).</td></tr>
+        <tr><td>Data types, keys, CHECK rules, NOT NULL, the <code>public</code> schema</td><td><strong>A firewall decides who may even knock.</strong> Your laptop's public IP address must be allowed (Exercise 4.2), or nobody connects at all.</td></tr>
+        <tr><td>Transactions: <code>BEGIN</code>, <code>COMMIT</code>, <code>ROLLBACK</code></td><td><strong>Encryption is compulsory.</strong> Azure refuses connections that aren't encrypted, so you set SSL mode to <em>Require</em> in VS Code.</td></tr>
+        <tr><td>One database per connection: no <code>USE</code>, you pick the database when you connect</td><td><strong>The admin is not a true superuser.</strong> Microsoft keeps the keys to the machine; your admin login can create databases, tables and users, which is all you need.</td></tr>
+        <tr><td>VS Code with the PostgreSQL extension works for both</td><td><strong>Backups, patching and high availability are done for you</strong>, and you pay for the compute and storage you choose (free for 12 months within the free-tier limits).</td></tr>
+      </tbody>
+    </table></div>
+    <p>So, in one line: the language stays, the housekeeping moves to Microsoft, and the network becomes your job.</p>
+  </div>
+    </div>
+    <div role="tabpanel" hidden>
+  <div class="block plain"><div class="bh">Same engine, different home</div>
+    <p>Here's the thing I want you to really feel today. <strong>Azure Database for MySQL flexible server is the MySQL engine</strong>, the same MySQL Community Server that's on your laptop, run for you by Microsoft. “Flexible server” is just the name of the service: you get a whole MySQL <em>server</em> (here “server” means the running database program, not a computer you can touch), and you make databases inside it, exactly as on your laptop. So your SQL travels with you unchanged. A few things change because the server now lives in a Microsoft datacentre instead of on your desk:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Same as your local MySQL</th><th>Different in Azure</th></tr></thead>
+      <tbody>
+        <tr><td>SQL: <code>SELECT</code>, <code>JOIN</code>, <code>LIMIT</code>, <code>GROUP BY</code>, views, indexes</td><td><strong>No <code>LOAD DATA INFILE 'C:/kettle/…'</code>.</strong> That makes the <em>server</em> read the file, and the cloud server can't see your disk. You push the data up from your laptop instead (in this lab, by running a script from MySQL Workbench).</td></tr>
+        <tr><td>Data types, keys, CHECK rules, NOT NULL</td><td><strong>A firewall decides who may even knock.</strong> Your laptop's public IP address must be allowed (Exercise 4.2), or nobody connects at all.</td></tr>
+        <tr><td>Transactions: <code>START TRANSACTION</code>, <code>COMMIT</code>, <code>ROLLBACK</code></td><td><strong>Encryption is compulsory.</strong> Azure refuses connections that aren't encrypted, so you set <em>Use SSL</em> to <em>Require</em> in MySQL Workbench.</td></tr>
+        <tr><td><code>USE kettledb;</code> switches databases, as on your laptop</td><td><strong>The admin is not <code>root</code>.</strong> You pick your own admin name; Microsoft keeps the true super-user for itself. Your admin can create databases, tables and users, which is all you need.</td></tr>
+        <tr><td>MySQL Workbench works for both</td><td><strong>Backups, patching and high availability are done for you</strong>, and you pay for the compute and storage you choose (free for 12 months within the free-tier limits).</td></tr>
+      </tbody>
+    </table></div>
+    <p>So, in one line: the language stays, the housekeeping moves to Microsoft, and the network becomes your job.</p>
+  </div>
+    </div>
   </div>
 </section>
 
@@ -199,11 +255,14 @@
 <section class="ex" id="ex-4-2">
   <div class="ex-head">
     <span class="ex-num">Exercise 4.2 · Create</span>
-    <h2>Create Azure SQL Database with the free offer</h2>
-    <p class="muted">Now the exciting bit. We create a <a href="../glossary.html#logical-server">logical server</a> and a database called <code>kettledb</code>, using the free offer, and open it only to your own computer.</p>
+    <h2>Create your cloud database server</h2>
+    <p class="muted">Now the exciting bit. We create your database's home in Azure, on the free offer or free tier, and open it only to your own computer. Pick your tab: SQL Server readers create a <a href="../glossary.html#logical-server">logical server</a> and the database <code>kettledb</code> in Azure SQL Database; PostgreSQL and MySQL readers create a flexible server.</p>
     <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">20 minutes</span><span class="chip">Chapter 04.4, 04.7, 04.8</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
+    <div class="routes">
+      <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+      <div role="tabpanel">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
       <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="What you will create: inside rg-data-decoded, a logical SQL server named kettle-sql plus your initials, holding the database kettledb, with a firewall rule that admits only your computer's IP address">
@@ -387,6 +446,220 @@
         <li><strong>Policy error on a work subscription</strong>: your organisation may forbid public endpoints. Ask the cloud team, or use a personal student or free account for the lab.</li>
       </ul>
     </div></div>
+      </div>
+      <div role="tabpanel" hidden>
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <p>We're building the cloud home for Kettle &amp; Co.'s data: an <strong>Azure Database for PostgreSQL flexible server</strong> called <code>kettle-pg-</code> plus your initials and digits, on the free tier's small <strong>Burstable B1ms</strong> size, with a firewall rule that lets in only your computer. In Exercise 4.3 you'll make the database <code>kettledb</code> inside it. Every idea from Chapter 04 shows up as a real box on the screen: the server, the compute size, authentication and the firewall. Theory, meet reality.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None yet. Keep a private note open for the server name, admin user name and password. You also need the resource group <code>rg-data-decoded</code> and the region you wrote down in <a href="#ex-4-1">Exercise 4.1</a>.</p>
+      <div class="block safe"><div class="bh">The free tier, in plain words</div><p>A new Azure free account includes, each month for 12 months, <strong>750 hours of a Burstable B1ms server</strong> (enough to run one server all month), <strong>32 GB of storage</strong> and <strong>32 GB of backup storage</strong>. Stay on one B1ms server with 32 GiB storage or less and it costs nothing. A second server, a bigger size, more storage or month 13 is billed. Student and other subscriptions may not include it, and offers change, so check the current <a href="https://azure.microsoft.com/pricing/free-services" rel="noopener">Azure free services page</a> before you rely on it.</p></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <h4>A · Start creating</h4>
+      <ol class="steps">
+        <li>In the portal search box type <code>Azure Database for PostgreSQL</code> and open <strong>Azure Database for PostgreSQL flexible servers</strong>. Click <strong>+ Create</strong>. (Alternatively: <strong>Create a resource</strong> → <em>Databases</em> → <strong>Azure Database for PostgreSQL flexible server</strong> → <strong>Create</strong>.) If you are asked to choose a deployment option, choose <strong>Flexible server</strong>.</li>
+      </ol>
+      <h4>B · Fill in the Basics tab</h4>
+      <p>Go down the page and set each field like this. The label may read slightly differently in your portal; match it by meaning.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Field</th><th>Value</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Subscription</strong></td><td>yours</td><td>Who pays (and whose free allowance is used).</td></tr>
+          <tr><td><strong>Resource group</strong></td><td><code>rg-data-decoded</code></td><td>One box for the whole handbook, easy to empty.</td></tr>
+          <tr><td><strong>Server name</strong></td><td><code>kettle-pg-</code> + your initials + four digits, e.g. <code>kettle-pg-rr1234</code></td><td>It must be unique across all of Azure (lowercase letters, digits, hyphens). It becomes the address <code>kettle-pg-rr1234.postgres.database.azure.com</code>.</td></tr>
+          <tr><td><strong>Region</strong></td><td>the region of your resource group</td><td>Keeps everything together. If B1ms isn't offered there, pick another nearby region.</td></tr>
+          <tr><td><strong>PostgreSQL version</strong></td><td><strong>17</strong></td><td>The version this handbook uses on your laptop, so nothing behaves differently.</td></tr>
+          <tr><td><strong>Workload type</strong></td><td><strong>Development</strong></td><td>It picks the small, cheap <em>Burstable</em> sizes, the ones the free tier covers.</td></tr>
+          <tr><td><strong>Compute + storage</strong></td><td>click <strong>Configure server</strong> (see the next table)</td><td>This is where the free tier is won or lost.</td></tr>
+          <tr><td><strong>Availability zone</strong></td><td>No preference</td><td>Only matters when an app must sit next to the database.</td></tr>
+          <tr><td><strong>High availability</strong></td><td>off (<strong>Disabled</strong>, or the box unticked)</td><td>A standby copy of the server costs as much again and isn't in the free tier.</td></tr>
+          <tr><td><strong>Authentication method</strong></td><td><strong>PostgreSQL authentication only</strong></td><td>A user name and password that works from any tool. (Microsoft Entra sign-in is the production choice; you can add it later.)</td></tr>
+          <tr><td><strong>Admin username</strong></td><td><code>kettleadmin</code></td><td>Your “master key”. Letters and digits only, and it can't start with <code>pg_</code>.</td></tr>
+          <tr><td><strong>Password</strong> and <strong>Confirm password</strong></td><td>a strong password of your own</td><td>8–128 characters with upper case, lower case, a digit and a symbol. Don't reuse the laptop practice password: this server is on the internet. Save it in your private note now.</td></tr>
+        </tbody>
+      </table></div>
+      <p>In <strong>Configure server</strong> (the Compute + storage pane):</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Field</th><th>Value</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Compute tier</strong></td><td><strong>Burstable</strong></td><td>For workloads that are mostly idle, like a lab. The free tier covers only this tier.</td></tr>
+          <tr><td><strong>Compute size</strong></td><td><strong>Standard_B1ms</strong> (1 vCore, 2 GiB memory)</td><td>The exact size the free tier covers. Anything bigger is billed.</td></tr>
+          <tr><td><strong>Storage size</strong></td><td><strong>32 GiB</strong></td><td>The free amount. Storage can grow later but never shrink, so start small.</td></tr>
+          <tr><td><strong>Storage autogrow</strong></td><td>off (unticked)</td><td>So the server can never quietly grow past the free 32 GiB.</td></tr>
+          <tr><td><strong>Performance tier</strong></td><td>leave the default</td><td>The default for 32 GiB is the cheapest.</td></tr>
+          <tr><td><strong>Backup retention</strong></td><td><strong>7</strong> days</td><td>How far back you can restore (Exercise 4.6). Seven days fits the free backup storage.</td></tr>
+          <tr><td><strong>Geo-redundancy</strong> / backup redundancy</td><td>off / <strong>Locally redundant</strong></td><td>Copies in one building: cheapest and fine for practice.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Click <strong>Save</strong>. Back on Basics, <em>Compute + storage</em> now reads something like <em>Burstable, B1ms, 1 vCore, 2 GiB RAM, 32 GiB storage</em>.</p>
+
+      <h4>C · Networking tab</h4>
+      <ol class="steps">
+        <li>Click <strong>Next: Networking</strong> (or the <strong>Networking</strong> tab).</li>
+        <li><strong>Connectivity method</strong>: <strong>Public access (allowed IP addresses)</strong>. You can't change this after creation, and public access plus a firewall is the simple choice for a lab.</li>
+        <li>Make sure the box that allows public access through the internet (<em>Allow public access to this resource through the internet using a public IP address</em>, the label may read slightly differently) is <strong>ticked</strong>. That gives your server an internet address (an <a href="../glossary.html#endpoint">endpoint</a>), but the firewall still locks out every computer you don't list.</li>
+        <li>Under <strong>Firewall rules</strong>, leave <em>Allow public access from any Azure service within Azure to this server</em> <strong>unticked</strong>. (Ticked would admit traffic from <em>any</em> Azure customer's services, not just yours.)</li>
+        <li>Click <strong>+ Add current client IP address</strong>. A <a href="../glossary.html#firewall-rule">firewall rule</a> appears in the list with your computer's public address as both start and end IP.</li>
+      </ol>
+
+      <h4>D · Security, Tags, then create</h4>
+      <ol class="steps">
+        <li><strong>Security</strong> tab, if shown: leave <strong>Data encryption key</strong> on <strong>Service-managed key</strong>. Your data is encrypted on disk either way; this only says who holds the key.</li>
+        <li><strong>Tags</strong> tab: add <code>project</code> = <code>data-decoded</code>.</li>
+        <li>Click <strong>Review + create</strong>. Don't panic at the <em>Estimated cost per month</em>: the portal shows the normal price even on a free account, and the free allowance is taken off your bill. Check the summary says <strong>Burstable, Standard_B1ms</strong> and <strong>32 GiB</strong>. Click <strong>Create</strong>.</li>
+        <li>Wait for <em>“Your deployment is complete”</em> (usually 5 to 10 minutes). Click <strong>Go to resource</strong>.</li>
+      </ol>
+      <p class="muted">Portal labels move between releases. If a tab, box or button reads a little differently, choose the option that does the job described in the step.</p>
+      <div class="block tip"><div class="bh">No free tier?</div><p>If your subscription doesn't include the free tier (many student and work subscriptions don't, and it ends after 12 months), B1ms with 32 GiB is still the cheapest choice: a small amount per day. Your budget alert watches it, and Exercise 4.7 deletes it. Between sessions you can also click <strong>Stop</strong> on the server's Overview page: a stopped server pays only for storage, and Azure starts it again by itself after seven days. Or run the script from Exercise 4.3 and the queries from 4.4 against your local PostgreSQL in a new database, and read the rest. It's the same engine, so the results are identical.</p></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None: this exercise is all portal clicks. (In real jobs people often script this with the Azure CLI, <code>az postgres flexible-server create</code>. But the portal shows you every option on screen, and that's why I prefer it for learning.)</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>The server's Overview page</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>On the Overview page</th><th>You should see</th></tr></thead>
+          <tbody>
+            <tr><td>Status</td><td><strong>Ready</strong> (or <em>Available</em>; the word varies)</td></tr>
+            <tr><td>Server name (or Endpoint)</td><td><code>kettle-pg-rr1234.postgres.database.azure.com</code>, with your own name. Copy it now: you need it in Exercise 4.3.</td></tr>
+            <tr><td>Administrator login</td><td><code>kettleadmin</code></td></tr>
+            <tr><td>Configuration / compute</td><td>Burstable, B1ms, 1 vCore, 2 GiB RAM, 32 GiB storage</td></tr>
+            <tr><td>PostgreSQL version</td><td>17</td></tr>
+          </tbody>
+        </table></div>
+        <p>In <code>rg-data-decoded</code> you now have <strong>one</strong> resource: the server, type <em>Azure Database for PostgreSQL flexible server</em>. (Azure SQL lists each database as its own resource; here, databases live inside the server and don't show up separately.)</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>The server name is already in use</strong>: someone somewhere in the world got there first. Just change the digits.</li>
+        <li><strong>Password rejected</strong>: it must not contain the user name and must mix character types. Try a longer passphrase with a digit and a symbol.</li>
+        <li><strong>“The subscription is restricted from provisioning in this region”</strong> or B1ms isn't in the list: some regions limit new servers for some subscription types. Go back to <em>Basics</em> and pick another nearby region (for example <em>South India</em> or <em>Southeast Asia</em>).</li>
+        <li><strong>Burstable is greyed out</strong>: <em>Workload type</em> is set to a production option. Set it back to <strong>Development</strong>.</li>
+        <li><strong>Policy error on a work subscription</strong>: your organisation may forbid public access. Ask the cloud team, or use a personal student or free account for the lab.</li>
+      </ul>
+    </div></div>
+      </div>
+      <div role="tabpanel" hidden>
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <p>We're building the cloud home for Kettle &amp; Co.'s data: an <strong>Azure Database for MySQL flexible server</strong> called <code>kettle-my-</code> plus your initials and digits, on the free tier's small <strong>Burstable B1ms</strong> size, with a firewall rule that lets in only your computer. In Exercise 4.3 the script makes the database <code>kettledb</code> inside it. Every idea from Chapter 04 shows up as a real box on the screen: the server, the compute size, authentication and the firewall. Theory, meet reality.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None yet. Keep a private note open for the server name, admin user name and password. You also need the resource group <code>rg-data-decoded</code> and the region you wrote down in <a href="#ex-4-1">Exercise 4.1</a>.</p>
+      <div class="block safe"><div class="bh">The free tier, in plain words</div><p>A new Azure free account includes, each month for 12 months, <strong>750 hours of a Burstable B1ms server</strong> (enough to run one server all month), <strong>32 GB of storage</strong> and <strong>32 GB of backup storage</strong>. Stay on one B1ms server with 32 GiB storage or less and it costs nothing. A second server, a bigger size, more storage, extra paid IOPS or month 13 is billed. Student and other subscriptions may not include it, and offers change, so check the current <a href="https://azure.microsoft.com/pricing/free-services" rel="noopener">Azure free services page</a> before you rely on it.</p></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <h4>A · Start creating</h4>
+      <ol class="steps">
+        <li>In the portal search box type <code>Azure Database for MySQL</code> and open <strong>Azure Database for MySQL flexible servers</strong>. Click <strong>+ Create</strong>. (Alternatively: <strong>Create a resource</strong> → <em>Databases</em> → <strong>Azure Database for MySQL flexible server</strong> → <strong>Create</strong>.)</li>
+        <li>If you are asked to choose a deployment option, choose <strong>Flexible server</strong>. If you are offered a quick and a full create, choose the full one (often called <em>Advanced create</em>), so you see every setting below.</li>
+      </ol>
+      <h4>B · Fill in the Basics tab</h4>
+      <p>Go down the page and set each field like this. The label may read slightly differently in your portal; match it by meaning.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Field</th><th>Value</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Subscription</strong></td><td>yours</td><td>Who pays (and whose free allowance is used).</td></tr>
+          <tr><td><strong>Resource group</strong></td><td><code>rg-data-decoded</code></td><td>One box for the whole handbook, easy to empty.</td></tr>
+          <tr><td><strong>Server name</strong></td><td><code>kettle-my-</code> + your initials + four digits, e.g. <code>kettle-my-rr1234</code></td><td>It must be unique across all of Azure (3–63 lowercase letters, digits, hyphens). It becomes the address <code>kettle-my-rr1234.mysql.database.azure.com</code>.</td></tr>
+          <tr><td><strong>Region</strong></td><td>the region of your resource group</td><td>Keeps everything together. If B1ms isn't offered there, pick another nearby region.</td></tr>
+          <tr><td><strong>MySQL version</strong></td><td><strong>8.4</strong></td><td>The long-term-support version this handbook uses on your laptop, so nothing behaves differently.</td></tr>
+          <tr><td><strong>Workload type</strong></td><td><strong>Development</strong> (it may read <em>For development or hobby projects</em>)</td><td>It picks the small, cheap <em>Burstable</em> sizes, the ones the free tier covers.</td></tr>
+          <tr><td><strong>Compute + storage</strong></td><td>click <strong>Configure server</strong> (see the next table)</td><td>This is where the free tier is won or lost.</td></tr>
+          <tr><td><strong>Availability zone</strong></td><td>No preference</td><td>Only matters when an app must sit next to the database.</td></tr>
+          <tr><td><strong>High availability</strong></td><td>unticked</td><td>A standby copy of the server costs as much again and isn't in the free tier.</td></tr>
+          <tr><td><strong>Authentication method</strong></td><td><strong>MySQL authentication only</strong></td><td>A user name and password that works from any tool. (Microsoft Entra sign-in is the production choice; you can add it later.)</td></tr>
+          <tr><td><strong>Admin username</strong></td><td><code>kettleadmin</code></td><td>Your “master key”. Up to 32 characters, and it can't be <code>admin</code>, <code>administrator</code>, <code>root</code>, <code>sa</code> and a few other reserved names.</td></tr>
+          <tr><td><strong>Password</strong> and <strong>Confirm password</strong></td><td>a strong password of your own</td><td>8–128 characters from at least three of: upper case, lower case, digits, symbols. Don't reuse the laptop practice password: this server is on the internet. Save it in your private note now.</td></tr>
+        </tbody>
+      </table></div>
+      <p>In <strong>Configure server</strong> (the Compute + storage pane):</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Field</th><th>Value</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Compute tier</strong></td><td><strong>Burstable</strong></td><td>For workloads that are mostly idle, like a lab. The free tier covers only this tier.</td></tr>
+          <tr><td><strong>Compute size</strong></td><td><strong>Standard_B1ms</strong> (1 vCore, 2 GiB memory)</td><td>The exact size the free tier covers. Anything bigger is billed.</td></tr>
+          <tr><td><strong>Storage size</strong></td><td><strong>20 GiB</strong> (anything up to 32 GiB)</td><td>Inside the free 32 GB. Storage can grow later but never shrink, so start small.</td></tr>
+          <tr><td><strong>IOPS</strong></td><td><strong>Pre-provisioned IOPS</strong>, left at its default</td><td>IOPS = how many reads and writes per second the disk allows. Leave out <em>Auto scale IOPS</em>, which charges for extra operations.</td></tr>
+          <tr><td><strong>Storage auto-growth</strong></td><td>unticked, if you're allowed to untick it</td><td>So the server can't quietly grow past the free 32 GB. (Our database is tiny, so it would never trigger anyway.)</td></tr>
+          <tr><td><strong>Backup retention period</strong></td><td><strong>7</strong> days</td><td>How far back you can restore (Exercise 4.6). Seven days fits the free backup storage.</td></tr>
+          <tr><td><strong>Geo-redundancy</strong></td><td>unticked</td><td>Backup copies in a second region cost extra; one region is fine for practice.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Click <strong>Save</strong>. Back on Basics, <em>Compute + storage</em> now reads something like <em>Burstable, B1ms, 1 vCores, 2 GiB RAM, 20 GiB storage</em>.</p>
+
+      <h4>C · Networking tab</h4>
+      <ol class="steps">
+        <li>Click <strong>Next: Networking</strong> (or the <strong>Networking</strong> tab).</li>
+        <li><strong>Connectivity method</strong>: <strong>Public access (allowed IP addresses)</strong>. You can't change this after creation, and public access plus a firewall is the simple choice for a lab.</li>
+        <li>Make sure the box that allows public access through the internet (<em>Allow public access to this resource through the internet using a public IP address</em>, the label may read slightly differently) is <strong>ticked</strong>. That gives your server an internet address (an <a href="../glossary.html#endpoint">endpoint</a>), but the firewall still locks out every computer you don't list.</li>
+        <li>Under <strong>Firewall rules</strong>, leave <em>Allow public access from any Azure service within Azure to this server</em> <strong>unticked</strong>. (Ticked would admit traffic from <em>any</em> Azure customer's services, not just yours.)</li>
+        <li>Click <strong>+ Add current client IP address</strong>. A <a href="../glossary.html#firewall-rule">firewall rule</a> appears in the list with your computer's public address as both start and end IP.</li>
+      </ol>
+
+      <h4>D · Security, Tags, then create</h4>
+      <ol class="steps">
+        <li><strong>Security</strong> tab, if shown: leave data encryption on the <strong>service-managed key</strong>. Your data is encrypted on disk either way; this only says who holds the key.</li>
+        <li><strong>Tags</strong> tab: add <code>project</code> = <code>data-decoded</code>.</li>
+        <li>Click <strong>Review + create</strong>. Don't panic at the estimated monthly cost: the portal shows the normal price even on a free account, and the free allowance is taken off your bill. Check the summary says <strong>Burstable, Standard_B1ms</strong> and your storage size. Click <strong>Create</strong>.</li>
+        <li>Watch the bell icon (Notifications) and wait for <em>“Your deployment is complete”</em> (usually 5 to 10 minutes). Click <strong>Go to resource</strong>.</li>
+      </ol>
+      <p class="muted">Portal labels move between releases. If a tab, box or button reads a little differently, choose the option that does the job described in the step.</p>
+      <div class="block tip"><div class="bh">No free tier?</div><p>If your subscription doesn't include the free tier (many student and work subscriptions don't, and it ends after 12 months), B1ms with 20 GiB is still the cheapest choice: a small amount per day. Your budget alert watches it, and Exercise 4.7 deletes it. Between sessions you can also click <strong>Stop</strong> on the server's Overview page: a stopped server pays only for storage, and Azure starts it again by itself after 30 days. Or run the script from Exercise 4.3 and the queries from 4.4 against your local MySQL, and read the rest. It's the same engine, so the results are identical.</p></div>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>None: this exercise is all portal clicks. (In real jobs people often script this with the Azure CLI, <code>az mysql flexible-server create</code>. But the portal shows you every option on screen, and that's why I prefer it for learning.)</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>The server's Overview page</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>On the Overview page</th><th>You should see</th></tr></thead>
+          <tbody>
+            <tr><td>Status</td><td><strong>Ready</strong> (or <em>Available</em>; the word varies)</td></tr>
+            <tr><td>Server name</td><td><code>kettle-my-rr1234.mysql.database.azure.com</code>, with your own name. Copy it now: you need it in Exercise 4.3.</td></tr>
+            <tr><td>Server admin login name</td><td><code>kettleadmin</code></td></tr>
+            <tr><td>Configuration / compute</td><td>Burstable, B1ms, 1 vCore, 2 GiB RAM, your storage size</td></tr>
+            <tr><td>MySQL version</td><td>8.4</td></tr>
+          </tbody>
+        </table></div>
+        <p>In <code>rg-data-decoded</code> you now have <strong>one</strong> resource: the server, type <em>Azure Database for MySQL flexible server</em>. (Azure SQL lists each database as its own resource; here, databases live inside the server and don't show up separately.)</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>The server name is already in use</strong>: someone somewhere in the world got there first. Just change the digits.</li>
+        <li><strong>Admin username rejected</strong>: names like <code>admin</code>, <code>root</code> and <code>sa</code> are reserved. Use <code>kettleadmin</code>.</li>
+        <li><strong>Password rejected</strong>: it must mix at least three character types. Try a longer passphrase with a digit and a symbol.</li>
+        <li><strong>“The subscription is restricted from provisioning in this region”</strong> or B1ms isn't in the list: some regions limit new servers for some subscription types. Go back to <em>Basics</em> and pick another nearby region (for example <em>South India</em> or <em>Southeast Asia</em>).</li>
+        <li><strong>Burstable is greyed out</strong>: <em>Workload type</em> is set to a production size. Set it back to the development option.</li>
+        <li><strong>Policy error on a work subscription</strong>: your organisation may forbid public access. Ask the cloud team, or use a personal student or free account for the lab.</li>
+      </ul>
+    </div></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -394,11 +667,14 @@
 <section class="ex" id="ex-4-3">
   <div class="ex-head">
     <span class="ex-num">Exercise 4.3 · Load</span>
-    <h2>Load Kettle &amp; Co.'s data with the Query editor</h2>
-    <p class="muted">You'll sign in to the database right from your browser, run one script that creates the four tables and inserts the clean data, and check the totals.</p>
-    <div class="hero-meta"><span class="chip">kettle-azure-sql.sql</span><span class="chip">Query editor</span><span class="chip">15 minutes</span><span class="chip">Chapter 04.10</span><span class="chip cloud">Needs Azure account</span></div>
+    <h2>Load Kettle &amp; Co.'s data with one script</h2>
+    <p class="muted">You'll sign in to your cloud database (from the browser for SQL Server, from VS Code for PostgreSQL, from MySQL Workbench for MySQL), run one script that creates the four tables and inserts the clean data, and check the totals.</p>
+    <div class="hero-meta"><span class="chip">kettle-azure-*.sql</span><span class="chip">Query editor, VS Code or Workbench</span><span class="chip">15 minutes</span><span class="chip">Chapter 04.10</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
+    <div class="routes">
+      <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+      <div role="tabpanel">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
       <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="The script file on your laptop is copied into the Query editor in the browser and run against kettledb, which creates four tables and loads 12 stores, 10 menu items, 27 orders and 27 order lines">
@@ -514,6 +790,209 @@ SELECT (SELECT COUNT(*) FROM dbo.stores)      AS stores,
         <li><strong>Database is paused / takes long to respond</strong>: normal for serverless after idle time. Wait for it to resume.</li>
       </ul>
     </div></div>
+      </div>
+      <div role="tabpanel" hidden>
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <p>An empty server is like a café with no menu. So let's connect VS Code to your cloud server, make the database <code>kettledb</code>, run one script that creates the four tables and inserts the clean data, and make sure all of it arrived. It's the same design you built in Lab 03, written for PostgreSQL.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>practice-files/sql/kettle-azure-postgresql.sql</code>. It is safe to run more than once: it begins by dropping the four tables if they exist. Save it in your working folder (<code>C:\kettle</code> or <code>~/kettle</code>) if you haven't yet.</p>
+      <p><a class="btn small" href="../practice-files/sql/kettle-azure-postgresql.sql" download>Download kettle-azure-postgresql.sql</a></p>
+      <details class="sql-why"><summary>Read the script like this</summary>
+        <p>You don't type this script, you paste it. But please don't run code you can't read! It has only five kinds of statement:</p>
+        <dl>
+          <dt>DROP TABLE IF EXISTS order_lines;</dt><dd>Throw the table away if it is already there, so a second run starts clean. <code>order_lines</code> goes first because it points at <code>orders</code> and <code>menu_items</code>, and PostgreSQL won't drop a table that others still point at.</dd>
+          <dt>CREATE TABLE stores ( … );</dt><dd>Make an empty table and list its columns, each with a data type (<code>CHAR(3)</code>, <code>VARCHAR(100)</code>, <code>DATE</code>, <code>INT</code>, <code>BOOLEAN</code>, <code>NUMERIC(8,2)</code>, <code>TIMESTAMP(0)</code>). No schema name in front: the tables land in <code>public</code>, PostgreSQL's default schema. <code>NOT NULL</code> means the column must always have a value; <code>customer_id … NULL</code> may be empty, because walk-in cash customers have no id.</dd>
+          <dt>PRIMARY KEY</dt><dd>This column (or pair of columns) identifies each row, and no two rows may share it. <code>order_lines</code> uses a pair, <code>(order_id, line_no)</code>.</dd>
+          <dt>REFERENCES stores (store_id)</dt><dd>A foreign key: every <code>store_id</code> in <code>orders</code> must already exist in <code>stores</code>. This is the rule that refuses store S13 in Exercise 4.4.</dd>
+          <dt>CHECK (quantity &gt; 0)</dt><dd>A rule each row must pass. Others: <code>seats &gt; 0</code>, <code>channel IN (…)</code>, <code>payment_method IN (…)</code>.</dd>
+          <dt>INSERT INTO stores (…) VALUES (…), (…);</dt><dd>Add rows: the column list first, then one bracket of values per row. Yes/no columns get <code>true</code> or <code>false</code>. No <code>N'…'</code> needed: PostgreSQL text is always Unicode.</dd>
+          <dt>SELECT (SELECT COUNT(*) …) AS stores, …;</dt><dd>The final check, explained under step 4.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> clear the ground → build the parent tables (<code>stores</code>, <code>menu_items</code>) before the child tables that point at them → load the rows in the same parent-first order → count everything to prove it all arrived.</p>
+      </details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <h4>A · Connect VS Code to the cloud server</h4>
+      <ol class="steps">
+        <li>On the server's <strong>Overview</strong> page, copy the <strong>Server name</strong> (for example <code>kettle-pg-rr1234.postgres.database.azure.com</code>) with the copy icon next to it.</li>
+        <li>Open VS Code and click the elephant (<strong>PostgreSQL</strong>) icon on the far left. (No elephant? Follow <a href="../setup.html#vs-code">Set up your database › VS Code</a>, then come back. You don't need PostgreSQL itself installed for this lab.)</li>
+        <li>Hover over the <strong>Connections</strong> heading and click <strong>Add New Connection</strong> (the <strong>+</strong>). The form opens on its <strong>Parameters</strong> tab. (There's also a <strong>Browse Azure</strong> tab that finds your server for you if you sign in to Azure in VS Code; the fields below work everywhere.)</li>
+        <li>Fill it in:
+          <ul>
+            <li><strong>Server name</strong>: your full server name</li>
+            <li><strong>Authentication Type</strong>: <strong>Password</strong></li>
+            <li><strong>User name</strong>: <code>kettleadmin</code>; <strong>Password</strong>: yours (tick <strong>Save Password</strong> on your own computer only)</li>
+            <li><strong>Database name</strong>: <code>postgres</code> (every new server has this starting database; <code>kettledb</code> doesn't exist yet)</li>
+            <li><strong>Connection Name</strong>: <code>Kettle cloud</code></li>
+          </ul>
+        </li>
+        <li>Click <strong>Advanced</strong>. In the <strong>SSL</strong> section set <strong>SSL mode</strong> to <strong>Require</strong>: Azure refuses unencrypted connections. Leave <strong>Port</strong> at <code>5432</code>.</li>
+        <li>Click <strong>Test Connection</strong> (a tick means all is well), then <strong>Save &amp; Connect</strong>. <strong>Kettle cloud</strong> appears in the <strong>Connections</strong> list with a green dot, right next to your <strong>Kettle local</strong>. Two connections, laptop and cloud, same tool.</li>
+      </ol>
+      <h4>B · Make the database and load it</h4>
+      <ol class="steps">
+        <li>Right-click <strong>Kettle cloud</strong> and choose <strong>New Query</strong>. Paste <code>CREATE DATABASE kettledb;</code> (the first box in step 4) and run it with <strong>Run Query</strong> at the top of the editor, or <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>.</li>
+        <li>Right-click <strong>Kettle cloud</strong> and choose <strong>Refresh</strong>: <code>kettledb</code> appears under the server.</li>
+        <li>Switch the query editor to <code>kettledb</code>: use the <strong>database drop-down</strong> in the editor's toolbar (or the Command Palette, <strong>Change PostgreSQL Database</strong>). PostgreSQL has no <code>USE</code>: a connection talks to one database, and this is how you move it. Check the toolbar now says <code>kettledb</code>.</li>
+        <li>Open <code>kettle-azure-postgresql.sql</code> from your working folder (<strong>File → Open File…</strong>), select everything (<kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>⌘</kbd>+<kbd>A</kbd>) and copy it.</li>
+        <li>Back in the query editor that's on <code>kettledb</code>, select all, paste over it, and click <strong>Run Query</strong>.</li>
+        <li>Read the <strong>Results</strong> panel (the check row from the last statement) and the <strong>Messages</strong> panel (the earlier statements; four <em>NOTICE: table … does not exist, skipping</em> lines on a first run are normal).</li>
+        <li>In the <strong>Connections</strong> tree expand <code>kettledb</code> → <strong>Schemas</strong> → <code>public</code> → <strong>Tables</strong> (refresh if it looks empty). You should see the four tables.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>First, on the <code>postgres</code> database, make the new database (once only):</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · Kettle cloud</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE DATABASE kettledb;</pre></div>
+      <p>The whole load script is in the file. Its last statement is the check, which you can rerun on its own at any time, connected to <code>kettledb</code>:</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · kettledb</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Expect 12 stores, 10 menu items, 27 orders, 27 order lines, revenue 4410.00</span>
+SELECT (SELECT COUNT(*) FROM stores)      AS stores,
+       (SELECT COUNT(*) FROM menu_items)  AS menu_items,
+       (SELECT COUNT(*) FROM orders)      AS orders,
+       (SELECT COUNT(*) FROM order_lines) AS order_lines,
+       (SELECT SUM(quantity * unit_price_inr) FROM order_lines) AS revenue_inr;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CREATE DATABASE kettledb;</dt><dd>Make a new, empty database on the server. Lowercase on purpose: PostgreSQL folds unquoted names to lowercase anyway.</dd>
+          <dt>(SELECT COUNT(*) FROM stores) AS stores</dt><dd>A small query inside the big one (a <em>subquery</em>): count the rows in <code>stores</code> and show the answer in a column called <code>stores</code>. The same again for the other three tables.</dd>
+          <dt>SUM(quantity * unit_price_inr)</dt><dd>For every order line, multiply quantity by price, then add them all up: total revenue.</dd>
+          <dt>SELECT … ;  (no FROM)</dt><dd>The outer <code>SELECT</code> has no table of its own: it just puts the five answers side by side in one row.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Did everything arrive?” → I know the right numbers in advance (12, 10, 27, 27, ₹4,410) → count each table and total the money → one row I can compare at a glance.</p>
+      </details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>The check row</summary><div class="rv">
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>stores</th><th>menu_items</th><th>orders</th><th>order_lines</th><th>revenue_inr</th></tr></thead>
+          <tbody><tr><td>12</td><td>10</td><td>27</td><td>27</td><td>4410.00</td></tr></tbody>
+        </table></div>
+        <p>See that ₹4,410? It's the same cleaned revenue you calculated in Lab 02 from the raw files. Same number, now living in the cloud. The cloud database holds the clean data only: the duplicate, the negative quantity, the missing price and the unknown store S13 were removed, the odd date in order 10020 was fixed and <code>Upi</code> became <code>UPI</code>. Revenue shows two decimal places because <code>unit_price_inr</code> is <code>NUMERIC(8,2)</code>.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Connection timed out</strong>: either your IP isn't in the firewall (you changed networks?) or your Wi-Fi blocks port 5432 (common on office and college networks). Add your IP: server → <strong>Networking</strong> → <strong>+ Add current client IP address</strong> → <strong>Save</strong>. Still stuck? Try a home network or a phone hotspot.</li>
+        <li><strong>“no pg_hba.conf entry … no encryption”</strong> or an SSL error: SSL mode isn't <em>Require</em>. Right-click the connection → <strong>Edit Connection</strong> → <strong>Advanced</strong> → <strong>SSL</strong>.</li>
+        <li><strong>password authentication failed for user "kettleadmin"</strong>: password typo. Reset it on the server's <strong>Overview</strong> page → <strong>Reset password</strong>.</li>
+        <li><strong>The tables appeared under <code>postgres</code>, not <code>kettledb</code></strong>: the editor was still on <code>postgres</code> when you ran the script. Switch it to <code>kettledb</code> and run the script again. (Tidy up: run the four <code>DROP TABLE</code> lines on <code>postgres</code>.)</li>
+        <li><strong>database "kettledb" already exists</strong>: you made it earlier. Fine; just switch to it.</li>
+      </ul>
+    </div></div>
+      </div>
+      <div role="tabpanel" hidden>
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <p>An empty server is like a café with no menu. So let's connect MySQL Workbench to your cloud server and run one script that makes the database <code>kettledb</code>, creates the four tables, inserts the clean data and counts it. It's the same design you built in Lab 03, written for MySQL.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p><code>practice-files/sql/kettle-azure-mysql.sql</code>. It is safe to run more than once: it begins by dropping the four tables if they exist. Save it in your working folder (<code>C:\kettle</code> or <code>~/kettle</code>) if you haven't yet.</p>
+      <p><a class="btn small" href="../practice-files/sql/kettle-azure-mysql.sql" download>Download kettle-azure-mysql.sql</a></p>
+      <details class="sql-why"><summary>Read the script like this</summary>
+        <p>You don't type this script, you open and run it. But please don't run code you can't read! It has only a handful of kinds of statement:</p>
+        <dl>
+          <dt>CREATE DATABASE IF NOT EXISTS kettledb; USE kettledb;</dt><dd>Make the database if it isn't there yet, then work inside it. In MySQL a <em>schema</em> and a <em>database</em> are the same thing, so Workbench lists <code>kettledb</code> under <strong>Schemas</strong>.</dd>
+          <dt>DROP TABLE IF EXISTS order_lines;</dt><dd>Throw the table away if it is already there, so a second run starts clean. <code>order_lines</code> goes first because it points at <code>orders</code> and <code>menu_items</code>.</dd>
+          <dt>CREATE TABLE stores ( … );</dt><dd>Make an empty table and list its columns, each with a data type (<code>CHAR(3)</code>, <code>VARCHAR(100)</code>, <code>DATE</code>, <code>INT</code>, <code>BOOLEAN</code>, <code>DECIMAL(8,2)</code>, <code>DATETIME</code>). <code>BOOLEAN</code> is stored as a tiny number, 0 or 1. <code>NOT NULL</code> means the column must always have a value; <code>customer_id … NULL</code> may be empty, because walk-in cash customers have no id.</dd>
+          <dt>PRIMARY KEY</dt><dd>This column (or pair of columns) identifies each row, and no two rows may share it.</dd>
+          <dt>FOREIGN KEY (store_id) REFERENCES stores (store_id)</dt><dd>Every <code>store_id</code> in <code>orders</code> must already exist in <code>stores</code>: the rule that refuses store S13 in Exercise 4.4. A MySQL quirk worth knowing: a <code>REFERENCES</code> written next to a column (as in the SQL Server script) is silently ignored, so MySQL scripts always write the foreign key as its own line.</dd>
+          <dt>CHECK (quantity &gt; 0)</dt><dd>A rule each row must pass. Others: <code>seats &gt; 0</code>, <code>channel IN (…)</code>, <code>payment_method IN (…)</code>.</dd>
+          <dt>INSERT INTO stores (…) VALUES (…), (…);</dt><dd>Add rows: the column list first, then one bracket of values per row, in the same order.</dd>
+          <dt>SELECT (SELECT COUNT(*) …) AS stores, …;</dt><dd>The final check, explained under step 4.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> clear the ground → build the parent tables (<code>stores</code>, <code>menu_items</code>) before the child tables that point at them → load the rows in the same parent-first order → count everything to prove it all arrived.</p>
+      </details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <h4>A · Connect MySQL Workbench to the cloud server</h4>
+      <ol class="steps">
+        <li>On the server's <strong>Overview</strong> page, copy the <strong>Server name</strong> (for example <code>kettle-my-rr1234.mysql.database.azure.com</code>) with the copy icon next to it.</li>
+        <li>Open <strong>MySQL Workbench</strong>. (Not installed? Follow <a href="../setup.html#vs-code">Set up your database › your SQL tool</a>, then come back. You don't need MySQL itself installed for this lab.)</li>
+        <li>On the home screen, click the <strong>⊕</strong> next to <strong>MySQL Connections</strong>. The <strong>Setup New Connection</strong> window opens.</li>
+        <li>Fill it in (the label may read slightly differently in your version):
+          <ul>
+            <li><strong>Connection Name</strong>: <code>Kettle cloud</code></li>
+            <li><strong>Connection Method</strong>: <strong>Standard (TCP/IP)</strong></li>
+            <li>On the <strong>Parameters</strong> tab: <strong>Hostname</strong> = your full server name; <strong>Port</strong> = <code>3306</code>; <strong>Username</strong> = <code>kettleadmin</code></li>
+            <li><strong>Password</strong>: click <strong>Store in Vault…</strong> (<strong>Store in Keychain…</strong> on a Mac) and type yours, on your own computer only</li>
+            <li><strong>Default Schema</strong>: leave empty (the script makes <code>kettledb</code>)</li>
+          </ul>
+        </li>
+        <li>Open the <strong>SSL</strong> tab and set <strong>Use SSL</strong> to <strong>Require</strong>: Azure refuses unencrypted connections.</li>
+        <li>Click <strong>Test Connection</strong>. You should see <em>Successfully made the MySQL connection</em>. Click <strong>OK</strong> twice. A <strong>Kettle cloud</strong> tile appears next to your <strong>Kettle local</strong>: laptop and cloud, same tool.</li>
+      </ol>
+      <h4>B · Run the script</h4>
+      <ol class="steps">
+        <li>Click the <strong>Kettle cloud</strong> tile. A SQL editor opens, with a <strong>Navigator</strong> (Schemas) on the left and an empty <em>Query 1</em> tab.</li>
+        <li><strong>File → Open SQL Script…</strong>, pick <code>kettle-azure-mysql.sql</code> from your working folder. It opens in its own tab.</li>
+        <li>Click the first <strong>lightning-bolt</strong> button above the script (<em>Execute the selected portion of the script or everything</em>). With nothing selected, it runs the whole file.</li>
+        <li>Read the <strong>Result Grid</strong> (the check row from the last statement) and the <strong>Output</strong> panel at the bottom: one line per statement, each with a green tick. (Four yellow warnings on the <code>DROP TABLE IF EXISTS</code> lines on a first run are normal: the tables didn't exist yet.)</li>
+        <li>In the <strong>Navigator</strong> under <strong>Schemas</strong>, click the refresh icon. Expand <code>kettledb</code> → <strong>Tables</strong>: you should see the four tables.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>The whole script is in the file. Its last statement is the check, which you can rerun on its own at any time:</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · Kettle cloud</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Expect 12 stores, 10 menu items, 27 orders, 27 order lines, revenue 4410.00</span>
+USE kettledb;
+SELECT (SELECT COUNT(*) FROM stores)      AS stores,
+       (SELECT COUNT(*) FROM menu_items)  AS menu_items,
+       (SELECT COUNT(*) FROM orders)      AS orders,
+       (SELECT COUNT(*) FROM order_lines) AS order_lines,
+       (SELECT SUM(quantity * unit_price_inr) FROM order_lines) AS revenue_inr;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>USE kettledb;</dt><dd>Work inside <code>kettledb</code> (in MySQL you can switch databases on the same connection).</dd>
+          <dt>(SELECT COUNT(*) FROM stores) AS stores</dt><dd>A small query inside the big one (a <em>subquery</em>): count the rows in <code>stores</code> and show the answer in a column called <code>stores</code>. The same again for the other three tables.</dd>
+          <dt>SUM(quantity * unit_price_inr)</dt><dd>For every order line, multiply quantity by price, then add them all up: total revenue.</dd>
+          <dt>SELECT … ;  (no FROM)</dt><dd>The outer <code>SELECT</code> has no table of its own: it just puts the five answers side by side in one row.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Did everything arrive?” → I know the right numbers in advance (12, 10, 27, 27, ₹4,410) → count each table and total the money → one row I can compare at a glance.</p>
+      </details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>The check row</summary><div class="rv">
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>stores</th><th>menu_items</th><th>orders</th><th>order_lines</th><th>revenue_inr</th></tr></thead>
+          <tbody><tr><td>12</td><td>10</td><td>27</td><td>27</td><td>4410.00</td></tr></tbody>
+        </table></div>
+        <p>See that ₹4,410? It's the same cleaned revenue you calculated in Lab 02 from the raw files. Same number, now living in the cloud. The cloud database holds the clean data only: the duplicate, the negative quantity, the missing price and the unknown store S13 were removed, the odd date in order 10020 was fixed and <code>Upi</code> became <code>UPI</code>. Revenue shows two decimal places because <code>unit_price_inr</code> is <code>DECIMAL(8,2)</code>.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>“Can't connect to MySQL server” / Error 2003, or a time-out</strong>: either your IP isn't in the firewall (you changed networks?) or your Wi-Fi blocks port 3306 (common on office and college networks). Add your IP: server → <strong>Networking</strong> → <strong>+ Add current client IP address</strong> → <strong>Save</strong>. Still stuck? Try a home network or a phone hotspot.</li>
+        <li><strong>“Connections using insecure transport are prohibited”</strong>: SSL isn't on. Edit the connection (right-click the tile → <strong>Edit Connection…</strong>) and set <strong>SSL</strong> → <strong>Use SSL</strong> → <strong>Require</strong>.</li>
+        <li><strong>Access denied for user 'kettleadmin'</strong>: password typo. Reset it on the server's <strong>Overview</strong> page → <strong>Reset password</strong>.</li>
+        <li><strong>Error 1046 “No database selected”</strong> when you rerun a single query: run <code>USE kettledb;</code> first, or double-click <code>kettledb</code> in the Navigator so it turns bold (the default schema).</li>
+        <li><strong>Only part of the script ran</strong>: some text was selected, so the lightning bolt ran just that. Click in the script without selecting, and run again.</li>
+      </ul>
+    </div></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -522,12 +1001,15 @@ SELECT (SELECT COUNT(*) FROM dbo.stores)      AS stores,
   <div class="ex-head">
     <span class="ex-num">Exercise 4.4 · Query</span>
     <h2>Ask Kettle &amp; Co.'s questions in the cloud</h2>
-    <p class="muted">We run head office's questions in T-SQL, prove that the queries from your laptop run unchanged in the cloud, and once again watch the database refuse bad data.</p>
-    <div class="hero-meta"><span class="chip">Query editor</span><span class="chip">T-SQL</span><span class="chip">20 minutes</span><span class="chip">Chapter 03 · SELECT and JOIN</span><span class="chip cloud">Needs Azure account</span></div>
+    <p class="muted">We run head office's questions in SQL, prove that the queries from your laptop run unchanged in the cloud, and once again watch the database refuse bad data.</p>
+    <div class="hero-meta"><span class="chip">Query editor, VS Code or Workbench</span><span class="chip">SQL</span><span class="chip">20 minutes</span><span class="chip">Chapter 03 · SELECT and JOIN</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="ex-illus"><svg viewBox="0 0 720 130" role="img" aria-label="Same question, same T-SQL: SQL Server on your laptop in Lab 03 and Azure SQL Database in Lab 04 both use TOP 5 straight after SELECT. The query is identical.">
         <rect class="b-surface" x="10" y="16" width="330" height="96" rx="10"/>
         <text x="24" y="38" class="t-mono t-muted" font-size="11">SQL SERVER · YOUR LAPTOP · LAB 03</text>
@@ -538,6 +1020,14 @@ SELECT (SELECT COUNT(*) FROM dbo.stores)      AS stores,
         <text x="360" y="70" text-anchor="middle" font-size="18" class="t-muted">=</text>
       </svg></div>
       <p>Here's the confidence boost I want you to get: your SQL travels to the cloud with <em>no changes at all</em>, because it's the same engine. The queries you wrote against <code>localhost</code> in Lab 03 run here as they are. And the constraints from Chapter 03 keep guarding the data here too.</p>
+        </div>
+        <div role="tabpanel" hidden>
+        <p>Here's the confidence boost I want you to get: your SQL travels to the cloud with <em>no changes at all</em>, because Azure Database for PostgreSQL is the same PostgreSQL engine. The queries you wrote against <code>localhost</code> in Lab 03 run here as they are, <code>LIMIT 5</code> and all. And the constraints from Chapter 03 keep guarding the data here too.</p>
+        </div>
+        <div role="tabpanel" hidden>
+        <p>Here's the confidence boost I want you to get: your SQL travels to the cloud with <em>no changes at all</em>, because Azure Database for MySQL is the same MySQL engine. The queries you wrote against your laptop in Lab 03 run here as they are, <code>LIMIT 5</code> and all. And the constraints from Chapter 03 keep guarding the data here too.</p>
+        </div>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
@@ -547,17 +1037,39 @@ SELECT (SELECT COUNT(*) FROM dbo.stores)      AS stores,
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <ol class="steps">
         <li>If you closed the Query editor: <code>Resource groups</code> → <code>rg-data-decoded</code> → <code>kettledb</code> → left menu <strong>Query editor (preview)</strong>, and sign in as in Exercise 4.3.</li>
         <li>In the Query editor, open a fresh query tab (<strong>+ New query</strong>, or select and delete the old text).</li>
         <li>Run each query below <strong>on its own</strong>: paste it, click <strong>▶ Run</strong>, read the Results, then replace it with the next. (To run just part of a longer text, select it first, then Run.)</li>
         <li>Before running each one, predict the answer from what you know about the data. Then compare. This little guessing game is how you build real data instinct.</li>
       </ol>
+        </div>
+        <div role="tabpanel" hidden>
+        <ol class="steps">
+          <li>In VS Code, in the <strong>PostgreSQL</strong> view, right-click <strong>Kettle cloud</strong> → <strong>New Query</strong>, then switch the editor to <code>kettledb</code> with the database drop-down in its toolbar (as in Exercise 4.3).</li>
+          <li>Run each query below <strong>on its own</strong>: paste it, click <strong>Run Query</strong> (or <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd>), read the <strong>Results</strong> panel, then replace it with the next. (To run just part of a longer text, select it first, then run.)</li>
+          <li>Before running each one, predict the answer from what you know about the data. Then compare. This little guessing game is how you build real data instinct.</li>
+        </ol>
+        </div>
+        <div role="tabpanel" hidden>
+        <ol class="steps">
+          <li>In MySQL Workbench, open the <strong>Kettle cloud</strong> tile and make sure <code>kettledb</code> is the default schema: double-click it in the <strong>Navigator</strong> so it turns bold, or run <code>USE kettledb;</code> once.</li>
+          <li>Run each query below <strong>on its own</strong> in the <em>Query 1</em> tab: paste it, click the <strong>lightning bolt</strong>, read the <strong>Result Grid</strong> (and the <strong>Output</strong> panel for messages), then replace it with the next. (To run just part of a longer text, select it first.)</li>
+          <li>Before running each one, predict the answer from what you know about the data. Then compare. This little guessing game is how you build real data instinct.</li>
+        </ol>
+        </div>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q1 · the five most valuable orders</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q1 · the five most valuable orders</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- TOP (5), exactly as in Lab 03. order_id breaks the tie at 360.</span>
 SELECT TOP (5)
        o.order_id, o.store_id, o.order_ts,
@@ -565,6 +1077,30 @@ SELECT TOP (5)
 FROM dbo.orders AS o
 JOIN dbo.order_lines AS ol ON ol.order_id = o.order_id
 ORDER BY order_value_inr DESC, o.order_id;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · Q1 · the five most valuable orders</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- LIMIT 5 at the end, exactly as in Lab 03. order_id breaks the tie at 360.</span>
+SELECT o.order_id, o.store_id, o.order_ts,
+       ol.quantity * ol.unit_price_inr AS order_value_inr
+FROM orders AS o
+JOIN order_lines AS ol ON ol.order_id = o.order_id
+ORDER BY order_value_inr DESC, o.order_id
+LIMIT 5;</pre></div>
+        <details class="sql-why"><summary>What changed from the SQL Server tab</summary><p><code>LIMIT 5</code> goes at the very end, after <code>ORDER BY</code>: sort first, then keep five rows. (T-SQL writes <code>TOP (5)</code> straight after <code>SELECT</code> instead.) And there's no <code>dbo.</code>: the tables live in <code>public</code>. The explanation under these tabs applies line for line.</p></details>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Q1 · the five most valuable orders</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- LIMIT 5 at the end, exactly as in Lab 03. order_id breaks the tie at 360.</span>
+SELECT o.order_id, o.store_id, o.order_ts,
+       ol.quantity * ol.unit_price_inr AS order_value_inr
+FROM orders AS o
+JOIN order_lines AS ol ON ol.order_id = o.order_id
+ORDER BY order_value_inr DESC, o.order_id
+LIMIT 5;</pre></div>
+        <details class="sql-why"><summary>What changed from the SQL Server tab</summary><p><code>LIMIT 5</code> goes at the very end, after <code>ORDER BY</code>: sort first, then keep five rows. (T-SQL writes <code>TOP (5)</code> straight after <code>SELECT</code> instead.) And there's no <code>dbo.</code>: the tables live in <code>kettledb</code>. The explanation under these tabs applies line for line.</p></details>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SELECT TOP (5)</dt><dd>Keep only the first five rows of the answer, after sorting. (Other databases write <code>LIMIT 5</code> at the end; T-SQL puts <code>TOP (5)</code> here.)</dd>
@@ -577,7 +1113,10 @@ ORDER BY order_value_inr DESC, o.order_id;</pre></div>
         <p>Each order in this dataset has exactly one line (27 orders, 27 lines), so line value = order value. With multi-line orders you'd <code>SUM</code> per <code>order_id</code>, Lab 03 style.</p>
       </details>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q2 · revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q2 · revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.city,
        COUNT(*)                            AS order_lines,
        SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
@@ -586,6 +1125,32 @@ JOIN dbo.orders      AS o ON o.order_id = ol.order_id
 JOIN dbo.stores      AS s ON s.store_id = o.store_id
 GROUP BY s.city
 ORDER BY revenue_inr DESC;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · Q2 · revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT s.city,
+       COUNT(*)                            AS order_lines,
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
+FROM order_lines AS ol
+JOIN orders      AS o ON o.order_id = ol.order_id
+JOIN stores      AS s ON s.store_id = o.store_id
+GROUP BY s.city
+ORDER BY revenue_inr DESC;</pre></div>
+        <p class="muted">No <code>dbo.</code> in front of the table names: PostgreSQL finds them in <code>public</code>, the schema you loaded them into. Otherwise the query, and the explanation under these tabs, are the same.</p>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Q2 · revenue by city</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT s.city,
+       COUNT(*)                            AS order_lines,
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
+FROM order_lines AS ol
+JOIN orders      AS o ON o.order_id = ol.order_id
+JOIN stores      AS s ON s.store_id = o.store_id
+GROUP BY s.city
+ORDER BY revenue_inr DESC;</pre></div>
+        <p class="muted">No <code>dbo.</code> in front of the table names: MySQL finds them in <code>kettledb</code>, the database you are using. Otherwise the query, and the explanation under these tabs, are the same.</p>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>FROM dbo.order_lines AS ol JOIN dbo.orders AS o … JOIN dbo.stores AS s …</dt><dd>A chain of two joins: each line finds its order (to learn the store), and each order finds its store (to learn the city). Money lives in one table, city two tables away.</dd>
@@ -597,7 +1162,10 @@ ORDER BY revenue_inr DESC;</pre></div>
         <p class="think"><b>The thinking:</b> “How much did each city earn?” → money is in <code>order_lines</code>, city is in <code>stores</code> → walk the keys from one to the other → group by city → total → sort.</p>
       </details>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q3 · revenue by menu category</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q3 · revenue by menu category</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT m.category,
        SUM(ol.quantity)                    AS items_sold,
        SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
@@ -605,17 +1173,64 @@ FROM dbo.order_lines AS ol
 JOIN dbo.menu_items  AS m ON m.item_id = ol.item_id
 GROUP BY m.category
 ORDER BY revenue_inr DESC;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · Q3 · revenue by menu category</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT m.category,
+       SUM(ol.quantity)                    AS items_sold,
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
+FROM order_lines AS ol
+JOIN menu_items  AS m ON m.item_id = ol.item_id
+GROUP BY m.category
+ORDER BY revenue_inr DESC;</pre></div>
+        <p class="muted">No <code>dbo.</code> in front of the table names: PostgreSQL finds them in <code>public</code>, the schema you loaded them into. Otherwise the query, and the explanation under these tabs, are the same.</p>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Q3 · revenue by menu category</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT m.category,
+       SUM(ol.quantity)                    AS items_sold,
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
+FROM order_lines AS ol
+JOIN menu_items  AS m ON m.item_id = ol.item_id
+GROUP BY m.category
+ORDER BY revenue_inr DESC;</pre></div>
+        <p class="muted">No <code>dbo.</code> in front of the table names: MySQL finds them in <code>kettledb</code>, the database you are using. Otherwise the query, and the explanation under these tabs, are the same.</p>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <p>Same shape as Q2, but the join goes the other way: each line finds its menu item (<code>ON m.item_id = ol.item_id</code>) to learn the <code>category</code>, and we group by category instead of city. <code>SUM(ol.quantity) AS items_sold</code> adds up how many cups and plates went out, not how many lines.</p>
         <p class="think"><b>The thinking:</b> “Which part of the menu makes the money?” → category lives in <code>menu_items</code> → join it to the lines → group by category → count items and total revenue.</p>
       </details>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q4 · orders with no customer id</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q4 · orders with no customer id</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- NULL is never "= NULL": use IS NULL</span>
 SELECT payment_method, COUNT(*) AS orders_without_customer
 FROM dbo.orders
 WHERE customer_id IS NULL
 GROUP BY payment_method;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · Q4 · orders with no customer id</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- NULL is never "= NULL": use IS NULL</span>
+SELECT payment_method, COUNT(*) AS orders_without_customer
+FROM orders
+WHERE customer_id IS NULL
+GROUP BY payment_method;</pre></div>
+        <p class="muted">No <code>dbo.</code> in front of the table names: PostgreSQL finds them in <code>public</code>, the schema you loaded them into. Otherwise the query, and the explanation under these tabs, are the same.</p>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Q4 · orders with no customer id</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- NULL is never "= NULL": use IS NULL</span>
+SELECT payment_method, COUNT(*) AS orders_without_customer
+FROM orders
+WHERE customer_id IS NULL
+GROUP BY payment_method;</pre></div>
+        <p class="muted">No <code>dbo.</code> in front of the table names: MySQL finds them in <code>kettledb</code>, the database you are using. Otherwise the query, and the explanation under these tabs, are the same.</p>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>FROM dbo.orders</dt><dd>Just one table this time: the order headers.</dd>
@@ -626,10 +1241,29 @@ GROUP BY payment_method;</pre></div>
         <p class="think"><b>The thinking:</b> “Are the missing customer ids a mistake?” → if they are all cash orders, they're missing for a reason → filter the blanks → group by payment → see if only one payment method appears.</p>
       </details>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q5 · try to break the rules (this should fail)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q5 · try to break the rules (this should fail)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Store S13 does not exist. The foreign key should refuse this order.</span>
 INSERT INTO dbo.orders (order_id, order_ts, store_id, channel, payment_method, customer_id)
 VALUES (10099, '2026-11-02 11:30:00', 'S13', 'till', 'cash', NULL);</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · Q5 · try to break the rules (this should fail)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Store S13 does not exist. The foreign key should refuse this order.</span>
+INSERT INTO orders (order_id, order_ts, store_id, channel, payment_method, customer_id)
+VALUES (10099, '2026-11-02 11:30:00', 'S13', 'till', 'cash', NULL);</pre></div>
+        <p class="muted">No <code>dbo.</code> in front of the table names: PostgreSQL finds them in <code>public</code>, the schema you loaded them into. Otherwise the query, and the explanation under these tabs, are the same.</p>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Q5 · try to break the rules (this should fail)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Store S13 does not exist. The foreign key should refuse this order.</span>
+INSERT INTO orders (order_id, order_ts, store_id, channel, payment_method, customer_id)
+VALUES (10099, '2026-11-02 11:30:00', 'S13', 'till', 'cash', NULL);</pre></div>
+        <p class="muted">No <code>dbo.</code> in front of the table names: MySQL finds them in <code>kettledb</code>, the database you are using. Otherwise the query, and the explanation under these tabs, are the same.</p>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>INSERT INTO dbo.orders (order_id, …, customer_id)</dt><dd>Add one row to <code>orders</code>, filling these six columns.</dd>
@@ -638,10 +1272,29 @@ VALUES (10099, '2026-11-02 11:30:00', 'S13', 'till', 'cash', NULL);</pre></div>
         <p class="think"><b>The thinking:</b> I <em>want</em> this to fail. S13 is not in <code>stores</code>, so the foreign key from the script should block it. If the database refuses, my rule works.</p>
       </details>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q6 · and the check constraint (this should fail too)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q6 · and the check constraint (this should fail too)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- A quantity of -2 was in the raw file. The CHECK (quantity &gt; 0) refuses it.</span>
 INSERT INTO dbo.order_lines (order_id, line_no, item_id, quantity, unit_price_inr)
 VALUES (10001, 2, 'M08', -2, 65);</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · Q6 · and the check constraint (this should fail too)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- A quantity of -2 was in the raw file. The CHECK (quantity &gt; 0) refuses it.</span>
+INSERT INTO order_lines (order_id, line_no, item_id, quantity, unit_price_inr)
+VALUES (10001, 2, 'M08', -2, 65);</pre></div>
+        <p class="muted">No <code>dbo.</code> in front of the table names: PostgreSQL finds them in <code>public</code>, the schema you loaded them into. Otherwise the query, and the explanation under these tabs, are the same.</p>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Q6 · and the check constraint (this should fail too)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- A quantity of -2 was in the raw file. The CHECK (quantity &gt; 0) refuses it.</span>
+INSERT INTO order_lines (order_id, line_no, item_id, quantity, unit_price_inr)
+VALUES (10001, 2, 'M08', -2, 65);</pre></div>
+        <p class="muted">No <code>dbo.</code> in front of the table names: MySQL finds them in <code>kettledb</code>, the database you are using. Otherwise the query, and the explanation under these tabs, are the same.</p>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <p>Same pattern as Q5, but into <code>order_lines</code>: a second line (<code>line_no</code> 2) for order 10001, item M08, quantity <code>-2</code>, price 65. Every key is valid, so only the <code>CHECK (quantity &gt; 0)</code> rule can stop it.</p>
         <p class="think"><b>The thinking:</b> test one rule at a time. Make everything else correct, break only the quantity, and watch which rule complains.</p>
@@ -673,12 +1326,34 @@ Coffee       3           240.00</pre></div>
         <div class="output"><div class="out-bar">Q4 · orders with no customer id</div>
 <pre>payment_method  orders_without_customer
 cash            5</pre></div>
-        <div class="output"><div class="out-bar">Q5 · Messages tab (an error, as intended)</div>
+        <div class="routes">
+          <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+          <div role="tabpanel">
+          <div class="output"><div class="out-bar">Q5 · Messages tab (an error, as intended)</div>
 <pre>The INSERT statement conflicted with the FOREIGN KEY constraint "FK__orders__store_id__…".
 The conflict occurred in database "kettledb", table "dbo.stores", column 'store_id'.</pre></div>
         <div class="output"><div class="out-bar">Q6 · Messages tab (an error, as intended)</div>
 <pre>The INSERT statement conflicted with the CHECK constraint "CK__order_lin__quant__…".
 The conflict occurred in database "kettledb", table "dbo.order_lines", column 'quantity'.</pre></div>
+          </div>
+          <div role="tabpanel" hidden>
+          <div class="output"><div class="out-bar">Q5 · Messages panel (an error, as intended)</div>
+<pre>ERROR:  insert or update on table "orders" violates foreign key constraint "orders_store_id_fkey"
+DETAIL:  Key (store_id)=(S13) is not present in table "stores".</pre></div>
+          <div class="output"><div class="out-bar">Q6 · Messages panel (an error, as intended)</div>
+<pre>ERROR:  new row for relation "order_lines" violates check constraint "order_lines_quantity_check"
+DETAIL:  Failing row contains (10001, 2, M08, -2, 65.00).</pre></div>
+          <p>PostgreSQL names the rules <em>table_column_kind</em> (<code>fkey</code> = foreign key), so the names are the same on every server, and the <code>DETAIL</code> line even shows the offending value.</p>
+          </div>
+          <div role="tabpanel" hidden>
+          <div class="output"><div class="out-bar">Q5 · Output panel (an error, as intended)</div>
+<pre>Error Code: 1452. Cannot add or update a child row: a foreign key constraint fails
+(`kettledb`.`orders`, CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`store_id`) REFERENCES `stores` (`store_id`))</pre></div>
+          <div class="output"><div class="out-bar">Q6 · Output panel (an error, as intended)</div>
+<pre>Error Code: 3819. Check constraint 'order_lines_chk_1' is violated.</pre></div>
+          <p>MySQL numbers its rules per table (<code>ibfk_1</code> = the first InnoDB foreign key, <code>chk_1</code> = the first check), so the names are the same on every server.</p>
+          </div>
+        </div>
         <div class="look-for">
           <div class="good"><h4>What it shows</h4><ul>
             <li>The numbers match Lab 02 and Lab 03 exactly: same data, same SQL ideas, different place.</li>
@@ -686,8 +1361,8 @@ The conflict occurred in database "kettledb", table "dbo.order_lines", column 'q
             <li>The database itself refused an unknown store and a negative quantity. In Lab 01 you had to <em>find</em> those problems; with constraints they cannot get in.</li>
           </ul></div>
           <div class="bad"><h4>Small differences you may see</h4><ul>
-            <li>The Query editor shows results as a grid, not text; the values are what matter.</li>
-            <li>The constraint names end in generated letters and digits (shown as …) and will differ from these.</li>
+            <li>Your tool shows results as a grid, not text; the values are what matter.</li>
+            <li>SQL Server's constraint names end in generated letters and digits (shown as …) and will differ from these.</li>
             <li>Timestamps may show as <code>2026-11-02T09:03:58</code> or with extra zeros.</li>
           </ul></div>
         </div>
@@ -696,12 +1371,33 @@ The conflict occurred in database "kettledb", table "dbo.order_lines", column 'q
 
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <ul>
         <li><strong>Incorrect syntax near 'LIMIT'</strong>: if you've used PostgreSQL or MySQL before, your fingers remembered their <code>LIMIT</code>. Happens to everyone! T-SQL uses <code>TOP (n)</code> after <code>SELECT</code>.</li>
         <li><strong>Invalid object name 'orders'</strong>: Exercise 4.3 did not finish, or you are connected to a different database. Rerun the check query from 4.3.</li>
         <li><strong>Q5 or Q6 succeeded</strong>: the constraints were not created, which means an edited script was run. Rerun the full original script from 4.3.</li>
         <li><strong>Ambiguous column name</strong>: a column exists in two joined tables; prefix it with the table alias, as in <code>o.order_id</code>.</li>
       </ul>
+        </div>
+        <div role="tabpanel" hidden>
+        <ul>
+          <li><strong>syntax error at or near "."</strong> on the first line: your fingers wrote T-SQL's <code>TOP (5)</code>. PostgreSQL wants <code>LIMIT 5</code> at the end.</li>
+          <li><strong>relation "orders" does not exist</strong>: the editor is on the <code>postgres</code> database, not <code>kettledb</code>. Switch it with the toolbar drop-down and rerun the check query from 4.3.</li>
+          <li><strong>Q5 or Q6 succeeded</strong>: the constraints were not created, which means an edited script was run. Rerun the full original script from 4.3.</li>
+          <li><strong>column reference "order_id" is ambiguous</strong>: a column exists in two joined tables; prefix it with the table alias, as in <code>o.order_id</code>.</li>
+        </ul>
+        </div>
+        <div role="tabpanel" hidden>
+        <ul>
+          <li><strong>Error Code: 1064 … near '.order_id, o.store_id …'</strong>: your fingers wrote T-SQL's <code>TOP (5)</code>. MySQL wants <code>LIMIT 5</code> at the end.</li>
+          <li><strong>Error Code: 1046. No database selected</strong> or <strong>1146 Table … doesn't exist</strong>: run <code>USE kettledb;</code> first, or double-click <code>kettledb</code> in the Navigator.</li>
+          <li><strong>Q5 or Q6 succeeded</strong>: the constraints were not created, which means an edited script was run. Rerun the full original script from 4.3.</li>
+          <li><strong>Error Code: 1052. Column 'order_id' in field list is ambiguous</strong>: a column exists in two joined tables; prefix it with the table alias, as in <code>o.order_id</code>.</li>
+        </ul>
+        </div>
+      </div>
     </div></div>
   </div>
 </section>
@@ -709,12 +1405,15 @@ The conflict occurred in database "kettledb", table "dbo.order_lines", column 'q
 <!-- ===================== 4.5 ===================== -->
 <section class="ex" id="ex-4-5">
   <div class="ex-head">
-    <span class="ex-num">Exercise 4.5 · Optional</span>
-    <h2>Connect from VS Code</h2>
-    <p class="muted">Now let's connect a desktop tool to the cloud database using the server name, database and login, exactly the way an application would.</p>
-    <div class="hero-meta"><span class="chip">VS Code</span><span class="chip">SQL Server (mssql) extension</span><span class="chip">15 minutes</span><span class="chip">Chapter 04.10</span><span class="chip cloud">Needs Azure account</span></div>
+    <span class="ex-num">Exercise 4.5 · Desktop tool</span>
+    <h2>Connect from VS Code or Workbench</h2>
+    <p class="muted">Now let's use a desktop tool on the cloud database with the server name, database and login, exactly the way an application would. Optional for SQL Server readers; PostgreSQL and MySQL readers connected in 4.3 already, so for them it's a five-minute check.</p>
+    <div class="hero-meta"><span class="chip">VS Code or MySQL Workbench</span><span class="chip">5–15 minutes</span><span class="chip">Chapter 04.10</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
+    <div class="routes">
+      <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+      <div role="tabpanel">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
       <div class="ex-illus"><svg viewBox="0 0 720 130" role="img" aria-label="VS Code on your laptop connects over the internet on port 1433 through the server firewall to kettledb, using the server name, database name and the kettleadmin login">
@@ -796,6 +1495,128 @@ kettledb       kettleadmin   kettle-sql-rr1234</pre></div>
         <li><strong>No VS Code?</strong> On Windows, SQL Server Management Studio (SSMS) uses the same four details. The retired Azure Data Studio is not needed.</li>
       </ul>
     </div></div>
+      </div>
+      <div role="tabpanel" hidden>
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <p>Good news: you already connected VS Code to the cloud in Exercise 4.3, the way an application would (server name, port 5432, database, user, password and SSL). So this one is short. You'll ask the database “who and where am I?”, prove the connection is encrypted, and save your queries in a file that becomes the seed of your portfolio.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None. You need the <strong>Kettle cloud</strong> connection from <a href="#ex-4-3">Exercise 4.3</a>.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>In the <strong>PostgreSQL</strong> view, right-click <strong>Kettle cloud</strong> → <strong>New Query</strong>, and switch the editor to <code>kettledb</code> with the toolbar's database drop-down.</li>
+        <li>Paste the connection check from step 4 and click <strong>Run Query</strong>. It must name <code>kettledb</code> and say <code>t</code> (true) for SSL: if not, you're on the wrong connection or database.</li>
+        <li>Now replace it with Q2 from <a href="#ex-4-4">Exercise 4.4</a> (the <em>revenue by city</em> query) and run it.</li>
+        <li>Save the query (<strong>File → Save As…</strong>) as <code>kettle-queries.sql</code> in a folder you keep: your working folder <code>C:\kettle</code> / <code>~/kettle</code>, or a <code>data-decoded</code> folder in your Documents. From now on your queries live in a file you can reuse.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · kettledb</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT current_database()                   AS database_name,
+       current_user                         AS signed_in_as,
+       current_setting('server_version')    AS server_version,
+       (SELECT ssl FROM pg_stat_ssl
+        WHERE pid = pg_backend_pid())       AS encrypted;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>current_database() AS database_name</dt><dd>A built-in function: the database this connection is using.</dd>
+          <dt>current_user AS signed_in_as</dt><dd>The user you signed in as.</dd>
+          <dt>current_setting('server_version')</dt><dd>The PostgreSQL version of the server you're talking to.</dd>
+          <dt>(SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()) AS encrypted</dt><dd><code>pg_stat_ssl</code> is a system view with one row per connection; <code>pg_backend_pid()</code> is the number of <em>your</em> connection. So: “is my own connection encrypted?”</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> with two connections in one tool, the classic mistake is running a query against the wrong one. So before anything else, ask the database “who and where am I?”. No <code>FROM</code> needed for the outer query: nothing here comes from a table.</p>
+      </details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>What you should see</summary><div class="rv">
+        <div class="output"><div class="out-bar">Connection check</div>
+<pre>database_name  signed_in_as  server_version  encrypted
+kettledb       kettleadmin   17.x            t</pre></div>
+        <p>The minor version (the <code>.x</code>) depends on what Azure runs today. Run the same check on your <strong>Kettle local</strong> connection and <code>encrypted</code> is usually <code>f</code>: on your own laptop the data never leaves the machine, so nobody insists. Then Q2 returns the same four cities and totals as in Exercise 4.4: Mumbai 1950.00, Bengaluru 1150.00, Delhi 720.00, Pune 590.00.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Time-out after changing networks</strong>: your laptop's public address changed. Server → <strong>Networking</strong> → <strong>+ Add current client IP address</strong> → <strong>Save</strong>.</li>
+        <li><strong><code>database_name</code> says <code>postgres</code></strong>: switch the editor to <code>kettledb</code> with the toolbar drop-down.</li>
+        <li><strong>The connection shows a red dot</strong>: right-click it → <strong>Edit Connection</strong>, check the server name, user, password and <strong>Advanced → SSL → Require</strong>, then <strong>Save &amp; Connect</strong>.</li>
+      </ul>
+    </div></div>
+      </div>
+      <div role="tabpanel" hidden>
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <p>Good news: you already connected MySQL Workbench to the cloud in Exercise 4.3, the way an application would (server name, port 3306, user, password and SSL). So this one is short. You'll ask the database “who and where am I?”, prove the connection is encrypted, and save your queries in a file that becomes the seed of your portfolio.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None. You need the <strong>Kettle cloud</strong> connection from <a href="#ex-4-3">Exercise 4.3</a>.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <ol class="steps">
+        <li>In MySQL Workbench, open the <strong>Kettle cloud</strong> tile. In the <em>Query 1</em> tab, paste the connection check from step 4 and click the <strong>lightning bolt</strong>. It must name <code>kettledb</code> and show a TLS version: if not, you're on the wrong connection.</li>
+        <li>Now replace it with Q2 from <a href="#ex-4-4">Exercise 4.4</a> (the <em>revenue by city</em> query) and run it.</li>
+        <li>Save the query (<strong>File → Save Script As…</strong>) as <code>kettle-queries.sql</code> in a folder you keep: your working folder <code>C:\kettle</code> / <code>~/kettle</code>, or a <code>data-decoded</code> folder in your Documents. From now on your queries live in a file you can reuse.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · Kettle cloud</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettledb;
+SELECT DATABASE()     AS database_name,
+       CURRENT_USER() AS signed_in_as,
+       VERSION()      AS server_version;
+SHOW SESSION STATUS LIKE 'Ssl_version';</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>DATABASE() AS database_name</dt><dd>A built-in function: the database (schema) you are using.</dd>
+          <dt>CURRENT_USER() AS signed_in_as</dt><dd>The account the server matched you to, as <code>user@host</code>; <code>%</code> means “from any address”.</dd>
+          <dt>VERSION() AS server_version</dt><dd>The MySQL version of the server you're talking to.</dd>
+          <dt>SHOW SESSION STATUS LIKE 'Ssl_version';</dt><dd>Ask about <em>this</em> connection only: which encryption protocol is it using? Empty means not encrypted.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> with two connections in one tool, the classic mistake is running a query against the wrong one. So before anything else, ask the database “who and where am I?”, and “is anyone able to read this on the way?”.</p>
+      </details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>What you should see</summary><div class="rv">
+        <div class="output"><div class="out-bar">Connection check (two result tabs)</div>
+<pre>database_name  signed_in_as   server_version
+kettledb       kettleadmin@%  8.4.x
+
+Variable_name  Value
+Ssl_version    TLSv1.3        (or TLSv1.2)</pre></div>
+        <p>The minor version (the <code>.x</code>) depends on what Azure runs today. Then Q2 returns the same four cities and totals as in Exercise 4.4: Mumbai 1950.00, Bengaluru 1150.00, Delhi 720.00, Pune 590.00.</p>
+      </div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Time-out after changing networks</strong>: your laptop's public address changed. Server → <strong>Networking</strong> → <strong>+ Add current client IP address</strong> → <strong>Save</strong>.</li>
+        <li><strong>Many office, college and public Wi-Fi networks block port 3306.</strong> Try a home network or a phone hotspot.</li>
+        <li><strong><code>Ssl_version</code> is empty</strong>: you can't actually get here, because Azure refuses unencrypted connections. If you do, you're on <strong>Kettle local</strong>.</li>
+      </ul>
+    </div></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -804,10 +1625,13 @@ kettledb       kettleadmin   kettle-sql-rr1234</pre></div>
   <div class="ex-head">
     <span class="ex-num">Exercise 4.6 · Observe</span>
     <h2>Look at the safety net</h2>
-    <p class="muted">A little sightseeing tour. We find, without changing, the pages that control backups, compute, auditing and threat protection.</p>
+    <p class="muted">A little sightseeing tour. We find, without changing, the pages that control backups, compute, security and monitoring of your cloud database.</p>
     <div class="hero-meta"><span class="chip">Azure portal</span><span class="chip">10 minutes</span><span class="chip">Chapter 04.7–04.9</span><span class="chip cloud">Needs Azure account</span></div>
   </div>
   <div class="ex-body">
+    <div class="routes">
+      <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+      <div role="tabpanel">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
       <div class="ex-illus"><svg viewBox="0 0 720 130" role="img" aria-label="Four portal pages to visit, each linked to a Chapter 04 idea: Backups for point-in-time restore, Compute plus storage for serverless and auto-pause, Auditing for the record of who did what, and Microsoft Defender for Cloud for threat protection">
@@ -889,6 +1713,148 @@ kettledb  1</pre></div>
         <li><strong>You saved a change on Compute + storage</strong>: check the free offer is still shown on the Overview page. If not, delete the database in Exercise 4.7 today rather than later.</li>
       </ul>
     </div></div>
+      </div>
+      <div role="tabpanel" hidden>
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <p>A little sightseeing tour. I want you to connect each idea in Chapter 04.7–04.9 to the real page that controls it on your PostgreSQL flexible server: <strong>Restore</strong> and <strong>Backup and restore</strong> (point-in-time restore), <strong>Compute + storage</strong> (size and backup retention), <strong>Server parameters</strong> (the server's settings), <strong>Networking</strong> (the firewall) and <strong>Metrics</strong> (monitoring). This is look-don't-touch: please don't change settings, because some changes leave the free tier or add cost.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None. Keep a note with one line per page: <em>page name · what it controls · current value</em>. When you finish, test yourself with the three questions under the expected result.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <p>Open your server: <code>Resource groups</code> → <code>rg-data-decoded</code> → <code>kettle-pg-rr1234</code> (your own name). Then visit each page in its left menu. The label may read slightly differently, and menus get regrouped: if a page isn't where I say, type its name into the search box at the top of the server's left menu.</p>
+      <ol class="steps">
+        <li><strong>Restore</strong>: on the <strong>Overview</strong> page, click <strong>Restore</strong> in the command bar. Read the form: you choose a restore point (the latest one, or a custom date and time) and a <strong>new server name</strong>. A restore never overwrites your server; it builds a new one as it was at that moment. Note the earliest restore point offered, then close the pane <strong>without creating</strong>.</li>
+        <li><strong>Backup and restore</strong> (under <em>Settings</em>): the list of backups Azure has taken for you, with their times. You never scheduled one.</li>
+        <li><strong>Compute + storage</strong> (under <em>Settings</em>): note the compute tier and size (Burstable, B1ms), the storage size and the <strong>backup retention period</strong> in days. Close it <strong>without saving</strong>.</li>
+        <li><strong>Server parameters</strong> (under <em>Settings</em>): every setting of the PostgreSQL engine, the ones you'd edit in a config file on your laptop. Search for <code>require_secure_transport</code> and <code>max_connections</code> and note their values. Change nothing.</li>
+        <li><strong>Networking</strong> (under <em>Settings</em>): public access, and your firewall rule with your computer's IP address. This is the page you'll come back to whenever you change networks.</li>
+        <li><strong>Metrics</strong> (under <em>Monitoring</em>): click <strong>Metric</strong> and choose <em>CPU percent</em>, then try <em>Storage percent</em> or <em>Active connections</em>. Set the time range to the last hour: you should see the bump from the script you ran in 4.3.</li>
+        <li>Optional: run the query from step 4 in VS Code on <strong>Kettle cloud</strong>.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>Optional: read two server parameters from inside the database, the same ones you looked up in the portal.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · kettledb</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT name, setting
+FROM pg_settings
+WHERE name IN ('ssl', 'max_connections')
+ORDER BY name;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>SELECT name, setting FROM pg_settings</dt><dd><code>pg_settings</code> is a system view: one row per server parameter, the same list as the portal page.</dd>
+          <dt>WHERE name IN ('ssl', 'max_connections')</dt><dd>Keep only the two I care about: is encryption switched on, and how many connections may be open at once.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> the portal and the database are two windows onto the same settings → ask the catalogue → compare with what the portal showed.</p>
+      </details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>A completed observation note</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Page</th><th>Controls</th><th>Typical value you will see</th></tr></thead>
+          <tbody>
+            <tr><td>Restore</td><td>Creating a <em>new server</em> as yours was at a chosen moment</td><td>Earliest restore point: around when you created the server (it cannot go back before it existed)</td></tr>
+            <tr><td>Backup and restore</td><td>The backups Azure takes for you</td><td>One or more automatic backups since you created the server</td></tr>
+            <tr><td>Compute + storage</td><td>Tier, size, storage, backup retention</td><td>Burstable, B1ms, your storage size, 7 days retention</td></tr>
+            <tr><td>Server parameters</td><td>The engine's own settings</td><td><code>require_secure_transport</code> = ON (unencrypted connections refused); <code>max_connections</code> = a number Azure picked for B1ms. The query shows <code>ssl</code> = <code>on</code> and the same <code>max_connections</code>.</td></tr>
+            <tr><td>Networking</td><td>Who may connect</td><td>Public access, one firewall rule with your IP</td></tr>
+            <tr><td>Metrics</td><td>Charts of how hard the server works</td><td>Low CPU, with a small bump when you loaded the data</td></tr>
+          </tbody>
+        </table></div>
+        <p>Your data is also encrypted on disk, always, with a key Microsoft manages for you (the <em>service-managed key</em> from Exercise 4.2); there's nothing to switch on. Now notice what you did <em>not</em> have to do. You didn't schedule backups, patch the engine or switch on disk encryption. Someone else did all that for you, and that is the platform-as-a-service promise from Chapter 04.3.</p>
+      </div></details>
+      <p><b>Quick check:</b> (1) Which page would save you after Dev's <code>DELETE</code>? (2) Which page decides who may even knock on the door? (3) Which setting makes the server refuse unencrypted connections?</p>
+      <details class="reveal"><summary>Show answer</summary><div class="rv"><p>(1) Restore (it builds a new server from before the mistake). (2) Networking. (3) <code>require_secure_transport</code>, in Server parameters.</p></div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Can't find a menu item</strong>: type its name into the search box at the top of the server's own left menu.</li>
+        <li><strong>You restored by accident</strong>: a new server appears in <code>rg-data-decoded</code>. Open it and click <strong>Delete</strong>; it is a separate, billable server (and a second server is outside the free tier).</li>
+        <li><strong>You saved a change on Compute + storage</strong>: check the Overview still says Burstable, B1ms. If not, set it back, or delete the server in Exercise 4.7 today rather than later.</li>
+      </ul>
+    </div></div>
+      </div>
+      <div role="tabpanel" hidden>
+    <div class="ex-step"><span class="n">1</span><div>
+      <h3>Goal</h3>
+      <p>A little sightseeing tour. I want you to connect each idea in Chapter 04.7–04.9 to the real page that controls it on your MySQL flexible server: <strong>Restore</strong> and <strong>Backup and restore</strong> (point-in-time restore), <strong>Compute + storage</strong> (size and backup retention), <strong>Server parameters</strong> (the server's settings), <strong>Networking</strong> (the firewall) and <strong>Metrics</strong> (monitoring). This is look-don't-touch: please don't change settings, because some changes leave the free tier or add cost.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">2</span><div>
+      <h3>Files</h3>
+      <p>None. Keep a note with one line per page: <em>page name · what it controls · current value</em>. When you finish, test yourself with the three questions under the expected result.</p>
+    </div></div>
+
+    <div class="ex-step"><span class="n">3</span><div>
+      <h3>Steps</h3>
+      <p>Open your server: <code>Resource groups</code> → <code>rg-data-decoded</code> → <code>kettle-my-rr1234</code> (your own name). Then visit each page in its left menu. The label may read slightly differently, and menus get regrouped: if a page isn't where I say, type its name into the search box at the top of the server's left menu.</p>
+      <ol class="steps">
+        <li><strong>Restore</strong>: on the <strong>Overview</strong> page, click <strong>Restore</strong> in the command bar. Read the form: you choose a restore point (the latest one, or a custom date and time) and a <strong>new server name</strong>. A restore never overwrites your server; it builds a new one as it was at that moment. Note the earliest restore point offered, then close the pane <strong>without creating</strong>.</li>
+        <li><strong>Backup and restore</strong> (under <em>Settings</em>): the list of backups Azure has taken for you, with their times. You never scheduled one.</li>
+        <li><strong>Compute + storage</strong> (under <em>Settings</em>): note the compute tier and size (Burstable, B1ms), the storage size and the <strong>backup retention period</strong> in days. Close it <strong>without saving</strong>.</li>
+        <li><strong>Server parameters</strong> (under <em>Settings</em>): every setting of the MySQL engine, the ones you'd edit in a config file on your laptop. Search for <code>require_secure_transport</code> and <code>max_connections</code> and note their values. Change nothing.</li>
+        <li><strong>Networking</strong> (under <em>Settings</em>): public access, and your firewall rule with your computer's IP address. This is the page you'll come back to whenever you change networks.</li>
+        <li><strong>Metrics</strong> (under <em>Monitoring</em>): click <strong>Metric</strong> and choose <em>CPU percent</em>, then try <em>Storage percent</em> or <em>Active connections</em>. Set the time range to the last hour: you should see the bump from the script you ran in 4.3.</li>
+        <li>Optional: run the query from step 4 in MySQL Workbench on <strong>Kettle cloud</strong>.</li>
+      </ol>
+    </div></div>
+
+    <div class="ex-step"><span class="n">4</span><div>
+      <h3>Commands</h3>
+      <p>Optional: read two server parameters from inside the database, the same ones you looked up in the portal.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · Kettle cloud</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SHOW VARIABLES
+WHERE Variable_name IN ('require_secure_transport', 'max_connections');</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>SHOW VARIABLES</dt><dd>List the server parameters (MySQL calls them <em>system variables</em>), the same list as the portal page.</dd>
+          <dt>WHERE Variable_name IN ('require_secure_transport', 'max_connections')</dt><dd>Keep only the two I care about: must every connection be encrypted, and how many may be open at once.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> the portal and the database are two windows onto the same settings → ask the server → compare with what the portal showed.</p>
+      </details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">5</span><div>
+      <h3>Expected result</h3>
+      <details class="reveal expected"><summary>A completed observation note</summary><div class="rv">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Page</th><th>Controls</th><th>Typical value you will see</th></tr></thead>
+          <tbody>
+            <tr><td>Restore</td><td>Creating a <em>new server</em> as yours was at a chosen moment</td><td>Earliest restore point: around when you created the server (it cannot go back before it existed)</td></tr>
+            <tr><td>Backup and restore</td><td>The backups Azure takes for you</td><td>One or more automatic backups since you created the server</td></tr>
+            <tr><td>Compute + storage</td><td>Tier, size, storage, backup retention</td><td>Burstable, B1ms, your storage size, 7 days retention</td></tr>
+            <tr><td>Server parameters</td><td>The engine's own settings</td><td><code>require_secure_transport</code> = ON (unencrypted connections refused); <code>max_connections</code> = a number Azure picked for B1ms. The query shows the same two values.</td></tr>
+            <tr><td>Networking</td><td>Who may connect</td><td>Public access, one firewall rule with your IP</td></tr>
+            <tr><td>Metrics</td><td>Charts of how hard the server works</td><td>Low CPU, with a small bump when you loaded the data</td></tr>
+          </tbody>
+        </table></div>
+        <p>Your data is also encrypted on disk, always, with a key Microsoft manages for you (the <em>service-managed key</em> from Exercise 4.2); there's nothing to switch on. Now notice what you did <em>not</em> have to do. You didn't schedule backups, patch the engine or switch on disk encryption. Someone else did all that for you, and that is the platform-as-a-service promise from Chapter 04.3.</p>
+      </div></details>
+      <p><b>Quick check:</b> (1) Which page would save you after Dev's <code>DELETE</code>? (2) Which page decides who may even knock on the door? (3) Which setting makes the server refuse unencrypted connections?</p>
+      <details class="reveal"><summary>Show answer</summary><div class="rv"><p>(1) Restore (it builds a new server from before the mistake). (2) Networking. (3) <code>require_secure_transport</code>, in Server parameters.</p></div></details>
+    </div></div>
+
+    <div class="ex-step"><span class="n">6</span><div>
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><strong>Can't find a menu item</strong>: type its name into the search box at the top of the server's own left menu.</li>
+        <li><strong>You restored by accident</strong>: a new server appears in <code>rg-data-decoded</code>. Open it and click <strong>Delete</strong>; it is a separate, billable server (and a second server is outside the free tier).</li>
+        <li><strong>You saved a change on Compute + storage</strong>: check the Overview still says Burstable, B1ms. If not, set it back, or delete the server in Exercise 4.7 today rather than later.</li>
+      </ul>
+    </div></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -903,10 +1869,10 @@ kettledb  1</pre></div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="Two clean-up choices. Continuing to Lab 05: delete only the SQL server, which deletes kettledb with it, and keep the empty resource group. Stopping here: delete the whole resource group rg-data-decoded, which deletes everything inside.">
+      <div class="ex-illus"><svg viewBox="0 0 720 140" role="img" aria-label="Two clean-up choices. Continuing to Lab 05: delete only the database server (the SQL server, or your PostgreSQL or MySQL flexible server), which deletes kettledb with it, and keep the empty resource group. Stopping here: delete the whole resource group rg-data-decoded, which deletes everything inside.">
         <rect class="b-teal" x="10" y="14" width="340" height="112" rx="12"/>
         <text x="26" y="38" class="t-mono t-teal" font-size="11">GOING ON TO LAB 05</text>
-        <text x="26" y="62" font-size="12.5" font-weight="600">Delete the SQL server only</text>
+        <text x="26" y="62" font-size="12.5" font-weight="600">Delete the database server only</text>
         <text x="26" y="82" class="t-muted" font-size="11.5">its databases go with it;</text>
         <text x="26" y="98" class="t-muted" font-size="11.5">keep rg-data-decoded for Lab 05</text>
         <rect class="b-rose" x="370" y="14" width="340" height="112" rx="12"/>
@@ -915,7 +1881,7 @@ kettledb  1</pre></div>
         <text x="386" y="82" class="t-muted" font-size="11.5">rg-data-decoded and everything</text>
         <text x="386" y="98" class="t-muted" font-size="11.5">inside it; recreate it in Lab 05</text>
       </svg></div>
-      <p>Let's finish like professionals. Yes, the free offer would pause the database rather than bill you. But good habits shouldn't depend on remembering which resources happen to be free. Leave the café, switch off the lights. Every time.</p>
+      <p>Let's finish like professionals. Yes, the free offer would pause the database rather than bill you, and the free tier covers one small server for a year. But good habits shouldn't depend on remembering which resources happen to be free. Leave the café, switch off the lights. Every time.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
@@ -929,13 +1895,32 @@ kettledb  1</pre></div>
         <div role="tablist" aria-label="Clean-up choice">
           <button role="tab" type="button">Going on to Lab 05</button><button role="tab" type="button">Stopping here</button>
         </div>
-        <div role="tabpanel"><ol>
+        <div role="tabpanel">
+          <div class="routes">
+            <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+            <div role="tabpanel"><ol>
           <li>Open <strong>Resource groups</strong> → <code>rg-data-decoded</code>.</li>
           <li>Click the <strong>SQL server</strong> resource (<code>kettle-sql-rr1234</code> or your own name, type <em>SQL server</em>), not the database.</li>
           <li>On its Overview page click <strong>Delete</strong>. Type the server name to confirm, tick the acknowledgement if asked, and click <strong>Delete</strong>. Deleting a logical server deletes all its databases.</li>
           <li>Wait for the notification that the deletion succeeded.</li>
           <li>Leave the now-empty <code>rg-data-decoded</code> and your budget in place: <a href="lab-05.html">Lab 05</a> puts its storage account and Cosmos DB account in this same group and relies on the same budget alert.</li>
         </ol></div>
+            <div role="tabpanel" hidden><ol>
+              <li>Open <strong>Resource groups</strong> → <code>rg-data-decoded</code>.</li>
+              <li>Click your server (<code>kettle-pg-rr1234</code> or your own name, type <em>Azure Database for PostgreSQL flexible server</em>).</li>
+              <li>On its Overview page click <strong>Delete</strong>. Type the server name to confirm, tick the acknowledgement if asked, and click <strong>Delete</strong>. Deleting the server deletes every database inside it, <code>kettledb</code> included. (<strong>Stop</strong> is not the same: a stopped server still pays for storage and starts itself again later.)</li>
+              <li>Wait for the notification that the deletion succeeded.</li>
+              <li>Leave the now-empty <code>rg-data-decoded</code> and your budget in place: <a href="lab-05.html">Lab 05</a> puts its storage account and Cosmos DB account in this same group and relies on the same budget alert.</li>
+            </ol></div>
+            <div role="tabpanel" hidden><ol>
+              <li>Open <strong>Resource groups</strong> → <code>rg-data-decoded</code>.</li>
+              <li>Click your server (<code>kettle-my-rr1234</code> or your own name, type <em>Azure Database for MySQL flexible server</em>).</li>
+              <li>On its Overview page click <strong>Delete</strong>. Type the server name to confirm, tick the acknowledgement if asked, and click <strong>Delete</strong>. Deleting the server deletes every database inside it, <code>kettledb</code> included. (<strong>Stop</strong> is not the same: a stopped server still pays for storage and starts itself again later.)</li>
+              <li>Wait for the notification that the deletion succeeded.</li>
+              <li>Leave the now-empty <code>rg-data-decoded</code> and your budget in place: <a href="lab-05.html">Lab 05</a> puts its storage account and Cosmos DB account in this same group and relies on the same budget alert.</li>
+            </ol></div>
+          </div>
+        </div>
         <div role="tabpanel" hidden><ol>
           <li>Open <strong>Resource groups</strong> → <code>rg-data-decoded</code>.</li>
           <li>Click <strong>Delete resource group</strong> in the command bar.</li>
@@ -947,7 +1932,7 @@ kettledb  1</pre></div>
       <h4>Prove it has gone</h4>
       <ol class="steps">
         <li>In the search box type <code>All resources</code> and open it. Click <strong>Refresh</strong>.</li>
-        <li>Make sure the subscription filter includes your subscription. There should be no <em>SQL server</em> and no <em>SQL database</em> in the list.</li>
+        <li>Make sure the subscription filter includes your subscription. There should be no <em>SQL server</em>, no <em>SQL database</em> and no <em>PostgreSQL</em> or <em>MySQL flexible server</em> in the list.</li>
         <li>Keep the <strong>budget</strong>: it costs nothing and protects Lab 05.</li>
       </ol>
     </div></div>
@@ -963,11 +1948,11 @@ kettledb  1</pre></div>
         <div class="table-wrap"><table>
           <thead><tr><th>Route</th><th>All resources shows</th><th>Resource groups shows</th></tr></thead>
           <tbody>
-            <tr><td>Going on to Lab 05</td><td>No SQL server, no SQL database</td><td><code>rg-data-decoded</code>, empty</td></tr>
+            <tr><td>Going on to Lab 05</td><td>No SQL server or database, no flexible server</td><td><code>rg-data-decoded</code>, empty</td></tr>
             <tr><td>Stopping here</td><td>Nothing from this handbook</td><td>No <code>rg-data-decoded</code></td></tr>
           </tbody>
         </table></div>
-        <p>Over the next day, check <strong>Cost Management → Cost analysis</strong> for your subscription: the total for this lab should be zero (free offer) or a very small amount.</p>
+        <p>Over the next day, check <strong>Cost Management → Cost analysis</strong> for your subscription: the total for this lab should be zero (free offer or free tier) or a very small amount.</p>
       </div></details>
     </div></div>
 
@@ -976,7 +1961,7 @@ kettledb  1</pre></div>
       <ul>
         <li><strong>Delete button greyed out / “resource lock”</strong>: someone added a lock, a “do not delete” sticker on the group (common on work subscriptions). Open <strong>Locks</strong> in the resource group menu; ask the owner to remove it.</li>
         <li><strong>The resource group still appears</strong>: deletion runs in the background. Refresh after a few minutes and check the notifications (bell icon) for success or an error message.</li>
-        <li><strong>A database you don't recognise remains</strong> (for example a restored copy from Exercise 4.6): delete it too, or delete the whole resource group.</li>
+        <li><strong>A database or server you don't recognise remains</strong> (for example a restored copy from Exercise 4.6): delete it too, or delete the whole resource group.</li>
       </ul>
     </div></div>
   </div>
@@ -985,11 +1970,11 @@ kettledb  1</pre></div>
 <section id="portfolio">
   <h2><span class="sec-num">★</span>Turn this lab into a portfolio project</h2>
   <p class="muted">This is a stretch project for after Chapter 09: new terms here (repo, README, <a href="../glossary.html#row-level-security-rls">row-level security</a>, CLI) are explained in the <a href="../projects.html#p-cloud-sql">Project Brewery brief</a>.</p>
-  <p>Let me be honest with you: “I created an Azure SQL Database” on a résumé doesn't excite anyone. Everyone has clicked through that wizard. But “I built a <em>secure</em> cloud sales database where each store manager sees only their own store, and customer emails are masked”? Now an interviewer leans forward. That's real enterprise work. So let's grow this lab into exactly that.</p>
+  <p>Let me be honest with you: “I created a cloud database” on a résumé doesn't excite anyone. Everyone has clicked through that wizard. But “I built a <em>secure</em> cloud sales database where each store manager sees only their own store, and customer emails are masked”? Now an interviewer leans forward. That's real enterprise work. So let's grow this lab into exactly that.</p>
   <div class="grid g2">
     <div class="card t-accent"><h4>Project name</h4>
-      <p><strong>Secure Cloud Sales Database on Azure SQL</strong></p>
-      <p class="muted">Rename it if you like, but keep the word “secure”. That's the selling point.</p>
+      <p><strong>Secure Cloud Sales Database in Azure</strong></p>
+      <p class="muted">On PostgreSQL or MySQL, swap the last words (see the table below). Rename it if you like, but keep the word “secure”. That's the selling point.</p>
     </div>
     <div class="card t-teal"><h4>The real problem it solves</h4>
       <p>Kettle &amp; Co. wants head office, store managers and analysts to query one shared cloud database. But Sam at Baner must not see Bandra's numbers, and nobody outside marketing should read customer emails or phone numbers. You'll build the database <em>and</em> the access rules.</p>
@@ -1004,6 +1989,27 @@ kettledb  1</pre></div>
     <li><strong>Script the setup.</strong> Put the resource creation in an Azure CLI script (<code>infra/create.sh</code>) and the teardown in another (<code>infra/delete.sh</code>), so anyone can rebuild and remove the whole thing on their own subscription.</li>
     <li><strong>Write it up.</strong> README with an architecture diagram, the security model as a small table (role → what it can see), the cost you actually paid, and what you'd change for production (private endpoints, Entra-only sign-in, auditing).</li>
   </ol>
+  <p>The steps above are written in SQL Server words. On PostgreSQL or MySQL the project is the same; only the tools for steps 1–5 change. Here's my translation table:</p>
+  <div class="routes">
+    <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+    <div role="tabpanel"><p>Nothing to translate: follow the steps as written, on Azure SQL Database.</p></div>
+    <div role="tabpanel" hidden><ul>
+      <li><strong>Name:</strong> <em>Secure Cloud Sales Database on Azure PostgreSQL</em>.</li>
+      <li><strong>1 · Load:</strong> clean the slice in your local database, then push it up with <code>pg_dump</code> (export) and <code>psql</code> or <code>pg_restore</code> (import), or with psql's <code>\copy</code>, which reads the file on <em>your</em> laptop, unlike <code>COPY</code>.</li>
+      <li><strong>2 · Users:</strong> <code>CREATE ROLE analyst LOGIN PASSWORD '…';</code> then <code>GRANT SELECT ON ALL TABLES IN SCHEMA public TO analyst;</code> (the built-in role <code>pg_read_all_data</code> is the shortcut).</li>
+      <li><strong>3 · Row-level security:</strong> built in. <code>ALTER TABLE orders ENABLE ROW LEVEL SECURITY;</code> then <code>CREATE POLICY … USING (store_id = …)</code>.</li>
+      <li><strong>4 · Masking:</strong> PostgreSQL has no built-in dynamic data masking. Make a view that shows masked values (for example <code>left(email, 1) || 'XXX@XXXX.com'</code>), grant analysts the view and not the table, and say so honestly in the README.</li>
+      <li><strong>5 · Script:</strong> <code>az postgres flexible-server create</code> and <code>az group delete</code>.</li>
+    </ul></div>
+    <div role="tabpanel" hidden><ul>
+      <li><strong>Name:</strong> <em>Secure Cloud Sales Database on Azure MySQL</em>.</li>
+      <li><strong>1 · Load:</strong> clean the slice in your local database, then push it up with <code>mysqldump</code> (export) and <code>mysql</code> (import), or with MySQL Workbench's <strong>Data Export</strong> and <strong>Data Import</strong>.</li>
+      <li><strong>2 · Users:</strong> <code>CREATE USER 'analyst'@'%' IDENTIFIED BY '…';</code> then <code>GRANT SELECT ON kettledb.* TO 'analyst'@'%';</code> (or a role with <code>CREATE ROLE</code>).</li>
+      <li><strong>3 · Row-level security:</strong> MySQL has none built in. The classic workaround: a small <code>store_managers</code> table (user → store), a view that joins to it on <code>CURRENT_USER()</code>, and grant managers the view only. Explaining that trade-off is a great interview story.</li>
+      <li><strong>4 · Masking:</strong> no built-in dynamic masking in MySQL Community either: a view with <code>CONCAT(LEFT(email, 1), 'XXX@XXXX.com')</code>, granted instead of the table.</li>
+      <li><strong>5 · Script:</strong> <code>az mysql flexible-server create</code> and <code>az group delete</code>.</li>
+    </ul></div>
+  </div>
   <div class="block trap"><div class="bh">Cost and safety rules for this project (read twice)</div>
     <ul>
       <li><strong>Keep your budget alert on</strong> for the whole project, and stay on the free offer or the smallest tier.</li>
@@ -1031,7 +2037,7 @@ kettledb  1</pre></div>
 └── .gitignore              .env, *.csv, *.dat</pre></div>
   <h3>Résumé bullets (fill in your own numbers)</h3>
   <ul>
-    <li>Deployed an Azure SQL Database for a [15]-store retail dataset ([N] orders), scripting setup and teardown with the Azure CLI and keeping monthly cost at [₹0 / ₹X] with budget alerts.</li>
+    <li>Deployed an [Azure SQL Database / Azure Database for PostgreSQL / MySQL flexible server] for a [15]-store retail dataset ([N] orders), scripting setup and teardown with the Azure CLI and keeping monthly cost at [₹0 / ₹X] with budget alerts.</li>
     <li>Implemented least-privilege access with [3] database roles, row-level security per store and dynamic data masking on customer PII, verified with role-by-role test queries.</li>
   </ul>
   <div class="block next">
@@ -1043,14 +2049,14 @@ kettledb  1</pre></div>
 <section id="recap">
   <h2>What you practised</h2>
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 220" role="img" aria-label="Recap: budget and resource group first, then create a logical server and free database with a firewall, load the data with a script, query it in T-SQL and see constraints refuse bad rows, connect from VS Code, observe backups and security, and finally clean up.">
+    <svg viewBox="0 0 720 220" role="img" aria-label="Recap: budget and resource group first, then create a cloud database server on the free offer or free tier with a firewall, load the data with a script, query it in SQL and see constraints refuse bad rows, connect from VS Code, observe backups and security, and finally clean up.">
       <defs><marker id="l4r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
       <g font-size="11.5">
         <rect class="b-rose" x="10" y="20" width="96" height="80" rx="10"/><text x="58" y="48" text-anchor="middle" font-weight="600">4.1</text><text x="58" y="66" text-anchor="middle">budget +</text><text x="58" y="82" text-anchor="middle">group</text>
-        <rect class="b-accent" x="112" y="20" width="96" height="80" rx="10"/><text x="160" y="48" text-anchor="middle" font-weight="600">4.2</text><text x="160" y="66" text-anchor="middle">server +</text><text x="160" y="82" text-anchor="middle">free DB</text>
+        <rect class="b-accent" x="112" y="20" width="96" height="80" rx="10"/><text x="160" y="48" text-anchor="middle" font-weight="600">4.2</text><text x="160" y="66" text-anchor="middle">server +</text><text x="160" y="82" text-anchor="middle">free tier</text>
         <rect class="b-teal" x="214" y="20" width="96" height="80" rx="10"/><text x="262" y="48" text-anchor="middle" font-weight="600">4.3</text><text x="262" y="66" text-anchor="middle">load</text><text x="262" y="82" text-anchor="middle">script</text>
-        <rect class="b-blue" x="316" y="20" width="96" height="80" rx="10"/><text x="364" y="48" text-anchor="middle" font-weight="600">4.4</text><text x="364" y="66" text-anchor="middle">T-SQL +</text><text x="364" y="82" text-anchor="middle">constraints</text>
-        <rect class="b-violet" x="418" y="20" width="96" height="80" rx="10"/><text x="466" y="48" text-anchor="middle" font-weight="600">4.5</text><text x="466" y="66" text-anchor="middle">VS Code</text><text x="466" y="82" text-anchor="middle">connect</text>
+        <rect class="b-blue" x="316" y="20" width="96" height="80" rx="10"/><text x="364" y="48" text-anchor="middle" font-weight="600">4.4</text><text x="364" y="66" text-anchor="middle">SQL +</text><text x="364" y="82" text-anchor="middle">constraints</text>
+        <rect class="b-violet" x="418" y="20" width="96" height="80" rx="10"/><text x="466" y="48" text-anchor="middle" font-weight="600">4.5</text><text x="466" y="66" text-anchor="middle">desktop</text><text x="466" y="82" text-anchor="middle">connect</text>
         <rect class="b-green" x="520" y="20" width="96" height="80" rx="10"/><text x="568" y="48" text-anchor="middle" font-weight="600">4.6</text><text x="568" y="66" text-anchor="middle">safety</text><text x="568" y="82" text-anchor="middle">net</text>
         <rect class="b-amber" x="622" y="20" width="88" height="80" rx="10"/><text x="666" y="48" text-anchor="middle" font-weight="600">4.7</text><text x="666" y="66" text-anchor="middle">clean</text><text x="666" y="82" text-anchor="middle">up</text>
       </g>

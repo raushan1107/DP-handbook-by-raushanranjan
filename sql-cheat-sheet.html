@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="A one-page T-SQL cheat sheet for SQL Server and Azure SQL with Kettle & Co. examples: SELECT, filtering, sorting, aggregates, GROUP BY, joins, loading CSV and JSON files, INSERT, UPDATE, DELETE, transactions, views and indexes, plus the differences you will meet in PostgreSQL and MySQL.">
+<meta name="description" content="A one-page SQL cheat sheet for SQL Server (T-SQL), PostgreSQL and MySQL with Kettle & Co. examples: SELECT, filtering, sorting, aggregates, GROUP BY, joins, loading CSV and JSON files, INSERT, UPDATE, DELETE, transactions, views and indexes, plus a table of the differences between the three.">
 <meta name="author" content="Raushan Ranjan">
 <meta name="theme-color" content="#0b6a8f">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
@@ -39,14 +39,14 @@
   <div class="crumbs"><a href="index.html">Handbook</a> / <a href="index.html#keep">Part III · Keep</a> / SQL cheat sheet</div>
   <span class="eyebrow">Part III · Keep</span>
   <h1>SQL Cheat Sheet</h1>
-  <p class="lead">Every SQL pattern from the labs on one page, in <strong>T-SQL</strong>, the dialect of SQL Server on your laptop and Azure SQL in the cloud. Same engine, same language, so this one card works in both places. Keep it open beside you while you practise, or print it (your browser's <strong>Print</strong> gives a clean two-column version). I teach the ideas properly in <a href="modules/03-relational-sql.html">Chapter 03</a>; this page is your quick-glance recipe card.</p>
-  <div class="hero-meta"><span class="chip accent">Printable</span><span class="chip">SQL Server (Labs 01–03, 05–06)</span><span class="chip">Azure SQL (Lab 04)</span><span class="chip">PostgreSQL &amp; MySQL notes</span></div>
+  <p class="lead">Every SQL pattern from the labs on one page, for all three databases the labs use: <strong>SQL Server</strong> (its dialect is T-SQL, the same in Azure SQL), <strong>PostgreSQL</strong> and <strong>MySQL</strong>. Where the syntax differs, a card has tabs: pick your database once and every card follows. A card without tabs works unchanged in all three. Keep it open beside you while you practise, or print it (your browser's <strong>Print</strong> gives a clean two-column version). I teach the ideas properly in <a href="modules/03-relational-sql.html">Chapter 03</a>; this page is your quick-glance recipe card.</p>
+  <div class="hero-meta"><span class="chip accent">Printable</span><span class="chip">SQL Server (Labs 01–03, 05–06)</span><span class="chip">Azure SQL (Lab 04)</span><span class="chip">PostgreSQL (Labs 01–03, 05–06)</span><span class="chip">MySQL (Labs 01–03, 05–06)</span></div>
   <hr class="rule">
 </header>
 
 <section id="order">
   <h2><span class="sec-num">1</span>The shape of a query</h2>
-  <p>You <em>write</em> the clauses in the order on the left. The database <em>runs</em> them in the order on the right. That is why you cannot use a column alias from <code>SELECT</code> inside <code>WHERE</code>: <code>WHERE</code> runs first, before the alias is even born. Step 7, <code>OFFSET … FETCH</code>, means “skip <em>n</em> rows, then take <em>m</em>”: it is how an app shows page 2 of the results. You won't need it in the labs.</p>
+  <p>You <em>write</em> the clauses in the order on the left (drawn in T-SQL; PostgreSQL and MySQL write <code>LIMIT n</code> at the very end instead of <code>TOP n</code> at the start). The database <em>runs</em> them in the order on the right. That is why you cannot use a column alias from <code>SELECT</code> inside <code>WHERE</code>: <code>WHERE</code> runs first, before the alias is even born. Step 7, <code>OFFSET … FETCH</code>, means “skip <em>n</em> rows, then take <em>m</em>”: it is how an app shows page 2 of the results. You won't need it in the labs.</p>
   <figure class="fig scroll">
     <svg viewBox="0 0 720 270" role="img" aria-label="Written order of T-SQL clauses, SELECT TOP n, FROM, WHERE, GROUP BY, HAVING, ORDER BY, then optional OFFSET and FETCH for paging, compared with the order the database runs them: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, then TOP or OFFSET-FETCH">
       <defs><marker id="cs1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
@@ -80,44 +80,57 @@
   <h2><span class="sec-num">2</span>Reading rows</h2>
   <div class="cheat">
     <div class="card"><h4>Everything, a few rows</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT TOP 5 * FROM stores;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT * FROM stores LIMIT 5;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT * FROM stores LIMIT 5;</pre></div>
+        </div>
+      </div>
       <p><code>*</code> means every column. Fine for a first peek; name the columns in real queries.</p></div>
     <div class="card"><h4>Chosen columns, renamed</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT store_name AS cafe, city
 FROM stores;</pre></div>
       <p><code>AS</code> gives a column a new name in the result only.</p></div>
     <div class="card"><h4>Filter rows: WHERE</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT order_id, quantity
 FROM order_lines
 WHERE quantity &gt;= 3;</pre></div>
       <p>Comparisons: <code>= &lt;&gt; &lt; &lt;= &gt; &gt;=</code>. Text goes in single quotes: <code>'Pune'</code>.</p></div>
     <div class="card"><h4>Several conditions</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT * FROM orders
 WHERE channel = 'app'
   AND payment_method IN ('UPI', 'card');</pre></div>
       <p><code>AND</code> both true · <code>OR</code> either true · <code>NOT</code> reverses. Use brackets when mixing AND and OR.</p></div>
     <div class="card"><h4>Ranges and patterns</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT item_name, price_inr FROM menu_items
 WHERE price_inr BETWEEN 60 AND 120
   AND item_name LIKE '%Tea%';</pre></div>
-      <p><code>BETWEEN</code> includes both ends. In <code>LIKE</code>, <code>%</code> = any characters, <code>_</code> = exactly one. With SQL Server's default settings, <code>LIKE</code> ignores upper and lower case.</p></div>
+      <p><code>BETWEEN</code> includes both ends. In <code>LIKE</code>, <code>%</code> = any characters, <code>_</code> = exactly one. SQL Server and MySQL ignore upper and lower case in <code>LIKE</code> by default; PostgreSQL doesn't, so use <code>ILIKE</code> there to ignore it.</p></div>
     <div class="card"><h4>Missing values: NULL</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT order_id FROM orders
 WHERE customer_id IS NULL;</pre></div>
       <p>Never write <code>= NULL</code>: it is never true. Use <code>IS NULL</code> / <code>IS NOT NULL</code>. Swap a NULL for a value with <code>COALESCE(customer_id, 'walk-in')</code>.</p></div>
     <div class="card"><h4>Sort: ORDER BY</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT item_name, price_inr FROM menu_items
 ORDER BY price_inr DESC, item_name;</pre></div>
       <p><code>ASC</code> (default) smallest first · <code>DESC</code> largest first. Ties are broken by the next column.</p></div>
     <div class="card"><h4>Unique values</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT DISTINCT city FROM stores;</pre></div>
       <p>Removes duplicate rows from the result (4 cities).</p></div>
   </div>
@@ -127,37 +140,40 @@ ORDER BY price_inr DESC, item_name;</pre></div>
   <h2><span class="sec-num">3</span>Summarising</h2>
   <div class="cheat">
     <div class="card"><h4>Aggregates</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT COUNT(*)            AS lines,
        SUM(quantity)       AS items,
        AVG(unit_price_inr) AS avg_price,
        MIN(unit_price_inr) AS cheapest,
        MAX(unit_price_inr) AS dearest
 FROM order_lines;</pre></div>
-      <p><code>COUNT(*)</code> counts rows; <code>COUNT(column)</code> skips NULLs. Careful: <code>AVG</code> of a whole-number column gives a whole number in T-SQL. Write <code>AVG(quantity * 1.0)</code> to keep the decimals.</p></div>
+      <p><code>COUNT(*)</code> counts rows; <code>COUNT(column)</code> skips NULLs. Careful: <code>AVG</code> of a whole-number column gives a whole number in SQL Server. Write <code>AVG(quantity * 1.0)</code> to keep the decimals. PostgreSQL and MySQL keep them anyway.</p></div>
     <div class="card"><h4>Group into piles: GROUP BY</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT channel, COUNT(*) AS orders
 FROM orders
 GROUP BY channel
 ORDER BY orders DESC;</pre></div>
       <p>Every column in <code>SELECT</code> must be in <code>GROUP BY</code> or inside an aggregate. Expected on <code>KettleModel</code>: till 15 · app 8 · delivery 4.</p></div>
     <div class="card"><h4>Filter piles: HAVING</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT store_id, COUNT(*) AS orders
 FROM orders
 GROUP BY store_id
 HAVING COUNT(*) &gt;= 3;</pre></div>
       <p><code>WHERE</code> filters rows before grouping; <code>HAVING</code> filters groups after. Expected on <code>KettleModel</code>: S01, S03, S06 and S09, with 3 orders each.</p></div>
     <div class="card"><h4>Calculated columns</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT order_id,
        quantity * unit_price_inr AS line_total,
        CASE WHEN quantity &gt;= 3 THEN 'large'
             ELSE 'small' END     AS size
 FROM order_lines;</pre></div>
-      <p><code>CASE</code> is SQL's if/else. For a quick two-way choice T-SQL also has <code>IIF(quantity &gt;= 3, 'large', 'small')</code>.</p></div>
+      <p><code>CASE</code> is SQL's if/else. For a quick two-way choice SQL Server also has <code>IIF(quantity &gt;= 3, 'large', 'small')</code> and MySQL <code>IF(…)</code>; <code>CASE</code> works everywhere.</p></div>
     <div class="card"><h4>Dates: by month, by hour</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT DATETRUNC(month, order_ts) AS month_start,
        DATEPART(hour, order_ts)   AS hour_of_day,
@@ -165,9 +181,29 @@ FROM order_lines;</pre></div>
 FROM orders
 GROUP BY DATETRUNC(month, order_ts),
          DATEPART(hour, order_ts);</pre></div>
-      <p><em>Not used in the labs; handy for the Project Brewery datasets.</em> <code>DATETRUNC</code> needs SQL Server 2022 or later (Azure SQL has it). On older versions use <code>DATEFROMPARTS(YEAR(order_ts), MONTH(order_ts), 1)</code>. Day name: <code>DATENAME(weekday, order_ts)</code>.</p></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT date_trunc('month', order_ts) AS month_start,
+       EXTRACT(HOUR FROM order_ts)   AS hour_of_day,
+       COUNT(*)                      AS orders
+FROM orders
+GROUP BY date_trunc('month', order_ts),
+         EXTRACT(HOUR FROM order_ts);</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT DATE_FORMAT(order_ts, '%Y-%m-01') AS month_start,
+       HOUR(order_ts)                    AS hour_of_day,
+       COUNT(*)                          AS orders
+FROM orders
+GROUP BY DATE_FORMAT(order_ts, '%Y-%m-01'),
+         HOUR(order_ts);</pre></div>
+        </div>
+      </div>
+      <p><em>Not used in the labs; handy for the Project Brewery datasets.</em> <code>DATETRUNC</code> needs SQL Server 2022 or later (Azure SQL has it). On older versions use <code>DATEFROMPARTS(YEAR(order_ts), MONTH(order_ts), 1)</code>. Day name: <code>DATENAME(weekday, order_ts)</code> in SQL Server, <code>to_char(order_ts, 'Day')</code> in PostgreSQL, <code>DAYNAME(order_ts)</code> in MySQL.</p></div>
     <div class="card"><h4>Rank within a group</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>WITH store_item_revenue AS (
   SELECT o.store_id, ol.item_id,
          SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
@@ -206,13 +242,13 @@ FROM store_item_revenue;</pre></div>
   </figure>
   <div class="cheat">
     <div class="card"><h4>Inner join on a key</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT o.order_id, s.city
 FROM orders AS o
 JOIN stores AS s ON o.store_id = s.store_id;</pre></div>
       <p><code>JOIN</code> on its own means <code>INNER JOIN</code>. Short aliases (<code>o</code>, <code>s</code>) keep it readable.</p></div>
     <div class="card"><h4>Three tables: revenue by city</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.city,
        SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
 FROM order_lines AS ol
@@ -222,27 +258,30 @@ GROUP BY s.city
 ORDER BY revenue_inr DESC;</pre></div>
       <p>Expected on the clean data: Mumbai 1950 · Bengaluru 1150 · Delhi 720 · Pune 590.</p></div>
     <div class="card"><h4>Keep the unmatched: LEFT JOIN</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.store_id, COUNT(o.order_id) AS orders
 FROM stores AS s
 LEFT JOIN orders AS o ON o.store_id = s.store_id
 GROUP BY s.store_id;</pre></div>
       <p>A café with no orders still appears, with 0.</p></div>
     <div class="card"><h4>Query a query: WITH</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>WITH big AS (
   SELECT * FROM order_lines WHERE quantity &gt;= 3
 )
 SELECT COUNT(*) FROM big;</pre></div>
-      <p>A <em>common table expression</em> names a step so the next step can use it. If the statement before it doesn't end with <code>;</code>, SQL Server complains, so keep your semicolons.</p></div>
+      <p>A <em>common table expression</em> names a step so the next step can use it. If the statement before it doesn't end with <code>;</code>, SQL Server complains, so keep your semicolons (a good habit in all three).</p></div>
   </div>
 </section>
 
 <section id="load">
-  <h2><span class="sec-num">5</span>Loading files into SQL Server</h2>
-  <p>SQL Server cannot query a CSV file sitting in a folder the way a spreadsheet opens it. You <strong>load</strong> the file into a table first. My golden rule from the labs: load messy files into a <strong>staging table</strong> where every column is plain text, so nothing gets rejected, and then clean it into a proper typed table. Paths below are for Windows (<code>C:\kettle\…</code>); in the macOS Docker setup write <code>/kettle/…</code> instead.</p>
+  <h2><span class="sec-num">5</span>Loading files into your database</h2>
+  <p>A database cannot query a CSV file sitting in a folder the way a spreadsheet opens it. You <strong>load</strong> the file into a table first. My golden rule from the labs: load messy files into a <strong>staging table</strong> where every column is plain text, so nothing gets rejected, and then clean it into a proper typed table. Paths below are for Windows (<code>C:\kettle\…</code>, or <code>C:/kettle/…</code> for PostgreSQL and MySQL); on a Mac write <code>/Users/&lt;you&gt;/kettle/…</code>, on Linux <code>/home/&lt;you&gt;/kettle/…</code>, and inside a Docker container <code>/kettle/…</code>. MySQL has no schema inside a database, so <code>stg.orders</code> becomes a name prefix: <code>stg_orders</code>.</p>
   <div class="cheat">
     <div class="card"><h4>1 · A staging table (all text)</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE SCHEMA stg;
 GO
@@ -251,8 +290,30 @@ CREATE TABLE stg.orders (
   store_id NVARCHAR(50), channel  NVARCHAR(50)
   -- … one NVARCHAR column per CSV column
 );</pre></div>
-      <p><code>GO</code> is not SQL: it tells VS Code, SSMS and <code>sqlcmd</code> “send everything above as one batch”. <code>CREATE SCHEMA</code> must sit alone in its batch.</p></div>
-    <div class="card"><h4>2 · Load a CSV: BULK INSERT</h4>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE SCHEMA stg;
+CREATE TABLE stg.orders (
+  order_id TEXT, order_ts TEXT,
+  store_id TEXT, channel  TEXT
+  <span class="c">-- … one TEXT column per CSV column</span>
+);</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE TABLE stg_orders (
+  order_id VARCHAR(50), order_ts VARCHAR(50),
+  store_id VARCHAR(50), channel  VARCHAR(50)
+  <span class="c">-- … one VARCHAR column per CSV column</span>
+);</pre></div>
+        </div>
+      </div>
+      <p>SQL Server: <code>GO</code> is not SQL: it tells VS Code, SSMS and <code>sqlcmd</code> “send everything above as one batch”, and <code>CREATE SCHEMA</code> must sit alone in its batch. PostgreSQL and MySQL need no <code>GO</code>.</p></div>
+    <div class="card"><h4>2 · Load a CSV: BULK INSERT, COPY, LOAD DATA</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>BULK INSERT stg.orders
 FROM 'C:\kettle\orders.csv'
@@ -260,8 +321,28 @@ WITH (FORMAT = 'CSV', FIRSTROW = 2,
       FIELDQUOTE = '"',
       ROWTERMINATOR = '0x0a',
       CODEPAGE = '65001');</pre></div>
-      <p><code>FIRSTROW = 2</code> skips the header. <code>0x0a</code> is a plain line break. <code>65001</code> means UTF-8, so <code>₹</code> and accents survive. The path is read <em>by the server</em>, not by your editor.</p></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>COPY stg.orders
+FROM 'C:/kettle/orders.csv'
+WITH (FORMAT csv, HEADER true);</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>LOAD DATA INFILE 'C:/kettle/orders.csv'
+INTO TABLE stg_orders
+FIELDS TERMINATED BY ','
+       OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
+IGNORE 1 LINES;</pre></div>
+        </div>
+      </div>
+      <p>Skip the header with <code>FIRSTROW = 2</code>, <code>HEADER true</code> or <code>IGNORE 1 LINES</code>. In T-SQL, <code>0x0a</code> is a plain line break and <code>65001</code> means UTF-8, so <code>₹</code> and accents survive. In all three the path is read <em>by the server</em>, not by your editor: write it in full (never <code>~</code>). MySQL only reads from the folder in <code>secure_file_priv</code>, and wants forward slashes. MySQL can't run <code>LOAD DATA</code> inside a stored procedure: keep it as a plain statement in a script.</p></div>
     <div class="card"><h4>3 · Clean into typed columns</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT TRY_CAST(order_id AS INT)          AS order_id,
        COALESCE(TRY_CONVERT(datetime2, order_ts, 120),
@@ -269,8 +350,34 @@ WITH (FORMAT = 'CSV', FIRSTROW = 2,
                                            AS order_ts,
        UPPER(TRIM(store_id))               AS store_id
 FROM stg.orders;</pre></div>
-      <p><code>TRY_CAST</code> / <code>TRY_CONVERT</code> return <code>NULL</code> instead of an error when a value doesn't fit, which is perfect for <em>finding</em> bad rows. Style <code>120</code> = <code>yyyy-mm-dd hh:mi:ss</code>, <code>103</code> = <code>dd/mm/yyyy</code>, <code>23</code> = <code>yyyy-mm-dd</code>.</p></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT CASE WHEN order_id ~ '^[0-9]+$'
+            THEN CAST(order_id AS int) END     AS order_id,
+       CASE WHEN order_ts ~ '^\d{4}-\d{2}-\d{2} '
+            THEN to_timestamp(order_ts, 'YYYY-MM-DD HH24:MI:SS')
+            WHEN order_ts ~ '^\d{2}/\d{2}/\d{4} '
+            THEN to_timestamp(order_ts, 'DD/MM/YYYY HH24:MI')
+       END::timestamp(0)                       AS order_ts,
+       UPPER(TRIM(store_id))                   AS store_id
+FROM stg.orders;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT CASE WHEN order_id REGEXP '^[0-9]+$'
+            THEN CAST(order_id AS SIGNED) END          AS order_id,
+       COALESCE(STR_TO_DATE(order_ts, '%Y-%m-%d %H:%i:%s'),
+                STR_TO_DATE(order_ts, '%d/%m/%Y %H:%i')) AS order_ts,
+       UPPER(TRIM(store_id))                            AS store_id
+FROM stg_orders;</pre></div>
+        </div>
+      </div>
+      <p>SQL Server: <code>TRY_CAST</code> / <code>TRY_CONVERT</code> return <code>NULL</code> instead of an error when a value doesn't fit, which is perfect for <em>finding</em> bad rows; style <code>120</code> = <code>yyyy-mm-dd hh:mi:ss</code>, <code>103</code> = <code>dd/mm/yyyy</code>, <code>23</code> = <code>yyyy-mm-dd</code>. PostgreSQL has no TRY: test the text with a pattern (<code>~</code>) inside <code>CASE</code>, then convert with a stated format. MySQL's <code>STR_TO_DATE</code> gives <code>NULL</code> (and a warning) when the text doesn't fit; inside an <code>INSERT</code>, strict mode turns that warning into an error, so filter first.</p></div>
     <div class="card"><h4>4 · Save the result as a table</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT DISTINCT
        TRY_CAST(order_id AS INT) AS order_id,
@@ -278,8 +385,31 @@ FROM stg.orders;</pre></div>
        LOWER(TRIM(channel))      AS channel
 INTO dbo.orders_clean
 FROM stg.orders;</pre></div>
-      <p><code>SELECT … INTO new_table</code> creates the table and fills it in one go. Handy for quick steps; for real models write <code>CREATE TABLE</code> with keys, then <code>INSERT … SELECT</code> (next card).</p></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE TABLE orders_clean AS
+SELECT DISTINCT
+       CAST(order_id AS int)  AS order_id,
+       UPPER(TRIM(store_id))  AS store_id,
+       LOWER(TRIM(channel))   AS channel
+FROM stg.orders;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE TABLE orders_clean AS
+SELECT DISTINCT
+       CAST(order_id AS SIGNED)  AS order_id,
+       UPPER(TRIM(store_id))     AS store_id,
+       LOWER(TRIM(channel))      AS channel
+FROM stg_orders;</pre></div>
+        </div>
+      </div>
+      <p><code>SELECT … INTO new_table</code> (SQL Server) and <code>CREATE TABLE … AS SELECT</code> (PostgreSQL, MySQL) create the table and fill it in one go. Handy for quick steps; for real models write <code>CREATE TABLE</code> with keys, then <code>INSERT … SELECT</code> (next card).</p></div>
     <div class="card"><h4>5 · Copy staging → real table (Lab 03 · 3.3)</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>INSERT INTO dbo.orders
   (order_id, order_ts, store_id,
@@ -289,8 +419,35 @@ SELECT CONVERT(int, order_id),
        store_id, channel, payment_method,
        NULLIF(customer_id, '')
 FROM stg.orders;</pre></div>
-      <p><code>INSERT … SELECT</code> copies rows from one table into another, converting on the way: no <code>VALUES</code> list. <code>CONVERT(type, value, style)</code> fails loudly if a value won't fit. <code>NULLIF(x, '')</code> turns empty text into a real <code>NULL</code>. Yes/no words become bits with <code>CASE x WHEN 'true' THEN 1 WHEN 'false' THEN 0 END</code>.</p></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>INSERT INTO orders
+  (order_id, order_ts, store_id,
+   channel, payment_method, customer_id)
+SELECT CAST(order_id AS int),
+       CAST(order_ts AS timestamp(0)),
+       store_id, channel, payment_method,
+       NULLIF(customer_id, '')
+FROM stg.orders;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>INSERT INTO orders
+  (order_id, order_ts, store_id,
+   channel, payment_method, customer_id)
+SELECT CAST(order_id AS SIGNED),
+       STR_TO_DATE(order_ts, '%Y-%m-%d %H:%i:%s'),
+       store_id, channel, payment_method,
+       NULLIF(customer_id, '')
+FROM stg_orders;</pre></div>
+        </div>
+      </div>
+      <p><code>INSERT … SELECT</code> copies rows from one table into another, converting on the way: no <code>VALUES</code> list. <code>CONVERT(type, value, style)</code> and <code>CAST</code> fail loudly if a value won't fit. <code>NULLIF(x, '')</code> turns empty text into a real <code>NULL</code> (essential in MySQL, whose <code>LOAD DATA</code> lands empty cells as <code>''</code>). Yes/no words become booleans with <code>CASE x WHEN 'true' THEN 1 WHEN 'false' THEN 0 END</code> (PostgreSQL: <code>THEN true … THEN false</code>).</p></div>
     <div class="card"><h4>A whole JSON file (Lab 01 · 1.5)</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT e.*
 FROM OPENROWSET(BULK 'C:\kettle\app-events.json',
@@ -299,8 +456,31 @@ CROSS APPLY OPENJSON(j.BulkColumn)
   WITH (event_id   NVARCHAR(40) '$.event_id',
         event_type NVARCHAR(40) '$.event_type',
         app_os     NVARCHAR(20) '$.device.os') AS e;</pre></div>
-      <p><code>OPENROWSET … SINGLE_CLOB</code> reads the file as one big text value; <code>OPENJSON … WITH</code> turns it into rows and columns. <code>$.device.os</code> reaches inside a nested object.</p></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT e-&gt;&gt;'event_id'      AS event_id,
+       e-&gt;&gt;'event_type'    AS event_type,
+       e-&gt;'device'-&gt;&gt;'os'  AS app_os
+FROM jsonb_array_elements(
+       pg_read_file('C:/kettle/app-events.json')::jsonb) AS e;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT e.*
+FROM JSON_TABLE(
+       CONVERT(LOAD_FILE('C:/kettle/app-events.json') USING utf8mb4),
+       '$[*]' COLUMNS (
+         event_id   VARCHAR(40) PATH '$.event_id',
+         event_type VARCHAR(40) PATH '$.event_type',
+         app_os     VARCHAR(20) PATH '$.device.os')) AS e;</pre></div>
+        </div>
+      </div>
+      <p>Read the file as one big text value (<code>OPENROWSET … SINGLE_CLOB</code>, <code>pg_read_file</code>, <code>LOAD_FILE</code>), then turn it into rows (<code>OPENJSON</code>, <code>jsonb_array_elements</code>, <code>JSON_TABLE</code>). <code>$.device.os</code> and <code>-&gt;'device'-&gt;&gt;'os'</code> reach inside a nested object. MySQL's <code>LOAD_FILE</code> quietly returns NULL if the file is outside <code>secure_file_priv</code>.</p></div>
     <div class="card"><h4>JSON Lines, one document per line (Labs 01 · 1.5, 02 · 2.4)</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE TABLE stg.fridge_raw (line NVARCHAR(MAX));
 BULK INSERT stg.fridge_raw
@@ -313,10 +493,38 @@ SELECT JSON_VALUE(line, '$.device_id') AS device_id,
                 AS DECIMAL(5,2))      AS temp_c
 FROM stg.fridge_raw
 WHERE ISJSON(line) = 1;</pre></div>
-      <p>Each line lands as one text row (<code>0x0b</code> is a character that never appears, so no line is split). Then <code>JSON_VALUE</code> picks fields out. <code>ISJSON</code> filters out broken lines.</p></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE TABLE stg.fridge_raw (line TEXT);
+COPY stg.fridge_raw
+FROM 'C:/kettle/fridge-readings.jsonl';
+
+SELECT line::jsonb -&gt;&gt; 'device_id'      AS device_id,
+       CAST(line::jsonb -&gt;&gt; 'temp_c'
+            AS NUMERIC(5,2))            AS temp_c
+FROM stg.fridge_raw
+WHERE line IS JSON;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE TABLE stg_fridge_raw (line TEXT);
+LOAD DATA INFILE 'C:/kettle/fridge-readings.jsonl'
+INTO TABLE stg_fridge_raw
+FIELDS TERMINATED BY '\t' ESCAPED BY ''
+LINES TERMINATED BY '\n';
+
+SELECT line -&gt;&gt; '$.device_id'          AS device_id,
+       CAST(line -&gt;&gt; '$.temp_c'
+            AS DECIMAL(5,2))           AS temp_c
+FROM stg_fridge_raw
+WHERE JSON_VALID(line);</pre></div>
+        </div>
+      </div>
+      <p>Each line lands as one text row (the field separator is a character that never appears, so no line is split). Then pick fields out: <code>JSON_VALUE</code> (SQL Server), <code>-&gt;&gt;</code> (PostgreSQL and MySQL). <code>ISJSON</code>, <code>IS JSON</code> and <code>JSON_VALID</code> filter out broken lines.</p></div>
   </div>
-  <div class="block trap"><div class="bh">Common trap: “Operating system error 5 (Access is denied)” or “file does not exist”</div>
-    <p>SQL Server reads the file as its own service account, not as you. On Windows, keep load files in <code>C:\kettle</code> and, if needed, give the service read access once: <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R</code>. In Docker, the file must be inside <code>~/kettle</code> on your Mac, which the container sees as <code>/kettle</code>. Big Project Brewery files come as <code>.zip</code>: unzip first, because SQL Server cannot read compressed files.</p>
+  <div class="block trap"><div class="bh">Common trap: “Access is denied”, “Permission denied” or “secure-file-priv”</div>
+    <p>The database server reads the file as its own service account, not as you. PostgreSQL says <code>could not open file … Permission denied</code>; MySQL says <code>… running with the --secure-file-priv option</code>; the fix for each is in <a href="setup.html#load-files">Set up your database › Let it read your files</a>. For SQL Server: On Windows, keep load files in <code>C:\kettle</code> and, if needed, give the service read access once: <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R</code>. In Docker, the file must be inside <code>~/kettle</code> on your Mac, which the container sees as <code>/kettle</code>. Big Project Brewery files come as <code>.zip</code>: unzip first, because none of the three can read compressed files.</p>
   </div>
 </section>
 
@@ -324,6 +532,9 @@ WHERE ISJSON(line) = 1;</pre></div>
   <h2><span class="sec-num">6</span>Creating and changing data</h2>
   <div class="cheat">
     <div class="card"><h4>Create a table (DDL)</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE TABLE menu_items (
   item_id   VARCHAR(10)   PRIMARY KEY,
@@ -332,9 +543,31 @@ WHERE ISJSON(line) = 1;</pre></div>
   price_inr DECIMAL(8,2)  NOT NULL CHECK (price_inr &gt;= 0),
   is_veg    BIT           NOT NULL
 );</pre></div>
-      <p><code>NVARCHAR</code> stores any language; <code>BIT</code> is T-SQL's true/false (1/0). An auto-numbered key: <code>id INT IDENTITY(1,1) PRIMARY KEY</code>.</p></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE TABLE menu_items (
+  item_id   VARCHAR(10)   PRIMARY KEY,
+  item_name VARCHAR(60)   NOT NULL,
+  category  VARCHAR(40)   NOT NULL,
+  price_inr NUMERIC(8,2)  NOT NULL CHECK (price_inr &gt;= 0),
+  is_veg    BOOLEAN       NOT NULL
+);</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE TABLE menu_items (
+  item_id   VARCHAR(10)   PRIMARY KEY,
+  item_name VARCHAR(60)   NOT NULL,
+  category  VARCHAR(40)   NOT NULL,
+  price_inr DECIMAL(8,2)  NOT NULL CHECK (price_inr &gt;= 0),
+  is_veg    BOOLEAN       NOT NULL
+);</pre></div>
+        </div>
+      </div>
+      <p>SQL Server: <code>NVARCHAR</code> stores any language and <code>BIT</code> is true/false (1/0). PostgreSQL and MySQL: plain <code>VARCHAR</code> already holds any language, and <code>BOOLEAN</code> is true/false (MySQL stores it as 1/0). An auto-numbered key: <code>id INT IDENTITY(1,1) PRIMARY KEY</code>, <code>id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY</code>, <code>id INT AUTO_INCREMENT PRIMARY KEY</code>.</p></div>
     <div class="card"><h4>Keys and named rules (Lab 03 · 3.2)</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE TABLE order_lines (
   order_id       INT          NOT NULL,
   line_no        INT          NOT NULL,
@@ -349,15 +582,32 @@ WHERE ISJSON(line) = 1;</pre></div>
     REFERENCES menu_items (item_id),
   CONSTRAINT ck_lines_quantity CHECK (quantity &gt; 0)
 );</pre></div>
-      <p><code>CONSTRAINT name</code> gives each rule a name, so errors read like English. Two columns in <code>PRIMARY KEY (…)</code> make a composite key. <code>REFERENCES</code> makes a foreign key: create the parent tables first. For a case-sensitive text column, add a collation after the type: <code>payment_method VARCHAR(10) COLLATE Latin1_General_CS_AS NOT NULL</code>.</p></div>
+      <p><code>CONSTRAINT name</code> gives each rule a name, so errors read like English. Two columns in <code>PRIMARY KEY (…)</code> make a composite key. <code>REFERENCES</code> makes a foreign key: create the parent tables first. For a case-sensitive text column, add a collation after the type: SQL Server <code>COLLATE Latin1_General_CS_AS</code>, MySQL <code>COLLATE utf8mb4_0900_as_cs</code> (or <code>utf8mb4_bin</code>). PostgreSQL compares text case-sensitively already. MySQL always names the primary key <code>PRIMARY</code>, whatever you call it.</p></div>
     <div class="card"><h4>Add rows</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>INSERT INTO menu_items
   (item_id, item_name, category, price_inr, is_veg)
 VALUES ('M11', N'Rose Milk', N'Cold drinks', 90, 1);</pre></div>
-      <p>Always list the columns. The <code>N</code> before a text value marks it as Unicode, matching an <code>NVARCHAR</code> column: optional for plain English text, needed for ₹, Hindi or é.</p></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>INSERT INTO menu_items
+  (item_id, item_name, category, price_inr, is_veg)
+VALUES ('M11', 'Rose Milk', 'Cold drinks', 90, true);</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>INSERT INTO menu_items
+  (item_id, item_name, category, price_inr, is_veg)
+VALUES ('M11', 'Rose Milk', 'Cold drinks', 90, TRUE);</pre></div>
+        </div>
+      </div>
+      <p>Always list the columns. The <code>N</code> before a text value marks it as Unicode, matching an <code>NVARCHAR</code> column: optional for plain English text, needed for ₹, Hindi or é. PostgreSQL and MySQL need no <code>N</code>: their text is UTF-8 already.</p></div>
     <div class="card"><h4>Change rows (WHERE first!)</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>-- 1. preview what will change
 SELECT * FROM menu_items WHERE item_id = 'M01';
 -- 2. then change exactly those rows
@@ -365,28 +615,78 @@ UPDATE menu_items SET price_inr = 65
 WHERE item_id = 'M01';</pre></div>
       <p>An <code>UPDATE</code> or <code>DELETE</code> without <code>WHERE</code> changes <strong>every</strong> row.</p></div>
     <div class="card"><h4>Remove rows</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
-      <p><code>DROP TABLE</code> removes the whole table, structure and all. <code>DROP TABLE IF EXISTS stg.orders;</code> is the safe “start again” line I use at the top of lab scripts.</p></div>
+      <p><code>DROP TABLE</code> removes the whole table, structure and all. <code>DROP TABLE IF EXISTS stg.orders;</code> (MySQL: <code>stg_orders</code>) is the safe “start again” line I use at the top of lab scripts.</p></div>
     <div class="card"><h4>Start again: drop a practice database</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>USE master;
 DROP DATABASE KettleModel;</pre></div>
-      <p>Step out into <code>master</code> first (you can't delete the database you're standing in), then delete it and everything inside. No undo, so practice data only. “In use”? Close the other query tabs that are in it.</p></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- connected to the postgres database, not kettlemodel</span>
+DROP DATABASE kettlemodel WITH (FORCE);</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>DROP DATABASE kettlemodel;</pre></div>
+        </div>
+      </div>
+      <p>Step out first (SQL Server: into <code>master</code>; PostgreSQL: connect to <code>postgres</code>), because you can't delete the database you're standing in; then delete it and everything inside. <code>WITH (FORCE)</code> closes other connections to it. No undo, so practice data only. “In use”? Close the other query tabs that are in it.</p></div>
     <div class="card"><h4>All or nothing: transactions</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>BEGIN TRANSACTION;
 UPDATE menu_items SET price_inr = price_inr * 1.1;  -- every item +10%, on purpose
 SELECT * FROM menu_items;   -- check
 ROLLBACK;                   -- or COMMIT;</pre></div>
-      <p>Your safety net for risky changes. See <a href="modules/02-core-concepts.html#oltp">ACID in Chapter 02</a>.</p></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>BEGIN;
+UPDATE menu_items SET price_inr = price_inr * 1.1;  <span class="c">-- every item +10%, on purpose</span>
+SELECT * FROM menu_items;   <span class="c">-- check</span>
+ROLLBACK;                   <span class="c">-- or COMMIT;</span></pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>START TRANSACTION;
+UPDATE menu_items SET price_inr = price_inr * 1.1;  <span class="c">-- every item +10%, on purpose</span>
+SELECT * FROM menu_items;   <span class="c">-- check</span>
+ROLLBACK;                   <span class="c">-- or COMMIT;</span></pre></div>
+        </div>
+      </div>
+      <p>Your safety net for risky changes. See <a href="modules/02-core-concepts.html#oltp">ACID in Chapter 02</a>. MySQL: a second <code>START TRANSACTION</code>, or any <code>CREATE</code>, <code>ALTER</code> or <code>DROP</code>, silently commits the open one. MySQL Workbench's Safe Updates refuses an UPDATE with no key in its WHERE (error 1175); <code>SET SQL_SAFE_UPDATES = 0;</code> switches it off for the session.</p></div>
     <div class="card"><h4>Views and indexes</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE VIEW v_app_orders AS
   SELECT * FROM orders WHERE channel = 'app';
 GO
 CREATE INDEX idx_orders_store ON orders (store_id);</pre></div>
-      <p>A view is a saved query (and must be alone in its batch, hence <code>GO</code>). An index makes look-ups on a column fast, like a book's index.</p></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE VIEW v_app_orders AS
+  SELECT * FROM orders WHERE channel = 'app';
+CREATE INDEX idx_orders_store ON orders (store_id);</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE VIEW v_app_orders AS
+  SELECT * FROM orders WHERE channel = 'app';
+CREATE INDEX idx_orders_store ON orders (store_id);</pre></div>
+        </div>
+      </div>
+      <p>A view is a saved query (in SQL Server it must be alone in its batch, hence <code>GO</code>). An index makes look-ups on a column fast, like a book's index. To change a view: <code>CREATE OR ALTER VIEW</code> (SQL Server), <code>CREATE OR REPLACE VIEW</code> (PostgreSQL, MySQL).</p></div>
   </div>
 </section>
 
@@ -394,38 +694,90 @@ CREATE INDEX idx_orders_store ON orders (store_id);</pre></div>
   <h2><span class="sec-num">7</span>Finding your way around</h2>
   <div class="cheat">
     <div class="card"><h4>Databases and tables</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE DATABASE KettleLab;
 GO
 USE KettleLab;
 SELECT name FROM sys.tables;
 EXEC sp_help 'dbo.orders';</pre></div>
-      <p><code>USE</code> switches database on your laptop. In <strong>Azure SQL Database</strong> you can't switch with <code>USE</code>: pick the database when you connect instead.</p></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE DATABASE kettlelab;
+<span class="c">-- No USE: connect to kettlelab (psql: \c kettlelab)</span>
+SELECT table_name FROM information_schema.tables
+WHERE table_schema = 'public';
+<span class="c">-- psql only: \dt lists tables, \d orders shows one</span></pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE DATABASE kettlelab;
+USE kettlelab;
+SHOW TABLES;
+DESCRIBE orders;</pre></div>
+        </div>
+      </div>
+      <p><code>USE</code> switches database in SQL Server and MySQL. PostgreSQL has no <code>USE</code> at all, and neither does <strong>Azure SQL Database</strong>: pick the database when you connect instead.</p></div>
     <div class="card"><h4>Columns and their types</h4>
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT TABLE_SCHEMA, TABLE_NAME,
        COLUMN_NAME, DATA_TYPE
 FROM INFORMATION_SCHEMA.COLUMNS
 WHERE TABLE_NAME = 'orders';</pre></div>
-      <p><code>INFORMATION_SCHEMA</code> is standard SQL, so this query also works in PostgreSQL and MySQL.</p></div>
-    <div class="card"><h4>From the terminal: sqlcmd</h4>
+      <p><code>INFORMATION_SCHEMA</code> is standard SQL, so this query works in all three. In MySQL, <code>TABLE_SCHEMA</code> is the database's name.</p></div>
+    <div class="card"><h4>From the terminal: sqlcmd, psql, mysql</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c"># Windows, your own login</span>
 sqlcmd -S localhost -E -d KettleLab -i build.sql
 <span class="c"># macOS Docker container, sa login</span>
 sqlcmd -S localhost,1433 -U sa -d KettleLab -i build.sql</pre></div>
-      <p><code>-i</code> runs a whole script file. Inside an interactive <code>sqlcmd</code> session, type a query, then <code>GO</code> on its own line to run it, and <code>exit</code> to leave.</p></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre># Installed on your computer
+psql -h localhost -U postgres -d kettlelab -f build.sql
+# In the Docker container
+docker exec -it kettle-pg psql -U postgres -d kettlelab</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre># Installed on your computer
+mysql -h 127.0.0.1 -u root -p kettlelab &lt; build.sql
+# In the Docker container
+docker exec -it kettle-mysql mysql -u root -p kettlelab</pre></div>
+        </div>
+      </div>
+      <p>Run a whole script file: <code>-i</code> (sqlcmd), <code>-f</code> (psql), <code>&lt;</code> (mysql). Inside an interactive <code>sqlcmd</code> session, type a query, then <code>GO</code> on its own line to run it, and <code>exit</code> to leave; psql and mysql run a query at its <code>;</code> and leave with <code>\q</code> or <code>exit</code>.</p></div>
     <div class="card"><h4>Version and edition</h4>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT @@VERSION;
 SELECT SERVERPROPERTY('Edition') AS edition;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT version();</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT VERSION(), @@version_comment;</pre></div>
+        </div>
+      </div>
       <p>The first thing to check when a function “doesn't exist”: you may be on an older version.</p></div>
   </div>
 </section>
 
 <section id="laptop-cloud">
   <h2><span class="sec-num">8</span>Your laptop's SQL Server versus Azure SQL</h2>
-  <p>Same engine, same T-SQL. A few things differ because in Azure you don't own the machine. These are the ones you will notice between the local labs and <a href="labs/lab-04.html">Lab 04</a>.</p>
+  <p>Same engine, same T-SQL. A few things differ because in Azure you don't own the machine. These are the ones you will notice between the local labs and <a href="labs/lab-04.html">Lab 04</a>. (PostgreSQL and MySQL readers meet the same ideas in Azure Database for PostgreSQL or MySQL flexible server: the server can't see your disk, backups are automatic, and you sign in through a firewall rule.)</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Task</th><th>SQL Server on your laptop</th><th>Azure SQL Database</th></tr></thead>
     <tbody>
@@ -440,32 +792,45 @@ SELECT SERVERPROPERTY('Edition') AS edition;</pre></div>
 </section>
 
 <section id="dialects">
-  <h2><span class="sec-num">9</span>If you later use PostgreSQL or MySQL</h2>
-  <p>Here's my promise: learn T-SQL well and you can read any SQL in the world. The core is shared. These are the small differences that trip people up when they move. Keep this table for the day a job, a project or a free cloud database hands you a different engine.</p>
+  <h2><span class="sec-num">9</span>The three dialects side by side</h2>
+  <p>Here's my promise: learn one dialect well and you can read any SQL in the world. The core is shared. These are the small differences that trip people up when they move between SQL Server, PostgreSQL and MySQL. Keep this table for the day a job, a project or a free cloud database hands you a different engine.</p>
   <div class="table-wrap"><table>
-    <thead><tr><th>Task</th><th>T-SQL (SQL Server, Azure SQL)</th><th>PostgreSQL</th><th>MySQL</th></tr></thead>
+    <thead><tr><th>Task</th><th>SQL Server (T-SQL, also Azure SQL)</th><th>PostgreSQL</th><th>MySQL</th></tr></thead>
     <tbody>
       <tr><td>First <em>n</em> rows</td><td><code>SELECT TOP 5 …</code></td><td><code>… LIMIT 5</code></td><td><code>… LIMIT 5</code></td></tr>
-      <tr><td>True / false column</td><td><code>BIT</code>: <code>1</code> / <code>0</code></td><td><code>BOOLEAN</code>: <code>true</code> / <code>false</code></td><td><code>BOOLEAN</code> (stored as <code>TINYINT(1)</code>)</td></tr>
+      <tr><td>Top <em>n</em>, keeping ties</td><td><code>TOP (3) WITH TIES</code></td><td><code>FETCH FIRST 3 ROWS WITH TIES</code></td><td>Not built in: <code>RANK()</code>, keep ranks ≤ 3</td></tr>
+      <tr><td>True / false column</td><td><code>BIT</code>: <code>1</code> / <code>0</code></td><td><code>BOOLEAN</code>: <code>true</code> / <code>false</code></td><td><code>BOOLEAN</code> (stored as <code>TINYINT(1)</code>: 1 / 0)</td></tr>
       <tr><td>Text in any language</td><td><code>NVARCHAR(n)</code></td><td><code>VARCHAR(n)</code> or <code>TEXT</code> (UTF-8 database)</td><td><code>VARCHAR(n)</code> with <code>utf8mb4</code></td></tr>
+      <tr><td>Exact money</td><td><code>DECIMAL(8,2)</code></td><td><code>NUMERIC(8,2)</code> (<code>DECIMAL</code> works too)</td><td><code>DECIMAL(8,2)</code></td></tr>
       <tr><td>Date and time</td><td><code>DATETIME2</code></td><td><code>TIMESTAMP</code></td><td><code>DATETIME</code></td></tr>
       <tr><td>Auto-numbered id</td><td><code>INT IDENTITY(1,1)</code></td><td><code>GENERATED ALWAYS AS IDENTITY</code></td><td><code>AUTO_INCREMENT</code></td></tr>
+      <tr><td>Folders of tables</td><td>Schemas; default <code>dbo</code></td><td>Schemas; default <code>public</code></td><td>None: schema = database, so use a prefix (<code>stg_orders</code>)</td></tr>
+      <tr><td>Switch database</td><td><code>USE KettleLab;</code></td><td>No <code>USE</code>: connect to it (<code>\c kettlelab</code> in psql)</td><td><code>USE kettlelab;</code></td></tr>
+      <tr><td>Is <code>'Upi' = 'UPI'</code>?</td><td>Yes, by default (case-insensitive collation)</td><td>No: case-sensitive by default</td><td>Yes, by default (<code>utf8mb4_0900_ai_ci</code>)</td></tr>
+      <tr><td>Case in <code>LIKE</code></td><td>Usually ignored</td><td>Matters; use <code>ILIKE</code> to ignore it</td><td>Usually ignored</td></tr>
       <tr><td>Join text</td><td><code>'a' + 'b'</code> or <code>CONCAT()</code></td><td><code>'a' || 'b'</code> or <code>concat()</code></td><td><code>CONCAT()</code></td></tr>
-      <tr><td>Today's date</td><td><code>CAST(GETDATE() AS DATE)</code></td><td><code>CURRENT_DATE</code></td><td><code>CURDATE()</code></td></tr>
+      <tr><td>Swap NULL for a value</td><td><code>ISNULL(x, 0)</code> or <code>COALESCE</code></td><td><code>COALESCE(x, 0)</code></td><td><code>COALESCE(x, 0)</code> or <code>IFNULL</code></td></tr>
+      <tr><td>Now / today</td><td><code>GETDATE()</code> / <code>CAST(GETDATE() AS DATE)</code></td><td><code>now()</code> / <code>CURRENT_DATE</code></td><td><code>NOW()</code> / <code>CURDATE()</code></td></tr>
       <tr><td>First day of the month</td><td><code>DATETRUNC(month, ts)</code></td><td><code>date_trunc('month', ts)</code></td><td><code>DATE_FORMAT(ts, '%Y-%m-01')</code></td></tr>
-      <tr><td>Convert, or NULL if it fails</td><td><code>TRY_CAST(x AS INT)</code></td><td>No built-in equivalent: test with a pattern first</td><td><code>CAST</code> is lenient (may give 0 or a warning)</td></tr>
-      <tr><td>Case in <code>LIKE</code></td><td>Usually ignored (default collation)</td><td>Matters; use <code>ILIKE</code> to ignore it</td><td>Usually ignored (default collation)</td></tr>
+      <tr><td>Text to date, saying the format</td><td><code>CONVERT(date, x, 103)</code></td><td><code>to_date(x, 'DD/MM/YYYY')</code></td><td><code>STR_TO_DATE(x, '%d/%m/%Y')</code></td></tr>
+      <tr><td>Ambiguous text like <code>'02/11/2026'</code> into a date column</td><td>Accepted; read by the login's language (US: month first)</td><td>Accepted; read by <code>DateStyle</code> (MDY or DMY)</td><td>Refused (year must come first)</td></tr>
+      <tr><td>Convert, or NULL if it fails</td><td><code>TRY_CAST(x AS INT)</code></td><td>No built-in equivalent: test with a pattern (<code>~</code>) first</td><td><code>STR_TO_DATE</code> gives NULL; <code>CAST</code> is lenient (may give 0 with a warning)</td></tr>
+      <tr><td>Average of whole numbers</td><td>Whole number (write <code>AVG(x * 1.0)</code>)</td><td>Keeps decimals</td><td>Keeps decimals</td></tr>
+      <tr><td>JSON field</td><td><code>JSON_VALUE(doc, '$.a')</code></td><td><code>doc ->> 'a'</code></td><td><code>doc ->> '$.a'</code></td></tr>
       <tr><td>Load a CSV</td><td><code>BULK INSERT</code></td><td><code>COPY</code> (or <code>\copy</code> in psql)</td><td><code>LOAD DATA [LOCAL] INFILE</code></td></tr>
+      <tr><td>Start a transaction</td><td><code>BEGIN TRANSACTION;</code></td><td><code>BEGIN;</code></td><td><code>START TRANSACTION;</code> (a second one commits the first)</td></tr>
       <tr><td>List tables</td><td><code>SELECT name FROM sys.tables;</code></td><td><code>\dt</code> in psql</td><td><code>SHOW TABLES;</code></td></tr>
       <tr><td>Table structure</td><td><code>EXEC sp_help 'dbo.orders';</code></td><td><code>\d orders</code> in psql</td><td><code>DESCRIBE orders;</code></td></tr>
+      <tr><td>Primary key's name</td><td>The one you gave</td><td>The one you gave</td><td>Always <code>PRIMARY</code></td></tr>
       <tr><td>Run the batch</td><td><code>GO</code> (tool command)</td><td><code>;</code> is enough</td><td><code>;</code> is enough</td></tr>
+      <tr><td>Names with spaces</td><td><code>[order date]</code> or <code>"order date"</code></td><td><code>"order date"</code></td><td><code>`order date`</code></td></tr>
       <tr><td>Comment</td><td colspan="3"><code>-- to the end of the line</code> &nbsp;and&nbsp; <code>/* a block */</code> everywhere (MySQL wants a space after <code>--</code>)</td></tr>
     </tbody>
   </table></div>
   <div class="block tip"><div class="bh">When a query fails</div><ol>
     <li>Read the <strong>first</strong> line of the error: it usually names the problem (invalid column name, incorrect syntax near…, conversion failed).</li>
-    <li>Check quotes: text in <code>'single quotes'</code>. In T-SQL, names with spaces go in <code>[square brackets]</code>.</li>
-    <li>Check you are in the right database: the database picker in VS Code, or <code>SELECT DB_NAME();</code>.</li>
+    <li>Check quotes: text in <code>'single quotes'</code>. Names with spaces go in <code>[square brackets]</code> (SQL Server), <code>"double quotes"</code> (PostgreSQL) or <code>`backticks`</code> (MySQL).</li>
+    <li>Check you are in the right database: the database picker in your editor, or <code>SELECT DB_NAME();</code> (SQL Server), <code>SELECT current_database();</code> (PostgreSQL), <code>SELECT DATABASE();</code> (MySQL).</li>
     <li>Run the query in pieces: <code>FROM</code> first, then add <code>WHERE</code>, then the rest.</li>
   </ol></div>
 </section>

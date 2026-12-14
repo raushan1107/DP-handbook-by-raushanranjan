@@ -29,7 +29,7 @@
 <header class="topbar"><div class="topbar-inner">
   <a class="brand" href="${base}/index.html"><span class="brand-mark">DD</span><span class="brand-text"><b>${TITLE}</b><span>${AUTHOR}</span></span></a>
   <nav>${links.map(([t, h, k, c]) => `<a class="hide-sm${c ? ' ' + c : ''}" href="${h}"${c ? ' title="A little gift: Project Brewery, portfolio projects for your résumé"' : ''}${current === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
-    <details class="toolkit hide-sm"><summary>Toolkit</summary><div class="toolkit-menu"><a href="${base}/practice-files.html">Practice files</a><a href="${base}/sql-cheat-sheet.html">SQL cheat sheet</a><a href="${base}/concept-map.html">Concept map</a><a href="${base}/exam-readiness.html">DP-900 readiness</a><a href="${base}/references.html">References</a></div></details>
+    <details class="toolkit hide-sm"><summary>Toolkit</summary><div class="toolkit-menu"><a href="${base}/setup.html">Set up your database</a><a href="${base}/practice-files.html">Practice files</a><a href="${base}/sql-cheat-sheet.html">SQL cheat sheet</a><a href="${base}/concept-map.html">Concept map</a><a href="${base}/exam-readiness.html">DP-900 readiness</a><a href="${base}/references.html">References</a></div></details>
     <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </nav>
@@ -38,6 +38,7 @@
 <nav class="mobile-nav" id="mobile-nav" hidden>
   <a href="${base}/index.html"${current === 'home' ? ' aria-current="page"' : ''}>Home</a>
   ${links.map(([t, h, k]) => `<a href="${h}"${current === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+  <a href="${base}/setup.html">Set up your database</a>
   <a href="${base}/practice-files.html">Practice files</a>
   <a href="${base}/concept-map.html">Concept map</a>
   <a href="${base}/sql-cheat-sheet.html">SQL cheat sheet</a>
@@ -156,24 +157,40 @@
     if (pre) copyText(pre.innerText.trim(), btn);
   }));
 
-  /* ---- route tabs (paste / upload / Copilot) ---- */
-  const osOf = s => { const m = /\b(windows|macos|mac|linux)\b/i.exec(s || ''); return m ? (m[1].toLowerCase() === 'mac' ? 'macos' : m[1].toLowerCase()) : null; };
+  /* ---- route tabs ----
+     Two choices are remembered and kept in step across every tab group on every page:
+     the operating system (Windows / macOS / Linux) and the database (SQL Server / PostgreSQL / MySQL).
+     Other choice tabs (clean-up, account, route) always open on their first tab. Tab groups may be nested. */
+  /* every remembered choice a tab label names: [['engine','postgresql']] or [['os','macos'],['os','linux']] */
+  const kindsOf = s => {
+    const out = []; s = s || '';
+    for (const m of s.matchAll(/\b(sql server|postgresql|postgres|mysql)\b/gi)) { const v = m[1].toLowerCase(); out.push(['engine', v === 'sql server' ? 'sqlserver' : v.startsWith('postgres') ? 'postgresql' : 'mysql']); }
+    if (!out.length) for (const m of s.matchAll(/\b(windows|macos|mac|linux)\b/gi)) { const v = m[1].toLowerCase(); out.push(['os', v === 'mac' ? 'macos' : v]); }
+    return out;
+  };
+  const groups = [];
   let userClick = true;
   document.querySelectorAll('.routes').forEach((box, bi) => {
-    const tabs = [...box.querySelectorAll('[role="tab"]')];
-    const panels = [...box.querySelectorAll('[role="tabpanel"]')];
+    const tabs = [...box.querySelectorAll(':scope > [role="tablist"] > [role="tab"]')];
+    const panels = [...box.querySelectorAll(':scope > [role="tabpanel"]')];
+    const select = i => tabs.forEach((x, j) => { x.setAttribute('aria-selected', String(j === i)); if (panels[j]) panels[j].hidden = j !== i; });
+    const find = (kind, val) => tabs.findIndex(x => kindsOf(x.textContent).some(([k, v]) => k === kind && v === val));
+    groups.push({ tabs, select, find });
     tabs.forEach((t, i) => {
       t.id = t.id || `rt-${bi}-${i}`; panels[i]?.setAttribute('aria-labelledby', t.id);
       t.addEventListener('click', () => {
-        tabs.forEach((x, j) => { x.setAttribute('aria-selected', String(j === i)); if (panels[j]) panels[j].hidden = j !== i; });
-        /* remember only an operating-system choice; choice tabs (clean-up, account, route) always open on the first tab */
-        const os = osOf(t.textContent);
-        if (os && userClick) store.set('dd-os', os);
+        select(i);
+        const ks = kindsOf(t.textContent);
+        /* remember only an unambiguous choice (a 'macOS / Linux' tab doesn't say which one you use) */
+        if (ks.length !== 1 || !userClick) return;
+        const [kind, val] = ks[0];
+        store.set(`dd-${kind}`, val);
+        groups.forEach(g => { if (g.tabs === tabs) return; const j = g.find(kind, val); if (j >= 0) g.select(j); });
       });
     });
-    const pref = store.get('dd-os');
-    const match = pref ? tabs.find(t => osOf(t.textContent) === pref) : null;
-    userClick = false; (match || tabs[0])?.click(); userClick = true;
+    let pick = -1;
+    for (const kind of ['engine', 'os']) { const v = store.get(`dd-${kind}`); if (v && pick < 0) pick = find(kind, v); }
+    userClick = false; select(pick >= 0 ? pick : 0); userClick = true;
   });
 
   /* ---- quizzes ---- */

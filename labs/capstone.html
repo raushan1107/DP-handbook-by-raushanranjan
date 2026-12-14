@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Capstone project: design Kettle & Co.'s complete data platform. Requirements, data classification, storage choices, pipeline and medallion architecture, star schema and report, security and governance, cost and operations, a hands-on slice in SQL Server and a presentation with a rubric.">
+<meta name="description" content="Capstone project: design Kettle & Co.'s complete data platform. Requirements, data classification, storage choices, pipeline and medallion architecture, star schema and report, security and governance, cost and operations, a hands-on slice in your own database (SQL Server, PostgreSQL or MySQL) and a presentation with a rubric.">
 <meta name="author" content="Raushan Ranjan">
 <meta name="theme-color" content="#0b6a8f">
 <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
@@ -59,10 +59,16 @@
 
 <section id="before">
   <h2>Before you start</h2>
+  <div class="block plain"><div class="bh">This project at a glance</div><ul>
+    <li><strong>Aim:</strong> design Kettle &amp; Co.'s whole data platform from a one-page brief, and defend every choice like an architect.</li>
+    <li><strong>You will:</strong> turn the brief into requirements; choose storage, pipeline, model, security and cost; check two KPIs against real data; present it in five minutes.</li>
+    <li><strong>Where you work:</strong> C.1–C.7 and C.9 happen on paper and in a text editor: no database needed. C.8 (optional) happens in your own database on this laptop (SQL Server, PostgreSQL or MySQL; pick yours in C.8), or in Power BI Desktop. Nothing needs Azure.</li>
+    <li><strong>You need:</strong> a text editor, paper or a drawing tool, and for C.8 the Lab 06 lakehouse database or Lab 08's Power BI file.</li>
+  </ul></div>
   <div class="ready"><div class="bh">Ready? Two-minute check</div><ul>
     <li><strong>You have read the earlier chapters.</strong> Fuzzy details are fine: each part links back to the chapter it draws on. You don't need every lab done; where a part reuses lab work, it links to the exact exercise.</li>
     <li><strong>A text editor and a drawing tool:</strong> Notepad, TextEdit or VS Code, plus paper, PowerPoint, draw.io or Excalidraw. Honestly, I still start every design on paper.</li>
-    <li><strong>For C.8 only (optional):</strong> SQL Server with <code>KettleLakehouse</code> from Lab 06, or Power BI Desktop from Lab 08. <span class="how"><a href="../labs.html#wb-connect">Connect</a> · <a href="../labs.html#wb-databases">get KettleLakehouse back</a></span></li>
+    <li><strong>For C.8 only (optional):</strong> your database (SQL Server, PostgreSQL or MySQL) with the Lab 06 lakehouse database (<code>KettleLakehouse</code>; <code>kettlelakehouse</code> on PostgreSQL and MySQL), or Power BI Desktop from Lab 08. <span class="how"><a href="../labs.html#wb-connect">Connect</a> · <a href="../labs.html#wb-databases">get KettleLakehouse back</a></span></li>
   </ul></div>
   <h3>Set up your capstone folder</h3>
   <p>Create a folder called <code>kettle-data-platform</code> inside your <a href="../labs.html#wb-folder">working folder</a> (<code>C:\kettle\kettle-data-platform</code> or <code>~/kettle/kettle-data-platform</code>), with this layout (Figure 9.15 in <a href="../modules/09-beyond-dp900.html#portfolio">Chapter 09</a>): <code>README.md</code> (fill it in at the end), <code>docs/</code> for your answers to C.1–C.7 and diagrams, <code>sql/</code> for the C.8 queries, and <code>reports/</code> for screenshots.</p>
@@ -354,7 +360,7 @@ Anika</pre>
         <li>For each source, pick an operational store (or “none: arrives as files/stream”).</li>
         <li>Pick its analytical home.</li>
         <li>Write one sentence of justification that cites a requirement number (F or N) and one alternative you considered. “Because I like it” doesn't count.</li>
-        <li>Seen these services for real? Azure SQL Database is built in <a href="lab-04.html#ex-4-2">Lab 04, Exercise 4.2</a>, Data Lake Storage and Cosmos DB in <a href="lab-05.html#ex-5-1">Lab 05, Exercises 5.1</a> and <a href="lab-05.html#ex-5-5">5.5</a>, a Fabric lakehouse in <a href="lab-06.html#ex-6-6">Lab 06, Exercise 6.6</a>, and <a href="lab-07.html#ex-7a-5">Lab 07, Exercise 7.5 (Store it right)</a> is a warm-up for exactly this decision. You don't need to have done them; they just make the choices feel less abstract.</li>
+        <li>Seen these services for real? Azure SQL Database (or its PostgreSQL or MySQL flexible-server twin, if that was your route) is built in <a href="lab-04.html#ex-4-2">Lab 04, Exercise 4.2</a>, Data Lake Storage and Cosmos DB in <a href="lab-05.html#ex-5-1">Lab 05, Exercises 5.1</a> and <a href="lab-05.html#ex-5-5">5.5</a>, a Fabric lakehouse in <a href="lab-06.html#ex-6-6">Lab 06, Exercise 6.6</a>, and <a href="lab-07.html#ex-7a-5">Lab 07, Exercise 7.5 (Store it right)</a> is a warm-up for exactly this decision. You don't need to have done them; they just make the choices feel less abstract.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
@@ -367,7 +373,7 @@ Anika</pre>
         <div class="table-wrap"><table>
           <thead><tr><th>Data</th><th>Operational store</th><th>Analytical home</th><th>Why (requirement)</th><th>Reasonable alternative</th></tr></thead>
           <tbody>
-            <tr><td>Orders, menu, stores, customers</td><td><strong>Azure SQL Database</strong></td><td>Lakehouse in Microsoft Fabric (<a href="../modules/06-analytics.html#fabric">OneLake</a>, Fabric's one shared lake)</td><td>Relational, needs transactions and constraints (F2 reconcile to tills, N4 accuracy); managed PaaS (N6).</td><td>Azure Database for PostgreSQL flexible server (<a href="../modules/04-relational-azure.html#open-source">open-source relational</a>).</td></tr>
+            <tr><td>Orders, menu, stores, customers</td><td><strong>Azure SQL Database</strong></td><td>Lakehouse in Microsoft Fabric (<a href="../modules/06-analytics.html#fabric">OneLake</a>, Fabric's one shared lake)</td><td>Relational, needs transactions and constraints (F2 reconcile to tills, N4 accuracy); managed PaaS (N6).</td><td>Azure Database for PostgreSQL or MySQL flexible server (<a href="../modules/04-relational-azure.html#open-source">open-source relational</a>): equally right if your team already knows that engine.</td></tr>
             <tr><td>App events</td><td><strong>Azure Cosmos DB for NoSQL</strong> (app's own store)</td><td>Lakehouse (bronze JSON → silver tables)</td><td>Flexible, nested JSON written at app speed (F4); partition by customer.</td><td>Send events straight to an event stream and land them in the lake.</td></tr>
             <tr><td>Fridge readings</td><td>None: arrive as a <strong>stream</strong></td><td>Real-time store (<a href="../modules/06-analytics.html#real-time">Fabric eventhouse</a>, the real-time database, or Azure Stream Analytics output) + lake for history</td><td>Must alert within a minute (F3, N3).</td><td>Azure Event Hubs + Azure Stream Analytics.</td></tr>
             <tr><td>Reviews, supplier XML, web logs</td><td>None: files</td><td>Lake (bronze files)</td><td>Cheap, any format, processed monthly (F6).</td><td>Azure Data Lake Storage Gen2 directly.</td></tr>
@@ -774,8 +780,8 @@ Anika</pre>
   <div class="ex-head">
     <span class="ex-num">Part C.8 · Deliver · optional hands-on</span>
     <h2>Build a slice of the gold layer</h2>
-    <p class="muted">Talk is cheap, so let's prove part of the design works: compute gold revenue by city and one more KPI from the full November month, locally, with SQL Server.</p>
-    <div class="hero-meta"><span class="chip">orders-nov-2026.csv</span><span class="chip">stores.csv</span><span class="chip">SQL Server</span><span class="chip">45 minutes</span></div>
+    <p class="muted">Talk is cheap, so let's prove part of the design works: compute gold revenue by city and one more KPI from the full November month, locally, in your own database.</p>
+    <div class="hero-meta"><span class="chip">orders-nov-2026.csv</span><span class="chip">stores.csv</span><span class="chip">SQL Server, PostgreSQL or MySQL</span><span class="chip">45 minutes</span></div>
   </div>
   <div class="ex-body">
     <div class="ex-step"><span class="n">1</span><div>
@@ -785,7 +791,7 @@ Anika</pre>
         <g font-size="12">
           <rect class="b-surface" x="20" y="20" width="170" height="40" rx="8"/><text x="34" y="45" class="t-mono">orders-nov-2026.csv</text>
           <rect class="b-surface" x="20" y="72" width="170" height="40" rx="8"/><text x="34" y="97" class="t-mono">stores.csv</text>
-          <rect class="b-accent" x="260" y="38" width="160" height="56" rx="10"/><text x="274" y="62" font-weight="600">T-SQL</text><text x="274" y="80" class="t-muted" font-size="11">join · group · check</text>
+          <rect class="b-accent" x="260" y="38" width="160" height="56" rx="10"/><text x="274" y="62" font-weight="600">SQL</text><text x="274" y="80" class="t-muted" font-size="11">join · group · check</text>
           <rect class="b-green" x="490" y="20" width="210" height="40" rx="8"/><text x="504" y="45">gold: revenue by city</text>
           <rect class="b-green" x="490" y="72" width="210" height="40" rx="8"/><text x="504" y="97">gold: your second KPI</text>
         </g>
@@ -798,21 +804,39 @@ Anika</pre>
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
       <p><code>orders-nov-2026.csv</code> (3,466 orders, 1–30 November 2026) and <code>stores.csv</code>, already typed and cleaned in the <code>silver</code> schema of your <code>KettleLakehouse</code> database from <a href="lab-06.html#ex-6-2">Lab 06</a>. Save the SQL below as <code>sql/03_gold.sql</code> in your capstone folder too.</p>
-      <p><code>KettleLakehouse</code> is the local database you build in Lab 06, with <code>bronze</code>, <code>silver</code> and <code>gold</code> schemas. Not sure you have it? <a href="../labs.html#wb-databases">Check here</a>, or see step 2.</p>
+      <p><code>KettleLakehouse</code> is the local database you build in Lab 06, with <code>bronze</code>, <code>silver</code> and <code>gold</code> schemas. On PostgreSQL it is called <code>kettlelakehouse</code> and keeps the same schemas. On MySQL it is also <code>kettlelakehouse</code>, but MySQL has no schemas inside a database (there, “schema” and “database” mean the same thing), so the layers are name prefixes: <code>silver_orders</code> instead of <code>silver.orders</code>. Not sure you have it? <a href="../labs.html#wb-databases">Check here</a>, or see step 2.</p>
     </div></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Start SQL Server and open a new query tab on <strong>Kettle local</strong> (<a href="../labs.html#wb-connect">how</a>).</li>
-        <li>Skipped Lab 06? No problem. Run Lab 06's <a href="lab-06.html#ex-6-1">Exercise 6.1</a> (boxes A to C, then box D to check the counts) and <a href="lab-06.html#ex-6-2">Exercise 6.2</a> (box A) first. That takes about ten minutes and gives you <code>silver.orders</code> and <code>silver.stores</code>. It needs <code>orders-nov-2026.csv</code>, <code>stores.csv</code> and <code>menu.csv</code> in your working folder (download buttons in <a href="#before">Before you start</a>).</li>
-        <li>In VS Code, open the <strong>SQL Server</strong> view on the far left, right-click your connection (<strong>Kettle local</strong>, if you named it as in Lab 01) › <strong>New Query</strong>. An empty query tab opens, already connected. Then choose <strong>File → Save As</strong> and save it as <code>sql/03_gold.sql</code> in your capstone folder.</li>
-        <li>Paste box A into the file, select just those lines, and run them: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> (<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> on a Mac), or click the <strong>Run</strong> button (▷) at the top right of the editor. The result grid opens beside your code. Compare with step 5.</li>
+        <li>Start your database and connect to it in VS Code (<a href="../labs.html#wb-connect">how</a>).</li>
+        <li>Skipped Lab 06? No problem. Run Lab 06's <a href="lab-06.html#ex-6-1">Exercise 6.1</a> (boxes A to C, then box D to check the counts) and <a href="lab-06.html#ex-6-2">Exercise 6.2</a> (box A) first, using your database's tab there. That takes about ten minutes and gives you the silver orders and stores tables. It needs <code>orders-nov-2026.csv</code>, <code>stores.csv</code> and <code>menu.csv</code> in your working folder (download buttons in <a href="#before">Before you start</a>).</li>
+        <li>Open a new query tab connected to your lakehouse database:
+          <div class="routes">
+            <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+            <div role="tabpanel">
+          <p>In VS Code, open the <strong>SQL Server</strong> view on the far left, right-click your connection (<strong>Kettle local</strong>, if you named it as in Lab 01) › <strong>New Query</strong>. An empty query tab opens, already connected. Then choose <strong>File → Save As</strong> and save it as <code>sql/03_gold.sql</code> in your capstone folder.</p>
+          <p>Paste box A into the file, select just those lines, and run them: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> (<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> on a Mac), or click the <strong>Run</strong> button (▷) at the top right of the editor. The result grid opens beside your code. Compare with step 5.</p>
+            </div>
+            <div role="tabpanel" hidden>
+          <p>In VS Code, open the <strong>PostgreSQL</strong> view on the far left, find the <code>kettlelakehouse</code> database under your connection, right-click it › <strong>New Query</strong>. PostgreSQL has no <code>USE</code>: the database you open the tab on is the one you query. Then choose <strong>File → Save As</strong> and save it as <code>sql/03_gold.sql</code> in your capstone folder.</p>
+          <p>Paste box A into the file, select just those lines, and run them with the extension's Run button (<a href="../labs.html#wb-run">which button</a>). The result grid opens beside your code. Compare with step 5.</p>
+            </div>
+            <div role="tabpanel" hidden>
+          <p>In <strong>MySQL Workbench</strong>, open your <strong>Kettle local</strong> connection and start a new SQL Script tab. Box A starts with <code>USE kettlelakehouse;</code>, which points the tab at the right database. Save the script as <code>sql/03_gold.sql</code> in your capstone folder.</p>
+          <p>Paste box A, select just those lines, and run them with the lightning-bolt <strong>Execute</strong> button (<a href="../labs.html#wb-run">which button</a>). The result grid appears under your code. Compare with step 5.</p>
+            </div>
+          </div>
+        </li>
         <li>Paste box B below box A in the same file, select only box B's lines, run, and compare. Then do the same with box C1 and/or box C2. Running one box at a time keeps each result in its own grid. Take a screenshot of each grid into <code>reports/</code>.</li>
       </ol>
     </div></div>
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
       <p><strong>A · Check the input first.</strong> I say this in every class: a gold table built on the wrong input is worse than no table at all.</p>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · box A</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>USE KettleLakehouse;
 GO
@@ -832,7 +856,52 @@ FROM silver.orders;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “Can I trust what I am about to build on?” → three quick facts prove it: the right number of rows, the right total, the right date range → if any of them is off, stop and fix the input before writing a single gold query.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · box A</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Run this on a tab connected to kettlelakehouse (PostgreSQL has no USE)</span>
+<span class="c">-- Row count, revenue and date range of the whole month</span>
+SELECT COUNT(*)                          AS orders,
+       SUM(quantity * unit_price_inr)    AS revenue_inr,
+       MIN(order_ts)                     AS first_order,
+       MAX(order_ts)                     AS last_order
+FROM silver.orders;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>No USE line</dt><dd>PostgreSQL can't switch database inside a query tab. You chose <code>kettlelakehouse</code> when you opened the tab (in psql you would type <code>\c kettlelakehouse</code>).</dd>
+          <dt>SELECT COUNT(*) AS orders</dt><dd>Count the rows. In this file one row is one order, so this is the number of orders. <code>AS</code> gives the answer column a friendly name.</dd>
+          <dt>SUM(quantity * unit_price_inr) AS revenue_inr</dt><dd>For every row multiply quantity by unit price, then add up all the results: total revenue.</dd>
+          <dt>MIN(order_ts), MAX(order_ts)</dt><dd>The earliest and the latest order time. Together they show whether the whole month is there.</dd>
+          <dt>FROM silver.orders</dt><dd>The cleaned, typed orders table in the <code>silver</code> schema (schema, dot, table).</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Can I trust what I am about to build on?” → three quick facts prove it: the right number of rows, the right total, the right date range → if any of them is off, stop and fix the input before writing a single gold query.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · VS Code · box A</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlelakehouse;
+<span class="c">-- Row count, revenue and date range of the whole month</span>
+SELECT COUNT(*)                          AS orders,
+       SUM(quantity * unit_price_inr)    AS revenue_inr,
+       MIN(order_ts)                     AS first_order,
+       MAX(order_ts)                     AS last_order
+FROM silver_orders;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>USE kettlelakehouse;</dt><dd>Point this tab at the Lab 06 database. MySQL needs no <code>GO</code>: the semicolon ends each statement.</dd>
+          <dt>SELECT COUNT(*) AS orders</dt><dd>Count the rows. In this file one row is one order, so this is the number of orders. <code>AS</code> gives the answer column a friendly name.</dd>
+          <dt>SUM(quantity * unit_price_inr) AS revenue_inr</dt><dd>For every row multiply quantity by unit price, then add up all the results: total revenue.</dd>
+          <dt>MIN(order_ts), MAX(order_ts)</dt><dd>The earliest and the latest order time. Together they show whether the whole month is there.</dd>
+          <dt>FROM silver_orders</dt><dd>The cleaned, typed orders table. The <code>silver_</code> prefix plays the part of the <code>silver</code> schema, because MySQL has no schemas inside a database.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Can I trust what I am about to build on?” → three quick facts prove it: the right number of rows, the right total, the right date range → if any of them is off, stop and fix the input before writing a single gold query.</p>
+      </details>
+        </div>
+      </div>
       <p><strong>B · Gold KPI 1: revenue by city.</strong></p>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · box B</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.city,
        SUM(o.quantity * o.unit_price_inr)                                     AS revenue_inr,
@@ -853,7 +922,56 @@ ORDER BY revenue_inr DESC;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “Which city earns most, and is it more orders or bigger orders?” → revenue lives in orders, city lives in stores → join them on store id → one row per city → show revenue, orders and the average together, so the reader can see <em>why</em> a city is on top.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · box B</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT s.city,
+       SUM(o.quantity * o.unit_price_inr)                                     AS revenue_inr,
+       COUNT(*)                                                               AS orders,
+       CAST(SUM(o.quantity * o.unit_price_inr) * 1.0 / COUNT(*) AS NUMERIC(10,2)) AS avg_order_inr
+FROM silver.orders AS o
+JOIN silver.stores AS s ON o.store_id = s.store_id
+GROUP BY s.city
+ORDER BY revenue_inr DESC;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>FROM silver.orders AS o JOIN silver.stores AS s</dt><dd>Use two tables. <code>o</code> and <code>s</code> are short nicknames (aliases), so <code>o.store_id</code> means “store_id from orders”.</dd>
+          <dt>ON o.store_id = s.store_id</dt><dd>How to match them: each order goes with the café that has the same store id. That is where the order picks up its <code>city</code>. An order whose store id has no match is dropped, which is why step 5 checks that the cities still add up to the total.</dd>
+          <dt>SELECT s.city, SUM(…) AS revenue_inr, COUNT(*) AS orders</dt><dd>For each city: its revenue (quantity × price, added up) and its number of orders.</dd>
+          <dt>CAST(SUM(…) * 1.0 / COUNT(*) AS NUMERIC(10,2)) AS avg_order_inr</dt><dd>Revenue ÷ orders, the average order value. Both numbers are whole numbers, and PostgreSQL, like SQL Server, divides whole numbers by throwing away the fraction, so <code>* 1.0</code> turns the sum into a decimal first. <code>CAST(… AS NUMERIC(10,2))</code> then rounds the answer to two decimal places, like rupees and paise (<code>NUMERIC</code> is PostgreSQL's name for <code>DECIMAL</code>).</dd>
+          <dt>GROUP BY s.city</dt><dd>Make one result row per city; <code>SUM</code> and <code>COUNT</code> are worked out separately inside each city.</dd>
+          <dt>ORDER BY revenue_inr DESC</dt><dd>Biggest revenue first (<code>DESC</code> = descending).</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Which city earns most, and is it more orders or bigger orders?” → revenue lives in orders, city lives in stores → join them on store id → one row per city → show revenue, orders and the average together, so the reader can see <em>why</em> a city is on top.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · VS Code · box B</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT s.city,
+       SUM(o.quantity * o.unit_price_inr)                                     AS revenue_inr,
+       COUNT(*)                                                               AS orders,
+       CAST(SUM(o.quantity * o.unit_price_inr) / COUNT(*) AS DECIMAL(10,2))   AS avg_order_inr
+FROM silver_orders AS o
+JOIN silver_stores AS s ON o.store_id = s.store_id
+GROUP BY s.city
+ORDER BY revenue_inr DESC;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>FROM silver_orders AS o JOIN silver_stores AS s</dt><dd>Use two tables. <code>o</code> and <code>s</code> are short nicknames (aliases), so <code>o.store_id</code> means “store_id from orders”.</dd>
+          <dt>ON o.store_id = s.store_id</dt><dd>How to match them: each order goes with the café that has the same store id. That is where the order picks up its <code>city</code>. An order whose store id has no match is dropped, which is why step 5 checks that the cities still add up to the total.</dd>
+          <dt>SELECT s.city, SUM(…) AS revenue_inr, COUNT(*) AS orders</dt><dd>For each city: its revenue (quantity × price, added up) and its number of orders.</dd>
+          <dt>CAST(SUM(…) / COUNT(*) AS DECIMAL(10,2)) AS avg_order_inr</dt><dd>Revenue ÷ orders, the average order value. No <code>* 1.0</code> here: MySQL's <code>/</code> always keeps the fraction, even between whole numbers. <code>CAST(… AS DECIMAL(10,2))</code> rounds the answer to two decimal places, like rupees and paise.</dd>
+          <dt>GROUP BY s.city</dt><dd>Make one result row per city; <code>SUM</code> and <code>COUNT</code> are worked out separately inside each city.</dd>
+          <dt>ORDER BY revenue_inr DESC</dt><dd>Biggest revenue first (<code>DESC</code> = descending).</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Which city earns most, and is it more orders or bigger orders?” → revenue lives in orders, city lives in stores → join them on store id → one row per city → show revenue, orders and the average together, so the reader can see <em>why</em> a city is on top.</p>
+      </details>
+        </div>
+      </div>
       <p><strong>C · Gold KPI 2 (choose one or both).</strong> Option 1: revenue <em>per day</em> by weekday. November 2026 has five Sundays and five Mondays but only four of every other weekday, so raw weekday totals would mislead.</p>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · box C1</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Normalise by the number of such days in the month</span>
 SELECT DATENAME(weekday, order_ts)                       AS weekday,
@@ -875,7 +993,58 @@ ORDER BY revenue_per_day DESC;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “Which day of the week is busiest?” → raw totals are unfair, because November has five Sundays and five Mondays but four of everything else → so divide each total by how many of that day the month had → now every weekday is compared like for like.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · box C1</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Normalise by the number of such days in the month</span>
+SELECT TO_CHAR(order_ts, 'FMDay')                        AS weekday,
+       COUNT(DISTINCT CAST(order_ts AS DATE))            AS days,
+       SUM(quantity * unit_price_inr)                    AS revenue_inr,
+       CAST(SUM(quantity * unit_price_inr) * 1.0
+            / COUNT(DISTINCT CAST(order_ts AS DATE)) AS NUMERIC(12,2)) AS revenue_per_day
+FROM silver.orders
+GROUP BY TO_CHAR(order_ts, 'FMDay')
+ORDER BY revenue_per_day DESC;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>TO_CHAR(order_ts, 'FMDay') AS weekday</dt><dd>Turn each order's timestamp into the name of its day, such as Sunday. <code>Day</code> asks for the day name; <code>FM</code> (“fill mode”) trims the spaces PostgreSQL would otherwise pad it with.</dd>
+          <dt>COUNT(DISTINCT CAST(order_ts AS DATE)) AS days</dt><dd><code>CAST(… AS DATE)</code> drops the time, leaving the calendar date. <code>COUNT(DISTINCT …)</code> counts how many <em>different</em> dates there are: how many Sundays, how many Mondays, and so on.</dd>
+          <dt>SUM(quantity * unit_price_inr) AS revenue_inr</dt><dd>Total revenue for that weekday, the same sum as in box A.</dd>
+          <dt>CAST(SUM(…) * 1.0 / COUNT(DISTINCT …) AS NUMERIC(12,2)) AS revenue_per_day</dt><dd>Revenue ÷ number of such days: the average revenue of one Sunday, one Monday… Same <code>* 1.0</code> and <code>CAST</code> trick as box B.</dd>
+          <dt>GROUP BY TO_CHAR(order_ts, 'FMDay')</dt><dd>One result row per weekday. PostgreSQL would also accept the nickname (<code>GROUP BY weekday</code>), but repeating the expression works everywhere.</dd>
+          <dt>ORDER BY revenue_per_day DESC</dt><dd>Best day first. <code>ORDER BY</code> can use the nickname, because it runs last.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Which day of the week is busiest?” → raw totals are unfair, because November has five Sundays and five Mondays but four of everything else → so divide each total by how many of that day the month had → now every weekday is compared like for like.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · VS Code · box C1</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Normalise by the number of such days in the month</span>
+SELECT DAYNAME(order_ts)                                 AS weekday,
+       COUNT(DISTINCT DATE(order_ts))                    AS days,
+       SUM(quantity * unit_price_inr)                    AS revenue_inr,
+       CAST(SUM(quantity * unit_price_inr)
+            / COUNT(DISTINCT DATE(order_ts)) AS DECIMAL(12,2)) AS revenue_per_day
+FROM silver_orders
+GROUP BY DAYNAME(order_ts)
+ORDER BY revenue_per_day DESC;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>DAYNAME(order_ts) AS weekday</dt><dd>Turn each order's timestamp into the name of its day, such as Sunday.</dd>
+          <dt>COUNT(DISTINCT DATE(order_ts)) AS days</dt><dd><code>DATE(…)</code> drops the time, leaving the calendar date. <code>COUNT(DISTINCT …)</code> counts how many <em>different</em> dates there are: how many Sundays, how many Mondays, and so on.</dd>
+          <dt>SUM(quantity * unit_price_inr) AS revenue_inr</dt><dd>Total revenue for that weekday, the same sum as in box A.</dd>
+          <dt>CAST(SUM(…) / COUNT(DISTINCT …) AS DECIMAL(12,2)) AS revenue_per_day</dt><dd>Revenue ÷ number of such days: the average revenue of one Sunday, one Monday… Same <code>CAST</code> trick as box B, and again no <code>* 1.0</code> needed in MySQL.</dd>
+          <dt>GROUP BY DAYNAME(order_ts)</dt><dd>One result row per weekday. MySQL would also accept the nickname (<code>GROUP BY weekday</code>), but repeating the expression works everywhere.</dd>
+          <dt>ORDER BY revenue_per_day DESC</dt><dd>Best day first. <code>ORDER BY</code> can use the nickname, because it runs last.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Which day of the week is busiest?” → raw totals are unfair, because November has five Sundays and five Mondays but four of everything else → so divide each total by how many of that day the month had → now every weekday is compared like for like.</p>
+      </details>
+        </div>
+      </div>
       <p>Option 2: the app's share of orders by week of the month (week 1 = days 1–7, … week 5 = days 29–30).</p>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · box C2</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- (DAY - 1) / 7 + 1 is whole-number division: days 1–7 give week 1</span>
 WITH o AS (
@@ -901,10 +1070,66 @@ ORDER BY week_no;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “Is the app growing?” → a share, not a count, because weeks have different numbers of days → label every order with its week → for each week, app orders ÷ all orders → read the trend from week 1 to week 4 (week 5 is only two days, so treat it with care).</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · box C2</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- (day - 1) / 7 + 1 is whole-number division: days 1–7 give week 1</span>
+WITH o AS (
+    SELECT (CAST(EXTRACT(DAY FROM order_ts) AS INT) - 1) / 7 + 1 AS week_no,
+           channel
+    FROM silver.orders
+)
+SELECT week_no,
+       COUNT(*)                                                        AS orders,
+       CAST(100.0 * SUM(CASE WHEN channel = 'app' THEN 1 ELSE 0 END)
+            / COUNT(*) AS NUMERIC(5,1))                                AS app_share_pct
+FROM o
+GROUP BY week_no
+ORDER BY week_no;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>WITH o AS ( … )</dt><dd>A common table expression: a named, temporary result that exists only for the query right after it. Here it adds a week number to every order, so the main query can simply group by it.</dd>
+          <dt>(CAST(EXTRACT(DAY FROM order_ts) AS INT) - 1) / 7 + 1 AS week_no</dt><dd><code>EXTRACT(DAY FROM …)</code> gives the day of the month, 1 to 30. It comes back as a decimal number, so <code>CAST(… AS INT)</code> makes it whole first; then dividing whole numbers throws away the fraction, so days 1–7 give 0 + 1 = week 1, days 8–14 give week 2, and days 29–30 give week 5. Forget the <code>CAST</code> and you get weeks like 1.14.</dd>
+          <dt>COUNT(*) AS orders</dt><dd>Orders in that week.</dd>
+          <dt>SUM(CASE WHEN channel = 'app' THEN 1 ELSE 0 END)</dt><dd>Counts app orders only: each app order adds 1, every other order adds 0.</dd>
+          <dt>CAST(100.0 * … / COUNT(*) AS NUMERIC(5,1)) AS app_share_pct</dt><dd>App orders ÷ all orders × 100, a percentage. <code>100.0</code> (with the decimal point) keeps the division from dropping the fraction; <code>NUMERIC(5,1)</code> shows one decimal place.</dd>
+          <dt>FROM o GROUP BY week_no ORDER BY week_no</dt><dd>Read from the temporary result, make one row per week, and list the weeks in order.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Is the app growing?” → a share, not a count, because weeks have different numbers of days → label every order with its week → for each week, app orders ÷ all orders → read the trend from week 1 to week 4 (week 5 is only two days, so treat it with care).</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+<div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · VS Code · box C2</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- (DAY - 1) DIV 7 + 1 is whole-number division: days 1–7 give week 1</span>
+WITH o AS (
+    SELECT (DAY(order_ts) - 1) DIV 7 + 1 AS week_no,
+           channel
+    FROM silver_orders
+)
+SELECT week_no,
+       COUNT(*)                                                        AS orders,
+       CAST(100 * SUM(CASE WHEN channel = 'app' THEN 1 ELSE 0 END)
+            / COUNT(*) AS DECIMAL(5,1))                                AS app_share_pct
+FROM o
+GROUP BY week_no
+ORDER BY week_no;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>WITH o AS ( … )</dt><dd>A common table expression: a named, temporary result that exists only for the query right after it. Here it adds a week number to every order, so the main query can simply group by it.</dd>
+          <dt>(DAY(order_ts) - 1) DIV 7 + 1 AS week_no</dt><dd><code>DAY</code> gives the day of the month, 1 to 30. MySQL's <code>/</code> always keeps the fraction, so here we need <code>DIV</code>, its whole-number division: days 1–7 give 0 + 1 = week 1, days 8–14 give week 2, and days 29–30 give week 5. Write <code>/</code> by mistake and you get weeks like 1.1429.</dd>
+          <dt>COUNT(*) AS orders</dt><dd>Orders in that week.</dd>
+          <dt>SUM(CASE WHEN channel = 'app' THEN 1 ELSE 0 END)</dt><dd>Counts app orders only: each app order adds 1, every other order adds 0.</dd>
+          <dt>CAST(100 * … / COUNT(*) AS DECIMAL(5,1)) AS app_share_pct</dt><dd>App orders ÷ all orders × 100, a percentage. <code>DECIMAL(5,1)</code> shows one decimal place.</dd>
+          <dt>FROM o GROUP BY week_no ORDER BY week_no</dt><dd>Read from the temporary result, make one row per week, and list the weeks in order.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Is the app growing?” → a share, not a count, because weeks have different numbers of days → label every order with its week → for each week, app orders ÷ all orders → read the trend from week 1 to week 4 (week 5 is only two days, so treat it with care).</p>
+      </details>
+        </div>
+      </div>
     </div></div>
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
-      <details class="reveal expected"><summary>Expected values (VS Code shows a grid; I show plain text, so the layout differs)</summary><div class="rv">
+      <details class="reveal expected"><summary>Expected values, the same on all three databases (VS Code shows a grid; I show plain text, so the layout differs)</summary><div class="rv">
         <div class="output"><div class="out-bar">Box A</div>
 <pre>orders  revenue_inr  first_order          last_order
 ------  -----------  -------------------  -------------------
@@ -954,7 +1179,9 @@ Tuesday    4     70195        17548.75</pre></div>
         <thead><tr><th>You see</th><th>Do this</th></tr></thead>
         <tbody>
           <tr><td><code>Invalid object name 'silver.orders'</code></td><td>You are connected to another database, or Lab 06's silver step hasn't run yet. Pick <code>KettleLakehouse</code> in VS Code, or run Lab 06 Exercises 6.1 and 6.2 first (step 3).</td></tr>
-          <tr><td><code>avg_order_inr</code> shows whole numbers</td><td>The <code>* 1.0</code> went missing, so T-SQL divided whole numbers. Copy box B again.</td></tr>
+          <tr><td>PostgreSQL: <code>relation "silver.orders" does not exist</code>. MySQL: <code>Table 'kettlelakehouse.silver_orders' doesn't exist</code></td><td>The tab is connected to another database (PostgreSQL), the <code>USE</code> line didn't run (MySQL), or Lab 06's silver step hasn't run yet (step 3).</td></tr>
+          <tr><td><code>avg_order_inr</code> shows whole numbers</td><td>SQL Server or PostgreSQL: the <code>* 1.0</code> went missing, so the database divided whole numbers. Copy box B again.</td></tr>
+          <tr><td>Box C2 shows weeks like 1.14 or 1.1429</td><td>PostgreSQL: the <code>CAST(… AS INT)</code> is missing. MySQL: <code>/</code> was used instead of <code>DIV</code>. Copy box C2 again.</td></tr>
           <tr><td>City totals add up to less than 591020</td><td>Check <code>stores.csv</code> is the original 12-café file; an edited copy may be missing a store.</td></tr>
           <tr><td>Weekday names in another language or order</td><td>Fine: compare the numbers, not the order of rows with equal values.</td></tr>
           <tr><td>A different revenue total in box A</td><td>Download <code>orders-nov-2026.csv</code> again: the file is generated once and never changes, so any difference means the copy was edited.</td></tr>
@@ -1086,8 +1313,8 @@ One sentence: what you are asking Anika to approve.</pre></div>
   <h3>Build it out in six steps</h3>
   <ol class="steps">
     <li><strong>Start from your design.</strong> Copy <code>docs/</code> from your capstone folder unchanged: requirements, sources, architecture, star schema, security and cost plans. Every build step below should point back to a requirement number (F1, N2…). That traceability is what makes it look enterprise-grade.</li>
-    <li><strong>Batch path: a year of sales.</strong> Using the Project Brewery files in <a href="../practice-files/datasets/README.md">practice-files/datasets</a> (<code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>customers.zip</code>; double-click a <code>.zip</code> to extract its file, because SQL Server can't read compressed files), build bronze, silver and gold in SQL Server locally or in Azure SQL Database with real quality rules and a type 2 price dimension. Hash <code>customer_id</code> in silver, just as your C.6 plan says.</li>
-    <li><strong>Stream path: the fridges (F3).</strong> Unzip <code>fridge-telemetry-2026-11.zip</code>, load the JSON Lines into a one-column table and read it with <code>JSON_VALUE</code> (the same trick you used on the fridge readings in <a href="lab-02.html#ex-2-4">Lab 02, Exercise 2.4</a>), or replay it in time order with a small script and flag any fridge above 5 °C for more than two minutes (this dataset uses a two-minute rule; the window length is a business choice). Then go further: can you spot a fridge drifting <em>before</em> it fails, one that goes silent, and one whose sensor is stuck? I won't tell you which ones. Find them.</li>
+    <li><strong>Batch path: a year of sales.</strong> Using the Project Brewery files in <a href="../practice-files/datasets/README.md">practice-files/datasets</a> (<code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>customers.zip</code>; double-click a <code>.zip</code> to extract its file, because the databases can't load compressed files), build bronze, silver and gold in your own database locally (SQL Server, PostgreSQL or MySQL) or in its Azure twin (Azure SQL Database, or Azure Database for PostgreSQL or MySQL flexible server) with real quality rules and a type 2 price dimension. Hash <code>customer_id</code> in silver, just as your C.6 plan says.</li>
+    <li><strong>Stream path: the fridges (F3).</strong> Unzip <code>fridge-telemetry-2026-11.zip</code>, load the JSON Lines into a one-column table and read it with <code>JSON_VALUE</code> (<code>-&gt;&gt;</code> on PostgreSQL and MySQL; the same trick you used on the fridge readings in <a href="lab-02.html#ex-2-4">Lab 02, Exercise 2.4</a>), or replay it in time order with a small script and flag any fridge above 5 °C for more than two minutes (this dataset uses a two-minute rule; the window length is a business choice). Then go further: can you spot a fridge drifting <em>before</em> it fails, one that goes silent, and one whose sensor is stuck? I won't tell you which ones. Find them.</li>
     <li><strong>App funnel (F4).</strong> From <code>app-events-2026-q4.zip</code> (JSON Lines inside), build the open → cart → checkout funnel by platform and app version. If one release behaves very differently from the others, show when it started and when it stopped.</li>
     <li><strong>Suppliers and customers.</strong> Score on-time and in-full delivery by supplier and quarter from <code>supplier-deliveries-2026.zip</code>. Join <code>reviews-2026.zip</code> with <code>staff-shifts-2026-q4.zip</code> and ask why one café's weekend ratings are low. Answer with evidence, not guesses.</li>
     <li><strong>Make it operable.</strong> One command rebuilds everything; quality checks stop the run when they fail; a short runbook and a data-quality report live in <code>docs/</code>. Add a Power BI or simple HTML report on top of gold. Optionally, repeat the batch path in a Fabric lakehouse and record the matching totals.</li>
@@ -1124,7 +1351,7 @@ run.py                    rebuilds everything, stops on a failed check</pre></di
     <li><strong>Your design and one trade-off (40 seconds).</strong> Show the architecture picture. Explain one choice and what you rejected, for example why only the fridge data gets a real-time path.</li>
     <li><strong>One finding with a number (30 seconds).</strong> Pick your best story and say the number out loud. Numbers make people lean in.</li>
     <li><strong>What you'd do next (20 seconds).</strong> Scale, automation, a cloud deployment. This shows you think beyond the assignment.</li>
-    <li><strong>Be ready for “why”.</strong> Why a star schema? Why hash customer ids? Why SQL Server locally and Azure SQL in the cloud, and why not Cosmos DB for sales? Your <code>docs/</code> folder already holds every answer. Read it the night before.</li>
+    <li><strong>Be ready for “why”.</strong> Why a star schema? Why hash customer ids? Why your database locally and its Azure twin in the cloud, and why not Cosmos DB for sales? Your <code>docs/</code> folder already holds every answer. Read it the night before.</li>
   </ol>
   <div class="block next">
     <div><strong>Full brief: Kettle &amp; Co. Data Platform, End to End.</strong> The memo, milestones, hints, “done when” checks and stretch goals.</div>

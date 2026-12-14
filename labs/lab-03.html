@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Hands-on lab: design Kettle & Co.'s relational database on paper, create it in SQL Server with primary keys, foreign keys and check constraints, watch the database reject bad rows, answer ten business questions in SQL, change data safely and build a view.">
+<meta name="description" content="Hands-on lab: design Kettle & Co.'s relational database on paper, create it in SQL Server, PostgreSQL or MySQL with primary keys, foreign keys and check constraints, watch the database reject bad rows, answer ten business questions in SQL, change data safely and build a view.">
 <meta name="author" content="Raushan Ranjan">
 <meta name="theme-color" content="#0b6a8f">
 <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
@@ -23,8 +23,8 @@
   <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../labs.html">Workbook</a> / Lab 03</div>
   <span class="eyebrow">Workbook · Lab 03</span>
   <h1>Build Kettle &amp; Co.'s Database</h1>
-  <p class="lead">This is the hands-on side of <a href="../modules/03-relational-sql.html">Chapter 03</a>, and honestly, it's my favourite lab to teach. We'll take one messy sheet and design four proper tables from it. Then we'll build them in SQL Server with real keys and rules and load the clean data. Then comes the fun part: we'll try to sneak the six bad rows from Lab 01 past the database and watch them bounce. (Skipped Lab 01? No problem: I show you every bad row right here.) Well, almost all of them: one gets in, and the way it does will teach you a lesson I want you to remember forever. After that you'll answer ten business questions in SQL, change data without fear and save a question as a view. Grab your chai. Let's build.</p>
-  <div class="hero-meta"><span class="chip accent">6 exercises</span><span class="chip">SQL Server</span><span class="chip">Fictional files</span><span class="chip">Expected result for each</span><span class="chip">About 2 hours</span></div>
+  <p class="lead">This is the hands-on side of <a href="../modules/03-relational-sql.html">Chapter 03</a>, and honestly, it's my favourite lab to teach. We'll take one messy sheet and design four proper tables from it. Then we'll build them in your database (SQL Server, PostgreSQL or MySQL, you choose) with real keys and rules and load the clean data. Then comes the fun part: we'll try to sneak the six bad rows from Lab 01 past the database and watch them bounce. (Skipped Lab 01? No problem: I show you every bad row right here.) Well, almost all of them: on two of our three databases one gets in, and the way it does will teach you a lesson I want you to remember forever. After that you'll answer ten business questions in SQL, change data without fear and save a question as a view. Grab your chai. Let's build.</p>
+  <div class="hero-meta"><span class="chip accent">6 exercises</span><span class="chip">SQL Server · PostgreSQL · MySQL</span><span class="chip">Fictional files</span><span class="chip">Expected result for each</span><span class="chip">About 2 hours</span></div>
   <hr class="rule">
 </header>
 
@@ -52,9 +52,15 @@
 
 <section id="before">
   <h2>Before you start</h2>
+  <div class="block plain"><div class="bh">This lab at a glance</div><ul>
+    <li><strong>Aim:</strong> design Kettle &amp; Co.'s database on paper, then build it with keys and rules so it refuses bad data.</li>
+    <li><strong>You will:</strong> design four tables; create them and load the clean files; watch bad rows bounce; ask ten questions, change data safely and save a view.</li>
+    <li><strong>Where you work:</strong> Exercise 3.1 on paper and in a text editor: no database needed. Exercises 3.2–3.6 in your own database on this laptop (SQL Server, PostgreSQL or MySQL; pick yours on any code box below). The optional “See it on Azure” walkthrough at the end runs in Azure, in the cloud (needs a free Azure account).</li>
+    <li><strong>You need:</strong> your database and its editor from Lab 01 (VS Code; MySQL Workbench for MySQL), the three CSV files below, paper and a pencil, about 2 hours.</li>
+  </ul></div>
   <p>Today we build Kettle &amp; Co.'s database properly, from a blank page. You don't need Lab 02: everything this lab uses is listed here.</p>
   <div class="ready"><div class="bh">Ready? Two-minute check</div><ul>
-    <li><strong>SQL Server is running and a Kettle local query tab is open.</strong> <span class="how"><a href="../labs.html#wb-connect">How to start and connect</a> · set up in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a></span></li>
+    <li><strong>Your database (SQL Server, PostgreSQL or MySQL) is running and a query tab is open</strong> (in VS Code; MySQL readers: a SQL editor tab in MySQL Workbench). <span class="how"><a href="../labs.html#wb-connect">How to start and connect</a> · set up in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> · Not installed yet? Follow Set up your database › <a href="../setup.html#sql-server">SQL Server</a>, <a href="../setup.html#postgresql">PostgreSQL</a> or <a href="../setup.html#mysql">MySQL</a>, then come back.</span></li>
     <li><strong>The three CSV files below are in your working folder.</strong> <span class="how"><a href="../labs.html#wb-folder">Where that is</a></span></li>
     <li><strong>Paper and a pencil</strong> for Exercise 3.1. Yes, really. Trust me on this one.</li>
   </ul></div>
@@ -65,13 +71,18 @@
       <a class="btn small" href="../practice-files/menu.csv" download>Download</a></div>
     <div class="file-row"><div><code>orders-clean.csv</code><p>The 27 good orders, already cleaned for you · new · loaded in 3.3</p></div>
       <a class="btn small" href="../practice-files/orders-clean.csv" download>Download</a></div>
-    <div class="file-row"><div><code>lab03-model.sql</code><p>Optional safety net: rebuilds <code>KettleModel</code> as it should be after 3.3, in one run (<a href="../labs.html#wb-databases">how to run it</a>). Please type it yourself the first time; that's where the learning is.</p></div>
+    <div class="file-row"><div><code>lab03-model.sql</code><p>SQL Server · optional safety net: rebuilds <code>KettleModel</code> as it should be after 3.3, in one run (<a href="../labs.html#wb-databases">how to run it</a>). Please type it yourself the first time; that's where the learning is.</p></div>
       <a class="btn small" href="../practice-files/sql/lab03-model.sql" download>Download</a></div>
-    <div class="file-row"><div><code>kettle-azure-sql.sql</code><p>Optional, only for the “See it on Azure” walkthrough at the end</p></div>
+    <div class="file-row"><div><code>lab03-model-postgresql.sql</code><p>The same safety net for PostgreSQL · how to run it is at the top of the file</p></div>
+      <a class="btn small" href="../practice-files/sql/lab03-model-postgresql.sql" download>Download</a></div>
+    <div class="file-row"><div><code>lab03-model-mysql.sql</code><p>The same safety net for MySQL · how to run it is at the top of the file</p></div>
+      <a class="btn small" href="../practice-files/sql/lab03-model-mysql.sql" download>Download</a></div>
+    <div class="file-row"><div><code>kettle-azure-sql.sql</code><p>Optional, only for the “See it on Azure” walkthrough at the end. PostgreSQL and MySQL readers: <a href="../practice-files/sql/kettle-azure-postgresql.sql" download><code>kettle-azure-postgresql.sql</code></a> · <a href="../practice-files/sql/kettle-azure-mysql.sql" download><code>kettle-azure-mysql.sql</code></a></p></div>
       <a class="btn small" href="../practice-files/sql/kettle-azure-sql.sql" download>Download</a></div>
   </div>
   <div class="block def"><div class="bh">A new database for this lab: KettleModel</div>
-    <p>In Lab 01 you made <code>KettleLab</code>, a quick copy of the raw CSV. Today we build a well-designed database called <strong><code>KettleModel</code></strong> (Exercise 3.2), so <code>KettleLab</code> stays untouched. Every query below runs <em>inside</em> <code>KettleModel</code>: start each new tab with <code>USE KettleModel;</code> or pick it from the database drop-down. And keep using the <strong>same query tab</strong> from 3.2 onwards: it holds one connection open, which matters for the transactions in 3.5.</p>
+    <p>In Lab 01 you made <code>KettleLab</code>, a quick copy of the raw CSV. Today we build a well-designed database called <strong><code>KettleModel</code></strong> (Exercise 3.2), so <code>KettleLab</code> stays untouched. PostgreSQL and MySQL readers write it in lowercase: <code>kettlemodel</code>.</p>
+    <p>Every query below runs <em>inside</em> that database. <strong>SQL Server and MySQL:</strong> start each new tab with <code>USE KettleModel;</code> (MySQL: <code>USE kettlemodel;</code>) or pick it from the database drop-down. <strong>PostgreSQL</strong> has no <code>USE</code>: you connect to the database itself. In VS Code, pick <code>kettlemodel</code> as the database of your connection; in the psql terminal, type <code>\c kettlemodel</code>. And keep using the <strong>same query tab</strong> from 3.2 onwards: it holds one connection open, which matters for the transactions in 3.5.</p>
   </div>
 </section>
 
@@ -186,7 +197,7 @@
 <!-- ===================== 3.2 ===================== -->
 <section class="ex" id="ex-3-2">
   <div class="ex-head">
-    <span class="ex-num">Exercise 3.2 · SQL Server · DDL</span>
+    <span class="ex-num">Exercise 3.2 · DDL</span>
     <h2>Create the tables</h2>
     <p class="muted">Now your paper drawing becomes real tables, complete with data types, primary keys, foreign keys, NOT NULL and CHECK rules.</p>
     <div class="hero-meta"><span class="chip">KettleModel</span><span class="chip">20 minutes</span><span class="chip">Chapter 03.2, 03.5, 03.9</span></div>
@@ -210,28 +221,50 @@
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>None yet. You'll create a new, empty database called <code>KettleModel</code> on your SQL Server.</p>
+      <p>None yet. You'll create a new, empty database called <code>KettleModel</code> on your database server (PostgreSQL and MySQL: <code>kettlemodel</code>).</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In VS Code, open the <strong>SQL Server</strong> view, right-click <strong>Kettle local</strong> and choose <strong>New Query</strong> (see <a href="#before">Before you start</a>). The new tab starts in the <code>master</code> database, and that's fine for box A.</li>
-        <li>Click <strong>Copy</strong> on box A, paste it into the tab and press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>. It creates the database and switches into it. Nothing appears on the Results tab; the <strong>Messages</strong> tab says <code>Commands completed successfully.</code></li>
-        <li>In the same tab, select everything (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>A</kbd>) and delete it, then copy and paste box B, the four CREATE TABLE statements, and run it in one go. Again the Messages tab shows only “Commands completed successfully.”</li>
-        <li>Clear the tab again, paste box C and run it. It holds three SELECTs, so the <strong>Results</strong> tab shows three grids, one under the other: the tables, the columns of <code>orders</code>, and the rules you just named. Compare them with step 5.</li>
-        <li>Keep this query window open for Exercise 3.3, or close it if you need a chai break. Don't worry, the tables live inside SQL Server now, not in the window.</li>
+        <li>Open a new query tab on your server (<a href="../labs.html#wb-connect">how to connect</a>). <strong>SQL Server:</strong> in the <strong>SQL Server</strong> view, right-click <strong>Kettle local</strong> › <strong>New Query</strong>; the tab starts in <code>master</code>, and that's fine for box A. <strong>PostgreSQL:</strong> connect to the built-in <code>postgres</code> database for now. <strong>MySQL:</strong> in MySQL Workbench, open a SQL editor tab on your connection (<a href="../setup.html#vs-code">details</a>).</li>
+        <li>Above box A, click the tab for <em>your</em> database (the page remembers it for every box). Click <strong>Copy</strong>, paste into the query tab and run it (SQL Server: <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>; PostgreSQL: the extension's run button; MySQL Workbench: the lightning-bolt <strong>Execute</strong> button; see <a href="../labs.html#wb-run">run a box</a>). It creates the database. SQL Server and MySQL also step into it; <strong>PostgreSQL readers now open a connection to <code>kettlemodel</code></strong> and a query tab on it. No rows come back; the messages only report success (SQL Server: <code>Commands completed successfully.</code>).</li>
+        <li>In the same tab, select everything (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>A</kbd>) and delete it, then copy and paste box B, the four CREATE TABLE statements, and run it in one go. Again the messages show only success.</li>
+        <li>Clear the tab again, paste box C and run it. It holds three SELECTs, so you get three result grids: the tables, the columns of <code>orders</code>, and the rules you just named. Compare them with step 5.</li>
+        <li>Keep this query window open for Exercise 3.3, or close it if you need a chai break. Don't worry, the tables live inside your database server now, not in the window.</li>
       </ol>
-      <div class="block tip"><div class="bh">Why I give every rule a name</div><p>Look at lines like <code>CONSTRAINT fk_orders_store …</code> in box B. If you don't name a rule, SQL Server invents a name like <code>FK__orders__store_i__3A81B327</code>. Then, when a row is refused, the error message is full of gibberish. Named rules make errors read like plain English. You'll see the difference in 3.3.</p></div>
+      <div class="block tip"><div class="bh">Why I give every rule a name</div><p>Look at lines like <code>CONSTRAINT fk_orders_store …</code> in box B. If you don't name a rule, the database invents one: SQL Server makes up <code>FK__orders__store_i__3A81B327</code>, PostgreSQL <code>orders_store_id_fkey</code>, MySQL <code>orders_ibfk_1</code>. Then, when a row is refused, the error message is full of gibberish. Named rules make errors read like plain English. You'll see the difference in 3.3.</p></div>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="block plain"><div class="bh">Three SQL Server details worth knowing</div>
         <p><strong>Schema:</strong> careful: 'schema' has two meanings. In Chapter 01 it was a table's plan; inside SQL Server it is also a named folder of tables (<code>dbo</code> is the default one). That's the <code>dbo.</code> in front of every table name in box B.</p>
         <p><strong>IDENTITY:</strong> SQL Server can number new rows for you with <code>INT IDENTITY(1,1)</code>. I haven't used it here, because Kettle &amp; Co.'s order numbers come from the tills: the database must keep the number it is given. You'll use IDENTITY for a log table in the portfolio project.</p>
         <p><strong>COLLATE Latin1_General_CS_AS:</strong> a column's <a href="../glossary.html#collation">collation</a> is its rule for comparing text. By default SQL Server compares text <em>case-insensitively</em>, so <code>'Upi'</code> counts as equal to <code>'UPI'</code>. Nice for searching, terrible for a rule that wants exact spelling. The <code>CS</code> (case-sensitive) collation on <code>channel</code> and <code>payment_method</code> makes those two columns strict.</p>
       </div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="block plain"><div class="bh">Three PostgreSQL details worth knowing</div>
+        <p><strong>Schema:</strong> careful: 'schema' has two meanings. In Chapter 01 it was a table's plan; inside PostgreSQL it is also a named folder of tables. The default one is called <code>public</code>, and PostgreSQL looks there automatically, so box B writes plain <code>stores</code>, not <code>public.stores</code>. (SQL Server calls its default folder <code>dbo</code>; you'll see it on the SQL Server tab.)</p>
+        <p><strong>IDENTITY:</strong> PostgreSQL can number new rows for you with <code>INT GENERATED ALWAYS AS IDENTITY</code>. I haven't used it here, because Kettle &amp; Co.'s order numbers come from the tills: the database must keep the number it is given. You'll use it for a log table in the portfolio project.</p>
+        <p><strong>Case-sensitive by default:</strong> a column's <a href="../glossary.html#collation">collation</a> is its rule for comparing text. PostgreSQL compares text <em>case-sensitively</em> out of the box, so <code>'Upi'</code> is not equal to <code>'UPI'</code>, and the rule on <code>payment_method</code> is strict with no extra words. (SQL Server and MySQL do the opposite by default, so their tabs add a <code>COLLATE</code>.) When you <em>want</em> to ignore case in a search, PostgreSQL has <code>ILIKE</code>.</p>
+      </div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="block plain"><div class="bh">Three MySQL details worth knowing</div>
+        <p><strong>Schema:</strong> careful: 'schema' has two meanings. In Chapter 01 it was a table's plan. In MySQL, schema and database are the <em>same thing</em>: <code>CREATE SCHEMA</code> simply makes another database. So there's no folder inside <code>kettlemodel</code>, and box B writes plain table names. In 3.3 I'll show you what we do instead of a staging schema.</p>
+        <p><strong>AUTO_INCREMENT:</strong> MySQL can number new rows for you with <code>id INT AUTO_INCREMENT PRIMARY KEY</code>. I haven't used it here, because Kettle &amp; Co.'s order numbers come from the tills: the database must keep the number it is given. You'll use it for a log table in the portfolio project.</p>
+        <p><strong>COLLATE utf8mb4_0900_as_cs:</strong> a column's <a href="../glossary.html#collation">collation</a> is its rule for comparing text. MySQL's default, <code>utf8mb4_0900_ai_ci</code>, ignores accents (<code>ai</code>) and case (<code>ci</code>), so <code>'Upi'</code> counts as equal to <code>'UPI'</code>. Nice for searching, terrible for a rule that wants exact spelling. The <code>as_cs</code> collation (accent- and case-sensitive) on <code>channel</code> and <code>payment_method</code> makes those two columns strict. <code>utf8mb4_bin</code>, which compares the raw bytes, works too.</p>
+      </div>
+        </div>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A · create the database and step inside it</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE DATABASE KettleModel;
 GO
@@ -245,7 +278,41 @@ GO</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “I want a clean place for a properly designed database” → create it → step inside before building anything.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · A · create the database, then connect to it</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Run this while connected to the built-in postgres database</span>
+CREATE DATABASE kettlemodel;
 
+<span class="c">-- PostgreSQL has no USE. Now connect to kettlemodel:</span>
+<span class="c">--   VS Code: open a connection whose database is kettlemodel</span>
+<span class="c">--   psql:    \c kettlemodel</span></pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CREATE DATABASE kettlemodel;</dt><dd>Make a new, empty database with this name on the server. Think of it as a new, empty filing cabinet. I write it in lowercase because PostgreSQL turns unquoted names into lowercase anyway.</dd>
+          <dt>No GO, no USE</dt><dd>PostgreSQL runs each statement when it reaches the <code>;</code>, so it needs no <code>GO</code>. And one connection always belongs to one database: to work inside <code>kettlemodel</code>, you connect to it. That's the step under the code.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “I want a clean place for a properly designed database” → create it → connect to it before building anything.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · A · create the database and step inside it</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE DATABASE kettlemodel;
+USE kettlemodel;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CREATE DATABASE kettlemodel;</dt><dd>Make a new, empty database with this name on the server. Think of it as a new, empty filing cabinet. It uses the server's default character set, <code>utf8mb4</code>, which holds the letters of any language.</dd>
+          <dt>USE kettlemodel;</dt><dd>Step inside that database, so every statement after this runs there.</dd>
+          <dt>No GO</dt><dd>MySQL runs each statement when it reaches the <code>;</code>, so it needs no batch separator.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “I want a clean place for a properly designed database” → create it → step inside before building anything.</p>
+      </details>
+        </div>
+      </div>
+
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · create the four tables</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>USE KettleModel;
 GO
@@ -312,7 +379,147 @@ CREATE TABLE dbo.order_lines (
         </dl>
         <p class="think"><b>The thinking:</b> take each box from your paper design → one CREATE TABLE per box → a type for every column (what kind of value lives here?) → NOT NULL unless empty genuinely makes sense → the underlined key becomes PRIMARY KEY → every arrow becomes a FOREIGN KEY → every business rule (“quantity can't be negative”, “only three channels”) becomes a CHECK. Parents first, children last.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · B · create the four tables</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- PostgreSQL: run this while connected to kettlemodel. Tables go into the default schema, public.</span>
+<span class="c">-- 1. Cafés. store_id is the primary key: unique and never empty.</span>
+CREATE TABLE stores (
+    store_id        VARCHAR(10)   NOT NULL,
+    store_name      VARCHAR(60)   NOT NULL,
+    city            VARCHAR(40)   NOT NULL,
+    opened_on       DATE          NOT NULL,
+    seats           INT           NOT NULL,
+    has_drive_thru  BOOLEAN       NOT NULL,
+    CONSTRAINT pk_stores       PRIMARY KEY (store_id),
+    CONSTRAINT ck_stores_seats CHECK (seats &gt; 0)
+);
 
+<span class="c">-- 2. Today's menu.</span>
+CREATE TABLE menu_items (
+    item_id    VARCHAR(10)   NOT NULL,
+    item_name  VARCHAR(60)   NOT NULL,
+    category   VARCHAR(40)   NOT NULL,
+    price_inr  NUMERIC(8,2)  NOT NULL,
+    is_veg     BOOLEAN       NOT NULL,
+    CONSTRAINT pk_menu_items PRIMARY KEY (item_id),
+    CONSTRAINT ck_menu_price CHECK (price_inr &gt;= 0)
+);
+
+<span class="c">-- 3. One row per order. store_id must exist in stores.</span>
+<span class="c">--    No COLLATE needed: PostgreSQL already compares text case-sensitively.</span>
+CREATE TABLE orders (
+    order_id        INT           NOT NULL,
+    order_ts        TIMESTAMP(0)  NOT NULL,
+    store_id        VARCHAR(10)   NOT NULL,
+    channel         VARCHAR(10)   NOT NULL,
+    payment_method  VARCHAR(10)   NOT NULL,
+    customer_id     VARCHAR(10)   NULL,               <span class="c">-- may be NULL: walk-in cash customers</span>
+    CONSTRAINT pk_orders         PRIMARY KEY (order_id),
+    CONSTRAINT fk_orders_store   FOREIGN KEY (store_id) REFERENCES stores (store_id),
+    CONSTRAINT ck_orders_channel CHECK (channel IN ('till', 'app', 'delivery')),
+    CONSTRAINT ck_orders_payment CHECK (payment_method IN ('UPI', 'card', 'cash'))
+);
+
+<span class="c">-- 4. One row per item on an order. Composite primary key.</span>
+CREATE TABLE order_lines (
+    order_id        INT           NOT NULL,
+    line_no         INT           NOT NULL,
+    item_id         VARCHAR(10)   NOT NULL,
+    quantity        INT           NOT NULL,
+    unit_price_inr  NUMERIC(8,2)  NOT NULL,
+    CONSTRAINT pk_order_lines    PRIMARY KEY (order_id, line_no),
+    CONSTRAINT fk_lines_order    FOREIGN KEY (order_id) REFERENCES orders (order_id),
+    CONSTRAINT fk_lines_item     FOREIGN KEY (item_id)  REFERENCES menu_items (item_id),
+    CONSTRAINT ck_lines_quantity CHECK (quantity &gt; 0)
+);</pre></div>
+      <details class="sql-why"><summary>Read it like this (each kind of line once)</summary>
+        <dl>
+          <dt>CREATE TABLE stores ( … );</dt><dd>Make a new, empty table called <code>stores</code> in the default <code>public</code> schema. Everything between the brackets describes its columns and rules, separated by commas.</dd>
+          <dt>store_id VARCHAR(10) NOT NULL</dt><dd>One column per line: its name, its data type, and whether it may be empty. <code>VARCHAR(10)</code> is text up to 10 characters (in any language: PostgreSQL stores text as UTF-8); <code>INT</code> a whole number; <code>DATE</code> a date; <code>TIMESTAMP(0)</code> a date and time to the second; <code>NUMERIC(8,2)</code> an exact number with up to 8 digits in total, 2 of them after the point, so at most 999999.99 (money); <code>BOOLEAN</code> a yes/no (<code>true</code>/<code>false</code>).</dd>
+          <dt>NOT NULL / NULL</dt><dd><code>NOT NULL</code>: every row must have a value here. <code>NULL</code> (only on <code>customer_id</code>): empty is allowed, because walk-in cash customers have no id.</dd>
+          <dt>CONSTRAINT pk_stores PRIMARY KEY (store_id)</dt><dd>A rule named <code>pk_stores</code>: <code>store_id</code> must be unique, so no two rows can have the same one. This is how each row is identified.</dd>
+          <dt>PRIMARY KEY (order_id, line_no)</dt><dd>A <a href="../glossary.html#composite-key"><em>composite</em> key</a>: the <em>pair</em> must be unique. Order 10001 can have line 1, line 2, line 3…, but never two line 1s.</dd>
+          <dt>FOREIGN KEY (store_id) REFERENCES stores (store_id)</dt><dd>Every <code>store_id</code> in <code>orders</code> must already exist in <code>stores</code>. No orders for cafés that don't exist.</dd>
+          <dt>CHECK (seats &gt; 0)</dt><dd>A yes/no test every row must pass. Here: seats must be more than zero.</dd>
+          <dt>CHECK (channel IN ('till', 'app', 'delivery'))</dt><dd>The value must be one of this exact list, spelled exactly so: PostgreSQL compares text case-sensitively, so <code>'Upi'</code> is refused.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> take each box from your paper design → one CREATE TABLE per box → a type for every column (what kind of value lives here?) → NOT NULL unless empty genuinely makes sense → the underlined key becomes PRIMARY KEY → every arrow becomes a FOREIGN KEY → every business rule (“quantity can't be negative”, “only three channels”) becomes a CHECK. Parents first, children last.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · B · create the four tables</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlemodel;
+<span class="c">-- 1. Cafés. store_id is the primary key: unique and never empty.</span>
+CREATE TABLE stores (
+    store_id        VARCHAR(10)   NOT NULL,
+    store_name      VARCHAR(60)   NOT NULL,
+    city            VARCHAR(40)   NOT NULL,
+    opened_on       DATE          NOT NULL,
+    seats           INT           NOT NULL,
+    has_drive_thru  BOOLEAN       NOT NULL,
+    CONSTRAINT pk_stores       PRIMARY KEY (store_id),
+    CONSTRAINT ck_stores_seats CHECK (seats &gt; 0)
+);
+
+<span class="c">-- 2. Today's menu.</span>
+CREATE TABLE menu_items (
+    item_id    VARCHAR(10)   NOT NULL,
+    item_name  VARCHAR(60)   NOT NULL,
+    category   VARCHAR(40)   NOT NULL,
+    price_inr  DECIMAL(8,2)  NOT NULL,
+    is_veg     BOOLEAN       NOT NULL,
+    CONSTRAINT pk_menu_items PRIMARY KEY (item_id),
+    CONSTRAINT ck_menu_price CHECK (price_inr &gt;= 0)
+);
+
+<span class="c">-- 3. One row per order. store_id must exist in stores.</span>
+<span class="c">--    COLLATE ..._as_cs makes channel and payment strict about upper and lower case.</span>
+CREATE TABLE orders (
+    order_id        INT           NOT NULL,
+    order_ts        DATETIME      NOT NULL,
+    store_id        VARCHAR(10)   NOT NULL,
+    channel         VARCHAR(10)   COLLATE utf8mb4_0900_as_cs NOT NULL,
+    payment_method  VARCHAR(10)   COLLATE utf8mb4_0900_as_cs NOT NULL,
+    customer_id     VARCHAR(10)   NULL,               <span class="c">-- may be NULL: walk-in cash customers</span>
+    CONSTRAINT pk_orders         PRIMARY KEY (order_id),
+    CONSTRAINT fk_orders_store   FOREIGN KEY (store_id) REFERENCES stores (store_id),
+    CONSTRAINT ck_orders_channel CHECK (channel IN ('till', 'app', 'delivery')),
+    CONSTRAINT ck_orders_payment CHECK (payment_method IN ('UPI', 'card', 'cash'))
+);
+
+<span class="c">-- 4. One row per item on an order. Composite primary key.</span>
+CREATE TABLE order_lines (
+    order_id        INT           NOT NULL,
+    line_no         INT           NOT NULL,
+    item_id         VARCHAR(10)   NOT NULL,
+    quantity        INT           NOT NULL,
+    unit_price_inr  DECIMAL(8,2)  NOT NULL,
+    CONSTRAINT pk_order_lines    PRIMARY KEY (order_id, line_no),
+    CONSTRAINT fk_lines_order    FOREIGN KEY (order_id) REFERENCES orders (order_id),
+    CONSTRAINT fk_lines_item     FOREIGN KEY (item_id)  REFERENCES menu_items (item_id),
+    CONSTRAINT ck_lines_quantity CHECK (quantity &gt; 0)
+);</pre></div>
+      <details class="sql-why"><summary>Read it like this (each kind of line once)</summary>
+        <dl>
+          <dt>CREATE TABLE stores ( … );</dt><dd>Make a new, empty table called <code>stores</code> in the current database, <code>kettlemodel</code>. Everything between the brackets describes its columns and rules, separated by commas.</dd>
+          <dt>store_id VARCHAR(10) NOT NULL</dt><dd>One column per line: its name, its data type, and whether it may be empty. <code>VARCHAR(10)</code> is text up to 10 characters (in any language, thanks to <code>utf8mb4</code>); <code>INT</code> a whole number; <code>DATE</code> a date; <code>DATETIME</code> a date and time to the second; <code>DECIMAL(8,2)</code> an exact number with up to 8 digits in total, 2 of them after the point, so at most 999999.99 (money); <code>BOOLEAN</code> a yes/no, which MySQL quietly stores as <code>TINYINT(1)</code>: 1 or 0.</dd>
+          <dt>NOT NULL / NULL</dt><dd><code>NOT NULL</code>: every row must have a value here. <code>NULL</code> (only on <code>customer_id</code>): empty is allowed, because walk-in cash customers have no id.</dd>
+          <dt>CONSTRAINT pk_stores PRIMARY KEY (store_id)</dt><dd>A rule named <code>pk_stores</code>: <code>store_id</code> must be unique, so no two rows can have the same one. This is how each row is identified.</dd>
+          <dt>PRIMARY KEY (order_id, line_no)</dt><dd>A <a href="../glossary.html#composite-key"><em>composite</em> key</a>: the <em>pair</em> must be unique. Order 10001 can have line 1, line 2, line 3…, but never two line 1s.</dd>
+          <dt>FOREIGN KEY (store_id) REFERENCES stores (store_id)</dt><dd>Every <code>store_id</code> in <code>orders</code> must already exist in <code>stores</code>. No orders for cafés that don't exist.</dd>
+          <dt>CHECK (seats &gt; 0)</dt><dd>A yes/no test every row must pass. Here: seats must be more than zero.</dd>
+          <dt>CHECK (channel IN ('till', 'app', 'delivery'))</dt><dd>The value must be one of this exact list. Anything else is refused.</dd>
+          <dt>COLLATE utf8mb4_0900_as_cs</dt><dd>Compare this column's text case-sensitively, so <code>'Upi'</code> is not the same as <code>'UPI'</code> (see the box above).</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> take each box from your paper design → one CREATE TABLE per box → a type for every column (what kind of value lives here?) → NOT NULL unless empty genuinely makes sense → the underlined key becomes PRIMARY KEY → every arrow becomes a FOREIGN KEY → every business rule (“quantity can't be negative”, “only three channels”) becomes a CHECK. Parents first, children last.</p>
+      </details>
+        </div>
+      </div>
+
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C · check what you built</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- The tables</span>
 SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES
@@ -337,11 +544,72 @@ ORDER BY type_desc, name;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “Did it really build what I designed?” → don't trust memory, ask the database's own catalogue → tables, then one table's columns, then that table's rules.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · C · check what you built</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- The tables</span>
+SELECT table_name FROM information_schema.tables
+WHERE table_schema = 'public' ORDER BY table_name;
+
+<span class="c">-- The columns of orders</span>
+SELECT column_name, data_type, is_nullable
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'orders'
+ORDER BY ordinal_position;
+
+<span class="c">-- The rules guarding orders (c = CHECK, f = FOREIGN KEY, p = PRIMARY KEY)</span>
+SELECT conname AS name, contype AS type
+FROM pg_constraint
+WHERE conrelid = 'orders'::regclass
+ORDER BY contype, conname;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>FROM information_schema.tables</dt><dd>A built-in, read-only list of every table in the current database. PostgreSQL keeps it up to date for you.</dd>
+          <dt>WHERE table_schema = 'public'</dt><dd>Only the tables in <code>public</code>, our main schema (PostgreSQL's own system tables live elsewhere).</dd>
+          <dt>FROM information_schema.columns … WHERE table_name = 'orders'</dt><dd>The built-in list of columns, kept to just the <code>orders</code> table, showing each column's type and whether it allows NULL.</dd>
+          <dt>ORDER BY ordinal_position</dt><dd>Show the columns in the order they were created.</dd>
+          <dt>FROM pg_constraint WHERE conrelid = 'orders'::regclass</dt><dd><code>pg_constraint</code> is PostgreSQL's own list of rules. <code>'orders'::regclass</code> turns the table's name into its internal number. Together: “every rule that belongs to <code>orders</code>”. The one-letter <code>type</code> is <code>c</code> for CHECK, <code>f</code> for foreign key, <code>p</code> for primary key.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Did it really build what I designed?” → don't trust memory, ask the database's own catalogue → tables, then one table's columns, then that table's rules.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · C · check what you built</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- The tables</span>
+SELECT table_name FROM information_schema.tables
+WHERE table_schema = DATABASE() ORDER BY table_name;
+
+<span class="c">-- The columns of orders</span>
+SELECT column_name, data_type, is_nullable
+FROM information_schema.columns
+WHERE table_schema = DATABASE() AND table_name = 'orders'
+ORDER BY ordinal_position;
+
+<span class="c">-- The rules guarding orders</span>
+SELECT constraint_name, constraint_type
+FROM information_schema.table_constraints
+WHERE table_schema = DATABASE() AND table_name = 'orders'
+ORDER BY constraint_type, constraint_name;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>FROM information_schema.tables</dt><dd>A built-in, read-only list of every table on the server. MySQL keeps it up to date for you.</dd>
+          <dt>WHERE table_schema = DATABASE()</dt><dd><code>DATABASE()</code> is the database you are in (<code>kettlemodel</code>). In MySQL a “schema” <em>is</em> a database, which is why the column is called <code>table_schema</code>.</dd>
+          <dt>FROM information_schema.columns … WHERE table_name = 'orders'</dt><dd>The built-in list of columns, kept to just the <code>orders</code> table, showing each column's type and whether it allows NULL.</dd>
+          <dt>ORDER BY ordinal_position</dt><dd>Show the columns in the order they were created.</dd>
+          <dt>FROM information_schema.table_constraints</dt><dd>The built-in list of rules (constraints), kept to the ones on <code>orders</code>.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Did it really build what I designed?” → don't trust memory, ask the database's own catalogue → tables, then one table's columns, then that table's rules.</p>
+      </details>
+        </div>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
       <h3>Expected result</h3>
       <details class="reveal expected"><summary>Expected output and what it shows</summary><div class="rv">
+        <div class="routes">
+          <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+          <div role="tabpanel">
         <div class="output"><div class="out-bar">C · the tables</div>
 <pre>┌─────────────┐
 │ TABLE_NAME  │
@@ -371,12 +639,78 @@ ORDER BY type_desc, name;</pre></div>
 │ fk_orders_store   │ FOREIGN_KEY_CONSTRAINT │
 │ pk_orders         │ PRIMARY_KEY_CONSTRAINT │
 └───────────────────┴────────────────────────┘</pre></div>
+          </div>
+          <div role="tabpanel" hidden>
+        <div class="output"><div class="out-bar">C · the tables</div>
+<pre>┌─────────────┐
+│ table_name  │
+├─────────────┤
+│ menu_items  │
+│ order_lines │
+│ orders      │
+│ stores      │
+└─────────────┘</pre></div>
+        <div class="output"><div class="out-bar">C · the columns of orders</div>
+<pre>┌────────────────┬─────────────────────────────┬─────────────┐
+│  column_name   │          data_type          │ is_nullable │
+├────────────────┼─────────────────────────────┼─────────────┤
+│ order_id       │ integer                     │ NO          │
+│ order_ts       │ timestamp without time zone │ NO          │
+│ store_id       │ character varying           │ NO          │
+│ channel        │ character varying           │ NO          │
+│ payment_method │ character varying           │ NO          │
+│ customer_id    │ character varying           │ YES         │
+└────────────────┴─────────────────────────────┴─────────────┘</pre></div>
+        <div class="output"><div class="out-bar">C · the rules guarding orders</div>
+<pre>┌───────────────────┬──────┐
+│       name        │ type │
+├───────────────────┼──────┤
+│ ck_orders_channel │ c    │
+│ ck_orders_payment │ c    │
+│ fk_orders_store   │ f    │
+│ pk_orders         │ p    │
+└───────────────────┴──────┘</pre></div>
+        <p class="muted"><code>character varying</code> is PostgreSQL's long name for <code>VARCHAR</code>, and <code>timestamp without time zone</code> is <code>TIMESTAMP</code>.</p>
+          </div>
+          <div role="tabpanel" hidden>
+        <div class="output"><div class="out-bar">C · the tables</div>
+<pre>┌─────────────┐
+│ TABLE_NAME  │
+├─────────────┤
+│ menu_items  │
+│ order_lines │
+│ orders      │
+│ stores      │
+└─────────────┘</pre></div>
+        <div class="output"><div class="out-bar">C · the columns of orders</div>
+<pre>┌────────────────┬───────────┬─────────────┐
+│  COLUMN_NAME   │ DATA_TYPE │ IS_NULLABLE │
+├────────────────┼───────────┼─────────────┤
+│ order_id       │ int       │ NO          │
+│ order_ts       │ datetime  │ NO          │
+│ store_id       │ varchar   │ NO          │
+│ channel        │ varchar   │ NO          │
+│ payment_method │ varchar   │ NO          │
+│ customer_id    │ varchar   │ YES         │
+└────────────────┴───────────┴─────────────┘</pre></div>
+        <div class="output"><div class="out-bar">C · the rules guarding orders</div>
+<pre>┌───────────────────┬─────────────────┐
+│  CONSTRAINT_NAME  │ CONSTRAINT_TYPE │
+├───────────────────┼─────────────────┤
+│ ck_orders_channel │ CHECK           │
+│ ck_orders_payment │ CHECK           │
+│ fk_orders_store   │ FOREIGN KEY     │
+│ PRIMARY           │ PRIMARY KEY     │
+└───────────────────┴─────────────────┘</pre></div>
+        <p class="muted">Spot the odd one out: MySQL always calls a primary key <code>PRIMARY</code>, whatever name you give it. Your other names survive. (MySQL prints the column headings in capitals; the values are what matter.)</p>
+          </div>
+        </div>
         <div class="look-for">
           <div class="good"><h4>What to notice</h4><ul>
             <li>Four empty tables exist; the CSV files are not involved yet.</li>
-            <li><code>order_ts</code> is a real date-and-time type (<code>datetime2</code>) now, not the plain text you saw in Lab 02.</li>
+            <li><code>order_ts</code> is a real date-and-time type now (<code>datetime2</code>, <code>timestamp</code> or <code>datetime</code>, depending on your database), not the plain text you saw in Lab 02.</li>
             <li>Only <code>customer_id</code> allows NULL, exactly as designed.</li>
-            <li>Every rule has the name <em>you</em> gave it.</li>
+            <li>Every rule has the name <em>you</em> gave it (in MySQL, all but the primary key).</li>
           </ul></div>
           <div class="bad"><h4>Compared with a CSV</h4><ul>
             <li>A CSV has no types, no keys and no rules.</li>
@@ -393,6 +727,9 @@ ORDER BY type_desc, name;</pre></div>
         <li><strong>The tables appeared under <code>master</code></strong> (the most common slip I see in class!): the query window was connected to the wrong database. Drop the stray tables there (<code>USE master; DROP TABLE dbo.order_lines, dbo.orders, dbo.menu_items, dbo.stores;</code>: step into <code>master</code> and delete the four tables, children first, because a parent can't be dropped while a foreign key still points at it), then run box B again. It starts with <code>USE KettleModel;</code> for exactly this reason.</li>
         <li><strong>“Foreign key 'fk_orders_store' references invalid table 'dbo.stores'”</strong>: create the tables in the order shown. Parents first.</li>
         <li><strong>“Incorrect syntax near …”</strong>: usually a missing comma between column lines, or a missing closing bracket. Copy the box again rather than retyping.</li>
+        <li><strong>PostgreSQL: <code>database "kettlemodel" already exists</code></strong>: you've run box A before. To start fresh, connect to the <code>postgres</code> database and run <code>DROP DATABASE kettlemodel WITH (FORCE);</code> (delete it even if a tab is still connected to it; no undo, practice data only), then run box A again.</li>
+        <li><strong>PostgreSQL: the tables appeared in the <code>postgres</code> database</strong>: you ran box B before reconnecting. Run <code>DROP TABLE order_lines, orders, menu_items, stores;</code> there (children first), connect to <code>kettlemodel</code> and run box B again.</li>
+        <li><strong>MySQL: <code>Error Code: 1007 … Can't create database 'kettlemodel'; database exists</code></strong>: you've run box A before. To start fresh, run <code>DROP DATABASE kettlemodel;</code> (no undo, practice data only), then box A again. <strong><code>Error Code: 1046. No database selected</code></strong>: run <code>USE kettlemodel;</code> first; box B starts with it for this reason.</li>
         <li><strong>“A connection was successfully established… certificate chain was issued by an authority that is not trusted”</strong>: tick <em>Trust server certificate</em> in the connection settings (fine for a local practice server).</li>
       </ul>
     </div></div>
@@ -402,7 +739,7 @@ ORDER BY type_desc, name;</pre></div>
 <!-- ===================== 3.3 ===================== -->
 <section class="ex" id="ex-3-3">
   <div class="ex-head">
-    <span class="ex-num">Exercise 3.3 · SQL Server · constraints</span>
+    <span class="ex-num">Exercise 3.3 · constraints</span>
     <h2>Load the data and let the constraints guard the door</h2>
     <p class="muted">We fill the tables from the clean files. Then we play the villain: we type in each bad row from Lab 01 by hand and watch the database refuse them, one by one.</p>
     <div class="hero-meta"><span class="chip">stores.csv</span><span class="chip">menu.csv</span><span class="chip">orders-clean.csv</span><span class="chip">25 minutes</span><span class="chip">Chapter 03.9</span></div>
@@ -423,27 +760,27 @@ ORDER BY type_desc, name;</pre></div>
         <path d="M164 118 H244" stroke-width="2" fill="none" style="stroke:var(--rose)"/>
         <text x="200" y="146" class="t-rose" font-size="16" font-weight="700">✗</text>
       </svg></div>
-      <p>Why should you care? Because a well-designed table is a data-quality tool, and I want you to see that with your own eyes. In Lab 01 you hunted down the six problems by searching. Here, the database stops them at the door, before they're ever saved. Like a strict security guard at the café entrance. Well… five of them. The sixth one is a lesson I want you to remember for your whole career, so I've saved it for the end.</p>
+      <p>Why should you care? Because a well-designed table is a data-quality tool, and I want you to see that with your own eyes. In Lab 01 you hunted down the six problems by searching. Here, the database stops them at the door, before they're ever saved. Like a strict security guard at the café entrance. Well… on SQL Server and PostgreSQL, five of them (MySQL has its own twist). The sixth one is a lesson I want you to remember for your whole career, so I've saved it for the end.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
       <p><code>stores.csv</code> (12 rows), <code>menu.csv</code> (10 rows) and <code>orders-clean.csv</code> (27 rows). <code>orders-clean.csv</code> is <code>orders.csv</code> after the cleaning you did in Lab 02: the duplicate, the negative quantity, the blank price and the S13 order removed, order 10020's date rewritten as <code>2026-11-02 09:55:00</code> and <code>Upi</code> corrected to <code>UPI</code>.</p>
       <p>All three must be in your working folder, <code>C:\kettle</code> (Windows) or <code>~/kettle</code> (macOS). Missing one? Download it here and save it there: <a class="btn small" href="../practice-files/stores.csv" download>stores.csv</a> <a class="btn small" href="../practice-files/menu.csv" download>menu.csv</a> <a class="btn small" href="../practice-files/orders-clean.csv" download>orders-clean.csv</a></p>
-      <p>You also need the four empty tables from <a href="#ex-3-2">Exercise 3.2</a>. Check: in a query tab run <code>USE KettleModel;</code>, then <code>SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES;</code> (the catalogue query from 3.2, box C: “list every table in this database”). You should see four names, plus the <code>stg</code> tables if you've already done box A1. If <code>USE</code> says “Database 'KettleModel' does not exist”, or fewer than four tables appear, do Exercise 3.2 first (or run <a href="../practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a>, which builds and loads everything up to the end of this exercise; if you use it, skip boxes A1 to A3b and start at box B).</p>
+      <p>You also need the four empty tables from <a href="#ex-3-2">Exercise 3.2</a>. Check: in a query tab inside your database, run the first query of 3.2, box C (“list every table in this database”). You should see four names, plus the staging tables if you've already done box A1. If the database doesn't exist, or fewer than four tables appear, do Exercise 3.2 first, or run the rebuild file for your database: <a href="../practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a> (SQL Server), <a href="../practice-files/sql/lab03-model-postgresql.sql" download><code>lab03-model-postgresql.sql</code></a> or <a href="../practice-files/sql/lab03-model-mysql.sql" download><code>lab03-model-mysql.sql</code></a>. It builds and loads everything up to the end of this exercise; if you use it, skip boxes A1 to A3b and start at box B.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Check the three CSV files are in your working folder (<code>C:\kettle</code> or <code>~/kettle</code>). Use the query tab from 3.2, or open a new one (right-click <strong>Kettle local</strong> › <strong>New Query</strong>). Every box below starts in <code>KettleModel</code>; box A1 says <code>USE KettleModel;</code> for you, and the tab stays there afterwards.</li>
-        <li>Clear the tab, paste box A1 and run it (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>). It creates a <strong><a href="../glossary.html#staging-table">staging area</a></strong>: a schema called <code>stg</code> with all-text tables, one per file. Messages: <code>Commands completed successfully.</code></li>
-        <li>Click the tab above box A2 for <em>your</em> computer (Windows, or macOS / Linux with Docker), clear the query tab, paste that version and run it. <a href="../glossary.html#bulk-insert"><code>BULK INSERT</code></a> copies each file into its staging table. The Messages tab shows <code>(12 rows affected)</code>, <code>(10 rows affected)</code> and <code>(27 rows affected)</code>.</li>
-        <li>Clear, paste box A3a and run it: it converts the store and menu text into proper types and moves it into the real tables. Messages: <code>(12 rows affected)</code> and <code>(10 rows affected)</code>.</li>
-        <li>Clear, paste box A3b and run it: it splits each order into an <code>orders</code> row and an <code>order_lines</code> row. Messages: <code>(27 rows affected)</code> twice.</li>
-        <li>Clear, paste box B and run it. The Results tab shows one row with four counts.</li>
-        <li>Now play the villain. Clear the tab and paste all of box C. Then, with the mouse, select <strong>only the first INSERT line</strong> and press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>: only the selected text runs. Read the red error on the Messages tab, then select the next INSERT and repeat, <strong>one at a time</strong>. Five of them should fail with an error, and that's what we want! Read the first line of each error: it tells you which named rule stopped it.</li>
-        <li>Row 6 will <em>not</em> fail: the Messages tab says <code>(1 row affected)</code>. Don't skip ahead: clear the tab, paste box D and run it all. The Results tab shows two small grids, and Messages shows <code>(1 row affected)</code> for the DELETE.</li>
+        <li>Check the three CSV files are in your working folder (<code>C:\kettle</code> or <code>~/kettle</code>). Use the query tab from 3.2, or open a new one inside your database (SQL Server and MySQL boxes start with <code>USE</code> for you; PostgreSQL readers: the tab must be connected to <code>kettlemodel</code>).</li>
+        <li>Clear the tab, paste box A1 and run it. It creates a <strong><a href="../glossary.html#staging-table">staging area</a></strong>: all-text tables, one per file, in a schema called <code>stg</code> (MySQL: tables whose names start with <code>stg_</code>). The messages only report success.</li>
+        <li>Above box A2, pick your database and then <em>your</em> computer, clear the query tab, paste that version and run it. It copies each file into its staging table (SQL Server uses <a href="../glossary.html#bulk-insert"><code>BULK INSERT</code></a>, PostgreSQL <code>COPY</code>, MySQL <code>LOAD DATA</code>). The messages report 12, 10 and 27 rows.</li>
+        <li>Clear, paste box A3a and run it: it converts the store and menu text into proper types and moves it into the real tables. The messages report 12 and 10 rows.</li>
+        <li>Clear, paste box A3b and run it: it splits each order into an <code>orders</code> row and an <code>order_lines</code> row. The messages report 27 rows, twice.</li>
+        <li>Clear, paste box B and run it. You get one row with four counts.</li>
+        <li>Now play the villain. Clear the tab and paste all of box C. Then, with the mouse, select <strong>only the first INSERT line</strong> and run just the selection (<a href="../labs.html#wb-run">how</a>). Read the red error, then select the next INSERT and repeat, <strong>one at a time</strong>. At least five of them should fail with an error, and that's what we want! Read the first line of each error: it tells you which rule stopped it.</li>
+        <li>Row 6 is the twist. On SQL Server and PostgreSQL it does <em>not</em> fail: the messages say one row was added. On MySQL it fails too. Either way, don't skip ahead: clear the tab, paste box D and run it all.</li>
         <li>Run box B again. Back to 12, 10, 27, 27. The guard (plus you) did the job.</li>
       </ol>
       <div class="block imagine"><div class="bh">Why a staging area?</div><p>Think of it as the café's receiving bay. Deliveries land there first, still in their boxes, and only checked items go onto the shelves. If the CSV has a surprise in it, the load into <code>stg</code> still works (everything is text), and the surprise shows up in the move to the real tables, where you can see it and deal with it. This is exactly how professional data teams load files, and you'll use it again with the big datasets.</p></div>
@@ -451,6 +788,9 @@ ORDER BY type_desc, name;</pre></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A1 · a staging area where everything is text</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>USE KettleModel;
 GO
@@ -476,7 +816,63 @@ CREATE TABLE stg.orders (
         </dl>
         <p class="think"><b>The thinking:</b> “I don't fully trust a file yet” → first land it exactly as it is, as text → check and convert later, where I can see problems.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · A1 · a staging area where everything is text</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- PostgreSQL: connected to kettlemodel</span>
+CREATE SCHEMA stg;
 
+CREATE TABLE stg.stores (
+    store_id TEXT, store_name TEXT, city TEXT,
+    opened_on TEXT, seats TEXT, has_drive_thru TEXT);
+
+CREATE TABLE stg.menu_items (
+    item_id TEXT, item_name TEXT, category TEXT,
+    price_inr TEXT, is_veg TEXT);
+
+<span class="c">-- Same columns, same order as orders-clean.csv</span>
+CREATE TABLE stg.orders (
+    order_id TEXT, order_ts TEXT, store_id TEXT,
+    channel TEXT, item_id TEXT, quantity TEXT,
+    unit_price_inr TEXT, payment_method TEXT, customer_id TEXT);</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CREATE SCHEMA stg;</dt><dd>Make a new “folder” inside the database called <code>stg</code> (short for staging), so the raw copies never get mixed up with the real tables in <code>public</code>.</dd>
+          <dt>CREATE TABLE stg.stores ( … TEXT … )</dt><dd>One table per file, with one column per CSV column, in the same order. Every column is plain text of any length (<code>TEXT</code>) and allows NULL, so nothing in the file can make the load fail.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “I don't fully trust a file yet” → first land it exactly as it is, as text → check and convert later, where I can see problems.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="block plain"><div class="bh">MySQL has no schemas inside a database</div><p>In MySQL, schema and database are the same thing, so there's no <code>stg</code> folder to make inside <code>kettlemodel</code>. Instead, I put the folder name at the front of the table name: <code>stg.orders</code> becomes <code>stg_orders</code>. Same idea, same safety, one underscore.</p></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · A1 · a staging area where everything is text</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlemodel;
+
+CREATE TABLE stg_stores (
+    store_id VARCHAR(20), store_name VARCHAR(100), city VARCHAR(50),
+    opened_on VARCHAR(20), seats VARCHAR(10), has_drive_thru VARCHAR(10));
+
+CREATE TABLE stg_menu_items (
+    item_id VARCHAR(20), item_name VARCHAR(100), category VARCHAR(50),
+    price_inr VARCHAR(20), is_veg VARCHAR(10));
+
+<span class="c">-- Same columns, same order as orders-clean.csv</span>
+CREATE TABLE stg_orders (
+    order_id VARCHAR(20), order_ts VARCHAR(30), store_id VARCHAR(20),
+    channel VARCHAR(20), item_id VARCHAR(20), quantity VARCHAR(10),
+    unit_price_inr VARCHAR(20), payment_method VARCHAR(20), customer_id VARCHAR(20));</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CREATE TABLE stg_stores ( … VARCHAR … )</dt><dd>One staging table per file, with one column per CSV column, in the same order. Every column is plain text (<code>VARCHAR</code>) and allows NULL, so nothing in the file can make the load fail. The <code>stg_</code> at the front marks it as a raw copy, never to be mixed up with the real <code>stores</code>.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “I don't fully trust a file yet” → first land it exactly as it is, as text → check and convert later, where I can see problems.</p>
+      </details>
+        </div>
+      </div>
+
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="routes">
         <div role="tablist" aria-label="Load the CSV files">
           <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (Docker)</button>
@@ -518,7 +914,87 @@ WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a');</
         </dl>
         <p class="think"><b>The thinking:</b> “Get this file into a table” → which table (the staging one) → where is the file (as the server sees it) → describe the file's shape (CSV, header, quotes, line endings) so SQL Server cuts it up correctly.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="routes">
+          <div role="tablist" aria-label="Load the CSV files"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux</button></div>
+          <div role="tabpanel">
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · A2 · copy the files into staging (Windows)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>COPY stg.stores     FROM 'C:/kettle/stores.csv'       WITH (FORMAT csv, HEADER true);
+COPY stg.menu_items FROM 'C:/kettle/menu.csv'         WITH (FORMAT csv, HEADER true);
+COPY stg.orders     FROM 'C:/kettle/orders-clean.csv' WITH (FORMAT csv, HEADER true);</pre></div>
+          </div>
+          <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · A2 · copy the files into staging (macOS / Linux)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Put your user name in place of &lt;you&gt; (the Terminal command whoami prints it).</span>
+<span class="c">-- Linux: /home/&lt;you&gt;/kettle/…   Running the database in Docker: /kettle/…</span>
 
+COPY stg.stores     FROM '/Users/&lt;you&gt;/kettle/stores.csv'       WITH (FORMAT csv, HEADER true);
+COPY stg.menu_items FROM '/Users/&lt;you&gt;/kettle/menu.csv'         WITH (FORMAT csv, HEADER true);
+COPY stg.orders     FROM '/Users/&lt;you&gt;/kettle/orders-clean.csv' WITH (FORMAT csv, HEADER true);</pre></div>
+          </div>
+        </div>
+      <details class="sql-why"><summary>Read it like this (both versions)</summary>
+        <dl>
+          <dt>COPY stg.stores</dt><dd>Copy a whole file into this table in one go, much faster than one INSERT per row.</dd>
+          <dt>FROM 'C:/kettle/stores.csv'</dt><dd>The file's full path <em>as the server sees it</em>: the PostgreSQL server reads the file itself, not VS Code. Forward slashes work on Windows too. Never write <code>~</code>: the server doesn't know whose home that is.</dd>
+          <dt>FORMAT csv</dt><dd>Read it as a proper CSV file (commas between values, double quotes allowed around a value that contains a comma).</dd>
+          <dt>HEADER true</dt><dd>Line 1 is the header with the column names: skip it.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Get this file into a table” → which table (the staging one) → where is the file (as the server sees it) → describe the file's shape (CSV with a header) so PostgreSQL cuts it up correctly.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="routes">
+          <div role="tablist" aria-label="Load the CSV files"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux</button></div>
+          <div role="tabpanel">
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · A2 · copy the files into staging (Windows)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Forward slashes, even on Windows: MySQL treats \ as a special character</span>
+LOAD DATA INFILE 'C:/kettle/stores.csv' INTO TABLE stg_stores
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n' IGNORE 1 LINES;
+
+LOAD DATA INFILE 'C:/kettle/menu.csv' INTO TABLE stg_menu_items
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n' IGNORE 1 LINES;
+
+LOAD DATA INFILE 'C:/kettle/orders-clean.csv' INTO TABLE stg_orders
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n' IGNORE 1 LINES;</pre></div>
+          </div>
+          <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · A2 · copy the files into staging (macOS / Linux)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Put your user name in place of &lt;you&gt; (the Terminal command whoami prints it).</span>
+<span class="c">-- Linux: /home/&lt;you&gt;/kettle/…   Running the database in Docker: /kettle/…</span>
+LOAD DATA INFILE '/Users/&lt;you&gt;/kettle/stores.csv' INTO TABLE stg_stores
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n' IGNORE 1 LINES;
+
+LOAD DATA INFILE '/Users/&lt;you&gt;/kettle/menu.csv' INTO TABLE stg_menu_items
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n' IGNORE 1 LINES;
+
+LOAD DATA INFILE '/Users/&lt;you&gt;/kettle/orders-clean.csv' INTO TABLE stg_orders
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n' IGNORE 1 LINES;</pre></div>
+          </div>
+        </div>
+      <details class="sql-why"><summary>Read it like this (both versions)</summary>
+        <dl>
+          <dt>LOAD DATA INFILE 'C:/kettle/stores.csv'</dt><dd>Copy a whole file in one go, much faster than one INSERT per row. The path is read <em>by the MySQL server</em>, and only from the folder its <code>secure_file_priv</code> setting allows (the setup page pointed it at your kettle folder).</dd>
+          <dt>INTO TABLE stg_stores</dt><dd>The staging table to fill.</dd>
+          <dt>FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'</dt><dd>Values are separated by commas, and a value may be wrapped in double quotes (so it can contain a comma).</dd>
+          <dt>LINES TERMINATED BY '\n'</dt><dd>Each row ends with a “line feed” character.</dd>
+          <dt>IGNORE 1 LINES</dt><dd>Skip line 1: it is the header with the column names.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Get this file into a table” → which table (the staging one) → where is the file (as the server sees it) → describe the file's shape (commas, quotes, line endings, a header) so MySQL cuts it up correctly.</p>
+      </details>
+        </div>
+      </div>
+
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A3a · stores and menu: from staging into the real tables</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Dates arrive as text: style 23 means yyyy-mm-dd</span>
 INSERT INTO dbo.stores (store_id, store_name, city, opened_on, seats, has_drive_thru)
@@ -543,7 +1019,64 @@ FROM stg.menu_items;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> the parents first (stores and menu point to nothing) → copy each staging table into its real table → convert every text value to the type the real column expects.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · A3a · stores and menu: from staging into the real tables</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Dates arrive as text in ISO form (yyyy-mm-dd): CAST reads that the same way everywhere</span>
+INSERT INTO stores (store_id, store_name, city, opened_on, seats, has_drive_thru)
+SELECT store_id, store_name, city,
+       CAST(opened_on AS date),
+       CAST(seats AS int),
+       CASE has_drive_thru WHEN 'true' THEN true WHEN 'false' THEN false END
+FROM stg.stores;
 
+INSERT INTO menu_items (item_id, item_name, category, price_inr, is_veg)
+SELECT item_id, item_name, category,
+       CAST(price_inr AS numeric(8,2)),
+       CASE is_veg WHEN 'true' THEN true WHEN 'false' THEN false END
+FROM stg.menu_items;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>INSERT INTO stores (store_id, …)</dt><dd>Add rows to the real table, filling these columns in this order.</dd>
+          <dt>SELECT … FROM stg.stores</dt><dd>…and take those rows from the staging table. INSERT + SELECT together means “copy, converting on the way”. No VALUES list needed.</dd>
+          <dt>CAST(opened_on AS date)</dt><dd>Turn the text into a real date. Safe here because the file writes dates as <code>yyyy-mm-dd</code>, the one format no database misreads. For any other format, <em>say</em> the format (you'll see how in box D).</dd>
+          <dt>CAST(seats AS int) · CAST(price_inr AS numeric(8,2))</dt><dd>Text to a whole number, text to money. If any value can't convert, the whole statement fails and nothing is inserted.</dd>
+          <dt>CASE has_drive_thru WHEN 'true' THEN true WHEN 'false' THEN false END</dt><dd>Translate the file's words into real <code>BOOLEAN</code> values.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> the parents first (stores and menu point to nothing) → copy each staging table into its real table → convert every text value to the type the real column expects.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · A3a · stores and menu: from staging into the real tables</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Dates arrive as text: '%Y-%m-%d' means yyyy-mm-dd</span>
+INSERT INTO stores (store_id, store_name, city, opened_on, seats, has_drive_thru)
+SELECT store_id, store_name, city,
+       STR_TO_DATE(opened_on, '%Y-%m-%d'),
+       CAST(seats AS SIGNED),
+       CASE has_drive_thru WHEN 'true' THEN TRUE WHEN 'false' THEN FALSE END
+FROM stg_stores;
+
+INSERT INTO menu_items (item_id, item_name, category, price_inr, is_veg)
+SELECT item_id, item_name, category,
+       CAST(price_inr AS DECIMAL(8,2)),
+       CASE is_veg WHEN 'true' THEN TRUE WHEN 'false' THEN FALSE END
+FROM stg_menu_items;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>INSERT INTO stores (store_id, …)</dt><dd>Add rows to the real table, filling these columns in this order.</dd>
+          <dt>SELECT … FROM stg_stores</dt><dd>…and take those rows from the staging table. INSERT + SELECT together means “copy, converting on the way”. No VALUES list needed.</dd>
+          <dt>STR_TO_DATE(opened_on, '%Y-%m-%d')</dt><dd>Turn the text into a real date, <em>telling</em> MySQL the format: <code>%Y</code> four-digit year, <code>%m</code> month, <code>%d</code> day.</dd>
+          <dt>CAST(seats AS SIGNED) · CAST(price_inr AS DECIMAL(8,2))</dt><dd>Text to a whole number (MySQL says <code>SIGNED</code>, not <code>INT</code>, inside CAST), text to money. If a value can't convert, MySQL's strict mode stops the statement and nothing is inserted.</dd>
+          <dt>CASE has_drive_thru WHEN 'true' THEN TRUE WHEN 'false' THEN FALSE END</dt><dd>Translate the file's words into <code>TRUE</code> and <code>FALSE</code>, which MySQL stores as 1 and 0.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> the parents first (stores and menu point to nothing) → copy each staging table into its real table → convert every text value to the type the real column expects.</p>
+      </details>
+        </div>
+      </div>
+
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A3b · orders: split each row into an order and its line</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- orders: the order-level columns; style 120 means yyyy-mm-dd hh:mi:ss; an empty customer id becomes NULL</span>
 INSERT INTO dbo.orders (order_id, order_ts, store_id, channel, payment_method, customer_id)
@@ -564,12 +1097,77 @@ FROM stg.orders;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> one wide orders file, two real tables → split it: the order-level columns go to <code>orders</code>, the item-level columns go to <code>order_lines</code> → orders (the parent) before order lines (the child), or the foreign keys refuse.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · A3b · orders: split each row into an order and its line</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- orders: the order-level columns; ISO text (yyyy-mm-dd hh:mi:ss) casts safely; an empty customer id becomes NULL</span>
+INSERT INTO orders (order_id, order_ts, store_id, channel, payment_method, customer_id)
+SELECT CAST(order_id AS int), CAST(order_ts AS timestamp(0)),
+       store_id, channel, payment_method, NULLIF(customer_id, '')
+FROM stg.orders;
 
+<span class="c">-- order_lines: every order in this file has one item, so line_no is 1</span>
+INSERT INTO order_lines (order_id, line_no, item_id, quantity, unit_price_inr)
+SELECT CAST(order_id AS int), 1, item_id,
+       CAST(quantity AS int), CAST(unit_price_inr AS numeric(8,2))
+FROM stg.orders;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CAST(order_ts AS timestamp(0))</dt><dd>Text to a date and time, to the second. ISO text like <code>2026-11-02 08:05:12</code> is read the same way on every server.</dd>
+          <dt>NULLIF(customer_id, '')</dt><dd>“If it's empty text, make it NULL; otherwise keep it.” PostgreSQL's <code>COPY</code> already turns an empty CSV cell into NULL, so here it's a belt-and-braces habit, and a good one to keep for files that arrive other ways.</dd>
+          <dt>SELECT CAST(order_id AS int), 1, item_id, …</dt><dd>The <code>1</code> is a fixed value: every row gets <code>line_no</code> = 1, because each order in this file has exactly one item.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> one wide orders file, two real tables → split it: the order-level columns go to <code>orders</code>, the item-level columns go to <code>order_lines</code> → orders (the parent) before order lines (the child), or the foreign keys refuse.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · A3b · orders: split each row into an order and its line</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- orders: the order-level columns; '%Y-%m-%d %H:%i:%s' means yyyy-mm-dd hh:mi:ss; an empty customer id becomes NULL</span>
+INSERT INTO orders (order_id, order_ts, store_id, channel, payment_method, customer_id)
+SELECT CAST(order_id AS SIGNED), STR_TO_DATE(order_ts, '%Y-%m-%d %H:%i:%s'),
+       store_id, channel, payment_method, NULLIF(customer_id, '')
+FROM stg_orders;
+
+<span class="c">-- order_lines: every order in this file has one item, so line_no is 1</span>
+INSERT INTO order_lines (order_id, line_no, item_id, quantity, unit_price_inr)
+SELECT CAST(order_id AS SIGNED), 1, item_id,
+       CAST(quantity AS SIGNED), CAST(unit_price_inr AS DECIMAL(8,2))
+FROM stg_orders;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>STR_TO_DATE(order_ts, '%Y-%m-%d %H:%i:%s')</dt><dd>Text to a date and time, saying the format: <code>%H</code> hour (00–23), <code>%i</code> minutes, <code>%s</code> seconds.</dd>
+          <dt>NULLIF(customer_id, '')</dt><dd>“If it's empty text, make it NULL; otherwise keep it.” <code>LOAD DATA</code> lands an empty CSV cell as empty text <code>''</code>, not NULL, so in MySQL this line really matters: without it, Q5 in 3.4 would find no walk-in customers.</dd>
+          <dt>SELECT CAST(order_id AS SIGNED), 1, item_id, …</dt><dd>The <code>1</code> is a fixed value: every row gets <code>line_no</code> = 1, because each order in this file has exactly one item.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> one wide orders file, two real tables → split it: the order-level columns go to <code>orders</code>, the item-level columns go to <code>order_lines</code> → orders (the parent) before order lines (the child), or the foreign keys refuse.</p>
+      </details>
+        </div>
+      </div>
+
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · count the rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT (SELECT COUNT(*) FROM dbo.stores)      AS stores,
        (SELECT COUNT(*) FROM dbo.menu_items)  AS menu_items,
        (SELECT COUNT(*) FROM dbo.orders)      AS orders,
        (SELECT COUNT(*) FROM dbo.order_lines) AS order_lines;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · B · count the rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT (SELECT COUNT(*) FROM stores)      AS stores,
+       (SELECT COUNT(*) FROM menu_items)  AS menu_items,
+       (SELECT COUNT(*) FROM orders)      AS orders,
+       (SELECT COUNT(*) FROM order_lines) AS order_lines;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · B · count the rows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT (SELECT COUNT(*) FROM stores)      AS stores,
+       (SELECT COUNT(*) FROM menu_items)  AS menu_items,
+       (SELECT COUNT(*) FROM orders)      AS orders,
+       (SELECT COUNT(*) FROM order_lines) AS order_lines;</pre></div>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>(SELECT COUNT(*) FROM dbo.stores) AS stores</dt><dd>A small query inside brackets (a <em>subquery</em>) that counts the rows in one table, shown as a column called <code>stores</code>.</dd>
@@ -578,6 +1176,9 @@ FROM stg.orders;</pre></div>
         <p class="think"><b>The thinking:</b> “Did everything arrive?” → count each table → put the counts in one row so they're easy to compare with 12, 10, 27, 27.</p>
       </details>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C · try the six bad rows (select and run one statement at a time)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- 1. Order 10023 at store S13, which does not exist</span>
 INSERT INTO dbo.orders VALUES (10023, '2026-11-02 10:11:30', 'S13', 'till', 'card', 'C5001');
@@ -596,15 +1197,60 @@ INSERT INTO dbo.order_lines VALUES (10001, 3, 'M01', 1, NULL);
 
 <span class="c">-- 6. A date in the other format, as text (dd/mm/yyyy from till 2)</span>
 INSERT INTO dbo.orders VALUES (10033, '02/11/2026 09:55', 'S06', 'till', 'cash', NULL);</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · C · try the six bad rows (select and run one statement at a time)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- 1. Order 10023 at store S13, which does not exist</span>
+INSERT INTO orders VALUES (10023, '2026-11-02 10:11:30', 'S13', 'till', 'card', 'C5001');
+
+<span class="c">-- 2. A line with quantity -2 (added to existing order 10001)</span>
+INSERT INTO order_lines VALUES (10001, 2, 'M08', -2, 65);
+
+<span class="c">-- 3. Order 10016 a second time (the duplicate)</span>
+INSERT INTO orders VALUES (10016, '2026-11-02 09:31:15', 'S01', 'app', 'card', 'C1077');
+
+<span class="c">-- 4. Payment written 'Upi' instead of 'UPI' (new order number 10032)</span>
+INSERT INTO orders VALUES (10032, '2026-11-02 10:44:37', 'S09', 'till', 'Upi', 'C4122');
+
+<span class="c">-- 5. A line with no price</span>
+INSERT INTO order_lines VALUES (10001, 3, 'M01', 1, NULL);
+
+<span class="c">-- 6. A date in the other format, as text (dd/mm/yyyy from till 2)</span>
+INSERT INTO orders VALUES (10033, '02/11/2026 09:55', 'S06', 'till', 'cash', NULL);</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · C · try the six bad rows (select and run one statement at a time)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- 1. Order 10023 at store S13, which does not exist</span>
+INSERT INTO orders VALUES (10023, '2026-11-02 10:11:30', 'S13', 'till', 'card', 'C5001');
+
+<span class="c">-- 2. A line with quantity -2 (added to existing order 10001)</span>
+INSERT INTO order_lines VALUES (10001, 2, 'M08', -2, 65);
+
+<span class="c">-- 3. Order 10016 a second time (the duplicate)</span>
+INSERT INTO orders VALUES (10016, '2026-11-02 09:31:15', 'S01', 'app', 'card', 'C1077');
+
+<span class="c">-- 4. Payment written 'Upi' instead of 'UPI' (new order number 10032)</span>
+INSERT INTO orders VALUES (10032, '2026-11-02 10:44:37', 'S09', 'till', 'Upi', 'C4122');
+
+<span class="c">-- 5. A line with no price</span>
+INSERT INTO order_lines VALUES (10001, 3, 'M01', 1, NULL);
+
+<span class="c">-- 6. A date in the other format, as text (dd/mm/yyyy from till 2)</span>
+INSERT INTO orders VALUES (10033, '02/11/2026 09:55', 'S06', 'till', 'cash', NULL);</pre></div>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
-          <dt>INSERT INTO dbo.orders VALUES ( … );</dt><dd>Add one row by hand. With no column list, the values must come in the table's own column order: <code>order_id, order_ts, store_id, channel, payment_method, customer_id</code>. I skip the column list here only to keep each villain row on one line; in real code always list the columns.</dd>
+          <dt>INSERT INTO dbo.orders VALUES ( … );</dt><dd>Add one row by hand. With no column list, the values must come in the table's own column order: <code>order_id, order_ts, store_id, channel, payment_method, customer_id</code>. I skip the column list here only to keep each villain row on one line; in real code always list the columns. (PostgreSQL and MySQL write plain <code>orders</code>, with no <code>dbo.</code> in front.)</dd>
           <dt>INSERT INTO dbo.order_lines VALUES (10001, 2, 'M08', -2, 65);</dt><dd>Same idea for a line: <code>order_id, line_no, item_id, quantity, unit_price_inr</code>. Line 2 of order 10001, so it doesn't clash with the line that's already there.</dd>
           <dt>'…' and NULL</dt><dd>Text and dates go in single quotes; numbers don't. <code>NULL</code> (no quotes) means “no value”.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> take each problem from Lab 01 → write the smallest row that has exactly that one problem and nothing else wrong → if the database refuses it, the error names the rule that caught it.</p>
       </details>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · D · the twist: what did row 6 become?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- What SQL Server actually stored</span>
 SELECT order_id, order_ts FROM dbo.orders WHERE order_id = 10033;
@@ -623,6 +1269,55 @@ DELETE FROM dbo.orders WHERE order_id = 10033;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “No error doesn't mean no problem” → look at what was actually stored → compare with what was meant → clean up.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · D · the twist: what did row 6 become?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Which way round does this server read dates? (DMY = day first, MDY = month first)</span>
+SHOW datestyle;
+
+<span class="c">-- What PostgreSQL actually stored</span>
+SELECT order_id, order_ts FROM orders WHERE order_id = 10033;
+
+<span class="c">-- What the till meant. Say the format, never let PostgreSQL guess.</span>
+SELECT to_timestamp('02/11/2026 09:55', 'DD/MM/YYYY HH24:MI')::timestamp(0) AS what_the_till_meant;
+
+<span class="c">-- Remove the impostor</span>
+DELETE FROM orders WHERE order_id = 10033;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>SHOW datestyle;</dt><dd>Show the setting PostgreSQL uses to read ambiguous dates like <code>02/11/2026</code>. It was picked from your computer's language settings when the server was installed.</dd>
+          <dt>SELECT order_id, order_ts FROM orders WHERE order_id = 10033;</dt><dd>Show me just the row I sneaked in, and the date it ended up with.</dd>
+          <dt>to_timestamp('02/11/2026 09:55', 'DD/MM/YYYY HH24:MI')</dt><dd>Convert the text to a date and time, <em>telling</em> PostgreSQL the format: day, month, four-digit year, then the hour on a 24-hour clock and the minutes.</dd>
+          <dt>::timestamp(0)</dt><dd>PostgreSQL's short way of writing <code>CAST(… AS timestamp(0))</code>: keep it as a plain date and time, like the column.</dd>
+          <dt>DELETE FROM orders WHERE order_id = 10033;</dt><dd>Remove that one row. The WHERE is what keeps it to one row: never leave it off (you'll see why in 3.5).</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “No error doesn't mean no problem” → look at what was actually stored → compare with what was meant → clean up.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · D · the twist: what did row 6 become?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Did anything get stored? (MySQL refused row 6, so expect no rows)</span>
+SELECT order_id, order_ts FROM orders WHERE order_id = 10033;
+
+<span class="c">-- What the till meant. %d/%m/%Y = dd/mm/yyyy. Say the format, never guess.</span>
+SELECT STR_TO_DATE('02/11/2026 09:55', '%d/%m/%Y %H:%i') AS what_the_till_meant;
+
+<span class="c">-- Say the WRONG format, and MySQL obeys you just as happily</span>
+SELECT STR_TO_DATE('02/11/2026 09:55', '%m/%d/%Y %H:%i') AS wrong_format;
+
+<span class="c">-- Nothing to remove this time, but the habit stays</span>
+DELETE FROM orders WHERE order_id = 10033;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>SELECT order_id, order_ts FROM orders WHERE order_id = 10033;</dt><dd>Show me the row I tried to sneak in, if it got in at all.</dd>
+          <dt>STR_TO_DATE('02/11/2026 09:55', '%d/%m/%Y %H:%i')</dt><dd>Convert the text to a date and time, <em>telling</em> MySQL the format: day, month, four-digit year, hour, minutes. If the text doesn't fit the format, you get NULL.</dd>
+          <dt>'%m/%d/%Y %H:%i' AS wrong_format</dt><dd>The same text with month and day swapped in the format. Watch what comes back.</dd>
+          <dt>DELETE FROM orders WHERE order_id = 10033;</dt><dd>Remove that one row, if it exists. The WHERE keeps it to one row: never leave it off (you'll see why in 3.5).</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Did the guard really stop it?” → look at what was stored → see what the text meant, and how easily a wrong format gives a wrong date.</p>
+      </details>
+        </div>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -634,6 +1329,9 @@ DELETE FROM dbo.orders WHERE order_id = 10033;</pre></div>
 ├────────┼────────────┼────────┼─────────────┤
 │     12 │         10 │     27 │          27 │
 └────────┴────────────┴────────┴─────────────┘</pre></div>
+        <div class="routes">
+          <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+          <div role="tabpanel">
         <div class="table-wrap"><table>
           <thead><tr><th>Bad row</th><th>Message in the Messages tab (wording may vary slightly by version)</th><th>Rule that stopped it</th></tr></thead>
           <tbody>
@@ -658,9 +1356,69 @@ DELETE FROM dbo.orders WHERE order_id = 10033;</pre></div>
 └─────────────────────┘
 (1 row affected)                  ← the DELETE</pre></div>
         <p>Here's what happened. The text <code>02/11/2026</code> is a valid date in <em>both</em> formats, so SQL Server didn't complain. It simply used its login's language setting (US English on a default install, which means month first) and quietly stored 11 February. If your login's language is British English you'll see 2 November instead, which is even scarier: the same statement gives different data on different servers. This is why, when I review people's code, I always say: <strong>never let the database guess a date. Use ISO format (<code>yyyy-mm-dd</code>) or say the style, like <code>103</code>.</strong></p>
+          </div>
+          <div role="tabpanel" hidden>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Bad row</th><th>Error message</th><th>Rule that stopped it</th></tr></thead>
+          <tbody>
+            <tr><td>1 · store S13</td><td><code>ERROR: insert or update on table "orders" violates foreign key constraint "fk_orders_store"</code> · <code>DETAIL: Key (store_id)=(S13) is not present in table "stores".</code></td><td>FOREIGN KEY → stores</td></tr>
+            <tr><td>2 · quantity -2</td><td><code>ERROR: new row for relation "order_lines" violates check constraint "ck_lines_quantity"</code></td><td>CHECK</td></tr>
+            <tr><td>3 · 10016 again</td><td><code>ERROR: duplicate key value violates unique constraint "pk_orders"</code> · <code>DETAIL: Key (order_id)=(10016) already exists.</code></td><td>PRIMARY KEY</td></tr>
+            <tr><td>4 · 'Upi'</td><td><code>ERROR: new row for relation "orders" violates check constraint "ck_orders_payment"</code></td><td>CHECK with a list of allowed values (PostgreSQL compares case-sensitively)</td></tr>
+            <tr><td>5 · no price</td><td><code>ERROR: null value in column "unit_price_inr" of relation "order_lines" violates not-null constraint</code></td><td>NOT NULL</td></tr>
+            <tr><td>6 · '02/11/2026 09:55'</td><td><code>INSERT 0 1</code> (one row added), no error at all!</td><td>Nothing. See box D.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="output"><div class="out-bar">Box D · the twist (on a server that reads dates month-first)</div>
+<pre>┌───────────┐
+│ DateStyle │
+├───────────┤
+│ ISO, MDY  │      ← month first
+└───────────┘
+┌──────────┬─────────────────────┐
+│ order_id │      order_ts       │
+├──────────┼─────────────────────┤
+│    10033 │ 2026-02-11 09:55:00 │      ← 11 February?!
+└──────────┴─────────────────────┘
+┌─────────────────────┐
+│ what_the_till_meant │
+├─────────────────────┤
+│ 2026-11-02 09:55:00 │      ← 2 November, correct
+└─────────────────────┘
+DELETE 1                          ← the DELETE</pre></div>
+        <p>Here's what happened. The text <code>02/11/2026</code> is a valid date in <em>both</em> formats, so PostgreSQL didn't complain. It simply followed its <code>DateStyle</code> setting. <code>ISO, MDY</code> (month first) is what a US-English computer and the official Docker image give you, and it quietly stored 11 February. If yours says <code>ISO, DMY</code> (common when Windows is set to English (India) or UK, and what I got on my test laptop), you'll see 2 November instead. That's even scarier: the same statement gives different data on different servers. This is why, when I review people's code, I always say: <strong>never let the database guess a date. Use ISO format (<code>yyyy-mm-dd</code>) or say the format, like <code>to_timestamp(…, 'DD/MM/YYYY HH24:MI')</code>.</strong></p>
+          </div>
+          <div role="tabpanel" hidden>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Bad row</th><th>Error message</th><th>Rule that stopped it</th></tr></thead>
+          <tbody>
+            <tr><td>1 · store S13</td><td><code>Error Code: 1452. Cannot add or update a child row: a foreign key constraint fails (`kettlemodel`.`orders`, CONSTRAINT `fk_orders_store` FOREIGN KEY (`store_id`) REFERENCES `stores` (`store_id`))</code></td><td>FOREIGN KEY → stores</td></tr>
+            <tr><td>2 · quantity -2</td><td><code>Error Code: 3819. Check constraint 'ck_lines_quantity' is violated.</code></td><td>CHECK</td></tr>
+            <tr><td>3 · 10016 again</td><td><code>Error Code: 1062. Duplicate entry '10016' for key 'orders.PRIMARY'</code></td><td>PRIMARY KEY (MySQL calls it <code>PRIMARY</code>, whatever name you gave it)</td></tr>
+            <tr><td>4 · 'Upi'</td><td><code>Error Code: 3819. Check constraint 'ck_orders_payment' is violated.</code></td><td>CHECK with a list of allowed values (and the case-sensitive collation)</td></tr>
+            <tr><td>5 · no price</td><td><code>Error Code: 1048. Column 'unit_price_inr' cannot be null</code></td><td>NOT NULL</td></tr>
+            <tr><td>6 · '02/11/2026 09:55'</td><td><code>Error Code: 1292. Incorrect datetime value: '02/11/2026 09:55' for column 'order_ts' at row 1</code></td><td>The <code>DATETIME</code> type itself. See box D.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="output"><div class="out-bar">Box D · the twist</div>
+<pre>(no rows)                         ← row 6 never got in
+┌─────────────────────┐
+│ what_the_till_meant │
+├─────────────────────┤
+│ 2026-11-02 09:55:00 │      ← 2 November, correct
+└─────────────────────┘
+┌─────────────────────┐
+│    wrong_format     │
+├─────────────────────┤
+│ 2026-02-11 09:55:00 │      ← 11 February, no complaint
+└─────────────────────┘
+0 rows affected                   ← the DELETE: nothing to remove</pre></div>
+        <p>Here's what happened. MySQL is the strict one of our three: a <code>DATETIME</code> column only accepts text written year first, and in strict mode (on by default) anything else is an error. So MySQL refused all six rows. Lovely! But don't relax yet. The trap hasn't gone, it has moved: the moment <em>you</em> convert text with <code>STR_TO_DATE</code>, MySQL does exactly what your format says, right or wrong. The <code>wrong_format</code> line turned the very same text into 11 February without a murmur. This is why, when I review people's code, I always say: <strong>never guess a date's format. Use ISO format (<code>yyyy-mm-dd</code>) or say the format, and check it against a row you know.</strong></p>
+          </div>
+        </div>
         <div class="look-for">
           <div class="good"><h4>What it proves</h4><ul>
-            <li>Five of the six problems you found by hand in Lab 01 are now impossible to save.</li>
+            <li>Five of the six problems you found by hand in Lab 01 (all six, on MySQL) are now impossible to save.</li>
             <li>A failed statement changes nothing: the counts are still 12, 10, 27, 27.</li>
             <li>A precise data type and named rules are guards, and their errors read like English.</li>
           </ul></div>
@@ -679,9 +1437,14 @@ DELETE FROM dbo.orders WHERE order_id = 10033;</pre></div>
         <li><strong>“… Operating system error code 5 (Access is denied.)”</strong> on Windows: SQL Server runs as its own service account, and it isn't allowed to read your folder. Open PowerShell <strong>as Administrator</strong> (press <kbd>Windows</kbd>, type <code>PowerShell</code>, right-click it › <strong>Run as administrator</strong>) and run <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R</code>, then run box A2 again.</li>
         <li><strong>An error that mentions <code>CODEPAGE</code></strong> on a Mac: you used the Windows version of box A2. Use the macOS tab, which leaves CODEPAGE out.</li>
         <li><strong>Box A3a or A3b fails with “Conversion failed…” or Q5 later finds no cash orders</strong>: your CSV probably has Windows line endings (an invisible carriage return at the end of each line, common if you copied it out of a Git clone). Empty the staging tables (<code>TRUNCATE TABLE stg.orders;</code> and the same for the other two: TRUNCATE removes every row but keeps the table), change <code>ROWTERMINATOR = '0x0a'</code> to <code>'0x0d0a'</code> in box A2, and load again. Or simply download the file again from the <a href="../practice-files.html">Practice files</a> page.</li>
-        <li><strong>Box A3a or A3b fails with a PRIMARY KEY error</strong>: you ran the loads twice. Run <code>USE master; DROP DATABASE KettleModel;</code> (explained in 3.2, <em>If something goes wrong</em>, first bullet) and redo 3.2 and 3.3, or run <a href="../practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a> to rebuild in one go.</li>
-        <li><strong>Row 4 (<code>'Upi'</code>) was accepted</strong>: your <code>payment_method</code> column is missing <code>COLLATE Latin1_General_CS_AS</code>, so SQL Server compared without caring about case. Remove the row (<code>DELETE FROM dbo.orders WHERE order_id = 10032;</code> deletes only order 10032) and compare your table with box B in 3.2.</li>
+        <li><strong>Box A3a or A3b fails with a PRIMARY KEY error</strong> (PostgreSQL: <code>duplicate key value</code>; MySQL: <code>Duplicate entry</code>): you ran the loads twice. Drop the database (3.2, <em>If something goes wrong</em>) and redo 3.2 and 3.3, or rebuild in one go with the file for your database: <a href="../practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a>, <a href="../practice-files/sql/lab03-model-postgresql.sql" download><code>lab03-model-postgresql.sql</code></a> or <a href="../practice-files/sql/lab03-model-mysql.sql" download><code>lab03-model-mysql.sql</code></a>.</li>
+        <li><strong>Row 4 (<code>'Upi'</code>) was accepted on SQL Server</strong>: your <code>payment_method</code> column is missing <code>COLLATE Latin1_General_CS_AS</code>, so SQL Server compared without caring about case. Remove the row (<code>DELETE FROM dbo.orders WHERE order_id = 10032;</code> deletes only order 10032) and compare your table with box B in 3.2.</li>
         <li><strong>Another bad row was accepted</strong>: compare your CREATE TABLE with box B in 3.2; a CHECK or FOREIGN KEY line is probably missing. Start fresh.</li>
+        <li><strong>PostgreSQL: <code>could not open file "…" for reading: No such file or directory</code></strong>: check the full path and file name; the server reads it, so <code>~</code> doesn't work. <strong><code>… Permission denied</code></strong>: the server isn't allowed to read your folder yet; do your step in <a href="../setup.html#load-files">Set up your database › Let it read your files</a>. <strong><code>permission denied to COPY from a file</code></strong>: connect as the <code>postgres</code> user, as the setup page does.</li>
+        <li><strong>MySQL: <code>Error Code: 1290 … running with the --secure-file-priv option</code></strong>: the file is outside the folder MySQL may read. Run <code>SELECT @@secure_file_priv;</code> and see <a href="../setup.html#load-files">Let it read your files</a>. <strong><code>Error Code: 29 … File '…' not found</code></strong>: check the path, with forward slashes.</li>
+        <li><strong>MySQL: Q5 in 3.4 later finds no cash orders, or A3b fails on a date</strong>: the CSV has Windows line endings. Empty the staging tables (<code>TRUNCATE TABLE stg_orders;</code> and the same for the other two), change <code>'\n'</code> to <code>'\r\n'</code> in box A2 and load again.</li>
+        <li><strong>MySQL: row 4 (<code>'Upi'</code>) was accepted</strong>: your <code>payment_method</code> column is missing <code>COLLATE utf8mb4_0900_as_cs</code>. Remove the row (<code>DELETE FROM orders WHERE order_id = 10032;</code>) and compare your table with box B in 3.2.</li>
+        <li><strong>PostgreSQL: row 6 shows 2 November, not 11 February</strong>: your server's <code>DateStyle</code> is day-first. Your result is right; the point is that another server would store a different date from the same statement.</li>
         <li><strong>Counts show 28 orders</strong>: one of the bad inserts got through (most likely row 6, if you skipped box D). Delete it with <code>DELETE FROM dbo.orders WHERE order_id = …;</code>, putting the order number in place of <code>…</code> (10033 for row 6, 10032 for row 4).</li>
       </ul>
     </div></div>
@@ -691,7 +1454,7 @@ DELETE FROM dbo.orders WHERE order_id = 10033;</pre></div>
 <!-- ===================== 3.4 ===================== -->
 <section class="ex" id="ex-3-4">
   <div class="ex-head">
-    <span class="ex-num">Exercise 3.4 · SQL Server · SELECT</span>
+    <span class="ex-num">Exercise 3.4 · SELECT</span>
     <h2>Ask ten questions with SELECT</h2>
     <p class="muted">Anika, Lin and Meera have ten business questions for you, going from easy to harder. Promise me one thing: try to write each query yourself before you peek at mine.</p>
     <div class="hero-meta"><span class="chip">KettleModel</span><span class="chip">40 minutes</span><span class="chip">Chapter 03.6–03.8</span></div>
@@ -711,17 +1474,17 @@ DELETE FROM dbo.orders WHERE order_id = 10033;</pre></div>
 
     <div class="ex-step"><span class="n">2</span><div>
       <h3>Files</h3>
-      <p>The <code>KettleModel</code> database you loaded in <a href="#ex-3-3">Exercise 3.3</a> (12 stores, 10 menu items, 27 orders, 27 order lines). Check: run box B of 3.3 and compare the four counts. Jumping in here, or the counts are wrong? Run <a href="../practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a> (how: open it in VS Code, pick <strong>Kettle local</strong> and run it; on a Mac, first follow the note at the top of the file; full steps in <a href="../labs.html#wb-databases">the workbench</a>) and you're ready in a minute.</p>
+      <p>The <code>KettleModel</code> database you loaded in <a href="#ex-3-3">Exercise 3.3</a> (12 stores, 10 menu items, 27 orders, 27 order lines). Check: run box B of 3.3 and compare the four counts. Jumping in here, or the counts are wrong? Rebuild KettleModel with the file for your database: <a href="../practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a> (SQL Server), <a href="../practice-files/sql/lab03-model-postgresql.sql" download><code>lab03-model-postgresql.sql</code></a> or <a href="../practice-files/sql/lab03-model-mysql.sql" download><code>lab03-model-mysql.sql</code></a>. Open it, read the note at the top (paths on a Mac, and for PostgreSQL which database to connect to), and run the whole file; full steps in <a href="../labs.html#wb-databases">the workbench</a>. You're ready in a minute.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In VS Code, right-click <strong>Kettle local</strong> › <strong>New Query</strong> (or reuse your tab from 3.3) and run <code>USE KettleModel;</code> (or pick <code>KettleModel</code> in the database drop-down). Messages: <code>Commands completed successfully.</code></li>
-        <li>For each question below: read it, decide which table(s) hold the answer, write your own query in the tab, select just that query and run it (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>). The answer appears as a grid on the <strong>Results</strong> tab. Stuck? Open the <strong>Hint</strong> first. Then open the <strong>Query</strong> box underneath to compare with mine and read how I got there, and check the numbers in step 5.</li>
+        <li>Open a query tab inside your database, or reuse your tab from 3.3. SQL Server: run <code>USE KettleModel;</code> (or pick it in the database drop-down). MySQL: run <code>USE kettlemodel;</code>. PostgreSQL: the tab must be connected to <code>kettlemodel</code>.</li>
+        <li>For each question below: read it, decide which table(s) hold the answer, write your own query in the tab, select just that query and run it (<a href="../labs.html#wb-run">how</a>). The answer appears as a grid of results. Stuck? Open the <strong>Hint</strong> first. Then open the <strong>Query</strong> box underneath to compare with mine and read how I got there, and check the numbers in step 5.</li>
         <li>If your numbers differ, look at your WHERE, JOIN and GROUP BY first. In my experience, that's where almost every difference comes from.</li>
       </ol>
-      <div class="block tip"><div class="bh">Turn on timing (optional)</div><p>Run <code>SET STATISTICS TIME ON;</code> once in your query window (read it as “from now on, report how long each query takes”). From then on, the Messages tab shows the CPU time and elapsed time of each query: the time the computer spent thinking, and the time you waited. At 27 rows everything is instant, of course. Remember this feeling, because the Project Brewery datasets have more than a hundred thousand orders.</p></div>
+      <div class="block tip"><div class="bh">Turn on timing (optional)</div><p>SQL Server: run <code>SET STATISTICS TIME ON;</code> once in your query window (read it as “from now on, report how long each query takes”). From then on, the Messages tab shows the CPU time and elapsed time of each query: the time the computer spent thinking, and the time you waited. PostgreSQL and MySQL: put <code>EXPLAIN ANALYZE</code> in front of a query and read the time at the bottom of what comes back. At 27 rows everything is instant, of course. Remember this feeling, because the Project Brewery datasets have more than a hundred thousand orders.</p></div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
@@ -730,7 +1493,7 @@ DELETE FROM dbo.orders WHERE order_id = 10033;</pre></div>
       <h4>★ Q1 · Which orders were placed at Indiranagar (S03)? Show order, channel and payment, in order-number order.</h4>
       <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: one table, <code>orders</code>. Filter with WHERE, sort with ORDER BY.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q1</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · Q1 · the same in SQL Server, PostgreSQL and MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT order_id, channel, payment_method
 FROM orders
 WHERE store_id = 'S03'
@@ -740,14 +1503,17 @@ ORDER BY order_id;</pre></div>
             <dt>SELECT order_id, channel, payment_method</dt><dd>The three columns the question asked for, in that order.</dd>
             <dt>FROM orders</dt><dd>The table the rows come from. Each order is one row here.</dd>
             <dt>WHERE store_id = 'S03'</dt><dd>Keep only rows for Indiranagar. Text values go in single quotes.</dd>
-            <dt>ORDER BY order_id</dt><dd>Sort by order number, smallest first. Without it, SQL Server may return rows in any order.</dd>
+            <dt>ORDER BY order_id</dt><dd>Sort by order number, smallest first. Without it, the database may return rows in any order.</dd>
           </dl>
           <p class="think"><b>The thinking:</b> “Which orders were placed at S03?” → orders live in <code>orders</code>, and that table already has <code>store_id</code>, so no join needed → filter to one store → show only the columns asked for → sort as asked.</p>
         </details></div></details>
 
       <h4>★ Q2 · What are the five most valuable order lines? Break ties by order number.</h4>
-      <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: one table, <code>order_lines</code>. Calculate quantity × price with an alias, sort biggest first, keep five with TOP.</p></div></details>
+      <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: one table, <code>order_lines</code>. Calculate quantity × price with an alias, sort biggest first, keep five (SQL Server: TOP; PostgreSQL and MySQL: LIMIT).</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
+        <div class="routes">
+          <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+          <div role="tabpanel">
         <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q2</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- T-SQL says "TOP (5)" where some other databases say "LIMIT 5"</span>
 SELECT TOP (5) order_id, item_id, quantity, unit_price_inr,
@@ -762,12 +1528,48 @@ ORDER BY line_value DESC, order_id;</pre></div>
             <dt>ORDER BY line_value DESC, order_id</dt><dd>Biggest value first (<code>DESC</code> = descending). If two lines have the same value, the smaller order number comes first: that's the tie-breaker the question asked for.</dd>
           </dl>
           <p class="think"><b>The thinking:</b> “Most valuable lines” → value isn't a column, so calculate it → it needs quantity and price, both in <code>order_lines</code> → sort biggest first, with a tie-breaker → keep the top five.</p>
-        </details></div></details>
+        </details>          </div>
+          <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · Q2</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT order_id, item_id, quantity, unit_price_inr,
+       quantity * unit_price_inr AS line_value
+FROM order_lines
+ORDER BY line_value DESC, order_id
+LIMIT 5;</pre></div>
+        <details class="sql-why"><summary>Read it like this</summary>
+          <dl>
+            <dt>quantity * unit_price_inr AS line_value</dt><dd>Work out a new value for each row (units × price) and call that column <code>line_value</code>. It isn't stored anywhere; PostgreSQL calculates it as it goes.</dd>
+            <dt>FROM order_lines</dt><dd>Quantity and price live on the line, not on the order.</dd>
+            <dt>ORDER BY line_value DESC, order_id</dt><dd>Biggest value first (<code>DESC</code> = descending). If two lines have the same value, the smaller order number comes first: that's the tie-breaker the question asked for.</dd>
+            <dt>LIMIT 5</dt><dd>Return only the first five rows, <em>after</em> sorting. It goes at the very end of the query. (SQL Server writes <code>TOP (5)</code> at the start instead.)</dd>
+          </dl>
+          <p class="think"><b>The thinking:</b> “Most valuable lines” → value isn't a column, so calculate it → it needs quantity and price, both in <code>order_lines</code> → sort biggest first, with a tie-breaker → keep the top five.</p>
+        </details>
+          </div>
+          <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Q2</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT order_id, item_id, quantity, unit_price_inr,
+       quantity * unit_price_inr AS line_value
+FROM order_lines
+ORDER BY line_value DESC, order_id
+LIMIT 5;</pre></div>
+        <details class="sql-why"><summary>Read it like this</summary>
+          <dl>
+            <dt>quantity * unit_price_inr AS line_value</dt><dd>Work out a new value for each row (units × price) and call that column <code>line_value</code>. It isn't stored anywhere; MySQL calculates it as it goes.</dd>
+            <dt>FROM order_lines</dt><dd>Quantity and price live on the line, not on the order.</dd>
+            <dt>ORDER BY line_value DESC, order_id</dt><dd>Biggest value first (<code>DESC</code> = descending). If two lines have the same value, the smaller order number comes first: that's the tie-breaker the question asked for.</dd>
+            <dt>LIMIT 5</dt><dd>Return only the first five rows, <em>after</em> sorting. It goes at the very end of the query. (SQL Server writes <code>TOP (5)</code> at the start instead.)</dd>
+          </dl>
+          <p class="think"><b>The thinking:</b> “Most valuable lines” → value isn't a column, so calculate it → it needs quantity and price, both in <code>order_lines</code> → sort biggest first, with a tie-breaker → keep the top five.</p>
+        </details>
+          </div>
+        </div>
+</div></details>
 
       <h4>★ Q3 · Which menu items have “Tea” in their name?</h4>
       <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: table <code>menu_items</code>. A pattern, not an exact value, so not <code>=</code>.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q3</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · Q3 · the same in SQL Server, PostgreSQL and MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT item_id, item_name, price_inr
 FROM menu_items
 WHERE item_name LIKE '%Tea%'
@@ -784,7 +1586,7 @@ ORDER BY item_id;</pre></div>
       <h4>★ Q4 · How many orders came through the app or delivery partners?</h4>
       <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: table <code>orders</code>. “How many” means COUNT; two channels means IN.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q4</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · Q4 · the same in SQL Server, PostgreSQL and MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT COUNT(*) AS app_or_delivery
 FROM orders
 WHERE channel IN ('app', 'delivery');</pre></div>
@@ -799,7 +1601,7 @@ WHERE channel IN ('app', 'delivery');</pre></div>
       <h4>★ Q5 · Which orders have no customer id, and how were they paid?</h4>
       <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: table <code>orders</code>. “No customer id” means NULL, and NULL needs a special test.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q5</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · Q5 · the same in SQL Server, PostgreSQL and MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT order_id, store_id, payment_method
 FROM orders
 WHERE customer_id IS NULL
@@ -815,7 +1617,7 @@ ORDER BY order_id;</pre></div>
       <h4>★★ Q6 · Give Lin one summary row: number of orders, orders with a customer id, distinct customers, first and last order time.</h4>
       <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: table <code>orders</code>, five aggregates in one SELECT, no GROUP BY.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q6</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · Q6 · the same in SQL Server, PostgreSQL and MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT COUNT(*)                    AS orders,
        COUNT(customer_id)          AS with_customer,
        COUNT(DISTINCT customer_id) AS customers,
@@ -836,7 +1638,7 @@ FROM orders;</pre></div>
       <h4>★★ Q7 · Orders and revenue by channel, highest revenue first.</h4>
       <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: tables <code>order_lines</code> → <code>orders</code> (channel lives in orders, the money in order_lines). JOIN, then GROUP BY channel.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q7</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · Q7 · the same in SQL Server, PostgreSQL and MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT o.channel,
        COUNT(*)                             AS orders,
        SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
@@ -858,7 +1660,7 @@ ORDER BY revenue_inr DESC, o.channel;</pre></div>
       <h4>★★★ Q8 · Which cafés took ₹500 or more? Show id, name and revenue.</h4>
       <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: tables <code>order_lines</code> → <code>orders</code> → <code>stores</code>. The ₹500 test is on a total, so not WHERE.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q8</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · Q8 · the same in SQL Server, PostgreSQL and MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.store_id, s.store_name,
        SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
 FROM order_lines AS ol
@@ -880,7 +1682,7 @@ ORDER BY revenue_inr DESC;</pre></div>
       <h4>★★★ Q9 · Revenue by city, highest first. (Compare with Lab 02, Exercise 2.3.)</h4>
       <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: the same three tables as Q8, grouped by city, no total test.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
-        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q9</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · Q9 · the same in SQL Server, PostgreSQL and MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT s.city,
        COUNT(*)                             AS order_lines,
        SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
@@ -895,8 +1697,11 @@ ORDER BY revenue_inr DESC;</pre></div>
         </details></div></details>
 
       <h4>★★★ Q10 · What are the best-selling items by units sold? Show the top four.</h4>
-      <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: tables <code>order_lines</code> → <code>menu_items</code>. Add up quantity, not money.</p></div></details>
+      <details class="reveal"><summary>Hint</summary><div class="rv"><p>Hint: tables <code>order_lines</code> → <code>menu_items</code>. Add up quantity, not money. Keep four rows the way you kept five in Q2.</p></div></details>
       <details class="reveal"><summary>Query</summary><div class="rv">
+        <div class="routes">
+          <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+          <div role="tabpanel">
         <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · Q10</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT TOP (4) m.item_name,
        SUM(ol.quantity) AS units
@@ -912,7 +1717,47 @@ ORDER BY units DESC, m.item_name;</pre></div>
             <dt>TOP (4) … ORDER BY units DESC, m.item_name</dt><dd>Most units first, ties broken alphabetically, then keep four rows.</dd>
           </dl>
           <p class="think"><b>The thinking:</b> “Best-selling by units” → units are in <code>order_lines</code>, names in <code>menu_items</code> → join only those two → group per item → sum quantity → sort and take the top four. Then ask the trainer's question: what happens at the boundary? (See the note under the answer.)</p>
-        </details></div></details>
+        </details>          </div>
+          <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · Q10</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT m.item_name,
+       SUM(ol.quantity) AS units
+FROM order_lines AS ol
+JOIN menu_items AS m ON ol.item_id = m.item_id
+GROUP BY m.item_name
+ORDER BY units DESC, m.item_name
+LIMIT 4;</pre></div>
+        <details class="sql-why"><summary>Read it like this</summary>
+          <dl>
+            <dt>JOIN menu_items AS m ON ol.item_id = m.item_id</dt><dd>Glue each line straight to its menu item, to get the item's name. No need for <code>orders</code> this time: nothing we want lives there.</dd>
+            <dt>SUM(ol.quantity) AS units</dt><dd>Add up units, not money: the question says “by units sold”.</dd>
+            <dt>GROUP BY m.item_name</dt><dd>One group per item.</dd>
+            <dt>ORDER BY units DESC, m.item_name … LIMIT 4</dt><dd>Most units first, ties broken alphabetically, then keep four rows.</dd>
+          </dl>
+          <p class="think"><b>The thinking:</b> “Best-selling by units” → units are in <code>order_lines</code>, names in <code>menu_items</code> → join only those two → group per item → sum quantity → sort and take the top four. Then ask the trainer's question: what happens at the boundary? (See the note under the answer.)</p>
+        </details>
+          </div>
+          <div role="tabpanel" hidden>
+        <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Q10</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT m.item_name,
+       SUM(ol.quantity) AS units
+FROM order_lines AS ol
+JOIN menu_items AS m ON ol.item_id = m.item_id
+GROUP BY m.item_name
+ORDER BY units DESC, m.item_name
+LIMIT 4;</pre></div>
+        <details class="sql-why"><summary>Read it like this</summary>
+          <dl>
+            <dt>JOIN menu_items AS m ON ol.item_id = m.item_id</dt><dd>Glue each line straight to its menu item, to get the item's name. No need for <code>orders</code> this time: nothing we want lives there.</dd>
+            <dt>SUM(ol.quantity) AS units</dt><dd>Add up units, not money: the question says “by units sold”.</dd>
+            <dt>GROUP BY m.item_name</dt><dd>One group per item.</dd>
+            <dt>ORDER BY units DESC, m.item_name … LIMIT 4</dt><dd>Most units first, ties broken alphabetically, then keep four rows.</dd>
+          </dl>
+          <p class="think"><b>The thinking:</b> “Best-selling by units” → units are in <code>order_lines</code>, names in <code>menu_items</code> → join only those two → group per item → sum quantity → sort and take the top four. Then ask the trainer's question: what happens at the boundary? (See the note under the answer.)</p>
+        </details>
+          </div>
+        </div>
+</div></details>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -943,7 +1788,7 @@ ORDER BY units DESC, m.item_name;</pre></div>
 │ M02     │ Ginger Lemon Tea │     70.00 │
 │ M04     │ Iced Peach Tea   │    120.00 │
 └─────────┴──────────────────┴───────────┘</pre></div>
-        <p class="muted">Wait, what about Masala Chai and Kashmiri Kahwa? They're teas too! But their names don't contain the letters “Tea”. LIKE matches characters, not meaning. A student once argued with me about this for ten minutes, and the computer still won.</p>
+        <p class="muted">Wait, what about Masala Chai and Kashmiri Kahwa? They're teas too! But their names don't contain the letters “Tea”. LIKE matches characters, not meaning. A student once argued with me about this for ten minutes, and the computer still won. (Case is a second trap: SQL Server and MySQL ignore it in <code>LIKE</code> by default, but PostgreSQL doesn't, so <code>'%tea%'</code> finds nothing there. PostgreSQL's <code>ILIKE</code> ignores case.)</p>
         <div class="output"><div class="out-bar">Q4 · App or delivery</div>
 <pre>┌─────────────────┐
 │ app_or_delivery │
@@ -1003,17 +1848,17 @@ ORDER BY units DESC, m.item_name;</pre></div>
 │ Bun Maska      │     6 │
 │ Iced Peach Tea │     6 │
 └────────────────┴───────┘</pre></div>
-        <p class="muted">Bun Maska and Iced Peach Tea tie on 6. With <code>TOP (3)</code> one of them would quietly vanish, and which one depends on the tie-breaker. (T-SQL has a neat answer: <code>TOP (3) WITH TIES</code> keeps both, and returns four rows.) So whenever someone asks you for a “top N”, always ask what happens at the boundary. Your manager will love you for it.</p>
+        <p class="muted">Bun Maska and Iced Peach Tea tie on 6. With <code>TOP (3)</code> one of them would quietly vanish, and which one depends on the tie-breaker. (SQL Server has a neat answer: <code>TOP (3) WITH TIES</code> keeps both, and returns four rows. PostgreSQL writes it <code>FETCH FIRST 3 ROWS WITH TIES</code> at the end; MySQL has no WITH TIES, so you'd rank the items with <code>RANK()</code>, as on the <a href="../sql-cheat-sheet.html#summarise">cheat sheet</a>, and keep ranks 1 to 3.) So whenever someone asks you for a “top N”, always ask what happens at the boundary. Your manager will love you for it.</p>
       </div></details>
     </div></div>
 
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>“Column 'stores.store_name' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause”</strong> (Msg 8120): every column in SELECT must be in GROUP BY or inside an aggregate. In Q8, both <code>s.store_id</code> and <code>s.store_name</code> are in GROUP BY for this reason.</li>
-        <li><strong>“Ambiguous column name 'order_id'”</strong> (Msg 209): two joined tables both have <code>order_id</code>. Prefix it with the table alias: <code>ol.order_id</code> or <code>o.order_id</code>.</li>
-        <li><strong>Q5 returns no rows</strong>: you wrote <code>= NULL</code>. Use <code>IS NULL</code>. (If you did use IS NULL, your customer ids may hold an invisible carriage return: see 3.3, <em>If something goes wrong</em>, 4th bullet.)</li>
-        <li><strong>“Invalid object name 'orders'”</strong> (Msg 208): the query window is in the wrong database, usually <code>master</code>. Run <code>USE KettleModel;</code> first.</li>
+        <li><strong>“Column 'stores.store_name' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause”</strong> (Msg 8120): every column in SELECT must be in GROUP BY or inside an aggregate. In Q8, both <code>s.store_id</code> and <code>s.store_name</code> are in GROUP BY for this reason. PostgreSQL says <code>column "s.store_name" must appear in the GROUP BY clause or be used in an aggregate function</code>; MySQL says <code>Error Code: 1055 … Expression #2 of SELECT list is not in GROUP BY clause</code>.</li>
+        <li><strong>“Ambiguous column name 'order_id'”</strong> (SQL Server Msg 209; PostgreSQL: <code>column reference "order_id" is ambiguous</code>; MySQL: <code>Error Code: 1052</code>): two joined tables both have <code>order_id</code>. Prefix it with the table alias: <code>ol.order_id</code> or <code>o.order_id</code>.</li>
+        <li><strong>Q5 returns no rows</strong>: you wrote <code>= NULL</code>. Use <code>IS NULL</code>. (If you did use IS NULL, your customer ids may hold an invisible carriage return, or, in MySQL, empty text because <code>NULLIF</code> was left out of 3.3, box A3b: see 3.3, <em>If something goes wrong</em>.)</li>
+        <li><strong>“Invalid object name 'orders'”</strong> (SQL Server Msg 208; PostgreSQL: <code>relation "orders" does not exist</code>; MySQL: <code>Error Code: 1046 … No database selected</code> or <code>Error Code: 1146 … doesn't exist</code>): the query window is in the wrong database. SQL Server: run <code>USE KettleModel;</code>; MySQL: <code>USE kettlemodel;</code>; PostgreSQL: connect the tab to <code>kettlemodel</code>.</li>
         <li><strong>Q9 totals more than 4,410</strong>: check you loaded <code>orders-clean.csv</code>, not <code>orders.csv</code>, and that 3.3 was run only once (counts 27/27).</li>
         <li><strong>Revenue shows as <code>2310</code> rather than <code>2310.00</code></strong>: your <code>unit_price_inr</code> column is an integer, not DECIMAL(8,2). The values are still correct.</li>
       </ul>
@@ -1024,7 +1869,7 @@ ORDER BY units DESC, m.item_name;</pre></div>
 <!-- ===================== 3.5 ===================== -->
 <section class="ex" id="ex-3-5">
   <div class="ex-head">
-    <span class="ex-num">Exercise 3.5 · SQL Server · DML</span>
+    <span class="ex-num">Exercise 3.5 · DML</span>
     <h2>Change data safely</h2>
     <p class="muted">You'll learn my look-first, change-inside-a-transaction routine for an UPDATE. You'll survive a forgotten WHERE (yes, on purpose). And you'll delete an order in the order the foreign keys demand.</p>
     <div class="hero-meta"><span class="chip">KettleModel</span><span class="chip">20 minutes</span><span class="chip">Chapter 03.9</span></div>
@@ -1062,15 +1907,18 @@ ORDER BY units DESC, m.item_name;</pre></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>Use <strong>one</strong> query tab for the whole exercise, because a transaction belongs to the connection that opened it. Open it with right-click <strong>Kettle local</strong> › <strong>New Query</strong>, run <code>USE KettleModel;</code>, then paste all of box A below it.</li>
-        <li>Run box A line by line: drag the mouse over one statement (one line without the <code>--</code> comment is enough), press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>, read the result, then select the next one. A <code>SELECT</code> shows a grid on the <strong>Results</strong> tab; <code>BEGIN TRANSACTION</code>, <code>UPDATE</code> and <code>ROLLBACK</code> report on the <strong>Messages</strong> tab (for example <code>(1 row affected)</code>). In order: look at Masala Chai's price, open a transaction, change it, look again, roll back, look a third time.</li>
-        <li>Clear the tab (the <code>USE</code> has already done its job), paste box B and run it line by line in the same way: open a transaction, delete every order line by “forgetting” the WHERE, count, roll back, count.</li>
-        <li>Clear the tab, paste box C and run it line by line: add a test order with one line, try to delete the order (it fails with a red error on Messages, and that's expected), then delete in the right order and count. There is no BEGIN TRANSACTION in box C, so each statement is saved the moment it runs.</li>
+        <li>Use <strong>one</strong> query tab for the whole exercise, because a transaction belongs to the connection that opened it. Open it inside your database (SQL Server: <code>USE KettleModel;</code>; MySQL: <code>USE kettlemodel;</code>; PostgreSQL: connected to <code>kettlemodel</code>), then paste all of box A.</li>
+        <li>Run box A line by line: drag the mouse over one statement (one line without the <code>--</code> comment is enough), run just that selection (<a href="../labs.html#wb-run">how</a>), read the result, then select the next one. A <code>SELECT</code> shows a grid; starting a transaction, <code>UPDATE</code> and <code>ROLLBACK</code> only report a message (for example one row affected). In order: look at Masala Chai's price, open a transaction, change it, look again, roll back, look a third time.</li>
+        <li>Clear the tab, paste box B and run it line by line in the same way: open a transaction, delete every order line by “forgetting” the WHERE, count, roll back, count.</li>
+        <li>Clear the tab, paste box C and run it line by line: add a test order with one line, try to delete the order (it fails with a red error on Messages, and that's expected), then delete in the right order and count. Box C starts no transaction, so each statement is saved the moment it runs.</li>
       </ol>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A · a price change you can undo</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- 1. Look first: exactly one row?</span>
 SELECT item_id, item_name, price_inr FROM menu_items WHERE item_id = 'M01';
@@ -1092,7 +1940,58 @@ SELECT item_id, item_name, price_inr FROM menu_items WHERE item_id = 'M01';</pre
         </dl>
         <p class="think"><b>The thinking:</b> “Change one price, safely” → find the row with a SELECT → reuse that exact WHERE in the UPDATE → do it inside a transaction → check → then decide: keep or undo.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · A · a price change you can undo</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- 1. Look first: exactly one row?</span>
+SELECT item_id, item_name, price_inr FROM menu_items WHERE item_id = 'M01';
+<span class="c">-- 2. Open a transaction</span>
+BEGIN;
+<span class="c">-- 3. Same WHERE, now as an UPDATE</span>
+UPDATE menu_items SET price_inr = 65 WHERE item_id = 'M01';
+<span class="c">-- 4. Check</span>
+SELECT item_id, item_name, price_inr FROM menu_items WHERE item_id = 'M01';
+<span class="c">-- 5. Lin has not approved the price rise yet: undo</span>
+ROLLBACK;
+SELECT item_id, item_name, price_inr FROM menu_items WHERE item_id = 'M01';</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>SELECT … FROM menu_items WHERE item_id = 'M01';</dt><dd>Look before you touch: show the one row the change is meant for. If this shows more rows than you expect, stop.</dd>
+          <dt>BEGIN;</dt><dd>“Start a draft.” From here on, changes in this tab are held open, not made permanent, until you say COMMIT or ROLLBACK. (<code>START TRANSACTION;</code> works too.)</dd>
+          <dt>UPDATE menu_items SET price_inr = 65 WHERE item_id = 'M01';</dt><dd>In <code>menu_items</code>, set the price to 65, but only on rows matching the WHERE: Masala Chai. Same WHERE as the look-first SELECT.</dd>
+          <dt>ROLLBACK;</dt><dd>“Throw the draft away.” Every change since the start is undone. (Its partner <code>COMMIT;</code> means “keep it, make it permanent”.)</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Change one price, safely” → find the row with a SELECT → reuse that exact WHERE in the UPDATE → do it inside a transaction → check → then decide: keep or undo.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · A · a price change you can undo</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- 1. Look first: exactly one row?</span>
+SELECT item_id, item_name, price_inr FROM menu_items WHERE item_id = 'M01';
+<span class="c">-- 2. Open a transaction</span>
+START TRANSACTION;
+<span class="c">-- 3. Same WHERE, now as an UPDATE</span>
+UPDATE menu_items SET price_inr = 65 WHERE item_id = 'M01';
+<span class="c">-- 4. Check</span>
+SELECT item_id, item_name, price_inr FROM menu_items WHERE item_id = 'M01';
+<span class="c">-- 5. Lin has not approved the price rise yet: undo</span>
+ROLLBACK;
+SELECT item_id, item_name, price_inr FROM menu_items WHERE item_id = 'M01';</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>SELECT … FROM menu_items WHERE item_id = 'M01';</dt><dd>Look before you touch: show the one row the change is meant for. If this shows more rows than you expect, stop.</dd>
+          <dt>START TRANSACTION;</dt><dd>“Start a draft.” From here on, changes in this tab are held open, not made permanent, until you say COMMIT or ROLLBACK. Without it, MySQL saves every statement the moment it runs (that's called autocommit).</dd>
+          <dt>UPDATE menu_items SET price_inr = 65 WHERE item_id = 'M01';</dt><dd>In <code>menu_items</code>, set the price to 65, but only on rows matching the WHERE: Masala Chai. Same WHERE as the look-first SELECT.</dd>
+          <dt>ROLLBACK;</dt><dd>“Throw the draft away.” Every change since the start is undone. (Its partner <code>COMMIT;</code> means “keep it, make it permanent”.)</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Change one price, safely” → find the row with a SELECT → reuse that exact WHERE in the UPDATE → do it inside a transaction → check → then decide: keep or undo.</p>
+      </details>
+        </div>
+      </div>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · the forgotten WHERE, safely</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>BEGIN TRANSACTION;
 <span class="c">-- Meant to delete one test line… but the WHERE was forgotten</span>
@@ -1101,6 +2000,33 @@ SELECT COUNT(*) AS order_lines FROM order_lines;
 <span class="c">-- Saved by the transaction</span>
 ROLLBACK;
 SELECT COUNT(*) AS order_lines FROM order_lines;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · B · the forgotten WHERE, safely</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>BEGIN;
+<span class="c">-- Meant to delete one test line… but the WHERE was forgotten</span>
+DELETE FROM order_lines;
+SELECT COUNT(*) AS order_lines FROM order_lines;
+<span class="c">-- Saved by the transaction</span>
+ROLLBACK;
+SELECT COUNT(*) AS order_lines FROM order_lines;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · B · the forgotten WHERE, safely</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- MySQL Workbench refuses a DELETE with no WHERE ("Safe Updates", error 1175).</span>
+<span class="c">-- Switch that guard off for this one demo, and back on at the end.</span>
+SET SQL_SAFE_UPDATES = 0;
+START TRANSACTION;
+<span class="c">-- Meant to delete one test line… but the WHERE was forgotten</span>
+DELETE FROM order_lines;
+SELECT COUNT(*) AS order_lines FROM order_lines;
+<span class="c">-- Saved by the transaction</span>
+ROLLBACK;
+SELECT COUNT(*) AS order_lines FROM order_lines;
+SET SQL_SAFE_UPDATES = 1;</pre></div>
+      <p class="muted">Your first safety net in MySQL Workbench is <em>Safe Updates</em>: it refuses an UPDATE or DELETE whose WHERE doesn't use a key column, with <code>Error Code: 1175. You are using safe update mode…</code>. Brilliant for real work. Here we switch it off for a moment, so you can meet the second net: the transaction.</p>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>DELETE FROM order_lines;</dt><dd>Delete rows from <code>order_lines</code>. With no WHERE, that means <em>every</em> row. SQL won't ask “are you sure?”.</dd>
@@ -1109,7 +2035,7 @@ SELECT COUNT(*) AS order_lines FROM order_lines;</pre></div>
         <p class="think"><b>The thinking:</b> same routine as box A. The lesson is the safety net: because the mistake happened inside a transaction, ROLLBACK brings every row back.</p>
       </details>
 
-      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C · delete children before parents</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · C · delete children before parents · the same in SQL Server, PostgreSQL and MySQL</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- A test order with one line (both are committed immediately)</span>
 INSERT INTO orders VALUES (10099, '2026-11-02 11:30:00', 'S02', 'till', 'cash', NULL);
 INSERT INTO order_lines VALUES (10099, 1, 'M10', 1, 45);
@@ -1125,7 +2051,7 @@ DELETE FROM orders      WHERE order_id = 10099;
 SELECT (SELECT COUNT(*) FROM orders) AS orders, (SELECT COUNT(*) FROM order_lines) AS order_lines;</pre></div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
-          <dt>INSERT INTO orders VALUES (10099, …);</dt><dd>A test order, values in the table's column order (as in 3.3, box C). No BEGIN TRANSACTION here, so it's saved straight away.</dd>
+          <dt>INSERT INTO orders VALUES (10099, …);</dt><dd>A test order, values in the table's column order (as in 3.3, box C). No transaction here, so it's saved straight away.</dd>
           <dt>DELETE FROM orders WHERE order_id = 10099;</dt><dd>Try to delete the parent while a child (its line) still points at it. The foreign key <code>fk_lines_order</code> refuses.</dd>
           <dt>DELETE FROM order_lines WHERE order_id = 10099;</dt><dd>Delete the child first: only the lines of order 10099.</dd>
           <dt>SELECT (SELECT COUNT(*) …) AS orders, …</dt><dd>The one-row count from 3.3 box B, for two tables.</dd>
@@ -1156,6 +2082,9 @@ SELECT (SELECT COUNT(*) FROM orders) AS orders, (SELECT COUNT(*) FROM order_line
 ├─────────────┤
 │          27 │      ← all back
 └─────────────┘</pre></div>
+        <div class="routes">
+          <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+          <div role="tabpanel">
         <div class="output"><div class="out-bar">C · the refused delete, then the final counts</div>
 <pre>Msg 547 … The DELETE statement conflicted with the REFERENCE constraint "fk_lines_order".
 The conflict occurred in database "KettleModel", table "dbo.order_lines", column 'order_id'.
@@ -1165,6 +2094,30 @@ The conflict occurred in database "KettleModel", table "dbo.order_lines", column
 ├────────┼─────────────┤
 │     27 │          27 │
 └────────┴─────────────┘</pre></div>
+          </div>
+          <div role="tabpanel" hidden>
+        <div class="output"><div class="out-bar">C · the refused delete, then the final counts</div>
+<pre>ERROR: update or delete on table "orders" violates foreign key constraint "fk_lines_order" on table "order_lines"
+DETAIL: Key (order_id)=(10099) is still referenced from table "order_lines".
+
+┌────────┬─────────────┐
+│ orders │ order_lines │
+├────────┼─────────────┤
+│     27 │          27 │
+└────────┴─────────────┘</pre></div>
+          </div>
+          <div role="tabpanel" hidden>
+        <div class="output"><div class="out-bar">C · the refused delete, then the final counts</div>
+<pre>Error Code: 1451. Cannot delete or update a parent row: a foreign key constraint fails
+(`kettlemodel`.`order_lines`, CONSTRAINT `fk_lines_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`))
+
+┌────────┬─────────────┐
+│ orders │ order_lines │
+├────────┼─────────────┤
+│     27 │          27 │
+└────────┴─────────────┘</pre></div>
+          </div>
+        </div>
         <div class="look-for">
           <div class="good"><h4>Habits you just practised</h4><ul>
             <li>Same WHERE in the SELECT and the UPDATE.</li>
@@ -1173,7 +2126,7 @@ The conflict occurred in database "KettleModel", table "dbo.order_lines", column
           </ul></div>
           <div class="bad"><h4>Without a transaction</h4><ul>
             <li>Box B's DELETE would have committed instantly. The only way back would be a backup.</li>
-            <li>In Azure SQL (Chapter 04) automatic backups help, but restoring is slow and loses newer changes.</li>
+            <li>In the cloud (Chapter 04) automatic backups help, but restoring is slow and loses newer changes.</li>
           </ul></div>
         </div>
       </div></details>
@@ -1183,11 +2136,12 @@ The conflict occurred in database "KettleModel", table "dbo.order_lines", column
       <h3>If something goes wrong</h3>
       <ul>
         <li><strong>Another query window (or Object Explorer) just waits and never finishes</strong>: welcome to <em>locking</em>! Your transaction in the first window is still open, and it holds the rows it changed, so everyone else has to wait. Go back to that window and run <code>ROLLBACK;</code> (or <code>COMMIT;</code>). This is exactly why real systems keep transactions short.</li>
-        <li><strong>You ran BEGIN TRANSACTION twice</strong>: SQL Server allows it and simply counts them. Run <code>SELECT @@TRANCOUNT;</code> to see the count. One <code>ROLLBACK;</code> undoes everything and brings it back to 0.</li>
-        <li><strong>“The ROLLBACK TRANSACTION request has no corresponding BEGIN TRANSACTION”</strong>: the BEGIN ran in a different query window or connection, or you'd already rolled back. Check the counts with box B of 3.3 to see where you are.</li>
-        <li><strong>The connection dropped in the middle</strong>: relax. When a connection closes, SQL Server rolls back any transaction that was still open.</li>
+        <li><strong>You started a transaction twice</strong>: SQL Server allows it and simply counts them. Run <code>SELECT @@TRANCOUNT;</code> to see the count. One <code>ROLLBACK;</code> undoes everything and brings it back to 0. PostgreSQL just warns <code>there is already a transaction in progress</code> and carries on with the first one. <strong>MySQL is the dangerous one:</strong> a second <code>START TRANSACTION</code> silently <em>commits</em> the first, and so does any <code>CREATE</code>, <code>ALTER</code> or <code>DROP</code>. After that, ROLLBACK can't bring anything back.</li>
+        <li><strong>MySQL: <code>Error Code: 1175. You are using safe update mode</code></strong>: Workbench's guard stopped a DELETE or UPDATE with no key in its WHERE. That's what box B's <code>SET SQL_SAFE_UPDATES = 0;</code> line is for. Leave the guard on for everything else.</li>
+        <li><strong>“The ROLLBACK TRANSACTION request has no corresponding BEGIN TRANSACTION”</strong> (PostgreSQL: <code>there is no transaction in progress</code>; MySQL says nothing at all): the start of the transaction ran in a different query window or connection, or you'd already rolled back. Check the counts with box B of 3.3 to see where you are.</li>
+        <li><strong>The connection dropped in the middle</strong>: relax. When a connection closes, the database rolls back any transaction that was still open.</li>
         <li><strong>After box C the counts show 28</strong>: one of the two DELETEs did not run. Run <code>DELETE FROM order_lines WHERE order_id = 10099;</code> and <code>DELETE FROM orders WHERE order_id = 10099;</code> again.</li>
-        <li><strong>You committed a mistake for real</strong>: no stress. Run <code>USE master; DROP DATABASE KettleModel;</code> and rebuild with 3.2 and 3.3. Being able to rebuild in two minutes is the whole point of keeping practice data separate.</li>
+        <li><strong>You committed a mistake for real</strong>: no stress. Drop the database (3.2, <em>If something goes wrong</em>) and rebuild with 3.2 and 3.3, or run the rebuild file for your database (<a href="#before">Files for this lab</a>). Being able to rebuild in two minutes is the whole point of keeping practice data separate.</li>
       </ul>
     </div></div>
   </div>
@@ -1196,7 +2150,7 @@ The conflict occurred in database "KettleModel", table "dbo.order_lines", column
 <!-- ===================== 3.6 ===================== -->
 <section class="ex" id="ex-3-6">
   <div class="ex-head">
-    <span class="ex-num">Exercise 3.6 · SQL Server · objects</span>
+    <span class="ex-num">Exercise 3.6 · objects</span>
     <h2>Save a question as a view, and add an index</h2>
     <p class="muted">We'll create a view that Meera can query like a table, prove it always shows current data, then add an index and think about when it actually matters.</p>
     <div class="hero-meta"><span class="chip">KettleModel</span><span class="chip">15 minutes</span><span class="chip">Chapter 03.10</span></div>
@@ -1224,9 +2178,9 @@ The conflict occurred in database "KettleModel", table "dbo.order_lines", column
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In a query tab on <strong>Kettle local</strong>, run <code>USE KettleModel;</code> first (Messages: <code>Commands completed successfully.</code>).</li>
-        <li>Clear the tab, paste box A and run the whole box. It creates the view (Messages) and queries it (one grid on the Results tab).</li>
-        <li>Clear the tab, paste box B and run the whole box in one go: inside a transaction, it adds one Delhi order, queries the view again, then rolls back and queries once more. The Results tab shows two grids.</li>
+        <li>Open a query tab inside your database (SQL Server: <code>USE KettleModel;</code>; MySQL: <code>USE kettlemodel;</code>; PostgreSQL: connected to <code>kettlemodel</code>).</li>
+        <li>Clear the tab, paste box A and run the whole box. It creates the view (a message) and queries it (one grid).</li>
+        <li>Clear the tab, paste box B and run the whole box in one go: inside a transaction, it adds one Delhi order, queries the view again, then rolls back and queries once more. You get two grids.</li>
         <li>Clear the tab, paste box C and run it: it creates an index on <code>orders(store_id)</code> and lists the indexes on <code>orders</code> (one grid).</li>
         <li>Close the query window if you like. Keep <code>KettleModel</code>: in Chapter 04 and Lab 04 you'll build the same database in Azure and compare.</li>
       </ol>
@@ -1234,6 +2188,9 @@ The conflict occurred in database "KettleModel", table "dbo.order_lines", column
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · A · create and use a view</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- CREATE VIEW must be the first statement in its batch, hence the GO after it</span>
 CREATE VIEW dbo.v_revenue_by_city AS
@@ -1255,7 +2212,54 @@ SELECT * FROM dbo.v_revenue_by_city ORDER BY revenue_inr DESC;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “Meera asks this every week” → don't make her rewrite a three-table join → save it once as a view → she just selects from it.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · A · create and use a view</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE VIEW v_revenue_by_city AS
+SELECT s.city,
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
+FROM order_lines AS ol
+JOIN orders AS o ON ol.order_id = o.order_id
+JOIN stores AS s ON o.store_id  = s.store_id
+GROUP BY s.city;
 
+<span class="c">-- Meera now queries it like a table</span>
+SELECT * FROM v_revenue_by_city ORDER BY revenue_inr DESC;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CREATE VIEW v_revenue_by_city AS</dt><dd>Save the query that follows under this name. Only the <em>question</em> is stored, not the answer. No <code>GO</code> needed: PostgreSQL ends the view at the <code>;</code>.</dd>
+          <dt>SELECT s.city, SUM(…) … GROUP BY s.city</dt><dd>Q9 from 3.4, minus the count and the ORDER BY (a view can't promise an order; you sort when you use it).</dd>
+          <dt>SELECT * FROM v_revenue_by_city ORDER BY revenue_inr DESC;</dt><dd>Use the view like a table. <code>*</code> means “all its columns”. PostgreSQL runs the saved question fresh, right now.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Meera asks this every week” → don't make her rewrite a three-table join → save it once as a view → she just selects from it.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · A · create and use a view</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE VIEW v_revenue_by_city AS
+SELECT s.city,
+       SUM(ol.quantity * ol.unit_price_inr) AS revenue_inr
+FROM order_lines AS ol
+JOIN orders AS o ON ol.order_id = o.order_id
+JOIN stores AS s ON o.store_id  = s.store_id
+GROUP BY s.city;
+
+<span class="c">-- Meera now queries it like a table</span>
+SELECT * FROM v_revenue_by_city ORDER BY revenue_inr DESC;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CREATE VIEW v_revenue_by_city AS</dt><dd>Save the query that follows under this name. Only the <em>question</em> is stored, not the answer. No <code>GO</code> needed: MySQL ends the view at the <code>;</code>.</dd>
+          <dt>SELECT s.city, SUM(…) … GROUP BY s.city</dt><dd>Q9 from 3.4, minus the count and the ORDER BY (a view can't promise an order; you sort when you use it).</dd>
+          <dt>SELECT * FROM v_revenue_by_city ORDER BY revenue_inr DESC;</dt><dd>Use the view like a table. <code>*</code> means “all its columns”. MySQL runs the saved question fresh, right now.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Meera asks this every week” → don't make her rewrite a three-table join → save it once as a view → she just selects from it.</p>
+      </details>
+        </div>
+      </div>
+
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · B · the view is always current</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>BEGIN TRANSACTION;
 <span class="c">-- Two Kashmiri Kahwas at Saket (Delhi): 2 × 110 = 220</span>
@@ -1264,11 +2268,36 @@ INSERT INTO order_lines VALUES (10040, 1, 'M03', 2, 110);
 SELECT * FROM v_revenue_by_city ORDER BY revenue_inr DESC;
 ROLLBACK;
 SELECT * FROM v_revenue_by_city WHERE city = 'Delhi';</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · B · the view is always current</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>BEGIN;
+<span class="c">-- Two Kashmiri Kahwas at Saket (Delhi): 2 × 110 = 220</span>
+INSERT INTO orders      VALUES (10040, '2026-11-02 11:15:00', 'S07', 'till', 'UPI', 'C3317');
+INSERT INTO order_lines VALUES (10040, 1, 'M03', 2, 110);
+SELECT * FROM v_revenue_by_city ORDER BY revenue_inr DESC;
+ROLLBACK;
+SELECT * FROM v_revenue_by_city WHERE city = 'Delhi';</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · B · the view is always current</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>START TRANSACTION;
+<span class="c">-- Two Kashmiri Kahwas at Saket (Delhi): 2 × 110 = 220</span>
+INSERT INTO orders      VALUES (10040, '2026-11-02 11:15:00', 'S07', 'till', 'UPI', 'C3317');
+INSERT INTO order_lines VALUES (10040, 1, 'M03', 2, 110);
+SELECT * FROM v_revenue_by_city ORDER BY revenue_inr DESC;
+ROLLBACK;
+SELECT * FROM v_revenue_by_city WHERE city = 'Delhi';</pre></div>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <p>Nothing new, just new company: a transaction (3.5) around two INSERTs (3.3, box C), with the view queried in the middle and again after the ROLLBACK. The last line filters the view with <code>WHERE city = 'Delhi'</code>, exactly as you'd filter a table.</p>
         <p class="think"><b>The thinking:</b> “Does the view really show current data?” → change the data (safely, inside a transaction) → ask the view → undo → ask again.</p>
       </details>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · C · add an index</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE INDEX idx_orders_store ON dbo.orders (store_id);
 
@@ -1285,6 +2314,44 @@ ORDER BY name;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “The app will often look up orders by café” → that's a WHERE on <code>store_id</code> → an index on that column → then check the catalogue to see what exists.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · C · add an index</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE INDEX idx_orders_store ON orders (store_id);
+
+<span class="c">-- Every index on the orders table</span>
+SELECT indexname AS index_name, indexdef AS definition
+FROM pg_indexes
+WHERE tablename = 'orders'
+ORDER BY indexname;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CREATE INDEX idx_orders_store ON orders (store_id);</dt><dd>Build a sorted list of <code>store_id</code> values with pointers back to the rows, named <code>idx_orders_store</code>, so “find all orders for store X” doesn't have to read the whole table.</dd>
+          <dt>FROM pg_indexes WHERE tablename = 'orders'</dt><dd>PostgreSQL's built-in list of indexes, kept to the ones on <code>orders</code>.</dd>
+          <dt>indexname AS index_name, indexdef AS definition</dt><dd>Show each index's name and the statement that would rebuild it, which tells you its kind (<code>btree</code>, the usual sorted tree) and whether it is <code>UNIQUE</code>.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “The app will often look up orders by café” → that's a WHERE on <code>store_id</code> → an index on that column → then check the catalogue to see what exists.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · C · add an index</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE INDEX idx_orders_store ON orders (store_id);
+
+<span class="c">-- Every index on the orders table</span>
+SELECT DISTINCT index_name, index_type
+FROM information_schema.statistics
+WHERE table_schema = DATABASE() AND table_name = 'orders'
+ORDER BY index_name;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CREATE INDEX idx_orders_store ON orders (store_id);</dt><dd>Build a sorted list of <code>store_id</code> values with pointers back to the rows, named <code>idx_orders_store</code>, so “find all orders for store X” doesn't have to read the whole table.</dd>
+          <dt>FROM information_schema.statistics</dt><dd>MySQL's built-in list of indexes (one row per indexed column), kept to the ones on <code>orders</code>. <code>DISTINCT</code> shows each index once.</dd>
+          <dt>index_name, index_type</dt><dd>Each index's name and its kind (<code>BTREE</code>, the usual sorted tree).</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “The app will often look up orders by café” → that's a WHERE on <code>store_id</code> → an index on that column → then check the catalogue to see what exists.</p>
+      </details>
+        </div>
+      </div>
     </div></div>
 
     <div class="ex-step"><span class="n">5</span><div>
@@ -1313,6 +2380,9 @@ ORDER BY name;</pre></div>
 ├─────────┼─────────────┤
 │ Delhi   │      720.00 │
 └─────────┴─────────────┘</pre></div>
+        <div class="routes">
+          <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+          <div role="tabpanel">
         <div class="output"><div class="out-bar">C · the indexes on orders: one you made, one the primary key made for you</div>
 <pre>┌──────────────────┬──────────────┐
 │    index_name    │  type_desc   │
@@ -1323,16 +2393,42 @@ ORDER BY name;</pre></div>
         <div class="block plain"><div class="bh">Did the index make anything faster?</div>
           <p>Honestly? Not noticeably. With 27 rows, the whole table fits on a single page (the smallest box SQL Server reads at once, just 8 KB), so it reads it in one go whatever you do. Notice the surprise guest, though: <code>pk_orders</code>. Your primary key quietly built a <strong>clustered index</strong>, which means the table itself is stored sorted by <code>order_id</code>. Your new index is <strong>nonclustered</strong>: a separate, sorted list of store ids with pointers back to the rows, like the index at the back of a book. Think of a phone book: clustered means the book itself is sorted by name; nonclustered is a separate card list that points into it. Indexes earn their keep in transactional databases like SQL Server and Azure SQL, where a table may hold hundreds of millions of rows and the app needs “all orders for store S03” in milliseconds, many times a second. Every index also slows each INSERT a little, so designers add them for real query patterns, not by default.</p>
         </div>
+          </div>
+          <div role="tabpanel" hidden>
+        <div class="output"><div class="out-bar">C · the indexes on orders: one you made, one the primary key made for you</div>
+<pre>┌──────────────────┬───────────────────────────────────────────────────────────────────────┐
+│    index_name    │                              definition                               │
+├──────────────────┼───────────────────────────────────────────────────────────────────────┤
+│ idx_orders_store │ CREATE INDEX idx_orders_store ON public.orders USING btree (store_id) │
+│ pk_orders        │ CREATE UNIQUE INDEX pk_orders ON public.orders USING btree (order_id) │
+└──────────────────┴───────────────────────────────────────────────────────────────────────┘</pre></div>
+        <div class="block plain"><div class="bh">Did the index make anything faster?</div>
+          <p>Honestly? Not noticeably. With 27 rows, the whole table fits on a single page (the smallest box PostgreSQL reads at once, just 8 KB), so it reads it in one go whatever you do. Notice the surprise guest, though: <code>pk_orders</code>. Your primary key quietly built a <strong>unique index</strong> to keep order numbers unique. Unlike SQL Server, PostgreSQL never stores the table itself sorted: the rows sit in a pile (a <em>heap</em>), and every index, the key's included, is a separate sorted list with pointers back into it, like the index at the back of a book. Indexes earn their keep in transactional databases, where a table may hold hundreds of millions of rows and the app needs “all orders for store S03” in milliseconds, many times a second. Every index also slows each INSERT a little, so designers add them for real query patterns, not by default.</p>
+        </div>
+          </div>
+          <div role="tabpanel" hidden>
+        <div class="output"><div class="out-bar">C · the indexes on orders: one you made, one the primary key made for you</div>
+<pre>┌──────────────────┬────────────┐
+│    INDEX_NAME    │ INDEX_TYPE │
+├──────────────────┼────────────┤
+│ idx_orders_store │ BTREE      │
+│ PRIMARY          │ BTREE      │
+└──────────────────┴────────────┘</pre></div>
+        <div class="block plain"><div class="bh">Did the index make anything faster?</div>
+          <p>Honestly? Not noticeably. With 27 rows, the whole table fits on a single page (the smallest box MySQL's storage engine, InnoDB, reads at once: 16 KB), so it reads it in one go whatever you do. Notice the surprise guest, though: <code>PRIMARY</code>. Your primary key is a <strong>clustered index</strong>: InnoDB stores the table itself sorted by <code>order_id</code>. Your new index is a separate, sorted list of store ids with pointers back to the rows, like the index at the back of a book. Fun fact: run the SELECT <em>before</em> the CREATE INDEX and you'll see a third name, <code>fk_orders_store</code>. MySQL quietly builds an index for every foreign key, and drops it once your own index can do the job. Indexes earn their keep in transactional databases, where a table may hold hundreds of millions of rows and the app needs “all orders for store S03” in milliseconds, many times a second. Every index also slows each INSERT a little, so designers add them for real query patterns, not by default.</p>
+        </div>
+          </div>
+        </div>
       </div></details>
     </div></div>
 
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>“There is already an object named 'v_revenue_by_city' in the database”</strong>: you created it before. Use <code>CREATE OR ALTER VIEW</code> instead of <code>CREATE VIEW</code>.</li>
+        <li><strong>“There is already an object named 'v_revenue_by_city' in the database”</strong> (PostgreSQL: <code>relation "v_revenue_by_city" already exists</code>; MySQL: <code>Error Code: 1050. Table 'v_revenue_by_city' already exists</code>): you created it before. SQL Server: use <code>CREATE OR ALTER VIEW</code>; PostgreSQL and MySQL: <code>CREATE OR REPLACE VIEW</code>.</li>
         <li><strong>“'CREATE VIEW' must be the first statement in a query batch”</strong>: you selected some lines above it too. Select from <code>CREATE VIEW</code> down to <code>GO</code> and run just that.</li>
         <li><strong>The Delhi total stays at 940 after ROLLBACK</strong>: you typed COMMIT instead of ROLLBACK, or ran the INSERTs outside the transaction. Remove the test order: delete its line first, then the order (as in 3.5, box C).</li>
-        <li><strong>“The operation failed because an index or statistics with name 'idx_orders_store' already exists”</strong>: you already made it. Nothing to fix; just run the SELECT.</li>
+        <li><strong>“The operation failed because an index or statistics with name 'idx_orders_store' already exists”</strong> (PostgreSQL: <code>relation "idx_orders_store" already exists</code>; MySQL: <code>Error Code: 1061. Duplicate key name 'idx_orders_store'</code>): you already made it. Nothing to fix; just run the SELECT.</li>
       </ul>
     </div></div>
   </div>
@@ -1352,11 +2448,11 @@ ORDER BY name;</pre></div>
   </div>
   <h3>Steps to extend it (a weekend or two)</h3>
   <ol>
-    <li><strong>Scale up the data.</strong> Swap the 27-row practice files for the Project Brewery files: <code>practice-files/datasets/stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>orders-2026.zip</code> and <code>order-lines-2026.zip</code>. SQL Server can't read compressed files, so unzip them into your working folder first (a double-click in Explorer or Finder does it). Use a new database, <code>KettleBrewery</code>. Hint: the orders file has extra columns (<code>promo_code</code>, <code>status</code>), so add them to your <code>orders</code> table.</li>
-    <li><strong>Load through the guard, and keep the rejects.</strong> The year's file has the same kinds of problems you met today, just more of them: duplicate rows, <code>dd/mm/yyyy</code> dates from two tills, store ids with stray spaces or lower case, and a few orders dated in 2027. Don't silently drop them. Load raw data into an all-text <code>stg</code> table first (exactly like 3.3), insert only the good rows, and put the rest in a <code>rejected_orders</code> table with a <code>reason</code> column and a <code>reject_id INT IDENTITY(1,1)</code> key. Hint: <code>TRY_CONVERT(datetime2(0), order_ts, 120)</code>, then style <code>103</code> for the slash dates, and <code>UPPER(TRIM(store_id))</code> are your friends. <code>TRY_CONVERT</code> returns NULL instead of failing, so you can catch bad rows instead of crashing.</li>
+    <li><strong>Scale up the data.</strong> Swap the 27-row practice files for the Project Brewery files: <code>practice-files/datasets/stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>orders-2026.zip</code> and <code>order-lines-2026.zip</code>. Databases can't load compressed files, so unzip them into your working folder first (a double-click in Explorer or Finder does it). Use a new database, <code>KettleBrewery</code> (<code>kettlebrewery</code> in PostgreSQL and MySQL). Hint: the orders file has extra columns (<code>promo_code</code>, <code>status</code>), so add them to your <code>orders</code> table.</li>
+    <li><strong>Load through the guard, and keep the rejects.</strong> The year's file has the same kinds of problems you met today, just more of them: duplicate rows, <code>dd/mm/yyyy</code> dates from two tills, store ids with stray spaces or lower case, and a few orders dated in 2027. Don't silently drop them. Load raw data into an all-text <code>stg</code> table first (exactly like 3.3), insert only the good rows, and put the rest in a <code>rejected_orders</code> table with a <code>reason</code> column and a <code>reject_id INT IDENTITY(1,1)</code> key. Hint: <code>TRY_CONVERT(datetime2(0), order_ts, 120)</code>, then style <code>103</code> for the slash dates, and <code>UPPER(TRIM(store_id))</code> are your friends. <code>TRY_CONVERT</code> returns NULL instead of failing, so you can catch bad rows instead of crashing. On PostgreSQL, test the text with a pattern first (<code>order_ts ~ '^\d{4}-\d{2}-\d{2}'</code>) inside a <code>CASE</code>, then convert; on MySQL, <code>STR_TO_DATE</code> gives NULL when the text doesn't fit the format. The log table's key: <code>GENERATED ALWAYS AS IDENTITY</code> (PostgreSQL) or <code>AUTO_INCREMENT</code> (MySQL).</li>
     <li><strong>Handle price changes properly.</strong> <code>menu-price-history.csv</code> keeps old and new prices with <code>valid_from</code> and <code>valid_to</code>. Write one query that checks each order line was charged the price that was valid on the order's date.</li>
     <li><strong>Write the analytics pack.</strong> Ten to fifteen saved queries or views in <code>sql/</code>, each with a business question as a comment at the top: revenue by month and city, top items by season, refunds and cancellations by store, promo code uptake. Save the answer to each as a small CSV in <code>results/</code>.</li>
-    <li><strong>Make it rebuild in one command.</strong> A single script (<code>build.sql</code>, run with <a href="../glossary.html#sqlcmd">sqlcmd</a>: <code>sqlcmd -S localhost -E -i build.sql</code> on Windows, or <code>sqlcmd -S localhost,1433 -U sa -i build.sql</code> against your Docker container) that creates the database, tables, loads the data and builds the views from scratch. If a stranger can clone your repo and rebuild everything in one go, you've impressed them already.</li>
+    <li><strong>Make it rebuild in one command.</strong> A single script (<code>build.sql</code>, run with <a href="../glossary.html#sqlcmd">sqlcmd</a>: <code>sqlcmd -S localhost -E -i build.sql</code> on Windows, or <code>sqlcmd -S localhost,1433 -U sa -i build.sql</code> against your Docker container) that creates the database, tables, loads the data and builds the views from scratch. On PostgreSQL run it with <code>psql -U postgres -f build.sql</code>, on MySQL with <code>mysql -u root -p &lt; build.sql</code>. If a stranger can clone your repo and rebuild everything in one go, you've impressed them already. (MySQL can't run <code>LOAD DATA</code> inside a stored procedure, so keep the loads as plain statements in the script.)</li>
     <li><strong>Write the README like a consultant.</strong> The problem, your ER diagram (a photo of your paper design is honestly fine), a data-quality table of how many rows were rejected and why, three headline findings, and how to run it.</li>
   </ol>
   <h3>Suggested repo layout</h3>
@@ -1374,7 +2470,7 @@ ORDER BY name;</pre></div>
   <div class="block tip"><div class="bh">Don't commit the big files</div><p>Keep the datasets out of the repo (that's why <code>data/</code> is in <code>.gitignore</code>). In your README, say where they come from and how to regenerate them. Small, clean repos look professional.</p></div>
   <h3>Résumé bullets (fill in your own numbers)</h3>
   <ul>
-    <li>Designed a normalised relational schema (4 tables, primary/foreign keys, CHECK rules) in SQL Server (T-SQL) and loaded [~106,000] orders, automatically rejecting [N] invalid rows with documented reasons.</li>
+    <li>Designed a normalised relational schema (4 tables, primary/foreign keys, CHECK rules) in SQL Server (T-SQL) [or PostgreSQL / MySQL] and loaded [~106,000] orders, automatically rejecting [N] invalid rows with documented reasons.</li>
     <li>Built a reproducible SQL analytics pack of [12] business queries (revenue by city and month, seasonal best-sellers, refund rates), rebuilding the whole database from raw files in one command in under [X] seconds.</li>
   </ul>
   <div class="block next">
@@ -1403,6 +2499,9 @@ ORDER BY name;</pre></div>
   </figure>
   <p>Well done, that was a big lab. Before you move on, add three lines to your learning log: what you did, what surprised you (for many of my students it's the tie in Q10, or that scary forgotten-WHERE count of 0), and what you still don't get. To revisit any idea, go back to <a href="../modules/03-relational-sql.html">Chapter 03 · Relational Data and SQL</a>. So, in one line: you didn't just store data today, you taught a database to protect it.</p>
   <details class="reveal cloud"><summary>Optional · see it on Azure</summary><div class="rv">
+    <div class="routes">
+      <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+      <div role="tabpanel">
     <p>Curious what these same four tables look like in the cloud? Azure SQL Database runs the same engine as your laptop's SQL Server, so the T-SQL you wrote today works there unchanged. You'll need an Azure account for this, and you can skip it entirely; <a href="lab-04.html">Lab 04</a> does it properly, with a budget alert and every click explained.</p>
     <ol>
       <li>Follow <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> (resource group <code>rg-data-decoded</code> and a budget alert) and <a href="lab-04.html#ex-4-2">Exercise 4.2</a> to create a database called <code>kettledb</code> with the free offer (<a href="https://learn.microsoft.com/azure/azure-sql/database/free-offer" rel="noopener">check the current limits</a>).</li>
@@ -1413,9 +2512,31 @@ ORDER BY name;</pre></div>
       <li>Done? Delete the resource group, as in <a href="lab-04.html#ex-4-7">Lab 04, Exercise 4.7</a>, so nothing keeps running.</li>
     </ol>
     <p class="muted">Portal labels move between releases; look for the closest match. Delete what you create when you finish.</p>
+      </div>
+      <div role="tabpanel" hidden>
+    <p>Curious what these same four tables look like in the cloud? Lab 04 builds them in <strong>Azure Database for PostgreSQL flexible server</strong>, the same PostgreSQL you have on your laptop, run by Azure, so today's SQL works there unchanged. You'll need an Azure account, and you can skip this entirely; <a href="lab-04.html">Lab 04</a> does it properly, with a budget alert and every click explained.</p>
+    <ol>
+      <li>Follow <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> (resource group <code>rg-data-decoded</code> and a budget alert) and <a href="lab-04.html#ex-4-2">Exercise 4.2</a> on its PostgreSQL tab to create the server (<a href="https://learn.microsoft.com/azure/postgresql/flexible-server/" rel="noopener">check the current free-tier terms</a>).</li>
+      <li>Connect to it from VS Code exactly as Lab 04 shows, open <a href="../practice-files/sql/kettle-azure-postgresql.sql" download><code>kettle-azure-postgresql.sql</code></a>, and run all of it. The last result is one row: 12 stores, 10 menu items, 27 orders, 27 order lines, revenue 4410.00.</li>
+      <li>Run Q9 from Exercise 3.4 exactly as you wrote it. Same four cities, same totals: Mumbai 1950.00 down to Pune 590.00.</li>
+      <li>Run bad row 1 from 3.3, box C (the S13 order). The same foreign key error comes back, from the cloud this time.</li>
+      <li>Done? Delete the resource group, as in <a href="lab-04.html#ex-4-7">Lab 04, Exercise 4.7</a>, so nothing keeps running.</li>
+    </ol>
+      </div>
+      <div role="tabpanel" hidden>
+    <p>Curious what these same four tables look like in the cloud? Lab 04 builds them in <strong>Azure Database for MySQL flexible server</strong>, the same MySQL you have on your laptop, run by Azure, so today's SQL works there unchanged. You'll need an Azure account, and you can skip this entirely; <a href="lab-04.html">Lab 04</a> does it properly, with a budget alert and every click explained.</p>
+    <ol>
+      <li>Follow <a href="lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> (resource group <code>rg-data-decoded</code> and a budget alert) and <a href="lab-04.html#ex-4-2">Exercise 4.2</a> on its MySQL tab to create the server (<a href="https://learn.microsoft.com/azure/mysql/flexible-server/" rel="noopener">check the current free-tier terms</a>).</li>
+      <li>Connect to it from MySQL Workbench exactly as Lab 04 shows, open <a href="../practice-files/sql/kettle-azure-mysql.sql" download><code>kettle-azure-mysql.sql</code></a>, and run all of it. The last result is one row: 12 stores, 10 menu items, 27 orders, 27 order lines, revenue 4410.00.</li>
+      <li>Run Q9 from Exercise 3.4 exactly as you wrote it. Same four cities, same totals: Mumbai 1950.00 down to Pune 590.00.</li>
+      <li>Run bad row 1 from 3.3, box C (the S13 order). The same foreign key error comes back, from the cloud this time.</li>
+      <li>Done? Delete the resource group, as in <a href="lab-04.html#ex-4-7">Lab 04, Exercise 4.7</a>, so nothing keeps running.</li>
+    </ol>
+      </div>
+    </div>
   </div></details>
   <div class="block next">
-    <div><strong>What's next.</strong> Chapter 04 puts these same four tables into <strong>Azure SQL Database</strong>: a real cloud database running the same engine as the SQL Server on your laptop, so the very T-SQL you wrote today works there too, with backups, security and scaling handled for you.</div>
+    <div><strong>What's next.</strong> Chapter 04 puts these same four tables into the cloud: <strong>Azure SQL Database</strong> runs the same engine as SQL Server, and Azure Database for PostgreSQL and for MySQL run those two. So the very SQL you wrote today works there too, with backups, security and scaling handled for you.</div>
     <a class="btn primary" href="../modules/04-relational-azure.html">Open Chapter 04 →</a>
   </div>
 </section>

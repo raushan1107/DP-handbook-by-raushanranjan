@@ -86,7 +86,7 @@
       </ul>
     </div>
     <div class="card"><h4>Practise it in</h4>
-      <p><a href="../labs/lab-04.html">Workbook · Lab 04</a>: set a budget alert, create a free Azure SQL Database, load Kettle &amp; Co.'s data, query it in the cloud, look at its safety net and clean up.</p>
+      <p><a href="../labs/lab-04.html">Workbook · Lab 04</a>: set a budget alert, create a free cloud database that matches the one on your laptop (Azure SQL Database, or Azure Database for PostgreSQL or MySQL flexible server), load Kettle &amp; Co.'s data, query it in the cloud, look at its safety net and clean up.</p>
       <p class="muted">You will need an Azure account for the lab. Reading this chapter needs nothing.</p>
     </div>
   </div>
@@ -290,7 +290,7 @@
 <section id="azure-sql">
   <h2><span class="sec-num">04.4</span>The Azure SQL family</h2>
   <p>Why should you care? Because “which Azure SQL should we use?” is a real meeting-room question, and after this section you'll be the one with the answer.</p>
-  <p>Think of it as one family with three siblings. <strong>Azure SQL</strong> is the family name for Microsoft's cloud services built on the <strong>SQL Server</strong> database engine, the same engine many companies already run in their own offices. All three members speak the same SQL dialect, <strong>T-SQL</strong> (Transact-SQL), which is exactly what you have been typing on your own laptop's SQL Server since Lab 01 and in <a href="03-relational-sql.html#select">Chapter 03</a>. Same engine, same language: your laptop was quietly training you for the cloud all along. What differs is how much of the machine you see.</p>
+  <p>Think of it as one family with three siblings. <strong>Azure SQL</strong> is the family name for Microsoft's cloud services built on the <strong>SQL Server</strong> database engine, the same engine many companies already run in their own offices. All three members speak the same SQL dialect, <strong>T-SQL</strong> (Transact-SQL), which is exactly what you have been reading in <a href="03-relational-sql.html#select">Chapter 03</a>, and typing since Lab 01 if you picked SQL Server for the labs. Same engine, same language: your laptop was quietly training you for the cloud all along. (Picked PostgreSQL or MySQL? Your cloud twin is in <a href="#open-source">04.6</a>, and the same is true for you.) What differs is how much of the machine you see.</p>
 
   <figure class="fig scroll">
     <svg viewBox="0 0 720 270" role="img" aria-label="A spectrum from most control to most managed: SQL Server on Azure Virtual Machines (IaaS, full control of the operating system), Azure SQL Managed Instance (PaaS, a whole managed SQL Server instance), and Azure SQL Database (PaaS, a single managed database).">
@@ -330,10 +330,10 @@
   <p>A <strong>managed instance</strong> gives you a whole SQL Server <a href="../glossary.html#instance"><em>instance</em></a> (a server that can hold many databases) without the machine. Microsoft runs the operating system, patching, backups and high availability, but you keep almost all SQL Server features: <strong>SQL Server Agent</strong> scheduled jobs, queries that join across databases on the same instance, Database Mail and more. SQL Server Agent is the database's alarm clock: it runs saved jobs on a schedule, such as “rebuild the sales summary every night at 2 a.m.”. Tomás's Sunday-night jobs are Agent jobs. It is designed for <strong>lift-and-shift</strong>: moving an existing on-premises SQL Server to the cloud with few or no code changes. It is deployed into your own private network in Azure (a virtual network).</p>
 
   <h3>Azure SQL Database (PaaS)</h3>
-  <p><strong>Azure SQL Database</strong> is a single, fully managed database. You get a database, a connection address and T-SQL; everything else is Microsoft's job. It is the usual choice for <strong>new applications built for the cloud</strong>, and it is what you will create in Lab 04. Every Azure SQL Database belongs to a <a href="../glossary.html#logical-server"><strong>logical server</strong></a>: not a machine you can sign in to, but a named gateway that holds the login, firewall rules and connection address for one or more databases.</p>
+  <p><strong>Azure SQL Database</strong> is a single, fully managed database. You get a database, a connection address and T-SQL; everything else is Microsoft's job. It is the usual choice for <strong>new applications built for the cloud</strong>, and it is what you will create in Lab 04 if your laptop runs SQL Server. Every Azure SQL Database belongs to a <a href="../glossary.html#logical-server"><strong>logical server</strong></a>: not a machine you can sign in to, but a named gateway that holds the login, firewall rules and connection address for one or more databases.</p>
 
   <div class="block trap"><div class="bh">Careful: four things called “server”</div>
-    <p>By now “server” means four different things. (1) <strong>SQL Server</strong>, capital S: the product, the database engine on your laptop. (2) <strong>A VM</strong>: a whole rented computer. (3) <strong>An instance</strong>: one installed copy of SQL Server that holds many databases. (4) <strong>A logical server</strong>: just a name tag and front desk for your databases. Picture the reception desk of an office building: it has the address, the visitor list (firewall) and the sign-in book (logins); the databases are the offices behind it. The portal lists it as type “SQL server”, and that's the one you create and delete in Lab 04.</p>
+    <p>By now “server” means four different things. (1) <strong>SQL Server</strong>, capital S: the product, the database engine on your laptop if you picked it for the labs. (2) <strong>A VM</strong>: a whole rented computer. (3) <strong>An instance</strong>: one installed copy of SQL Server that holds many databases. (4) <strong>A logical server</strong>: just a name tag and front desk for your databases. Picture the reception desk of an office building: it has the address, the visitor list (firewall) and the sign-in book (logins); the databases are the offices behind it. The portal lists it as type “SQL server”, and that's the one you create and delete in Lab 04's SQL Server route.</p>
   </div>
 
   <figure class="fig scroll">
@@ -483,6 +483,9 @@
     <li><strong>Portability.</strong> The same engine runs on every cloud and on a laptop, so teams avoid being tied to one vendor's engine.</li>
     <li><strong>Skills and ecosystem.</strong> The team knows Postgres, or needs one of its extensions (for example for maps and locations).</li>
   </ul>
+  <div class="block plain"><div class="bh">Picked PostgreSQL or MySQL for the labs?</div>
+    <p>Then this is your cloud home. In <a href="../labs/lab-04.html#ex-4-2">Lab 04</a>, choose the <strong>PostgreSQL</strong> or <strong>MySQL</strong> tab and you create an <strong>Azure Database for PostgreSQL flexible server</strong> or an <strong>Azure Database for MySQL flexible server</strong>, then load and query the very database you built on your laptop in Lab 03. New Azure accounts often include a free amount of these servers for the first 12 months; the lab shows what to pick, and as always, check the current page before you rely on it.</p>
+  </div>
 
   <details class="reveal"><summary>If you also meet AWS or Google Cloud</summary><div class="rv">
   <div class="table-wrap"><table>
@@ -564,7 +567,7 @@
   </figure>
 
   <h3>The Azure SQL Database free offer</h3>
-  <p>For learning, Microsoft offers a <strong>free Azure SQL Database</strong>: a monthly allowance of compute (measured in vCore seconds: one vCore second is one barista working for one second, so 100,000 of them would be one vCore busy for about 28 hours, plenty for a learning database that sleeps most of the time) and a small amount of storage for each free database, with a limited number of free databases per subscription. When you create it you choose what happens if the monthly allowance runs out: pause the database until the next month (no charge), or keep it running and pay for the extra. The allowance renews each month. Lab 04 uses this offer.</p>
+  <p>For learning, Microsoft offers a <strong>free Azure SQL Database</strong>: a monthly allowance of compute (measured in vCore seconds: one vCore second is one barista working for one second, so 100,000 of them would be one vCore busy for about 28 hours, plenty for a learning database that sleeps most of the time) and a small amount of storage for each free database, with a limited number of free databases per subscription. When you create it you choose what happens if the monthly allowance runs out: pause the database until the next month (no charge), or keep it running and pay for the extra. The allowance renews each month. Lab 04's SQL Server route uses this offer; the PostgreSQL and MySQL routes use the flexible servers' free amount for new accounts instead (<a href="#open-source">04.6</a>).</p>
   <p class="muted">The allowance, the number of free databases and the eligible subscription types change from time to time. Check the current details on the <a href="https://learn.microsoft.com/azure/azure-sql/database/free-offer" rel="noopener">Azure SQL Database free offer</a> page before you rely on it.</p>
 
   <div class="block trap"><div class="bh">Common trap: “I only created it for a test”</div><p>A database you forgot about bills every hour, whether anyone uses it or not (unless it is free-offer or paused serverless). Real costs are rarely the database you are using; they are the ones you forgot. That is why <a href="#cost">04.11</a> and every Azure lab end with clean-up.</p></div>
@@ -758,7 +761,7 @@
     <thead><tr><th>Tool</th><th>Runs on</th><th>Good for</th></tr></thead>
     <tbody>
       <tr><td><strong>Query editor (preview)</strong> in the Azure portal</td><td>Any browser</td><td>Quick queries with nothing installed. Has limits (for example on long-running queries); fine for learning.</td></tr>
-      <tr><td><strong>Visual Studio Code</strong> with the <strong>SQL Server (mssql)</strong> extension</td><td>Windows, macOS, Linux</td><td>Everyday query writing, saving <code>.sql</code> files, viewing results. The tool used in Lab 04.</td></tr>
+      <tr><td><strong>Visual Studio Code</strong> with the <strong>SQL Server (mssql)</strong> extension</td><td>Windows, macOS, Linux</td><td>Everyday query writing, saving <code>.sql</code> files, viewing results. The tool used in Lab 04 (PostgreSQL and MySQL readers use the same VS Code with their own extension).</td></tr>
       <tr><td><strong>SQL Server Management Studio (SSMS)</strong></td><td>Windows</td><td>Full administration: security, performance, jobs and everything else.</td></tr>
     </tbody>
   </table></div>
@@ -857,14 +860,14 @@
   </div>
 
   <div class="block next">
-    <div><strong>Now practise it.</strong> Lab 04 takes you from an empty Azure account to Kettle &amp; Co.'s data in a free Azure SQL Database, queried from the portal and VS Code, then cleaned up.</div>
+    <div><strong>Now practise it.</strong> Lab 04 takes you from an empty Azure account to Kettle &amp; Co.'s data in a free cloud database (Azure SQL Database, or the PostgreSQL or MySQL flexible server if that's your database), queried from VS Code (Azure SQL also from the portal's query editor), then cleaned up.</div>
     <a class="btn primary" href="../labs/lab-04.html">Open Lab 04 →</a>
   </div>
 </section>
 
 <nav class="page-nav">
   <a href="../labs/lab-03.html"><small>Previous</small>← Lab 03 · Build Kettle &amp; Co.'s Database</a>
-  <a class="next" href="../labs/lab-04.html"><small>Next</small>Lab 04 · Kettle &amp; Co. in Azure SQL Database →</a>
+  <a class="next" href="../labs/lab-04.html"><small>Next</small>Lab 04 · Kettle &amp; Co.'s Database in Azure →</a>
 </nav>
 
 </article>

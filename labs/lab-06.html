@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Hands-on lab: build a mini lakehouse with bronze, silver and gold layers on your laptop using SQL Server, model a star schema for a month of Kettle & Co. orders, answer eight analytical questions, then optionally repeat it in a Microsoft Fabric lakehouse.">
+<meta name="description" content="Hands-on lab: build a mini lakehouse with bronze, silver and gold layers on your laptop using SQL Server, PostgreSQL or MySQL, model a star schema for a month of Kettle & Co. orders, answer eight analytical questions, then optionally repeat it in a Microsoft Fabric lakehouse.">
 <meta name="author" content="Raushan Ranjan">
 <meta name="theme-color" content="#0b6a8f">
 <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
@@ -23,8 +23,8 @@
   <div class="crumbs"><a href="../index.html">Handbook</a> / <a href="../labs.html">Workbook</a> / Lab 06</div>
   <span class="eyebrow">Workbook · Lab 06</span>
   <h1>Build a Mini Lakehouse</h1>
-  <p class="lead">This is the hands-on side of <a href="../modules/06-analytics.html">Chapter 06</a>, and honestly, it is one of my favourite labs to teach. Together we will take a whole month of Kettle &amp; Co. orders (3,466 rows) through <a href="../glossary.html#medallion-architecture">bronze, silver and gold layers</a> on your own laptop, shape them into a <a href="../glossary.html#star-schema">star schema</a> in a free SQL Server database, and answer eight head-office questions with T-SQL. No cloud bill, no waiting. If you have a work or school account, Part B shows you the very same thing in a Microsoft Fabric lakehouse.</p>
-  <div class="hero-meta"><span class="chip accent">8 exercises</span><span class="chip">Part A · SQL Server, everyone</span><span class="chip">Part B · Fabric, optional</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes (A) + 45 (B)</span></div>
+  <p class="lead">This is the hands-on side of <a href="../modules/06-analytics.html">Chapter 06</a>, and honestly, it is one of my favourite labs to teach. Together we will take a whole month of Kettle &amp; Co. orders (3,466 rows) through <a href="../glossary.html#medallion-architecture">bronze, silver and gold layers</a> on your own laptop, shape them into a <a href="../glossary.html#star-schema">star schema</a> in a free database on your laptop (SQL Server, PostgreSQL or MySQL: your pick), and answer eight head-office questions with SQL. No cloud bill, no waiting. If you have a work or school account, Part B shows you the very same thing in a Microsoft Fabric lakehouse.</p>
+  <div class="hero-meta"><span class="chip accent">8 exercises</span><span class="chip">Part A · your database, everyone</span><span class="chip">Part B · Fabric, optional</span><span class="chip">Expected result for each</span><span class="chip">About 90 minutes (A) + 45 (B)</span></div>
   <hr class="rule">
 </header>
 
@@ -52,18 +52,24 @@
 
 <section id="before">
   <h2>Before you start</h2>
+  <div class="block plain"><div class="bh">This lab at a glance</div><ul>
+    <li><strong>Aim:</strong> take a month of orders through bronze, silver and gold layers, then answer eight business questions from a star schema.</li>
+    <li><strong>You will:</strong> land raw files; type and check them; build a fact table and three dimensions; query them (and, optionally, repeat it in Fabric).</li>
+    <li><strong>Where you work:</strong> Exercises 6.1–6.4 (Part A): in your own database on this laptop (SQL Server, PostgreSQL or MySQL; pick yours below). Exercises 6.5–6.8 (Part B, optional): in Microsoft Fabric, in the browser; no local database needed. Nothing moves from your laptop to the cloud: Part B starts again from the CSV files.</li>
+    <li><strong>You need:</strong> your database and its editor from <a href="lab-01.html">Lab 01</a> (VS Code; MySQL Workbench for MySQL), a terminal, and the four files below. Part B also needs a work or school account that can start a Fabric trial.</li>
+  </ul></div>
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 230" role="img" aria-label="The lab at a glance: Part A lands the raw files in a lake folder on your laptop, then builds bronze, silver and gold schemas in a SQL Server database called KettleLakehouse and queries the gold star schema; Part B optionally loads the same files into a Microsoft Fabric lakehouse and queries them with the SQL analytics endpoint">
+    <svg viewBox="0 0 720 230" role="img" aria-label="The lab at a glance: Part A lands the raw files in a lake folder on your laptop, then builds bronze, silver and gold layers in a database called KettleLakehouse (SQL Server, PostgreSQL or MySQL) and queries the gold star schema; Part B optionally loads the same files into a Microsoft Fabric lakehouse and queries them with the SQL analytics endpoint">
       <defs><marker id="l6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
       <g font-size="12">
         <rect class="b-accent" x="8" y="10" width="444" height="210" rx="14"/>
-        <text x="24" y="34" class="t-mono t-accent" font-size="11.5">PART A · YOUR LAPTOP · SQL SERVER (EXERCISES 6.1–6.4)</text>
+        <text x="24" y="34" class="t-mono t-accent" font-size="11.5">PART A · YOUR LAPTOP · YOUR DATABASE (6.1–6.4)</text>
         <path class="solid-amber" d="M24 56h28l6 6h38v24H24z" opacity=".85"/><text x="104" y="76" class="t-mono" font-weight="600">KettleLakehouse</text>
         <rect class="b-amber" x="40" y="100" width="110" height="80" rx="10"/><text x="95" y="124" text-anchor="middle" font-weight="600">bronze</text><text x="95" y="144" text-anchor="middle" class="t-muted" font-size="10.5">3 raw tables,</text><text x="95" y="160" text-anchor="middle" class="t-muted" font-size="10.5">all text</text>
         <rect class="b-soft" x="170" y="100" width="110" height="80" rx="10"/><text x="225" y="124" text-anchor="middle" font-weight="600">silver</text><text x="225" y="144" text-anchor="middle" class="t-muted" font-size="10.5">3 typed tables,</text><text x="225" y="160" text-anchor="middle" class="t-muted" font-size="10.5">checked</text>
         <rect class="b-green" x="300" y="100" width="130" height="80" rx="10"/><text x="365" y="124" text-anchor="middle" font-weight="600">gold</text><text x="365" y="144" text-anchor="middle" class="t-muted" font-size="10.5">star schema:</text><text x="365" y="160" text-anchor="middle" class="t-muted" font-size="10.5">1 fact + 3 dims</text>
         <path class="ln" d="M150 140 H166" marker-end="url(#l6b)"/><path class="ln" d="M280 140 H296" marker-end="url(#l6b)"/>
-        <text x="230" y="206" text-anchor="middle" class="t-muted" font-size="11.5">then 8 head-office questions in T-SQL</text>
+        <text x="230" y="206" text-anchor="middle" class="t-muted" font-size="11.5">then 8 head-office questions in SQL</text>
 
         <rect class="b-teal" x="472" y="10" width="240" height="210" rx="14" stroke-dasharray="6 4"/>
         <text x="488" y="34" class="t-mono t-teal" font-size="11.5">PART B · OPTIONAL · FABRIC</text>
@@ -76,9 +82,9 @@
     </svg>
   </figure>
   <div class="ready"><div class="bh">Ready? Two-minute check (Part A)</div><ul>
-    <li><strong>SQL Server is running and a Kettle local query tab is open.</strong> <span class="how"><a href="../labs.html#wb-connect">How to start and connect</a> · set up in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a></span></li>
+    <li><strong>Your database server is running and a Kettle local query tab is open.</strong> <span class="how"><a href="../labs.html#wb-connect">How to start and connect</a> · set up in <a href="lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>. Not installed yet? Follow <a href="../setup.html#sql-server">Set up your database › SQL Server</a>, <a href="../setup.html#postgresql">› PostgreSQL</a> or <a href="../setup.html#mysql">› MySQL</a>, then come back.</span></li>
     <li><strong>A terminal opened in your working folder</strong> for Exercise 6.1 (<a href="../modules/00-before-you-begin.html#terminal">Chapter 00 · The terminal</a>), with the four files below in it. <span class="how"><a href="../labs.html#wb-folder">Where that is</a></span></li>
-    <li><strong>No earlier database needed.</strong> This lab builds its own, <code>KettleLakehouse</code>, from scratch in Exercise 6.1. <span class="how">Windows only: if you skipped Lab 01's <code>icacls</code> fix, Exercise 6.1 tells you what to do about “Access is denied”.</span></li>
+    <li><strong>No earlier database needed.</strong> This lab builds its own, <code>KettleLakehouse</code>, from scratch in Exercise 6.1. <span class="how">If your database can't read files from your kettle folder (“Access is denied”, “Permission denied”, <code>secure-file-priv</code>), Exercise 6.1 tells you what to do.</span></li>
   </ul></div>
   <p class="muted"><strong>Part B (optional, Microsoft Fabric)</strong> needs a work or school account that can start a Fabric trial, or an organisation that gives you a Fabric workspace, plus the same three CSV files. No credit card, and nothing uses your Azure subscription: the Fabric trial capacity is free and separate from the Azure account and budget you made in Lab 04. Check current eligibility on Microsoft Learn: <a href="https://learn.microsoft.com/fabric/fundamentals/fabric-trial" rel="noopener">Fabric trial capacity</a>.</p>
   <div class="files-box"><div class="bh">Files for this lab</div>
@@ -98,23 +104,26 @@
 
 <section id="part-a">
   <h2>Part A · A lakehouse idea on your laptop</h2>
-  <p>Why start on your laptop? Because a lakehouse is, first of all, an <em>idea</em>: land data raw, clean it in a separate layer, then shape it for the business. You can practise that whole idea in one SQL Server database, with one schema per layer: <code>bronze</code>, <code>silver</code> and <code>gold</code>.</p>
-  <p class="muted">Careful: “schema” has two meanings. In Chapter 01 it was a table's plan; inside SQL Server it is also a named folder of tables (<code>dbo</code> is the default one). Here it's the folder meaning.</p>
+  <p>Why start on your laptop? Because a lakehouse is, first of all, an <em>idea</em>: land data raw, clean it in a separate layer, then shape it for the business. You can practise that whole idea in one database, with one schema per layer: <code>bronze</code>, <code>silver</code> and <code>gold</code>.</p>
+  <p class="muted">Careful: “schema” has two meanings. In Chapter 01 it was a table's plan; inside SQL Server and PostgreSQL it is also a named folder of tables (<code>dbo</code> is SQL Server's default one, <code>public</code> is PostgreSQL's). Here it's the folder meaning.</p>
+  <div class="block plain"><div class="bh">MySQL readers: the layer goes in the table name</div>
+    <p>MySQL has no folders inside a database: in MySQL, “schema” and “database” mean the same thing. So we keep one database, <code>kettlelakehouse</code>, and put the layer at the front of each table's name instead: <code>bronze.menu</code> becomes <code>bronze_menu</code>, <code>silver.orders</code> becomes <code>silver_orders</code>, <code>gold.fact_sales</code> becomes <code>gold_fact_sales</code>. Same layers, same rules, just an underscore where the others have a dot. Whenever the text below says <code>gold.fact_sales</code>, read <code>gold_fact_sales</code>. And wherever it says VS Code, you use MySQL Workbench: SQL editor tab, lightning-bolt <strong>Execute</strong> (<a href="../labs.html#wb-run">Run a box</a>).</p>
+  </div>
   <div class="block trap"><div class="bh">Let me be honest about one thing</div>
-    <p>A <em>real</em> lakehouse does not keep its layers in database tables. It keeps <strong>files</strong>, usually <a href="../glossary.html#parquet">Parquet</a> with a <a href="../glossary.html#delta-lake">Delta</a> log on top, in cloud storage such as <a href="../glossary.html#onelake">OneLake</a> or Azure Data Lake Storage Gen2, and an engine reads them (<a href="../modules/06-analytics.html#lakehouse">Chapter 06</a>). Here SQL Server plays the part so that you can practise the medallion <em>moves</em> with tools you already have. Part B then shows you the real thing, with Delta files in Fabric. Same moves, proper kitchen.</p>
+    <p>A <em>real</em> lakehouse does not keep its layers in database tables. It keeps <strong>files</strong>, usually <a href="../glossary.html#parquet">Parquet</a> with a <a href="../glossary.html#delta-lake">Delta</a> log on top, in cloud storage such as <a href="../glossary.html#onelake">OneLake</a> or Azure Data Lake Storage Gen2, and an engine reads them (<a href="../modules/06-analytics.html#lakehouse">Chapter 06</a>). Here your database plays the part so that you can practise the medallion <em>moves</em> with tools you already have. Part B then shows you the real thing, with Delta files in Fabric. Same moves, proper kitchen.</p>
   </div>
 </section>
 
 <!-- ===================== 6.1 ===================== -->
 <section class="ex" id="ex-6-1">
   <div class="ex-head">
-    <span class="ex-num">Exercise 6.1 · Terminal + SQL Server</span>
+    <span class="ex-num">Exercise 6.1 · Terminal + your database</span>
     <h2>Bronze: land the raw files and load them as text</h2>
     <p class="muted">Dev's first rule, and mine too: whatever arrives is stored exactly as it arrived. Let's land the raw files in a folder, untouched, then load them into bronze tables where every column is plain text.</p>
     <div class="hero-meta"><span class="chip">4 CSV files</span><span class="chip">3 bronze tables</span><span class="chip">15 minutes</span><span class="chip">Chapter 06.4</span></div>
   </div>
   <div class="ex-body">
-    <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="Four files copied unchanged from the working folder into the lake's bronze folder, then three of them loaded with BULK INSERT into bronze tables in the KettleLakehouse database, every column as text">
+    <div class="ex-illus"><svg viewBox="0 0 720 150" role="img" aria-label="Four files copied unchanged from the working folder into the lake's bronze folder, then three of them loaded (BULK INSERT, COPY or LOAD DATA) into bronze tables in the KettleLakehouse database, every column as text">
       <defs><marker id="l61a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
       <g font-size="11.5" class="t-mono">
         <rect class="b-surface" x="10" y="14" width="190" height="122" rx="10"/><text x="24" y="36" class="t-muted">kettle/</text>
@@ -122,16 +131,16 @@
         <path class="ln-accent" d="M204 76 H246" marker-end="url(#l61a)"/><text x="225" y="66" text-anchor="middle" class="t-muted" font-size="10.5">copy</text>
         <rect class="b-amber" x="252" y="14" width="200" height="122" rx="10"/><text x="266" y="36" font-weight="600">lake/bronze/</text>
         <text x="272" y="60">orders.csv</text><text x="272" y="80">stores.csv</text><text x="272" y="100">menu.csv</text><text x="272" y="120">orders-nov-2026.csv</text>
-        <path class="ln-accent" d="M456 76 H498" marker-end="url(#l61a)"/><text x="477" y="66" text-anchor="middle" class="t-muted" font-size="10">BULK</text>
+        <path class="ln-accent" d="M456 76 H498" marker-end="url(#l61a)"/><text x="477" y="66" text-anchor="middle" class="t-muted" font-size="10">load</text>
         <rect class="b-amber" x="504" y="14" width="206" height="122" rx="10"/><text x="518" y="36" font-weight="600">bronze.* tables</text>
         <text x="524" y="62">orders_nov</text><text x="524" y="82">stores</text><text x="524" y="102">menu</text>
-        <text x="524" y="124" class="t-muted" font-size="10.5">every column NVARCHAR</text>
+        <text x="524" y="124" class="t-muted" font-size="10.5">every column text</text>
       </g>
     </svg></div>
 
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <p>Create the lake folder and land the raw files in <code>lake/bronze</code>. Then create the <code>KettleLakehouse</code> database with three schemas, one per layer, and load the files into bronze tables where every column is text. Think of bronze as the receipt drawer: you never edit anything in it. If a rule you write later turns out to be wrong (and one day it will), you simply rebuild silver and gold from bronze.</p>
+      <p>Create the lake folder and land the raw files in <code>lake/bronze</code>. Then create the <code>KettleLakehouse</code> database (<code>kettlelakehouse</code> in PostgreSQL and MySQL, which prefer lowercase names) with three schemas, one per layer, and load the files into bronze tables where every column is text. Think of bronze as the receipt drawer: you never edit anything in it. If a rule you write later turns out to be wrong (and one day it will), you simply rebuild silver and gold from bronze.</p>
     </div></div>
 
     <div class="ex-step"><span class="n">2</span><div>
@@ -145,8 +154,8 @@
         <li>Open a terminal. <strong>Windows</strong>: press <kbd>Windows</kbd>, type <code>PowerShell</code> and open <strong>Windows PowerShell</strong> (not as administrator). <strong>macOS</strong>: press <kbd>Cmd</kbd>+<kbd>Space</kbd>, type <code>Terminal</code> and press <kbd>Enter</kbd>. Box A starts with a <code>cd</code> line, so it doesn't matter where the terminal opens.</li>
         <li>Under <strong>4 · Commands</strong>, click the tab for your system (Windows or macOS / Linux) above box A, copy box A and paste it into the terminal, then press <kbd>Enter</kbd>. It creates the folders, copies the four files and lists what is in <code>lake/bronze</code>. Compare the list with “Box A” in the expected result.</li>
         <li>Open the <code>lake</code> folder in File Explorer or Finder too (inside <code>C:\kettle</code> or <code>~/kettle</code>). It is the "landing zone" every real pipeline has.</li>
-        <li>Switch to VS Code. Open a new query connected to your server (see <a href="../labs.html#wb-run">Run a box and read the answer</a> in the lab workbench), paste box B and run it once. It creates the database, the three schemas and the empty bronze tables. The Messages tab says “Commands completed successfully”.</li>
-        <li>Box C also has two tabs. Click the one for your system, copy it into the same query window (replace box B's text), and run it to load the three files. Then replace it with box D and run that to count what arrived.</li>
+        <li>Switch to VS Code (MySQL: MySQL Workbench). Open a new query connected to your server (see <a href="../labs.html#wb-run">Run a box and read the answer</a> in the lab workbench). Click your database's tab above box B, paste box B and run it once. It creates the database, the three schemas (MySQL: prefixes instead, see above) and the empty bronze tables. PostgreSQL has no <code>USE</code>, so its box B comes in two parts: its tab shows how to switch in between.</li>
+        <li>Box C has a tab for your database and, inside it, a tab for your system. Copy it into the same query window (replace box B's text), and run it to load the three files. Then replace it with box D and run that to count what arrived.</li>
       </ol>
       <div class="block plain"><div class="bh">Why is every bronze column text?</div>
         <p>Because bronze must accept whatever arrives, even a date written the wrong way or a price with a typo. If a column were <code>INT</code>, one bad value would make the whole load fail and you would lose the evidence. Text accepts everything. Judging the values is silver's job.</p>
@@ -181,6 +190,9 @@
         </div>
       </div>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · B · database, schemas, bronze tables</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>CREATE DATABASE KettleLakehouse;
 GO
@@ -217,7 +229,72 @@ CREATE TABLE bronze.menu (
         </dl>
         <p class="think"><b>The thinking:</b> “Store whatever arrives, exactly as it arrived” → don't let the database judge anything yet → give every column the most forgiving type there is: text. Typing is silver's job, in Exercise 6.2.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · B1 · the database</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE DATABASE kettlelakehouse;</pre></div>
+      <p><strong>Now switch to the new database.</strong> PostgreSQL has no <code>USE</code>: a query tab talks to the one database it is connected to. Pick <code>kettlelakehouse</code> from the database drop-down at the top of the query tab, or press <kbd>F1</kbd> and run <strong>Change PostgreSQL Database</strong> (<a href="../labs.html#wb-run">Run a box</a> shows both). In <code>psql</code>, type <code>\c kettlelakehouse</code>. Then run box B2 there, and stay connected to <code>kettlelakehouse</code> for the whole of Part A.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · B2 · schemas and bronze tables (connected to kettlelakehouse)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- One schema per layer</span>
+CREATE SCHEMA bronze;
+CREATE SCHEMA silver;
+CREATE SCHEMA gold;
+<span class="c">-- Bronze: every column is text, exactly as it arrived</span>
+CREATE TABLE bronze.orders_nov (
+    order_id VARCHAR(50), order_ts VARCHAR(50), store_id VARCHAR(50),
+    channel VARCHAR(50), item_id VARCHAR(50), quantity VARCHAR(50),
+    unit_price_inr VARCHAR(50), payment_method VARCHAR(50), customer_id VARCHAR(50)
+);
+CREATE TABLE bronze.stores (
+    store_id VARCHAR(50), store_name VARCHAR(200), city VARCHAR(100),
+    opened_on VARCHAR(50), seats VARCHAR(50), has_drive_thru VARCHAR(50)
+);
+CREATE TABLE bronze.menu (
+    item_id VARCHAR(50), item_name VARCHAR(200), category VARCHAR(100),
+    price_inr VARCHAR(50), is_veg VARCHAR(50)
+);</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CREATE DATABASE kettlelakehouse;</dt><dd>A brand-new, empty database just for this lab. Lowercase on purpose: PostgreSQL turns unquoted names into lowercase anyway.</dd>
+          <dt>CREATE SCHEMA bronze; (and silver, gold)</dt><dd>A schema is a named drawer inside the database. One drawer per layer, so a table's full name, such as <code>bronze.menu</code>, tells you which layer it belongs to. No <code>GO</code> needed: PostgreSQL runs the statements one after another.</dd>
+          <dt>CREATE TABLE bronze.orders_nov ( order_id VARCHAR(50), … )</dt><dd>An empty table with one column per CSV column, in the same order as the file. <code>VARCHAR(50)</code> means “text, up to 50 characters”; PostgreSQL text is Unicode already, so there is no separate <code>N</code> type. Every column is text, even the numbers and dates.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> Same as SQL Server: store whatever arrives, give every column the most forgiving type there is, text. Typing is silver's job, in Exercise 6.2.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · B · database and bronze tables</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE DATABASE kettlelakehouse;
+USE kettlelakehouse;
+<span class="c">-- No schemas inside a MySQL database, so the layer goes in the table name</span>
+<span class="c">-- Bronze: every column is text, exactly as it arrived</span>
+CREATE TABLE bronze_orders_nov (
+    order_id VARCHAR(50), order_ts VARCHAR(50), store_id VARCHAR(50),
+    channel VARCHAR(50), item_id VARCHAR(50), quantity VARCHAR(50),
+    unit_price_inr VARCHAR(50), payment_method VARCHAR(50), customer_id VARCHAR(50)
+);
+CREATE TABLE bronze_stores (
+    store_id VARCHAR(50), store_name VARCHAR(200), city VARCHAR(100),
+    opened_on VARCHAR(50), seats VARCHAR(50), has_drive_thru VARCHAR(50)
+);
+CREATE TABLE bronze_menu (
+    item_id VARCHAR(50), item_name VARCHAR(200), category VARCHAR(100),
+    price_inr VARCHAR(50), is_veg VARCHAR(50)
+);</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CREATE DATABASE kettlelakehouse; USE kettlelakehouse;</dt><dd>Make a brand-new, empty database for this lab, then work inside it.</dd>
+          <dt>No CREATE SCHEMA</dt><dd>In MySQL a schema <em>is</em> a database, so there are no drawers inside it. The layer goes at the front of the table name instead: <code>bronze_orders_nov</code>, <code>bronze_stores</code>, <code>bronze_menu</code>.</dd>
+          <dt>CREATE TABLE bronze_orders_nov ( order_id VARCHAR(50), … )</dt><dd>An empty table with one column per CSV column, in the same order as the file. <code>VARCHAR(50)</code> means “text, up to 50 characters”; MySQL 8.4 stores it as <code>utf8mb4</code>, so any alphabet fits. Every column is text, even the numbers and dates.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> Same as SQL Server: store whatever arrives, give every column text. Typing is silver's job, in Exercise 6.2.</p>
+      </details>
+        </div>
+      </div>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="routes">
         <div role="tablist" aria-label="Operating system"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (Docker)</button></div>
         <div role="tabpanel">
@@ -254,11 +331,90 @@ WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CO
         </dl>
         <p class="think"><b>The thinking:</b> “Get three files into three tables, untouched” → one <code>BULK INSERT</code> per file, same options each time → read from <code>lake/bronze</code>, the landing copy, not the originals, so the table and the landed file always match.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="routes">
+          <div role="tablist" aria-label="Operating system"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux</button></div>
+          <div role="tabpanel">
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · C · load bronze (Windows paths)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>COPY bronze.orders_nov FROM 'C:/kettle/lake/bronze/orders-nov-2026.csv' WITH (FORMAT csv, HEADER true);
+COPY bronze.stores     FROM 'C:/kettle/lake/bronze/stores.csv'          WITH (FORMAT csv, HEADER true);
+COPY bronze.menu       FROM 'C:/kettle/lake/bronze/menu.csv'            WITH (FORMAT csv, HEADER true);</pre></div>
+          </div>
+          <div role="tabpanel" hidden>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · C · load bronze (macOS / Linux paths)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Replace &lt;you&gt; with your user name. Linux: /home/&lt;you&gt;/kettle/…  Docker: /kettle/…</span>
+COPY bronze.orders_nov FROM '/Users/&lt;you&gt;/kettle/lake/bronze/orders-nov-2026.csv' WITH (FORMAT csv, HEADER true);
+COPY bronze.stores     FROM '/Users/&lt;you&gt;/kettle/lake/bronze/stores.csv'          WITH (FORMAT csv, HEADER true);
+COPY bronze.menu       FROM '/Users/&lt;you&gt;/kettle/lake/bronze/menu.csv'            WITH (FORMAT csv, HEADER true);</pre></div>
+          </div>
+        </div>
+      <details class="sql-why"><summary>Read it like this (both tabs of box C)</summary>
+        <dl>
+          <dt>COPY bronze.orders_nov FROM 'C:/kettle/lake/bronze/orders-nov-2026.csv'</dt><dd>Pour a whole file into this existing table in one go. The PostgreSQL <em>server</em> opens the file, so write the full path (never <code>~</code>), with forward slashes even on Windows.</dd>
+          <dt>WITH (FORMAT csv, HEADER true)</dt><dd>Treat it as a proper CSV (commas between values, double quotes around a value that contains a comma) and skip line 1, the header. Windows or Unix line endings are both fine.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Get three files into three tables, untouched” → one <code>COPY</code> per file, same options each time → read from <code>lake/bronze</code>, the landing copy, so the table and the landed file always match.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+        <div class="routes">
+          <div role="tablist" aria-label="Operating system"><button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux</button></div>
+          <div role="tabpanel">
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · C · load bronze (Windows paths)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlelakehouse;
+LOAD DATA INFILE 'C:/kettle/lake/bronze/orders-nov-2026.csv' INTO TABLE bronze_orders_nov
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES;
+LOAD DATA INFILE 'C:/kettle/lake/bronze/stores.csv' INTO TABLE bronze_stores
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES;
+LOAD DATA INFILE 'C:/kettle/lake/bronze/menu.csv' INTO TABLE bronze_menu
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES;</pre></div>
+          </div>
+          <div role="tabpanel" hidden>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · C · load bronze (macOS / Linux paths)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlelakehouse;
+<span class="c">-- Replace &lt;you&gt; with your user name. Linux: /home/&lt;you&gt;/kettle/…  Docker: /kettle/…</span>
+LOAD DATA INFILE '/Users/&lt;you&gt;/kettle/lake/bronze/orders-nov-2026.csv' INTO TABLE bronze_orders_nov
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES;
+LOAD DATA INFILE '/Users/&lt;you&gt;/kettle/lake/bronze/stores.csv' INTO TABLE bronze_stores
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES;
+LOAD DATA INFILE '/Users/&lt;you&gt;/kettle/lake/bronze/menu.csv' INTO TABLE bronze_menu
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' LINES TERMINATED BY '\n' IGNORE 1 LINES;</pre></div>
+          </div>
+        </div>
+      <details class="sql-why"><summary>Read it like this (both tabs of box C)</summary>
+        <dl>
+          <dt>LOAD DATA INFILE 'C:/kettle/lake/bronze/orders-nov-2026.csv' INTO TABLE bronze_orders_nov</dt><dd>Pour a whole file into this existing table in one go. The MySQL <em>server</em> opens the file, and only from the folder named in its <code>secure_file_priv</code> setting (the setup page points it at your kettle folder; <code>lake/bronze</code> is inside it, so that's fine). Forward slashes even on Windows.</dd>
+          <dt>FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'</dt><dd>Commas separate the values, and a value may sit in double quotes so it can contain a comma of its own.</dd>
+          <dt>LINES TERMINATED BY '\n'</dt><dd>Each row ends with a line feed. If the file has Windows line endings, the carriage return before it stays glued to the last value: silver scrubs it off in Exercise 6.2.</dd>
+          <dt>IGNORE 1 LINES</dt><dd>Skip line 1, the header with the column names.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Get three files into three tables, untouched” → one <code>LOAD DATA</code> per file, same options each time → read from <code>lake/bronze</code>, the landing copy.</p>
+      </details>
+        </div>
+      </div>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · D · what arrived?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT 'orders_nov' AS bronze_table, COUNT(*) AS row_count FROM bronze.orders_nov
 UNION ALL SELECT 'stores', COUNT(*) FROM bronze.stores
 UNION ALL SELECT 'menu',   COUNT(*) FROM bronze.menu;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · D · what arrived?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT 'orders_nov' AS bronze_table, COUNT(*) AS row_count FROM bronze.orders_nov
+UNION ALL SELECT 'stores', COUNT(*) FROM bronze.stores
+UNION ALL SELECT 'menu',   COUNT(*) FROM bronze.menu;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · D · what arrived?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT 'orders_nov' AS bronze_table, COUNT(*) AS row_count FROM bronze_orders_nov
+UNION ALL SELECT 'stores', COUNT(*) FROM bronze_stores
+UNION ALL SELECT 'menu',   COUNT(*) FROM bronze_menu;</pre></div>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SELECT 'orders_nov' AS bronze_table, COUNT(*) AS row_count FROM bronze.orders_nov</dt><dd>Count the rows in one table, and put a label next to the number so you know which table it belongs to. <code>AS</code> names each output column.</dd>
@@ -279,10 +435,28 @@ orders-nov-2026.csv  187528
 orders.csv             1767
 stores.csv              698</pre></div>
         <p>On macOS/Linux, <code>ls -l</code> shows the same four names and sizes in a longer format. Sizes off by a few bytes? Don't panic: your browser or an editor probably changed the line endings during download. That is fine for this lab.</p>
-        <div class="output"><div class="out-bar">Box C · one message per file</div>
+        <p><strong>Box C</strong> gives one message per file. The wording depends on your database and its editor; the numbers must be 3466, 12 and 10.</p>
+        <div class="routes">
+          <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+          <div role="tabpanel">
+          <div class="output"><div class="out-bar">Box C · SQL Server</div>
 <pre>(3466 rows affected)
 (12 rows affected)
 (10 rows affected)</pre></div>
+          </div>
+          <div role="tabpanel" hidden>
+          <div class="output"><div class="out-bar">Box C · PostgreSQL</div>
+<pre>COPY 3466
+COPY 12
+COPY 10</pre></div>
+          </div>
+          <div role="tabpanel" hidden>
+          <div class="output"><div class="out-bar">Box C · MySQL</div>
+<pre>3466 row(s) affected Records: 3466  Deleted: 0  Skipped: 0  Warnings: 0
+12 row(s) affected   Records: 12  Deleted: 0  Skipped: 0  Warnings: 0
+10 row(s) affected   Records: 10  Deleted: 0  Skipped: 0  Warnings: 0</pre></div>
+          </div>
+        </div>
         <div class="output"><div class="out-bar">Box D · row counts</div>
 <pre>bronze_table  row_count
 ------------  ---------
@@ -305,7 +479,10 @@ menu          10</pre></div>
         <li><strong>“CREATE SCHEMA must be the first statement in a query batch”</strong>: a <code>GO</code> line went missing when you pasted. Copy box B again with the copy button.</li>
         <li><strong>Windows: “Operating system error 5 (Access is denied)”</strong>: SQL Server reads the file using its own service account, not yours. Give it read access once, in a PowerShell window opened as administrator: <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R</code>, then run box C again.</li>
         <li><strong>Docker: “Cannot bulk load because the file could not be opened… (No such file or directory)”</strong>: the container only sees files under <code>~/kettle</code>, as <code>/kettle</code>. Check the file is in <code>~/kettle/lake/bronze</code> and that you used the macOS tab of box C.</li>
-        <li><strong>Counts are double (6932, 24, 20)</strong>: you ran box C twice. Empty the tables with <code>TRUNCATE TABLE bronze.orders_nov;</code> (and the same for <code>bronze.stores</code> and <code>bronze.menu</code>), then load once. <code>TRUNCATE TABLE</code> deletes every row but keeps the table and its columns, so box C can fill it again straight away.</li>
+        <li><strong>PostgreSQL: “database "kettlelakehouse" already exists”</strong>: you ran box B1 before. Skip it, switch to <code>kettlelakehouse</code> and run B2. <strong>“relation "bronze.orders_nov" does not exist”</strong>: your query tab is still connected to the <code>postgres</code> database; switch it to <code>kettlelakehouse</code>.</li>
+        <li><strong>PostgreSQL: “could not open file … Permission denied”</strong>: the PostgreSQL server can't read your kettle folder. Follow <a href="../setup.html#load-files">Set up › Let it read your files</a>, then run box C again. <strong>“No such file or directory”</strong>: check the path; PostgreSQL wants the full path, never <code>~</code>.</li>
+        <li><strong>MySQL: “The MySQL server is running with the --secure-file-priv option so it cannot execute this statement”</strong>: MySQL only reads files from one folder, and it isn't your kettle folder yet. Follow <a href="../setup.html#load-files">Set up › Let it read your files</a>, then run box C again.</li>
+        <li><strong>Counts are double (6932, 24, 20)</strong>: you ran box C twice. Empty the tables with <code>TRUNCATE TABLE bronze.orders_nov;</code> (MySQL: <code>bronze_orders_nov</code>; and the same for the stores and menu tables), then load once. <code>TRUNCATE TABLE</code> deletes every row but keeps the table and its columns, so box C can fill it again straight away.</li>
       </ul>
     </div></div>
   </div>
@@ -314,23 +491,23 @@ menu          10</pre></div>
 <!-- ===================== 6.2 ===================== -->
 <section class="ex" id="ex-6-2">
   <div class="ex-head">
-    <span class="ex-num">Exercise 6.2 · SQL Server</span>
+    <span class="ex-num">Exercise 6.2 · your database</span>
     <h2>Silver: typed, cleaned, checked</h2>
     <p class="muted">Now we turn plain text into properly typed tables, remove anything that would trip us up later, and prove the result passes some basic quality checks.</p>
     <div class="hero-meta"><span class="chip">bronze → silver</span><span class="chip">15 minutes</span><span class="chip">Chapter 06.4</span><span class="chip">Chapter 01.6</span></div>
   </div>
   <div class="ex-body">
-    <div class="ex-illus"><svg viewBox="0 0 720 160" role="img" aria-label="Bronze table where every value is just text is converted with TRY_CONVERT into a silver table where order_ts is a real date and time and quantity and price are whole numbers, with one row per order line">
+    <div class="ex-illus"><svg viewBox="0 0 720 160" role="img" aria-label="Bronze table where every value is just text is converted with a safe conversion into a silver table where order_ts is a real date and time and quantity and price are whole numbers, with one row per order line">
       <defs><marker id="l62a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-accent"/></marker></defs>
       <g font-size="11.5">
         <rect class="b-amber" x="10" y="14" width="300" height="130" rx="10"/><text x="24" y="36" class="t-mono t-amber" font-size="11">BRONZE · EVERYTHING IS TEXT</text>
         <g class="t-mono" font-size="10.5"><text x="24" y="62">'20001','2026-11-01 07:18:54','S08',…</text><text x="24" y="82">'20002','2026-11-01 07:19:01','S02',…</text><text x="24" y="102">'20003','2026-11-01 07:19:31','S09',…</text></g>
         <text x="24" y="130" class="t-muted" font-size="11">values are characters; nothing is judged yet</text>
-        <path class="ln-accent" d="M314 80 H360" marker-end="url(#l62a)"/><text x="337" y="70" text-anchor="middle" class="t-muted" font-size="9.5">TRY_CONVERT</text>
+        <path class="ln-accent" d="M314 80 H360" marker-end="url(#l62a)"/><text x="337" y="70" text-anchor="middle" class="t-muted" font-size="9.5">safe convert</text>
         <rect class="b-soft" x="366" y="14" width="344" height="130" rx="10"/><text x="380" y="36" class="t-mono t-muted" font-size="11">SILVER · REAL TYPES</text>
         <g class="t-mono" font-size="10.5">
           <rect class="b-surface" x="380" y="48" width="88" height="70" rx="5"/><text x="388" y="64">order_id</text><text x="388" y="82" class="t-muted">INT</text><text x="388" y="100" class="t-muted">20001…</text>
-          <rect class="b-surface" x="474" y="48" width="104" height="70" rx="5"/><text x="482" y="64">order_ts</text><text x="482" y="82" class="t-accent">DATETIME2</text><text x="482" y="100" class="t-muted">07:18:54…</text>
+          <rect class="b-surface" x="474" y="48" width="104" height="70" rx="5"/><text x="482" y="64">order_ts</text><text x="482" y="82" class="t-accent">date + time</text><text x="482" y="100" class="t-muted">07:18:54…</text>
           <rect class="b-surface" x="584" y="48" width="112" height="70" rx="5"/><text x="592" y="64">quantity …</text><text x="592" y="82" class="t-muted">INT</text><text x="592" y="100" class="t-muted">2, 6, 6…</text>
         </g>
         <text x="380" y="134" class="t-muted" font-size="11">real types, one row per order line, ready to join</text>
@@ -339,7 +516,7 @@ menu          10</pre></div>
 
     <div class="ex-step"><span class="n">1</span><div>
       <h3>Goal</h3>
-      <p>Build the silver layer: one typed table per source. While we are at it, we trim stray spaces, strip an invisible carriage return (see the note below), turn <code>true</code>/<code>false</code> into real <code>BIT</code> values, and keep exactly one row per <code>order_id</code>. Then, before anything downstream is allowed to touch it, we prove silver passes some basic quality checks. Trust, but verify.</p>
+      <p>Build the silver layer: one typed table per source. While we are at it, we trim stray spaces, strip an invisible carriage return (see the note below), turn <code>true</code>/<code>false</code> into real yes/no values (<code>BIT</code> in SQL Server, <code>BOOLEAN</code> in PostgreSQL, 1/0 in MySQL), and keep exactly one row per <code>order_id</code>. Then, before anything downstream is allowed to touch it, we prove silver passes some basic quality checks. Trust, but verify.</p>
       <p class="muted"><strong>What's a carriage return?</strong> Every line in a file ends with an invisible “new line” mark. Windows adds one more invisible mark before it, called a <em>carriage return</em> (a name left over from old typewriters). It can stick to the last value on the line and turn <code>true</code> into <code>true¶</code>, which no longer equals <code>true</code>. So we scrub it off.</p>
     </div></div>
 
@@ -353,15 +530,18 @@ menu          10</pre></div>
       <ol>
         <li>In your VS Code query window (still connected to <code>KettleLakehouse</code>), run box A1 (stores and menu), then replace the text with box A2 (orders) and run that. Together they build the three silver tables, and each Messages tab shows its “rows affected” lines. You can run either again at any time: <code>DROP TABLE IF EXISTS</code> clears the old version first. Don't worry if you couldn't write these boxes yourself yet: read the comment lines, read the “Read it like this” notes, and run them.</li>
         <li>Replace the text with box B and run it to check the types SQL Server stored; then replace it with box C and run the quality checks. Compare each with the expected result.</li>
-        <li>Coming back on another day, or in a new query window? Boxes A1 and A2 start with <code>USE KettleLakehouse;</code>, but boxes B and C don't, so check the database picker in the VS Code status bar (bottom) says <code>KettleLakehouse</code> before you run them, or run <code>USE KettleLakehouse;</code> first.</li>
+        <li>Coming back on another day, or in a new query window? In SQL Server and MySQL, boxes A1 and A2 start with <code>USE</code>, but boxes B and C don't, so check you are in <code>KettleLakehouse</code> (<code>kettlelakehouse</code>) before you run them, or run the <code>USE</code> line first. PostgreSQL has no <code>USE</code>: always check the query tab is connected to <code>kettlelakehouse</code>.</li>
       </ol>
-      <div class="block plain"><div class="bh">Two T-SQL tools worth knowing by name</div>
-        <p><strong><code>TRY_CONVERT(type, value)</code></strong> converts text to a real type and returns <code>NULL</code> instead of an error when it can't. That way one bad value doesn't stop the load; it shows up in your checks instead. <strong><code>ROW_NUMBER() OVER (PARTITION BY order_id …)</code></strong> numbers the copies of each order; keeping copy 1 removes duplicates. Careful, same word, different job: <code>PARTITION BY</code> here simply means “restart the count for each <code>order_id</code>”. It has nothing to do with Cosmos DB's partition key (Chapter 05) or Spark's partitions (Chapter 06). This month has none, but the code is ready for the day it does (and with the full-year data, that day comes).</p>
+      <div class="block plain"><div class="bh">Two tools worth knowing by name</div>
+        <p><strong>A safe conversion</strong> turns text into a real type and gives <code>NULL</code> instead of an error when it can't. That way one bad value doesn't stop the load; it shows up in your checks instead. SQL Server has <code>TRY_CONVERT(type, value)</code>. PostgreSQL asks first with <code>pg_input_is_valid(value, 'type')</code> and converts only when the answer is yes. MySQL checks the shape with <code>REGEXP</code> before converting (its <code>STR_TO_DATE</code> gives <code>NULL</code> in a plain <code>SELECT</code>, but strict mode turns that into an error when you write a table). <strong><code>ROW_NUMBER() OVER (PARTITION BY order_id …)</code></strong> numbers the copies of each order; keeping copy 1 removes duplicates. Careful, same word, different job: <code>PARTITION BY</code> here simply means “restart the count for each <code>order_id</code>”. It has nothing to do with Cosmos DB's partition key (Chapter 05) or Spark's partitions (Chapter 06). This month has none, but the code is ready for the day it does (and with the full-year data, that day comes).</p>
       </div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · A1 · silver stores and menu</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>USE KettleLakehouse;
 GO
@@ -396,7 +576,86 @@ FROM bronze.menu;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “Make the data trustworthy and easy to use” → give every column its real type (numbers as numbers, dates as dates, yes/no as bits) → tidy the text so joins match → use <code>TRY_</code> functions so a bad value becomes a visible <code>NULL</code>, not a crashed load.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · A1 · silver stores and menu</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Stores: dates, numbers and a real true/false</span>
+DROP TABLE IF EXISTS silver.stores;
+CREATE TABLE silver.stores AS
+SELECT CAST(TRIM(store_id) AS VARCHAR(10))       AS store_id,
+       CAST(TRIM(store_name) AS VARCHAR(100))    AS store_name,
+       CAST(TRIM(city) AS VARCHAR(50))           AS city,
+       CASE WHEN pg_input_is_valid(TRIM(opened_on), 'date')
+            THEN CAST(TRIM(opened_on) AS DATE) END  AS opened_on,
+       CASE WHEN pg_input_is_valid(TRIM(seats), 'integer')
+            THEN CAST(TRIM(seats) AS INT) END        AS seats,
+       CASE WHEN TRIM(REPLACE(has_drive_thru, CHR(13), '')) = 'true' THEN true ELSE false END AS has_drive_thru
+FROM bronze.stores;
 
+<span class="c">-- Menu: same idea</span>
+DROP TABLE IF EXISTS silver.menu;
+CREATE TABLE silver.menu AS
+SELECT CAST(TRIM(item_id) AS VARCHAR(10))        AS item_id,
+       CAST(TRIM(item_name) AS VARCHAR(100))     AS item_name,
+       CAST(TRIM(category) AS VARCHAR(50))       AS category,
+       CASE WHEN pg_input_is_valid(TRIM(price_inr), 'integer')
+            THEN CAST(TRIM(price_inr) AS INT) END    AS price_inr,
+       CASE WHEN TRIM(REPLACE(is_veg, CHR(13), '')) = 'true' THEN true ELSE false END AS is_veg
+FROM bronze.menu;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>DROP TABLE IF EXISTS silver.stores;</dt><dd>Throw away the old silver table if there is one, so the box is safe to re-run: silver is always rebuilt from bronze, never patched.</dd>
+          <dt>CREATE TABLE silver.stores AS SELECT … FROM bronze.stores;</dt><dd>PostgreSQL's way of saying SQL Server's <code>SELECT … INTO</code>: create the new table and fill it in one move, with column types taken from the expressions.</dd>
+          <dt>CAST(TRIM(store_id) AS VARCHAR(10))</dt><dd><code>TRIM</code> removes stray spaces at either end; <code>CAST</code> stores the result as short text. Ids are codes, not numbers you do maths with.</dd>
+          <dt>CASE WHEN pg_input_is_valid(TRIM(opened_on), 'date') THEN CAST(… AS DATE) END</dt><dd>PostgreSQL's safe conversion. First ask “would this text make a valid date?”; only if yes, convert. If not, the <code>CASE</code> has no <code>ELSE</code>, so you get <code>NULL</code>, and the box C checks catch it. <code>seats</code> and <code>price_inr</code> use the same trick with <code>'integer'</code>.</dd>
+          <dt>CASE WHEN TRIM(REPLACE(has_drive_thru, CHR(13), '')) = 'true' THEN true ELSE false END</dt><dd>Turn the words into a real <code>BOOLEAN</code> column. <code>CHR(13)</code> is the carriage return; PostgreSQL spells it <code>CHR</code> where SQL Server says <code>CHAR</code>.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Make the data trustworthy and easy to use” → give every column its real type → tidy the text so joins match → check before converting, so a bad value becomes a visible <code>NULL</code>, not a crashed load.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · A1 · silver stores and menu</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlelakehouse;
+<span class="c">-- Stores: dates, numbers and a true/false flag</span>
+DROP TABLE IF EXISTS silver_stores;
+CREATE TABLE silver_stores AS
+SELECT CAST(TRIM(store_id) AS CHAR(10))          AS store_id,
+       CAST(TRIM(store_name) AS CHAR(100))       AS store_name,
+       CAST(TRIM(city) AS CHAR(50))              AS city,
+       CASE WHEN TRIM(opened_on) REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+            THEN STR_TO_DATE(TRIM(opened_on), '%Y-%m-%d') END AS opened_on,
+       CASE WHEN TRIM(seats) REGEXP '^[0-9]+$'
+            THEN CAST(TRIM(seats) AS SIGNED) END AS seats,
+       CASE WHEN TRIM(REPLACE(has_drive_thru, CHAR(13), '')) = 'true' THEN 1 ELSE 0 END AS has_drive_thru
+FROM bronze_stores;
+
+<span class="c">-- Menu: same idea</span>
+DROP TABLE IF EXISTS silver_menu;
+CREATE TABLE silver_menu AS
+SELECT CAST(TRIM(item_id) AS CHAR(10))           AS item_id,
+       CAST(TRIM(item_name) AS CHAR(100))        AS item_name,
+       CAST(TRIM(category) AS CHAR(50))          AS category,
+       CASE WHEN TRIM(price_inr) REGEXP '^[0-9]+$'
+            THEN CAST(TRIM(price_inr) AS SIGNED) END AS price_inr,
+       CASE WHEN TRIM(REPLACE(is_veg, CHAR(13), '')) = 'true' THEN 1 ELSE 0 END AS is_veg
+FROM bronze_menu;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>DROP TABLE IF EXISTS silver_stores;</dt><dd>Throw away the old silver table if there is one, so the box is safe to re-run: silver is always rebuilt from bronze, never patched.</dd>
+          <dt>CREATE TABLE silver_stores AS SELECT … FROM bronze_stores;</dt><dd>MySQL's way of saying SQL Server's <code>SELECT … INTO</code>: create the new table and fill it in one move, with column types taken from the expressions.</dd>
+          <dt>CAST(TRIM(store_id) AS CHAR(10))</dt><dd><code>TRIM</code> removes stray spaces; <code>CAST … AS CHAR(10)</code> stores short text (MySQL's <code>CAST</code> says <code>CHAR</code>, and the table gets a <code>VARCHAR</code> column).</dd>
+          <dt>CASE WHEN TRIM(opened_on) REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN STR_TO_DATE(…, '%Y-%m-%d') END</dt><dd>First check the text <em>looks like</em> <code>yyyy-mm-dd</code> (the <code>REGEXP</code> pattern: four digits, dash, two digits, dash, two digits). Only then turn it into a date with <code>STR_TO_DATE</code>. A wrong shape gives <code>NULL</code>, which box C catches.</dd>
+          <dt>CASE WHEN TRIM(seats) REGEXP '^[0-9]+$' THEN CAST(TRIM(seats) AS SIGNED) END</dt><dd>Same idea for whole numbers: digits only, then convert. <code>SIGNED</code> is MySQL's word for a whole number in <code>CAST</code>.</dd>
+          <dt>CASE WHEN TRIM(REPLACE(has_drive_thru, CHAR(13), '')) = 'true' THEN 1 ELSE 0 END</dt><dd>Turn the words into 1 or 0. MySQL's <code>BOOLEAN</code> is just a tiny number anyway, so 1/0 is the honest version. The <code>REPLACE</code> scrubs the carriage return first.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Make the data trustworthy and easy to use” → give every column its real type → tidy the text so joins match → check the shape before converting, so a bad value becomes a visible <code>NULL</code>, not a crashed load.</p>
+      </details>
+        </div>
+      </div>
+
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · A2 · silver orders</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>USE KettleLakehouse;
 GO
@@ -434,12 +693,109 @@ WHERE copy_no = 1;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> same typing and tidying as box A1, plus one new job → type everything in a CTE first → number the copies of each order → keep copy 1, so duplicates never reach silver.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · A2 · silver orders</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Orders: real types, trimmed text, one row per order_id</span>
+DROP TABLE IF EXISTS silver.orders;
+CREATE TABLE silver.orders AS
+WITH typed AS (
+    SELECT CASE WHEN pg_input_is_valid(TRIM(order_id), 'integer')
+                THEN CAST(TRIM(order_id) AS INT) END          AS order_id,
+           CASE WHEN pg_input_is_valid(TRIM(order_ts), 'timestamp')
+                THEN CAST(TRIM(order_ts) AS TIMESTAMP(0)) END AS order_ts,
+           CAST(TRIM(store_id) AS VARCHAR(10))                AS store_id,
+           CAST(TRIM(channel) AS VARCHAR(20))                 AS channel,
+           CAST(TRIM(item_id) AS VARCHAR(10))                 AS item_id,
+           CASE WHEN pg_input_is_valid(TRIM(quantity), 'integer')
+                THEN CAST(TRIM(quantity) AS INT) END          AS quantity,
+           CASE WHEN pg_input_is_valid(TRIM(unit_price_inr), 'integer')
+                THEN CAST(TRIM(unit_price_inr) AS INT) END    AS unit_price_inr,
+           CAST(TRIM(payment_method) AS VARCHAR(20))          AS payment_method,
+           <span class="c">-- last column: strip a stray carriage return, blank means "no customer"</span>
+           CAST(NULLIF(TRIM(REPLACE(customer_id, CHR(13), '')), '') AS VARCHAR(20)) AS customer_id,
+           ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_ts) AS copy_no
+    FROM bronze.orders_nov
+)
+SELECT order_id, order_ts, store_id, channel, item_id,
+       quantity, unit_price_inr, payment_method, customer_id
+FROM typed
+WHERE copy_no = 1;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CREATE TABLE silver.orders AS WITH typed AS ( … )</dt><dd>A named, temporary result (a <em>common table expression</em>, or CTE) that lives only for this one statement, used to do the typing first; the new table is then filled from it.</dd>
+          <dt>CASE WHEN pg_input_is_valid(TRIM(order_ts), 'timestamp') THEN CAST(… AS TIMESTAMP(0)) END</dt><dd>Ask first, then convert to a real date and time, to the whole second. <code>TIMESTAMP</code> is PostgreSQL's <code>DATETIME2</code>.</dd>
+          <dt>NULLIF(TRIM(REPLACE(customer_id, CHR(13), '')), '')</dt><dd>Inside out: remove a hidden carriage return, trim spaces, and if nothing is left, store <code>NULL</code> (“no customer”).</dd>
+          <dt>ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_ts) AS copy_no</dt><dd>Number the rows 1, 2, 3… separately for each <code>order_id</code>. <code>WHERE copy_no = 1</code> keeps copy 1, so duplicates never reach silver. Identical in all three databases.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> Same as SQL Server: type everything in a CTE first → number the copies of each order → keep copy 1.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · A2 · silver orders</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlelakehouse;
+<span class="c">-- Orders: real types, trimmed text, one row per order_id</span>
+DROP TABLE IF EXISTS silver_orders;
+CREATE TABLE silver_orders AS
+WITH typed AS (
+    SELECT CASE WHEN TRIM(order_id) REGEXP '^[0-9]+$'
+                THEN CAST(TRIM(order_id) AS SIGNED) END       AS order_id,
+           CASE WHEN TRIM(order_ts) REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$'
+                THEN STR_TO_DATE(TRIM(order_ts), '%Y-%m-%d %H:%i:%s') END AS order_ts,
+           CAST(TRIM(store_id) AS CHAR(10))                   AS store_id,
+           CAST(TRIM(channel) AS CHAR(20))                    AS channel,
+           CAST(TRIM(item_id) AS CHAR(10))                    AS item_id,
+           CASE WHEN TRIM(quantity) REGEXP '^[0-9]+$'
+                THEN CAST(TRIM(quantity) AS SIGNED) END       AS quantity,
+           CASE WHEN TRIM(unit_price_inr) REGEXP '^[0-9]+$'
+                THEN CAST(TRIM(unit_price_inr) AS SIGNED) END AS unit_price_inr,
+           CAST(TRIM(payment_method) AS CHAR(20))             AS payment_method,
+           <span class="c">-- last column: strip a stray carriage return, blank means "no customer"</span>
+           CAST(NULLIF(TRIM(REPLACE(customer_id, CHAR(13), '')), '') AS CHAR(20)) AS customer_id,
+           ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_ts) AS copy_no
+    FROM bronze_orders_nov
+)
+SELECT order_id, order_ts, store_id, channel, item_id,
+       quantity, unit_price_inr, payment_method, customer_id
+FROM typed
+WHERE copy_no = 1;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>CREATE TABLE silver_orders AS WITH typed AS ( … )</dt><dd>A named, temporary result (a <em>common table expression</em>, or CTE) that lives only for this one statement, used to do the typing first; the new table is then filled from it.</dd>
+          <dt>CASE WHEN TRIM(order_ts) REGEXP '^[0-9]{4}-…$' THEN STR_TO_DATE(…, '%Y-%m-%d %H:%i:%s') END</dt><dd>Check the text looks like <code>yyyy-mm-dd hh:mm:ss</code>, then turn it into a <code>DATETIME</code>. In the format, <code>%i</code> means minutes (<code>%m</code> is already taken by the month).</dd>
+          <dt>NULLIF(TRIM(REPLACE(customer_id, CHAR(13), '')), '')</dt><dd>Inside out: remove a hidden carriage return, trim spaces, and if nothing is left, store <code>NULL</code>. This matters most in MySQL, where <code>LOAD DATA</code> stores an empty value as an empty string.</dd>
+          <dt>ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_ts) AS copy_no</dt><dd>Number the rows 1, 2, 3… separately for each <code>order_id</code>. <code>WHERE copy_no = 1</code> keeps copy 1, so duplicates never reach silver. Identical in all three databases.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> Same as SQL Server: type everything in a CTE first → number the copies of each order → keep copy 1.</p>
+      </details>
+        </div>
+      </div>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · B · check the types</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT COLUMN_NAME, DATA_TYPE
 FROM INFORMATION_SCHEMA.COLUMNS
 WHERE TABLE_SCHEMA = 'silver' AND TABLE_NAME = 'orders'
 ORDER BY ORDINAL_POSITION;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · B · check the types</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT column_name, data_type
+FROM information_schema.columns
+WHERE table_schema = 'silver' AND table_name = 'orders'
+ORDER BY ordinal_position;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · B · check the types</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT COLUMN_NAME, DATA_TYPE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'kettlelakehouse' AND TABLE_NAME = 'silver_orders'
+ORDER BY ORDINAL_POSITION;</pre></div>
+      <p class="muted">In MySQL, <code>TABLE_SCHEMA</code> is the database's name, and the layer is part of <code>TABLE_NAME</code>.</p>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS</dt><dd><code>INFORMATION_SCHEMA.COLUMNS</code> is a built-in view that describes every column of every table in the database. I want just each column's name and type.</dd>
@@ -449,6 +805,9 @@ ORDER BY ORDINAL_POSITION;</pre></div>
         <p class="think"><b>The thinking:</b> “Did the typing really happen?” → ask the database to describe the table it built, instead of trusting the script.</p>
       </details>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · C · quality checks silver must pass</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT COUNT(*)                                                     AS order_lines,
        COUNT(DISTINCT o.order_id)                                   AS distinct_ids,
@@ -459,6 +818,33 @@ ORDER BY ORDINAL_POSITION;</pre></div>
        SUM(CASE WHEN s.store_id IS NULL THEN 1 ELSE 0 END)          AS unknown_store
 FROM silver.orders AS o
 LEFT JOIN silver.stores AS s ON o.store_id = s.store_id;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · C · quality checks silver must pass</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT COUNT(*)                                                     AS order_lines,
+       COUNT(DISTINCT o.order_id)                                   AS distinct_ids,
+       MIN(o.order_ts)                                              AS first_order,
+       MAX(o.order_ts)                                              AS last_order,
+       SUM(CASE WHEN o.order_ts IS NULL THEN 1 ELSE 0 END)          AS bad_timestamp,
+       SUM(CASE WHEN o.quantity IS NULL OR o.quantity &lt;= 0 THEN 1 ELSE 0 END) AS bad_quantity,
+       SUM(CASE WHEN s.store_id IS NULL THEN 1 ELSE 0 END)          AS unknown_store
+FROM silver.orders AS o
+LEFT JOIN silver.stores AS s ON o.store_id = s.store_id;</pre></div>
+      <p class="muted">Word for word the same as the SQL Server box.</p>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · C · quality checks silver must pass</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT COUNT(*)                                                     AS order_lines,
+       COUNT(DISTINCT o.order_id)                                   AS distinct_ids,
+       MIN(o.order_ts)                                              AS first_order,
+       MAX(o.order_ts)                                              AS last_order,
+       SUM(CASE WHEN o.order_ts IS NULL THEN 1 ELSE 0 END)          AS bad_timestamp,
+       SUM(CASE WHEN o.quantity IS NULL OR o.quantity &lt;= 0 THEN 1 ELSE 0 END) AS bad_quantity,
+       SUM(CASE WHEN s.store_id IS NULL THEN 1 ELSE 0 END)          AS unknown_store
+FROM silver_orders AS o
+LEFT JOIN silver_stores AS s ON o.store_id = s.store_id;</pre></div>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>COUNT(*) AS order_lines, COUNT(DISTINCT o.order_id) AS distinct_ids</dt><dd>How many rows, and how many different order ids. If the two match, there are no duplicates.</dd>
@@ -479,7 +865,10 @@ LEFT JOIN silver.stores AS s ON o.store_id = s.store_id;</pre></div>
 (10 rows affected)</pre></div>
         <div class="output"><div class="out-bar">Box A2 · messages</div>
 <pre>(3466 rows affected)</pre></div>
-        <div class="output"><div class="out-bar">Box B · types in silver</div>
+        <div class="routes">
+          <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+          <div role="tabpanel">
+          <div class="output"><div class="out-bar">Box B · types in silver</div>
 <pre>COLUMN_NAME     DATA_TYPE
 --------------  ---------
 order_id        int
@@ -491,6 +880,38 @@ quantity        int
 unit_price_inr  int
 payment_method  varchar
 customer_id     varchar</pre></div>
+          </div>
+          <div role="tabpanel" hidden>
+          <div class="output"><div class="out-bar">Box B · types in silver (PostgreSQL)</div>
+<pre>column_name     data_type
+--------------  ---------------------------
+order_id        integer
+order_ts        timestamp without time zone
+store_id        character varying
+channel         character varying
+item_id         character varying
+quantity        integer
+unit_price_inr  integer
+payment_method  character varying
+customer_id     character varying</pre></div>
+          <p>Same types, PostgreSQL's full names: <code>character varying</code> is <code>VARCHAR</code>, and <code>timestamp without time zone</code> is a plain date and time.</p>
+          </div>
+          <div role="tabpanel" hidden>
+          <div class="output"><div class="out-bar">Box B · types in silver (MySQL)</div>
+<pre>COLUMN_NAME     DATA_TYPE
+--------------  ---------
+order_id        bigint
+order_ts        datetime
+store_id        varchar
+channel         varchar
+item_id         varchar
+quantity        bigint
+unit_price_inr  bigint
+payment_method  varchar
+customer_id     varchar</pre></div>
+          <p>Whole numbers come out as <code>bigint</code> (a bigger whole number) because MySQL's <code>CAST(… AS SIGNED)</code> always gives the big size. The values are identical; each one just takes a few more bytes.</p>
+          </div>
+        </div>
         <div class="output"><div class="out-bar">Box C · quality checks</div>
 <pre>order_lines  distinct_ids  first_order          last_order           bad_timestamp  bad_quantity  unknown_store
 -----------  ------------  -------------------  -------------------  -------------  ------------  -------------
@@ -501,7 +922,10 @@ customer_id     varchar</pre></div>
         </div>
       </div></details>
       <details class="reveal"><summary>Optional: watch the duplicate remover work (3 minutes)</summary><div class="rv">
-        <p>This month has no duplicates, so let's fake one, the way a till that sends a row twice would. Everything runs inside a transaction and ends with <code>ROLLBACK</code>, which undoes it all, so bronze is exactly as it was afterwards. (In real life you never edit bronze; this is our lab's undo button.)</p>
+        <p>This month has no duplicates, so let's fake one, the way a till that sends a row twice would. Everything runs inside a transaction (<code>BEGIN TRANSACTION</code>; <code>BEGIN</code> in PostgreSQL, <code>START TRANSACTION</code> in MySQL) and ends with <code>ROLLBACK</code>, which undoes it all, so bronze is exactly as it was afterwards. (In real life you never edit bronze; this is our lab's undo button.)</p>
+        <div class="routes">
+          <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+          <div role="tabpanel">
         <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · optional · fake a duplicate, then undo</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>USE KettleLakehouse;
 GO
@@ -516,6 +940,37 @@ FROM (SELECT ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_ts) AS copy
 WHERE copy_no = 1;
 <span class="c">-- undo everything since BEGIN TRANSACTION</span>
 ROLLBACK;</pre></div>
+          </div>
+          <div role="tabpanel" hidden>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · optional · fake a duplicate, then undo</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>BEGIN;
+<span class="c">-- a till sends one row twice</span>
+INSERT INTO bronze.orders_nov SELECT * FROM bronze.orders_nov LIMIT 1;
+SELECT COUNT(*) AS bronze_rows FROM bronze.orders_nov;
+<span class="c">-- the same numbering trick as box A2: how many rows would silver keep?</span>
+SELECT COUNT(*) AS silver_would_keep
+FROM (SELECT ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_ts) AS copy_no
+      FROM bronze.orders_nov) AS t
+WHERE copy_no = 1;
+<span class="c">-- undo everything since BEGIN</span>
+ROLLBACK;</pre></div>
+          </div>
+          <div role="tabpanel" hidden>
+          <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · optional · fake a duplicate, then undo</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlelakehouse;
+START TRANSACTION;
+<span class="c">-- a till sends one row twice</span>
+INSERT INTO bronze_orders_nov SELECT * FROM bronze_orders_nov LIMIT 1;
+SELECT COUNT(*) AS bronze_rows FROM bronze_orders_nov;
+<span class="c">-- the same numbering trick as box A2: how many rows would silver keep?</span>
+SELECT COUNT(*) AS silver_would_keep
+FROM (SELECT ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_ts) AS copy_no
+      FROM bronze_orders_nov) AS t
+WHERE copy_no = 1;
+<span class="c">-- undo everything since START TRANSACTION</span>
+ROLLBACK;</pre></div>
+          </div>
+        </div>
         <div class="output"><div class="out-bar">Expected result</div>
 <pre>(1 row affected)
 
@@ -526,7 +981,7 @@ bronze_rows
 silver_would_keep
 -----------------
 3466</pre></div>
-        <p>Bronze grew to 3,467 rows, but silver would still keep 3,466: the extra copy got number 2 and was left behind. After <code>ROLLBACK</code>, run <code>SELECT COUNT(*) FROM bronze.orders_nov;</code> and you'll see 3466 again.</p>
+        <p>Bronze grew to 3,467 rows, but silver would still keep 3,466: the extra copy got number 2 and was left behind. After <code>ROLLBACK</code>, run <code>SELECT COUNT(*) FROM bronze.orders_nov;</code> (MySQL: <code>bronze_orders_nov</code>) and you'll see 3466 again. PostgreSQL words the first message <code>INSERT 0 1</code>; same meaning.</p>
       </div></details>
     </div></div>
 
@@ -535,6 +990,8 @@ silver_would_keep
       <ul>
         <li><strong>“Invalid object name 'bronze.orders_nov'”</strong>: your query window is connected to <code>master</code>, not <code>KettleLakehouse</code>. Keep the <code>USE KettleLakehouse;</code> and <code>GO</code> lines at the top of boxes A1 and A2, or pick the database in the VS Code status bar.</li>
         <li><strong><code>bad_timestamp</code> is not 0</strong>: you loaded the messy <code>orders.csv</code> into <code>bronze.orders_nov</code> instead of <code>orders-nov-2026.csv</code>. Truncate the bronze table and load the right file (Exercise 6.1, box C).</li>
+        <li><strong>PostgreSQL: “function pg_input_is_valid does not exist”</strong>: your PostgreSQL is older than 16. Install PostgreSQL 17 (<a href="../setup.html#postgresql">Set up › PostgreSQL</a>).</li>
+        <li><strong>MySQL: “Incorrect datetime value … for function str_to_date”</strong>: a timestamp has the right shape but isn't a real date (the 31st of November, say). MySQL's strict mode stops the load rather than store it. Find the row in bronze with <code>WHERE order_ts LIKE '2026-11-31%'</code>.</li>
         <li><strong>“'TRIM' is not a recognized built-in function name”</strong>: your SQL Server is older than 2017. Use <code>LTRIM(RTRIM(x))</code> instead of <code>TRIM(x)</code>, or install a current Developer edition.</li>
         <li><strong><code>unknown_store</code> is 3466</strong>: <code>silver.stores</code> is empty or was built before bronze was loaded. Run box A1 again.</li>
       </ul>
@@ -545,7 +1002,7 @@ silver_would_keep
 <!-- ===================== 6.3 ===================== -->
 <section class="ex" id="ex-6-3">
   <div class="ex-head">
-    <span class="ex-num">Exercise 6.3 · SQL Server</span>
+    <span class="ex-num">Exercise 6.3 · your database</span>
     <h2>Gold: build the star schema</h2>
     <p class="muted">This is where it gets fun. We model silver into one fact table and three dimensions, exactly as I drew it in Chapter 06, and save each one in the gold schema.</p>
     <div class="hero-meta"><span class="chip">silver → gold</span><span class="chip">20 minutes</span><span class="chip">Chapter 06.3</span></div>
@@ -579,7 +1036,7 @@ silver_would_keep
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In your VS Code query window, connected to <code>KettleLakehouse</code>, run box A (the two simple dimensions), box B (the date dimension) and box C (the fact table), one at a time, replacing the text each time. Only box A has the <code>USE</code> line, so run it first; each box reports “rows affected” in the Messages tab.</li>
+        <li>In your VS Code query window, connected to <code>KettleLakehouse</code>, run box A (the two simple dimensions), box B (the date dimension) and box C (the fact table), one at a time, replacing the text each time. Only box A has the <code>USE</code> line (PostgreSQL: none, just stay connected to <code>kettlelakehouse</code>), so run it first; each box reports how many rows it wrote.</li>
         <li>Run box D to count the rows in every gold table, and box E to look at the first week of <code>dim_date</code>.</li>
         <li>Close VS Code whenever you like: unlike files you forget to save, these tables stay in the database until you drop them.</li>
       </ol>
@@ -590,6 +1047,9 @@ silver_would_keep
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · A · store and item dimensions</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>USE KettleLakehouse;
 GO
@@ -602,15 +1062,45 @@ DROP TABLE IF EXISTS gold.dim_item;
 SELECT item_id, item_name, category, price_inr, is_veg
 INTO gold.dim_item
 FROM silver.menu;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · A · store and item dimensions</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>DROP TABLE IF EXISTS gold.dim_store;
+CREATE TABLE gold.dim_store AS
+SELECT store_id, store_name, city, seats, has_drive_thru
+FROM silver.stores;
+
+DROP TABLE IF EXISTS gold.dim_item;
+CREATE TABLE gold.dim_item AS
+SELECT item_id, item_name, category, price_inr, is_veg
+FROM silver.menu;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · A · store and item dimensions</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlelakehouse;
+DROP TABLE IF EXISTS gold_dim_store;
+CREATE TABLE gold_dim_store AS
+SELECT store_id, store_name, city, seats, has_drive_thru
+FROM silver_stores;
+
+DROP TABLE IF EXISTS gold_dim_item;
+CREATE TABLE gold_dim_item AS
+SELECT item_id, item_name, category, price_inr, is_veg
+FROM silver_menu;</pre></div>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>DROP TABLE IF EXISTS gold.dim_store;</dt><dd>Same safety habit as silver: clear the old copy so the box can be re-run.</dd>
-          <dt>SELECT store_id, store_name, city, seats, has_drive_thru INTO gold.dim_store FROM silver.stores;</dt><dd>Copy the café columns people will want to slice by into a new gold table. <code>opened_on</code> is left out because none of today's questions need it.</dd>
+          <dt>SELECT store_id, store_name, city, seats, has_drive_thru INTO gold.dim_store FROM silver.stores;</dt><dd>(PostgreSQL and MySQL: <code>CREATE TABLE … AS SELECT</code>, the same move.) Copy the café columns people will want to slice by into a new gold table. <code>opened_on</code> is left out because none of today's questions need it.</dd>
           <dt>… INTO gold.dim_item FROM silver.menu;</dt><dd>Same pattern for the menu: one row per item, with the descriptive columns.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “How will people describe a sale?” → by café (city, name) and by item (category, name) → each of those becomes a <em>dimension</em>: a small table of descriptions, one row per thing, keyed by its id.</p>
       </details>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · B · date dimension, one row per day</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- DATENAME gives English day names on a default (us_english) login.</span>
 <span class="c">-- (DAY(...) - 1) / 7 + 1 is whole-number division: both sides are integers.</span>
@@ -633,7 +1123,59 @@ FROM silver.orders;</pre></div>
         </dl>
         <p class="think"><b>The thinking:</b> “People ask about weekdays, weekends and weeks” → work those labels out once, in one small table, instead of in every query → then every question about time is just a join to <code>dim_date</code>.</p>
       </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · B · date dimension, one row per day</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- 'FMDay' gives the English day name without padding spaces.</span>
+<span class="c">-- EXTRACT returns a decimal, so CAST it to INT: then / is whole-number division.</span>
+DROP TABLE IF EXISTS gold.dim_date;
+CREATE TABLE gold.dim_date AS
+SELECT DISTINCT
+       CAST(order_ts AS DATE)                                 AS order_date,
+       TO_CHAR(order_ts, 'FMDay')                             AS day_name,
+       TO_CHAR(order_ts, 'FMDay') IN ('Saturday', 'Sunday')   AS is_weekend,
+       (CAST(EXTRACT(DAY FROM order_ts) AS INT) - 1) / 7 + 1  AS week_of_month
+FROM silver.orders;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>SELECT DISTINCT … FROM silver.orders</dt><dd>Look at every order, but keep each different combination only once: one row per day that had orders.</dd>
+          <dt>CAST(order_ts AS DATE) AS order_date</dt><dd>Chop the time off: <code>2026-11-01 07:18:54</code> becomes <code>2026-11-01</code>. This is the key the fact table will join on.</dd>
+          <dt>TO_CHAR(order_ts, 'FMDay') AS day_name</dt><dd>The day's name, such as <code>Sunday</code>. <code>'Day'</code> alone pads every name with spaces to nine characters; <code>FM</code> (“fill mode”) drops the padding.</dd>
+          <dt>TO_CHAR(…) IN ('Saturday', 'Sunday') AS is_weekend</dt><dd>A comparison is already true or false in PostgreSQL, so it goes straight into a <code>BOOLEAN</code> column. No <code>CASE</code> needed.</dd>
+          <dt>(CAST(EXTRACT(DAY FROM order_ts) AS INT) - 1) / 7 + 1 AS week_of_month</dt><dd><code>EXTRACT(DAY …)</code> gives the day number (1–30), but as a decimal. Cast it to <code>INT</code> first, so the division drops the remainder: days 1–7 become week 1, 8–14 week 2, and so on.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> Work the day labels out once, in one small table → every question about time is then just a join to <code>dim_date</code>.</p>
+      </details>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · B · date dimension, one row per day</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- DAYNAME gives English day names with the default lc_time_names (en_US).</span>
+<span class="c">-- In MySQL, / always gives a decimal; DIV is whole-number division.</span>
+DROP TABLE IF EXISTS gold_dim_date;
+CREATE TABLE gold_dim_date AS
+SELECT DISTINCT
+       CAST(order_ts AS DATE)                                 AS order_date,
+       DAYNAME(order_ts)                                      AS day_name,
+       CASE WHEN DAYNAME(order_ts) IN ('Saturday', 'Sunday')
+            THEN 1 ELSE 0 END                                 AS is_weekend,
+       (DAY(order_ts) - 1) DIV 7 + 1                          AS week_of_month
+FROM silver_orders;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>SELECT DISTINCT … FROM silver_orders</dt><dd>Look at every order, but keep each different combination only once: one row per day that had orders.</dd>
+          <dt>CAST(order_ts AS DATE) AS order_date</dt><dd>Chop the time off: <code>2026-11-01 07:18:54</code> becomes <code>2026-11-01</code>. This is the key the fact table will join on.</dd>
+          <dt>DAYNAME(order_ts) AS day_name</dt><dd>The day's name, such as <code>Sunday</code>.</dd>
+          <dt>CASE WHEN DAYNAME(…) IN ('Saturday', 'Sunday') THEN 1 ELSE 0 END</dt><dd>1 for a weekend day, 0 otherwise.</dd>
+          <dt>(DAY(order_ts) - 1) DIV 7 + 1 AS week_of_month</dt><dd>Here MySQL is different: its <code>/</code> <em>always</em> gives a decimal (8 / 7 = 1.1429). <code>DIV</code> is whole-number division, so days 1–7 become week 1, 8–14 week 2, and so on.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> Work the day labels out once, in one small table → every question about time is then just a join to <code>dim_date</code>.</p>
+      </details>
+        </div>
+      </div>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · C · the fact table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Grain: one row per order line. Measures: quantity, revenue_inr.</span>
 DROP TABLE IF EXISTS gold.fact_sales;
@@ -645,29 +1187,89 @@ SELECT order_id,
        quantity * unit_price_inr     AS revenue_inr
 INTO gold.fact_sales
 FROM silver.orders;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · C · the fact table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Grain: one row per order line. Measures: quantity, revenue_inr.</span>
+DROP TABLE IF EXISTS gold.fact_sales;
+CREATE TABLE gold.fact_sales AS
+SELECT order_id,
+       CAST(order_ts AS DATE)                    AS order_date,
+       CAST(EXTRACT(HOUR FROM order_ts) AS INT)  AS order_hour,
+       store_id, item_id, channel,
+       quantity,
+       quantity * unit_price_inr                 AS revenue_inr
+FROM silver.orders;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · C · the fact table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Grain: one row per order line. Measures: quantity, revenue_inr.</span>
+DROP TABLE IF EXISTS gold_fact_sales;
+CREATE TABLE gold_fact_sales AS
+SELECT order_id,
+       CAST(order_ts AS DATE)        AS order_date,
+       HOUR(order_ts)                AS order_hour,
+       store_id, item_id, channel,
+       quantity,
+       quantity * unit_price_inr     AS revenue_inr
+FROM silver_orders;</pre></div>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
-          <dt>SELECT order_id, CAST(order_ts AS DATE) AS order_date, DATEPART(hour, order_ts) AS order_hour</dt><dd>Keep the order number, the date (to join to <code>dim_date</code>) and the hour of the day (0–23), so “busiest hour” needs no date maths later.</dd>
+          <dt>SELECT order_id, CAST(order_ts AS DATE) AS order_date, DATEPART(hour, order_ts) AS order_hour</dt><dd>Keep the order number, the date (to join to <code>dim_date</code>) and the hour of the day (0–23), so “busiest hour” needs no date maths later. PostgreSQL writes the hour as <code>CAST(EXTRACT(HOUR FROM order_ts) AS INT)</code>, MySQL as <code>HOUR(order_ts)</code>: same job.</dd>
           <dt>store_id, item_id, channel</dt><dd>The keys to <code>dim_store</code> and <code>dim_item</code>, plus <code>channel</code>, kept right here because it has only three values.</dd>
           <dt>quantity, quantity * unit_price_inr AS revenue_inr</dt><dd>The <em>measures</em>, the numbers you add up. Revenue is worked out once, here, so every report uses the same sum.</dd>
-          <dt>INTO gold.fact_sales FROM silver.orders</dt><dd>Create the fact table from silver: one row in, one row out, so the grain stays “one row per order line”.</dd>
+          <dt>INTO gold.fact_sales FROM silver.orders</dt><dd>(<code>CREATE TABLE gold.fact_sales AS</code> in PostgreSQL and MySQL.) Create the fact table from silver: one row in, one row out, so the grain stays “one row per order line”.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “What happened, and how much?” → one row per sale (the <a href="../glossary.html#grain">grain</a>) → keep keys that point to the dimensions and the numbers you will sum → leave the descriptions (city, category) in the dimensions. That is a star schema: a fact in the middle, dimensions around it.</p>
       </details>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · D · count every gold table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT 'fact_sales' AS gold_table, COUNT(*) AS row_count FROM gold.fact_sales
 UNION ALL SELECT 'dim_date',  COUNT(*) FROM gold.dim_date
 UNION ALL SELECT 'dim_store', COUNT(*) FROM gold.dim_store
 UNION ALL SELECT 'dim_item',  COUNT(*) FROM gold.dim_item;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · D · count every gold table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT 'fact_sales' AS gold_table, COUNT(*) AS row_count FROM gold.fact_sales
+UNION ALL SELECT 'dim_date',  COUNT(*) FROM gold.dim_date
+UNION ALL SELECT 'dim_store', COUNT(*) FROM gold.dim_store
+UNION ALL SELECT 'dim_item',  COUNT(*) FROM gold.dim_item;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · D · count every gold table</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT 'fact_sales' AS gold_table, COUNT(*) AS row_count FROM gold_fact_sales
+UNION ALL SELECT 'dim_date',  COUNT(*) FROM gold_dim_date
+UNION ALL SELECT 'dim_store', COUNT(*) FROM gold_dim_store
+UNION ALL SELECT 'dim_item',  COUNT(*) FROM gold_dim_item;</pre></div>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <p>Same as box D in Exercise 6.1, but for the four gold tables: one labelled count per table, stacked with <code>UNION ALL</code>.</p>
       </details>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · E · the first week of dim_date</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT TOP 8 * FROM gold.dim_date ORDER BY order_date;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · E · the first week of dim_date</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT * FROM gold.dim_date ORDER BY order_date LIMIT 8;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · E · the first week of dim_date</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT * FROM gold_dim_date ORDER BY order_date LIMIT 8;</pre></div>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
-        <p><code>SELECT *</code> means every column; <code>ORDER BY order_date</code> sorts the days from the 1st; <code>TOP 8</code> keeps only the first eight rows of that sorted list. In plain words: “show me the first eight days”.</p>
+        <p><code>SELECT *</code> means every column; <code>ORDER BY order_date</code> sorts the days from the 1st; <code>TOP 8</code> (SQL Server) or <code>LIMIT 8</code> at the end (PostgreSQL, MySQL) keeps only the first eight rows of that sorted list. In plain words: “show me the first eight days”.</p>
       </details>
     </div></div>
 
@@ -681,7 +1283,7 @@ fact_sales  3466
 dim_date    30
 dim_store   12
 dim_item    10</pre></div>
-        <div class="output"><div class="out-bar">Box E · first rows of dim_date (1 = true, 0 = false)</div>
+        <div class="output"><div class="out-bar">Box E · first rows of dim_date (1 = true, 0 = false; PostgreSQL shows true/false)</div>
 <pre>order_date  day_name   is_weekend  week_of_month
 ----------  ---------  ----------  -------------
 2026-11-01  Sunday     1           1
@@ -700,9 +1302,10 @@ dim_item    10</pre></div>
       <h3>If something goes wrong</h3>
       <ul>
         <li><strong><code>dim_date</code> has more than 30 rows</strong>: you probably selected the timestamp instead of the date. Check that box B uses <code>CAST(order_ts AS DATE)</code>, not <code>order_ts</code>.</li>
-        <li><strong>Day names come out in another language</strong> (for example <em>Sonntag</em>), and <code>is_weekend</code> is 0 everywhere: your login's language isn't English. Add <code>SET LANGUAGE us_english;</code> as the first line of box B and run it again.</li>
+        <li><strong>Day names come out in another language</strong> (for example <em>Sonntag</em>), and <code>is_weekend</code> is 0 everywhere: your login's language isn't English. SQL Server: add <code>SET LANGUAGE us_english;</code> as the first line of box B. MySQL: add <code>SET lc_time_names = 'en_US';</code>. Then run it again. (PostgreSQL's <code>FMDay</code> is always English.)</li>
+        <li><strong>PostgreSQL: <code>is_weekend</code> is false everywhere</strong>: you wrote <code>'Day'</code> instead of <code>'FMDay'</code>, so the names carry padding spaces and never equal <code>'Sunday'</code>.</li>
         <li><strong>“There is already an object named 'dim_date' in the database”</strong>: the <code>DROP TABLE IF EXISTS</code> line was skipped. Run the whole box, not just the <code>SELECT</code>.</li>
-        <li><strong><code>week_of_month</code> shows decimals</strong>: something turned the division into decimal maths. Check that the expression is exactly <code>(DAY(order_ts) - 1) / 7 + 1</code>.</li>
+        <li><strong><code>week_of_month</code> shows decimals</strong>: something turned the division into decimal maths. Check that the expression is exactly the one in your database's tab: MySQL needs <code>DIV</code>, PostgreSQL needs the <code>CAST(… AS INT)</code>.</li>
       </ul>
     </div></div>
   </div>
@@ -711,7 +1314,7 @@ dim_item    10</pre></div>
 <!-- ===================== 6.4 ===================== -->
 <section class="ex" id="ex-6-4">
   <div class="ex-head">
-    <span class="ex-num">Exercise 6.4 · SQL Server</span>
+    <span class="ex-num">Exercise 6.4 · your database</span>
     <h2>Ask gold eight head-office questions</h2>
     <p class="muted">Remember Anika's list from Chapter 06? Time to answer it from the star schema. You will notice every answer has the same shape: “sum the fact, group by a dimension column”. Once you see it, you can't unsee it.</p>
     <div class="hero-meta"><span class="chip">gold schema</span><span class="chip">30 minutes</span><span class="chip">Chapter 06.3</span><span class="chip">Chapter 03 · joins</span></div>
@@ -747,17 +1350,20 @@ dim_item    10</pre></div>
     <div class="ex-step"><span class="n">3</span><div>
       <h3>Steps</h3>
       <ol>
-        <li>In VS Code, connected to <code>KettleLakehouse</code>, run the grand-total check in box A, then Q1 to Q8 one at a time. Before each one, make a guess. Seriously, say it out loud. Being surprised is how it sticks.</li>
-        <li>Most boxes hold two or three questions. To run just one, paste the whole box, then highlight one question with the mouse (from its <code>-- Q…</code> comment line down to its semicolon) and select <strong>Run</strong> (▷, top right of the query tab), or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> (<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> on a Mac): VS Code runs only the highlighted text. If you run the whole box, you get one result grid per question, in order; scroll the results panel to see them all.</li>
+        <li>In VS Code, connected to <code>KettleLakehouse</code> (<code>kettlelakehouse</code>), run the grand-total check in box A, then Q1 to Q8 one at a time. Before each one, make a guess. Seriously, say it out loud. Being surprised is how it sticks.</li>
+        <li>Most boxes hold two or three questions. To run just one, paste the whole box, then highlight one question with the mouse (from its <code>-- Q…</code> comment line down to its semicolon) and select <strong>Run</strong> (▷, top right of the query tab), or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> (<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> on a Mac): VS Code runs only the highlighted text. In MySQL Workbench, select the question and click the lightning-bolt <strong>Execute</strong> button: it runs only the selection too (<a href="../labs.html#wb-run">Run a box</a>). If you run the whole box, you get one result grid per question, in order; scroll the results panel to see them all.</li>
         <li>For Q1, Q2 and Q3, add the revenue figures in your head or on paper: each set should total 591,020.</li>
       </ol>
-      <div class="block plain"><div class="bh">Two T-SQL habits you will see below</div>
-        <p>When you divide two whole numbers, T-SQL gives a whole number (591020 / 3466 = 170). Multiplying by <code>1.0</code> first switches to decimal maths, and <code>CAST(… AS DECIMAL(10,2))</code> rounds to two places. And T-SQL says <code>TOP 5</code> right after <code>SELECT</code> where some other databases write <code>LIMIT 5</code> at the end (<a href="../sql-cheat-sheet.html">SQL cheat sheet</a>).</p>
+      <div class="block plain"><div class="bh">Two habits you will see below</div>
+        <p>When you divide two whole numbers, SQL Server and PostgreSQL give a whole number (591020 / 3466 = 170). Multiplying by <code>1.0</code> first switches to decimal maths, and <code>CAST(… AS DECIMAL(10,2))</code> (<code>NUMERIC</code> in PostgreSQL) rounds to two places. MySQL's <code>/</code> always gives a decimal, so there the <code>* 1.0</code> is harmless but not needed. And SQL Server says <code>TOP 5</code> right after <code>SELECT</code> where PostgreSQL and MySQL write <code>LIMIT 5</code> at the end (<a href="../sql-cheat-sheet.html">SQL cheat sheet</a>).</p>
       </div>
     </div></div>
 
     <div class="ex-step"><span class="n">4</span><div>
       <h3>Commands</h3>
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · A · the grand total</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>USE KettleLakehouse;
 GO
@@ -766,14 +1372,36 @@ SELECT COUNT(*) AS order_lines, SUM(quantity) AS items_sold,
        SUM(revenue_inr) AS revenue_inr,
        CAST(SUM(revenue_inr) * 1.0 / COUNT(*) AS DECIMAL(10,2)) AS avg_order_value
 FROM gold.fact_sales;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · A · the grand total</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- The number every breakdown must add up to</span>
+SELECT COUNT(*) AS order_lines, SUM(quantity) AS items_sold,
+       SUM(revenue_inr) AS revenue_inr,
+       CAST(SUM(revenue_inr) * 1.0 / COUNT(*) AS NUMERIC(10,2)) AS avg_order_value
+FROM gold.fact_sales;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · A · the grand total</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettlelakehouse;
+<span class="c">-- The number every breakdown must add up to</span>
+SELECT COUNT(*) AS order_lines, SUM(quantity) AS items_sold,
+       SUM(revenue_inr) AS revenue_inr,
+       CAST(SUM(revenue_inr) * 1.0 / COUNT(*) AS DECIMAL(10,2)) AS avg_order_value
+FROM gold_fact_sales;</pre></div>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>COUNT(*) AS order_lines, SUM(quantity) AS items_sold, SUM(revenue_inr) AS revenue_inr</dt><dd>Over the whole fact table: how many rows, how many items, how much money. No <code>GROUP BY</code>, so the answer is one row for everything.</dd>
-          <dt>CAST(SUM(revenue_inr) * 1.0 / COUNT(*) AS DECIMAL(10,2))</dt><dd>Revenue divided by number of orders = average order value. <code>* 1.0</code> forces decimal maths; <code>DECIMAL(10,2)</code> rounds to two places.</dd>
+          <dt>CAST(SUM(revenue_inr) * 1.0 / COUNT(*) AS DECIMAL(10,2))</dt><dd>Revenue divided by number of orders = average order value. <code>* 1.0</code> forces decimal maths; <code>DECIMAL(10,2)</code> (PostgreSQL: <code>NUMERIC(10,2)</code>, the same type) rounds to two places.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Before I slice anything, what is the whole?” → one total that every breakdown below must add back up to. If a breakdown doesn't, a join is wrong.</p>
       </details>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Q1–Q3 · city, category, channel</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Q1 Which city earned most this month?</span>
 SELECT s.city, COUNT(*) AS order_lines, SUM(f.revenue_inr) AS revenue_inr
@@ -794,6 +1422,52 @@ SELECT channel, COUNT(*) AS order_lines, SUM(revenue_inr) AS revenue_inr,
 FROM gold.fact_sales
 GROUP BY channel
 ORDER BY revenue_inr DESC;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · Q1–Q3 · city, category, channel</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Q1 Which city earned most this month?</span>
+SELECT s.city, COUNT(*) AS order_lines, SUM(f.revenue_inr) AS revenue_inr
+FROM gold.fact_sales AS f
+JOIN gold.dim_store AS s ON f.store_id = s.store_id
+GROUP BY s.city
+ORDER BY revenue_inr DESC;
+<span class="c">-- Q2 Which menu category earns most?</span>
+SELECT i.category, COUNT(*) AS order_lines, SUM(f.revenue_inr) AS revenue_inr
+FROM gold.fact_sales AS f
+JOIN gold.dim_item AS i ON f.item_id = i.item_id
+GROUP BY i.category
+ORDER BY revenue_inr DESC;
+<span class="c">-- Q3 How is revenue split across channels? (no join: channel is in the fact)</span>
+SELECT channel, COUNT(*) AS order_lines, SUM(revenue_inr) AS revenue_inr,
+       CAST(100.0 * SUM(revenue_inr) / (SELECT SUM(revenue_inr) FROM gold.fact_sales)
+            AS NUMERIC(5,1)) AS pct
+FROM gold.fact_sales
+GROUP BY channel
+ORDER BY revenue_inr DESC;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · Q1–Q3 · city, category, channel</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Q1 Which city earned most this month?</span>
+SELECT s.city, COUNT(*) AS order_lines, SUM(f.revenue_inr) AS revenue_inr
+FROM gold_fact_sales AS f
+JOIN gold_dim_store AS s ON f.store_id = s.store_id
+GROUP BY s.city
+ORDER BY revenue_inr DESC;
+<span class="c">-- Q2 Which menu category earns most?</span>
+SELECT i.category, COUNT(*) AS order_lines, SUM(f.revenue_inr) AS revenue_inr
+FROM gold_fact_sales AS f
+JOIN gold_dim_item AS i ON f.item_id = i.item_id
+GROUP BY i.category
+ORDER BY revenue_inr DESC;
+<span class="c">-- Q3 How is revenue split across channels? (no join: channel is in the fact)</span>
+SELECT channel, COUNT(*) AS order_lines, SUM(revenue_inr) AS revenue_inr,
+       CAST(100.0 * SUM(revenue_inr) / (SELECT SUM(revenue_inr) FROM gold_fact_sales)
+            AS DECIMAL(5,1)) AS pct
+FROM gold_fact_sales
+GROUP BY channel
+ORDER BY revenue_inr DESC;</pre></div>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>SELECT s.city, COUNT(*) AS order_lines, SUM(f.revenue_inr) AS revenue_inr</dt><dd>Q1: for each city, the number of order lines and the revenue.</dd>
@@ -807,6 +1481,9 @@ ORDER BY revenue_inr DESC;</pre></div>
         <p class="think"><b>The thinking:</b> “Which city / category / channel earns most?” → the money is in the fact, the label is in a dimension → join them, group by the label, sum the money, sort. Learn this shape once and you can answer most head-office questions.</p>
       </details>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Q4 · are weekends really busier?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT CASE WHEN d.is_weekend = 1 THEN 'weekend' ELSE 'weekday' END AS day_type,
        COUNT(DISTINCT f.order_date) AS days,
@@ -816,6 +1493,31 @@ FROM gold.fact_sales AS f
 JOIN gold.dim_date AS d ON f.order_date = d.order_date
 GROUP BY d.is_weekend
 ORDER BY d.is_weekend;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · Q4 · are weekends really busier?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT CASE WHEN d.is_weekend THEN 'weekend' ELSE 'weekday' END AS day_type,
+       COUNT(DISTINCT f.order_date) AS days,
+       SUM(f.revenue_inr) AS revenue_inr,
+       CAST(SUM(f.revenue_inr) * 1.0 / COUNT(DISTINCT f.order_date) AS NUMERIC(12,2)) AS revenue_per_day
+FROM gold.fact_sales AS f
+JOIN gold.dim_date AS d ON f.order_date = d.order_date
+GROUP BY d.is_weekend
+ORDER BY d.is_weekend;</pre></div>
+      <p class="muted"><code>is_weekend</code> is a real <code>BOOLEAN</code> here, so <code>CASE WHEN d.is_weekend</code> needs no <code>= 1</code>, and sorting puts <code>false</code> (weekday) first.</p>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · Q4 · are weekends really busier?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT CASE WHEN d.is_weekend = 1 THEN 'weekend' ELSE 'weekday' END AS day_type,
+       COUNT(DISTINCT f.order_date) AS days,
+       SUM(f.revenue_inr) AS revenue_inr,
+       CAST(SUM(f.revenue_inr) * 1.0 / COUNT(DISTINCT f.order_date) AS DECIMAL(12,2)) AS revenue_per_day
+FROM gold_fact_sales AS f
+JOIN gold_dim_date AS d ON f.order_date = d.order_date
+GROUP BY d.is_weekend
+ORDER BY d.is_weekend;</pre></div>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>CASE WHEN d.is_weekend = 1 THEN 'weekend' ELSE 'weekday' END AS day_type</dt><dd>Turn the 1/0 flag into a readable label for the answer.</dd>
@@ -826,6 +1528,9 @@ ORDER BY d.is_weekend;</pre></div>
         <p class="think"><b>The thinking:</b> “Are weekends busier?” → busier means <em>per day</em>, and there are 21 weekdays but only 9 weekend days → count the days in each pile and divide.</p>
       </details>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Q5–Q6 · top items, busiest hours</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Q5 Top five items by revenue</span>
 SELECT TOP 5 i.item_name, COUNT(*) AS order_lines, SUM(f.quantity) AS items_sold,
@@ -839,14 +1544,53 @@ SELECT TOP 3 order_hour, COUNT(*) AS order_lines, SUM(revenue_inr) AS revenue_in
 FROM gold.fact_sales
 GROUP BY order_hour
 ORDER BY order_lines DESC;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · Q5–Q6 · top items, busiest hours</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Q5 Top five items by revenue</span>
+SELECT i.item_name, COUNT(*) AS order_lines, SUM(f.quantity) AS items_sold,
+       SUM(f.revenue_inr) AS revenue_inr
+FROM gold.fact_sales AS f
+JOIN gold.dim_item AS i ON f.item_id = i.item_id
+GROUP BY i.item_name
+ORDER BY revenue_inr DESC
+LIMIT 5;
+<span class="c">-- Q6 Which hours need more staff? (most orders)</span>
+SELECT order_hour, COUNT(*) AS order_lines, SUM(revenue_inr) AS revenue_inr
+FROM gold.fact_sales
+GROUP BY order_hour
+ORDER BY order_lines DESC
+LIMIT 3;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · Q5–Q6 · top items, busiest hours</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Q5 Top five items by revenue</span>
+SELECT i.item_name, COUNT(*) AS order_lines, SUM(f.quantity) AS items_sold,
+       SUM(f.revenue_inr) AS revenue_inr
+FROM gold_fact_sales AS f
+JOIN gold_dim_item AS i ON f.item_id = i.item_id
+GROUP BY i.item_name
+ORDER BY revenue_inr DESC
+LIMIT 5;
+<span class="c">-- Q6 Which hours need more staff? (most orders)</span>
+SELECT order_hour, COUNT(*) AS order_lines, SUM(revenue_inr) AS revenue_inr
+FROM gold_fact_sales
+GROUP BY order_hour
+ORDER BY order_lines DESC
+LIMIT 3;</pre></div>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
-          <dt>Q5 · SELECT TOP 5 i.item_name, … GROUP BY i.item_name ORDER BY revenue_inr DESC</dt><dd>Same join-group-sum shape as Q2, grouped by item instead of category, sorted by revenue, and <code>TOP 5</code> keeps only the first five rows of the sorted answer.</dd>
+          <dt>Q5 · SELECT TOP 5 i.item_name, … GROUP BY i.item_name ORDER BY revenue_inr DESC</dt><dd>Same join-group-sum shape as Q2, grouped by item instead of category, sorted by revenue, and <code>TOP 5</code> (or <code>LIMIT 5</code> at the very end, in PostgreSQL and MySQL) keeps only the first five rows of the sorted answer.</dd>
           <dt>Q6 · SELECT TOP 3 order_hour, COUNT(*) … GROUP BY order_hour ORDER BY order_lines DESC</dt><dd>No join: the hour is already in the fact. One pile per hour, sorted by number of orders (not revenue, because staff serve orders, not rupees), top three only.</dd>
         </dl>
         <p class="think"><b>The thinking:</b> “Best sellers?” and “busiest hours?” are both “rank the piles and keep the top few” → pick the right measure to sort by first, because the ranking changes with it.</p>
       </details>
 
+      <div class="routes">
+        <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+        <div role="tabpanel">
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · VS Code · Q7–Q8 · weeks, and the new café</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- Q7 Revenue by week of the month, with a per-day rate</span>
 SELECT d.week_of_month AS week,
@@ -869,6 +1613,56 @@ JOIN gold.dim_date AS d ON f.order_date = d.order_date
 WHERE f.store_id = 'S12'
 GROUP BY d.week_of_month
 ORDER BY d.week_of_month;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · VS Code · Q7–Q8 · weeks, and the new café</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Q7 Revenue by week of the month, with a per-day rate</span>
+SELECT d.week_of_month AS week,
+       COUNT(DISTINCT f.order_date) AS days,
+       COUNT(*) AS order_lines,
+       SUM(f.revenue_inr) AS revenue_inr,
+       CAST(SUM(f.revenue_inr) * 1.0 / COUNT(DISTINCT f.order_date) AS NUMERIC(12,2)) AS revenue_per_day
+FROM gold.fact_sales AS f
+JOIN gold.dim_date AS d ON f.order_date = d.order_date
+GROUP BY d.week_of_month
+ORDER BY d.week_of_month;
+<span class="c">-- Q8 Is the new Lower Parel café (S12) growing week by week?</span>
+SELECT d.week_of_month AS week,
+       COUNT(DISTINCT f.order_date) AS days,
+       COUNT(*) AS order_lines,
+       CAST(COUNT(*) * 1.0 / COUNT(DISTINCT f.order_date) AS NUMERIC(6,2)) AS orders_per_day,
+       SUM(f.revenue_inr) AS revenue_inr
+FROM gold.fact_sales AS f
+JOIN gold.dim_date AS d ON f.order_date = d.order_date
+WHERE f.store_id = 'S12'
+GROUP BY d.week_of_month
+ORDER BY d.week_of_month;</pre></div>
+        </div>
+        <div role="tabpanel" hidden>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · Workbench · Q7–Q8 · weeks, and the new café</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Q7 Revenue by week of the month, with a per-day rate</span>
+SELECT d.week_of_month AS week,
+       COUNT(DISTINCT f.order_date) AS days,
+       COUNT(*) AS order_lines,
+       SUM(f.revenue_inr) AS revenue_inr,
+       CAST(SUM(f.revenue_inr) * 1.0 / COUNT(DISTINCT f.order_date) AS DECIMAL(12,2)) AS revenue_per_day
+FROM gold_fact_sales AS f
+JOIN gold_dim_date AS d ON f.order_date = d.order_date
+GROUP BY d.week_of_month
+ORDER BY d.week_of_month;
+<span class="c">-- Q8 Is the new Lower Parel café (S12) growing week by week?</span>
+SELECT d.week_of_month AS week,
+       COUNT(DISTINCT f.order_date) AS days,
+       COUNT(*) AS order_lines,
+       CAST(COUNT(*) * 1.0 / COUNT(DISTINCT f.order_date) AS DECIMAL(6,2)) AS orders_per_day,
+       SUM(f.revenue_inr) AS revenue_inr
+FROM gold_fact_sales AS f
+JOIN gold_dim_date AS d ON f.order_date = d.order_date
+WHERE f.store_id = 'S12'
+GROUP BY d.week_of_month
+ORDER BY d.week_of_month;</pre></div>
+        </div>
+      </div>
       <details class="sql-why"><summary>Read it like this</summary>
         <dl>
           <dt>Q7 · JOIN gold.dim_date … GROUP BY d.week_of_month ORDER BY d.week_of_month</dt><dd>Same as Q4, but the piles are weeks 1–5 instead of weekday/weekend, sorted by week number. It shows the day count, the totals and revenue per day side by side.</dd>
@@ -906,7 +1700,7 @@ Coffee       358          57920</pre></div>
 till      2155         361150       61.1
 app       955          169855       28.7
 delivery  356          60015        10.2</pre></div>
-        <p>All three breakdowns add up to ₹5,91,020. Lovely. Now look at Delhi and Bengaluru: Bengaluru has <em>more</em> order lines (832 against 829) but slightly <em>less</em> revenue. Order counts and revenue tell different stories, so always say which one you mean.</p>
+        <p>Every number in these results is the same in SQL Server, PostgreSQL and MySQL: I ran all three. All three breakdowns add up to ₹5,91,020. Lovely. Now look at Delhi and Bengaluru: Bengaluru has <em>more</em> order lines (832 against 829) but slightly <em>less</em> revenue. Order counts and revenue tell different stories, so always say which one you mean.</p>
       </div></details>
       <details class="reveal expected"><summary>Q4–Q6</summary><div class="rv">
         <div class="output"><div class="out-bar">Q4 · weekday vs weekend</div>
@@ -961,10 +1755,10 @@ Filter Coffee     358          724         57920</pre></div>
     <div class="ex-step"><span class="n">6</span><div>
       <h3>If something goes wrong</h3>
       <ul>
-        <li><strong>“Invalid object name 'gold.fact_sales'”</strong>: you are connected to another database, or Exercise 6.3 didn't finish. Check the database picker in VS Code, then run box D of Exercise 6.3.</li>
+        <li><strong>“Invalid object name 'gold.fact_sales'”</strong> (PostgreSQL: “relation … does not exist”; MySQL: “Table … doesn't exist”): you are connected to another database, or Exercise 6.3 didn't finish. Check the database picker in VS Code, then run box D of Exercise 6.3.</li>
         <li><strong>Different numbers</strong>: first check the grand total. If it is not 3,466 lines and 591,020, rebuild silver and gold (Exercises 6.2 and 6.3) from bronze; that is exactly what bronze is for. If only one breakdown is wrong, check its join condition.</li>
-        <li><strong>The average shows <code>170</code> or <code>170.00</code> instead of <code>170.52</code></strong>: the <code>* 1.0</code> went missing, so T-SQL did whole-number division before the cast.</li>
-        <li><strong>“Column … is invalid in the select list because it is not contained in … GROUP BY”</strong>: T-SQL wants every non-summed column in <code>GROUP BY</code>, and it does not accept an alias there. Group by the real column (as in Q4 and Q7), not the name after <code>AS</code>.</li>
+        <li><strong>The average shows <code>170</code> or <code>170.00</code> instead of <code>170.52</code></strong>: the <code>* 1.0</code> went missing, so SQL Server or PostgreSQL did whole-number division before the cast.</li>
+        <li><strong>“Column … is invalid in the select list because it is not contained in … GROUP BY”</strong> (PostgreSQL: “must appear in the GROUP BY clause”; MySQL: “… incompatible with sql_mode=only_full_group_by”): every non-summed column must be in <code>GROUP BY</code>, and SQL Server does not accept an alias there. Group by the real column (as in Q4 and Q7), not the name after <code>AS</code>.</li>
       </ul>
     </div></div>
   </div>
@@ -978,7 +1772,7 @@ Filter Coffee     358          724         57920</pre></div>
     <p>Fabric's menus, button names and layouts change often, sometimes between one batch of my learners and the next. So each step below tells you what you are trying to achieve. If a label looks different, look for the option that does the same job. The drawn screens are simplified and labelled “layout may differ”.</p>
   </div>
   <div class="block plain"><div class="bh">What Part B needs from Part A</div>
-    <p>Nothing from your SQL Server. Part B starts again from the three CSV files in your working folder (<code>orders-nov-2026.csv</code>, <code>stores.csv</code>, <code>menu.csv</code>; download them from <a href="#before">Files for this lab</a> if you skipped Part A). The only link is the answers: Exercise 6.7 checks its results against Q1 and Q2 of <a href="#ex-6-4">Exercise 6.4</a>, and the expected results are printed there too, so you can compare even without Part A. Every Part B exercise is marked <span class="chip cloud">Needs Fabric trial</span>.</p>
+    <p>Nothing from your laptop database, whichever one you picked: Part B needs no SQL Server, PostgreSQL or MySQL at all. It starts again from the three CSV files in your working folder (<code>orders-nov-2026.csv</code>, <code>stores.csv</code>, <code>menu.csv</code>; download them from <a href="#before">Files for this lab</a> if you skipped Part A). The only link is the answers: Exercise 6.7 checks its results against Q1 and Q2 of <a href="#ex-6-4">Exercise 6.4</a>, and the expected results are printed there too, so you can compare even without Part A. Every Part B exercise is marked <span class="chip cloud">Needs Fabric trial</span>.</p>
   </div>
 </section>
 
@@ -1130,7 +1924,7 @@ Filter Coffee     358          724         57920</pre></div>
   <div class="ex-head">
     <span class="ex-num">Exercise 6.7 · Fabric</span>
     <h2>Query with the SQL analytics endpoint (and a notebook)</h2>
-    <p class="muted">Ask the same questions in T-SQL over the Delta tables, and watch the same answers come back as on your laptop.</p>
+    <p class="muted">Ask the same questions in T-SQL over the Delta tables (Fabric speaks SQL Server's dialect, whichever database you used in Part A), and watch the same answers come back as on your laptop.</p>
     <div class="hero-meta"><span class="chip">T-SQL</span><span class="chip">PySpark (optional)</span><span class="chip">15 minutes</span><span class="chip">Chapter 06.5, 06.7</span><span class="chip cloud">Needs Fabric trial</span></div>
   </div>
   <div class="ex-body">
@@ -1238,7 +2032,7 @@ Coffee        358           57920</pre></div>
 |Bengaluru|        832|     141060|
 |     Pune|        502|      87600|
 +---------+-----------+-----------+</pre></div>
-        <p>Identical to Exercise 6.4, Q1 and Q2. Three engines (SQL Server on your laptop, the SQL endpoint and Spark in Fabric), one set of answers. This is the line I want you to remember: the numbers belong to the data and the model, not to the tool.</p>
+        <p>Identical to Exercise 6.4, Q1 and Q2. Three engines (your database on your laptop, the SQL endpoint and Spark in Fabric), one set of answers. This is the line I want you to remember: the numbers belong to the data and the model, not to the tool.</p>
       </div></details>
     </div></div>
     <div class="ex-step"><span class="n">6</span><div>
@@ -1315,10 +2109,10 @@ Coffee        358           57920</pre></div>
   </div>
   <h3>Extend it in five steps</h3>
   <ol class="steps">
-    <li><strong>Go from one month to a whole year.</strong> Swap <code>orders-nov-2026.csv</code> for the Project Brewery files in <a href="../practice-files/datasets/README.md">practice-files/datasets</a>: <code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code> and <code>menu-price-history.csv</code>. Double-click each <code>.zip</code> to extract the CSV into your working folder (SQL Server can't read compressed files), land them in <code>lake/bronze</code> and <code>BULK INSERT</code> them into bronze tables, just as in Exercise 6.1. A year is about 1,06,000 orders and 1,81,000 order lines (this is where grains A and B from <a href="../modules/06-analytics.html#warehouse">Chapter 06, Figure 6.4</a> finally differ): still quick on a laptop.</li>
+    <li><strong>Go from one month to a whole year.</strong> Swap <code>orders-nov-2026.csv</code> for the Project Brewery files in <a href="../practice-files/datasets/README.md">practice-files/datasets</a>: <code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code> and <code>menu-price-history.csv</code>. Double-click each <code>.zip</code> to extract the CSV into your working folder (none of the three databases reads compressed files), land them in <code>lake/bronze</code> and load them into bronze tables (<code>BULK INSERT</code>, <code>COPY</code> or <code>LOAD DATA</code>), just as in Exercise 6.1. A year is about 1,06,000 orders and 1,81,000 order lines (this is where grains A and B from <a href="../modules/06-analytics.html#warehouse">Chapter 06, Figure 6.4</a> finally differ): still quick on a laptop.</li>
     <li><strong>Make silver earn its name.</strong> This year of data is <em>not</em> clean, on purpose. Hunt down the duplicate order rows, the <code>dd/mm/yyyy</code> timestamps from two older tills, store ids with stray spaces or lower case, future-dated orders and blank prices. Write one rule for each, and keep a small “rejected rows” table so nothing disappears silently.</li>
     <li><strong>Handle prices that change.</strong> Menu prices rise in July. Build <code>dim_item</code> as a type 2 dimension from <code>menu-price-history.csv</code> and join each order line to the price that was valid on the order date. Interviewers love this one.</li>
-    <li><strong>Put the checks in code.</strong> Turn the Box C quality checks into a script that fails loudly if any check breaks. <code>sqlcmd</code> can run your SQL files in order (<code>sqlcmd -S localhost -E -b -i sql\10_bronze.sql</code>, where <code>-b</code> stops on the first error), so a tiny PowerShell or shell script gives you a one-command rebuild. Inside a check, <code>THROW</code> an error when a count isn't zero.</li>
+    <li><strong>Put the checks in code.</strong> Turn the Box C quality checks into a script that fails loudly if any check breaks. Each database has a command-line tool that runs your SQL files in order and stops at the first error: <code>sqlcmd -S localhost -E -b -i sql\10_bronze.sql</code> (SQL Server; <code>-b</code> stops on errors), <code>psql -d kettlelakehouse -v ON_ERROR_STOP=1 -f sql/10_bronze.sql</code> (PostgreSQL), <code>mysql kettlelakehouse &lt; sql/10_bronze.sql</code> (MySQL stops on errors by default). A tiny PowerShell or shell script then gives you a one-command rebuild. Inside a check, raise an error when a count isn't zero: <code>THROW</code> in SQL Server, <code>RAISE EXCEPTION</code> inside a <code>DO</code> block in PostgreSQL, <code>SIGNAL SQLSTATE '45000'</code> inside a stored procedure in MySQL.</li>
     <li><strong>Answer real questions from gold.</strong> Monthly revenue per café, the Diwali spike, cold drinks versus chai by season, the three new cafés' first months. Save the queries and a short findings note.</li>
     <li><strong>Optional cloud lap.</strong> Repeat the load in a Fabric lakehouse (Part B) and add a screenshot showing the same totals. Two engines, one answer: that is a strong line in any README.</li>
   </ol>
@@ -1327,13 +2121,13 @@ Coffee        358           57920</pre></div>
 <pre>README.md            problem, architecture picture, how to run, findings
 data/                (git-ignored) unzipped Project Brewery files land here
 sql/
-  00_database.sql    CREATE DATABASE KettleLakehouse, schemas bronze/silver/gold
-  10_bronze.sql      raw NVARCHAR tables + BULK INSERT
+  00_database.sql    CREATE DATABASE KettleLakehouse, schemas (MySQL: prefixes) bronze/silver/gold
+  10_bronze.sql      raw text tables + BULK INSERT / COPY / LOAD DATA
   20_silver.sql      typing, de-duplication, the data-quality rules
   30_gold.sql        dim_store, dim_item (type 2), dim_date, fact_sales
   40_checks.sql      THROWs an error if any check finds a problem
   50_questions.sql
-run.ps1 / run.sh     runs the SQL files in order with sqlcmd -b
+run.ps1 / run.sh     runs the SQL files in order (sqlcmd -b, psql or mysql)
 docs/
   architecture.png
   data-quality-report.md
@@ -1343,7 +2137,7 @@ docs/
   </div>
   <h3>Two resume bullets to adapt</h3>
   <ul>
-    <li>Built a bronze–silver–gold medallion pipeline in SQL Server (T-SQL, BULK INSERT, sqlcmd) that loads [106,000+] café orders for a full year and models them into a star schema with a type 2 price dimension, cutting a [two-day] manual month-end merge to a [one-command] rebuild.</li>
+    <li>Built a bronze–silver–gold medallion pipeline in [SQL Server (T-SQL, BULK INSERT, sqlcmd)] that loads [106,000+] café orders for a full year and models them into a star schema with a type 2 price dimension, cutting a [two-day] manual month-end merge to a [one-command] rebuild.</li>
     <li>Wrote [N] automated data-quality checks that caught and quarantined [397] duplicate rows, [1,902] mis-formatted timestamps and [38] future-dated orders before they reached reporting.</li>
   </ul>
   <p>Replace every [bracket] with your own numbers. Only claim what your repo actually shows.</p>
@@ -1371,7 +2165,7 @@ docs/
     </svg>
   </figure>
   <div class="block takeaway"><div class="bh">Takeaway</div>
-    <p>So, in one line: a lakehouse is not a product, it is a discipline. Raw in, checked once, modelled around a clear grain, answered from one agreed layer. You just built one with a free database and three schemas, and the cloud version works the same way, with files, at any size. Give yourself a pat on the back.</p>
+    <p>So, in one line: a lakehouse is not a product, it is a discipline. Raw in, checked once, modelled around a clear grain, answered from one agreed layer. You just built one with a free database and three layers, and the cloud version works the same way, with files, at any size. Give yourself a pat on the back.</p>
   </div>
   <div class="block next">
     <div><strong>Next: Chapter 07 · Azure Data Services, Connected.</strong> Before we make charts, let me show you how every storage and data service we have met fits inside one real app, from the moment a customer logs in to the moment their chai arrives.</div>

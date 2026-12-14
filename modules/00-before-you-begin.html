@@ -79,7 +79,7 @@
     <div class="card t-accent"><h4>You will need</h4>
       <ul>
         <li>A laptop or desktop running Windows 10/11, macOS or Linux. A phone is fine for reading, not for the labs.</li>
-        <li>About 10 GB of free disk space. SQL Server, the database you install in Lab 01, takes most of it (or Docker, on a Mac).</li>
+        <li>About 10 GB of free disk space. The database you install in Lab 01 takes most of it: SQL Server, PostgreSQL or MySQL, your choice (SQL Server is the biggest; PostgreSQL and MySQL need only a couple of GB).</li>
         <li>Administrator rights to install software, and an internet connection. On a company laptop you may need IT's help; the <a href="#step-editor">“Can't install software?” tip</a> says exactly what to ask for.</li>
         <li>Curiosity. Honestly, that is all. The rest I will give you.</li>
       </ul>
@@ -114,7 +114,7 @@
     </div>
     <div class="card"><h4>Do</h4>
       <ul>
-        <li>Load CSV and JSON files into SQL Server on your own laptop and question them with SQL, the same T-SQL you will use on Azure SQL at work.</li>
+        <li>Load CSV and JSON files into a real database on your own laptop (SQL Server, PostgreSQL or MySQL, your choice) and question them with SQL, the same SQL its Azure cloud version speaks at work.</li>
         <li>Spot and fix the common data-quality problems before they produce a wrong number.</li>
         <li>Create and query a database in Azure and choose the right Azure data service for a job (Chapters 04–07).</li>
         <li>Draw how a real app uses many Azure data services together, from a customer logging in to a dashboard updating (<a href="07-azure-data-services.html">Chapter 07</a>).</li>
@@ -260,7 +260,7 @@
   <p>Now let's get your kitchen ready before we cook. To begin, you need four free things on your computer. Do them in order with me. For each step I tell you exactly what to click and what you should see when it has worked, so you never have to guess.</p>
 
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 150" role="img" aria-label="Setup in four steps: make a folder, download the practice files into it, install a text editor, check you have a spreadsheet app. SQL Server, the database for the labs, is installed later in Lab 01.">
+    <svg viewBox="0 0 720 150" role="img" aria-label="Setup in four steps: make a folder, download the practice files into it, install a text editor, check you have a spreadsheet app. Your database for the labs (SQL Server, PostgreSQL or MySQL) is installed later in Lab 01.">
       <defs><marker id="f05a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
       <g font-size="13">
         <g transform="translate(10,20)"><rect class="b-amber" x="0" y="0" width="150" height="84" rx="12"/><path class="solid-amber" d="M16 24h22l6 6h28v26H16z" opacity=".8"/><text x="84" y="40" font-weight="600">1 · Folder</text><text x="84" y="58" class="t-muted" font-size="11">kettle</text></g>
@@ -269,7 +269,7 @@
         <g transform="translate(550,20)"><rect class="b-green" x="0" y="0" width="160" height="84" rx="12"/><rect class="ill-paper" x="14" y="16" width="44" height="44" rx="4"/><path class="ill-line" d="M14 30h44M14 44h44M29 16v44M44 16v44"/><text x="68" y="40" font-weight="600">4 · Sheet</text><text x="68" y="58" class="t-muted" font-size="11">Excel / Calc / Sheets</text></g>
       </g>
       <path class="ln" d="M160 62 H186" marker-end="url(#f05a)"/><path class="ln" d="M340 62 H366" marker-end="url(#f05a)"/><path class="ln" d="M520 62 H546" marker-end="url(#f05a)"/>
-      <text x="360" y="136" text-anchor="middle" class="t-muted" font-size="12.5">SQL Server (the database for the labs) is installed in Lab 01, Exercise 1.4, when you first need it.</text>
+      <text x="360" y="136" text-anchor="middle" class="t-muted" font-size="12.5">Your database (SQL Server, PostgreSQL or MySQL) is installed in Lab 01, Exercise 1.4, when you need it.</text>
     </svg>
     <figcaption><b>Figure 0.4 · Four setup steps.</b> Chapter 04 adds a free Azure account. Relax, you do not need it yet.</figcaption>
   </figure>
@@ -356,8 +356,8 @@
   <div class="block tip"><div class="bh">Can't install software?</div><p>Notepad (Windows) or TextEdit (macOS, choose <strong>Format → Make Plain Text</strong>) will do for opening files in the first exercises. Before <a href="../labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>, ask IT for three things:</p>
     <ul>
       <li><strong>VS Code</strong>: a standard, free Microsoft tool most companies already approve.</li>
-      <li><strong>SQL Server Developer edition</strong>: free, but the installer needs administrator rights.</li>
-      <li><strong>On a Mac, Docker Desktop</strong>: check your company's licence, because it is not free for staff at larger companies.</li>
+      <li><strong>Your database</strong>: SQL Server Developer edition, PostgreSQL or MySQL (see <a href="../setup.html">Set up your database</a> to pick). All free, but the installers need administrator rights.</li>
+      <li><strong>Docker Desktop, only if your route needs it</strong> (for example SQL Server on a Mac): check your company's licence, because it is not free for staff at larger companies.</li>
     </ul></div>
 
   <h3 id="step-sheet">Step 4 · Check you have a spreadsheet app</h3>
@@ -368,9 +368,9 @@
     <div class="card t-blue"><h4>Google Sheets</h4><p>Free in the browser with a Google account. Nothing to install.</p></div>
   </div>
 
-  <h3 id="step-sql">Coming up in Lab 01 · Your own SQL Server</h3>
-  <p>Here's a little preview so nothing surprises you later. In Lab 01 you'll install a free database called <strong>SQL Server</strong> (on a Mac, inside a helper app called <a href="../glossary.html#docker-container">Docker</a>: think of it as a lunch box that carries a tiny ready-made computer with SQL Server already cooking inside). I'll explain every word then. Why SQL Server? Because it is the same engine that sits underneath <strong>Azure SQL</strong>, so what you type on your laptop is what you will type at work. Allow about 45 minutes and 10 GB of disk space for it.</p>
-  <p class="muted">Nothing to do yet. <a href="../labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> walks you through the install click by click when you first need it.</p>
+  <h3 id="step-sql">Coming up in Lab 01 · Your own database</h3>
+  <p>Here's a little preview so nothing surprises you later. In Lab 01 you'll install a free database server, and you get to pick which one: <strong>SQL Server</strong>, <strong>PostgreSQL</strong> or <strong>MySQL</strong>. All three speak SQL, and every lab has a tab for each. Preparing for DP-900? Pick SQL Server: it's the same engine that sits underneath <strong>Azure SQL</strong>, so what you type on your laptop is what you'll type at work. On a Mac or a lighter laptop, PostgreSQL or MySQL install natively and run more lightly. (SQL Server on a Mac runs inside a helper app called <a href="../glossary.html#docker-container">Docker</a>: think of it as a lunch box that carries a tiny ready-made computer with the database already cooking inside.) I'll explain every word then. Allow about 45 minutes, and up to 10 GB of disk space for SQL Server.</p>
+  <p class="muted">Nothing to do yet. <a href="../labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> sends you to <a href="../setup.html">Set up your database</a>, which walks you through the install click by click, when you first need it. Curious now? Its <a href="../setup.html#pick">Which one should I pick?</a> section compares the three.</p>
 
   <h3 id="step-azure">Later · A free Azure account (from Chapter 04)</h3>
   <p>From Chapter 04 (and Lab 04) you will create real databases in <a href="../glossary.html#microsoft-azure">Microsoft Azure</a> (Microsoft's cloud), which is a fun moment. But you do <em>not</em> need an account now, so don't sign up early and let a free trial tick away unused. When the time comes:</p>
@@ -530,7 +530,7 @@ M10,Bun Maska,Snacks,45,true</pre></div>
     <thead><tr><th>Week</th><th>Read</th><th>Practise</th><th>Done when you can…</th></tr></thead>
     <tbody>
       <tr><td><strong>1</strong></td><td>Before You Begin · Chapter 01, sections 01.1–01.6</td><td>Setup steps 1–4 · Lab 01 Exercises 1.1–1.3</td><td>Classify any file as structured, semi-structured or unstructured and say why.</td></tr>
-      <tr><td><strong>2</strong></td><td>Chapter 01, sections 01.7–end</td><td>Lab 01 Exercises 1.4–1.5 (install SQL Server)</td><td>Find all six problems in <code>orders.csv</code> with SQL.</td></tr>
+      <tr><td><strong>2</strong></td><td>Chapter 01, sections 01.7–end</td><td>Lab 01 Exercises 1.4–1.5 (install your database)</td><td>Find all six problems in <code>orders.csv</code> with SQL.</td></tr>
       <tr><td><strong>3</strong></td><td>Chapter 02</td><td>Lab 02</td><td>Explain OLTP versus OLAP and batch versus streaming with a Kettle &amp; Co. example of each.</td></tr>
       <tr><td><strong>4</strong></td><td>Chapter 03</td><td>Lab 03</td><td>Design related tables with keys and answer a business question with a join and GROUP BY.</td></tr>
       <tr><td><strong>5</strong></td><td>Chapter 04</td><td>Lab 04 (first Azure lab: set the budget alert first)</td><td>Create, load, query and delete an Azure SQL database without spending money.</td></tr>
@@ -560,7 +560,7 @@ M10,Bun Maska,Snacks,45,true</pre></div>
   </div>
 
   <div class="block takeaway"><div class="bh">Ready?</div>
-    <p>Look at you! A folder, the files, an editor, a spreadsheet and a working terminal. That is everything you need for the first chapters, except SQL Server, which we will install together the moment we need it. Next, you'll learn what data actually is.</p>
+    <p>Look at you! A folder, the files, an editor, a spreadsheet and a working terminal. That is everything you need for the first chapters, except your database (SQL Server, PostgreSQL or MySQL), which we will install together the moment we need it. Next, you'll learn what data actually is.</p>
   </div>
   <div class="block next">
     <div><strong>Next: Chapter 01 · What Is Data?</strong> We start from the very ground together: what data is, where it comes from and the shapes it takes.</div>

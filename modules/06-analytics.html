@@ -83,8 +83,8 @@
       </ul>
     </div>
     <div class="card"><h4>Practise it in</h4>
-      <p><a href="../labs/lab-06.html">Lab 06 · Build a Mini Lakehouse</a>: build bronze, silver and gold layers on your laptop in SQL Server, model a star schema, answer eight head-office questions, then (optionally) repeat it in a Microsoft Fabric lakehouse.</p>
-      <p class="muted">You need SQL Server (<a href="../labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a>) and <code>orders-nov-2026.csv</code> from the <a href="../practice-files.html">Practice files</a>.</p>
+      <p><a href="../labs/lab-06.html">Lab 06 · Build a Mini Lakehouse</a>: build bronze, silver and gold layers on your laptop in your own database (SQL Server, PostgreSQL or MySQL), model a star schema, answer eight head-office questions, then (optionally) repeat it in a Microsoft Fabric lakehouse.</p>
+      <p class="muted">You need the database you installed for the labs (<a href="../setup.html">Set up your database</a>) and <code>orders-nov-2026.csv</code> from the <a href="../practice-files.html">Practice files</a>.</p>
     </div>
   </div>
 </section>
@@ -501,7 +501,7 @@
   </div>
 
   <h3>ELT with SQL</h3>
-  <p>Don't worry if you're not a Python person yet: Spark is not the only way. Modern warehouses and lakehouses can run large SQL transformations themselves, so many teams do the <em>T</em> of ELT entirely in SQL: <code>SELECT DISTINCT … INTO silver_orders FROM …</code>, the same <code>SELECT DISTINCT</code> trick you used in Lab 02, with the result saved as a new table. (Cloud warehouses such as Fabric Warehouse also offer <code>CREATE TABLE … AS SELECT</code> for this; your laptop's SQL Server does not.) My advice: use whichever your team already knows. The medallion layers look the same either way.</p>
+  <p>Don't worry if you're not a Python person yet: Spark is not the only way. Modern warehouses and lakehouses can run large SQL transformations themselves, so many teams do the <em>T</em> of ELT entirely in SQL: <code>SELECT DISTINCT … INTO silver_orders FROM …</code>, the same <code>SELECT DISTINCT</code> trick you used in Lab 02, with the result saved as a new table. (Cloud warehouses such as Fabric Warehouse also offer <code>CREATE TABLE … AS SELECT</code> for this, and so do PostgreSQL and MySQL; SQL Server on your laptop uses <code>SELECT … INTO</code> instead.) My advice: use whichever your team already knows. The medallion layers look the same either way.</p>
 
   <h3>Full loads and incremental loads</h3>
   <figure class="fig scroll">

@@ -15,7 +15,7 @@ const usedIn = term => {
   return LABS.filter(([, , text]) => res.some(r => r.test(text)));
 };
 T.sort((a, b) => a[0].replace(/<[^>]+>/g, '').localeCompare(b[0].replace(/<[^>]+>/g, ''), 'en', { sensitivity: 'base' }));
-const where = l => { let m; if ((m = /modules\/(\d\d)/.exec(l))) return `Taught in Chapter ${m[1]} →`; if ((m = /labs\/lab-(\d\d)/.exec(l))) return `Taught in Lab ${m[1]} →`; if (/capstone/.test(l)) return "Taught in the Capstone →"; if (/^labs\.html/.test(l)) return "Explained in the Workbook →"; if (l.startsWith("#")) return "Go to the entry →"; return "Where it is taught →"; };
+const where = l => { let m; if ((m = /modules\/(\d\d)/.exec(l))) return `Taught in Chapter ${m[1]} →`; if ((m = /labs\/lab-(\d\d)/.exec(l))) return `Taught in Lab ${m[1]} →`; if (/capstone/.test(l)) return "Taught in the Capstone →"; if (/^setup\.html/.test(l)) return "Set it up →"; if (/^sql-cheat-sheet/.test(l)) return "See the cheat sheet →"; if (/^labs\.html/.test(l)) return "Explained in the Workbook →"; if (l.startsWith("#")) return "Go to the entry →"; return "Where it is taught →"; };
 const slug = s => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const groups = {};
 for (const t of T) { const L = t[0].replace(/<[^>]+>/g, '')[0].toUpperCase(); (groups[L] = groups[L] || []).push(t); }

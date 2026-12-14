@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="The Data, Decoded workbook: eight hands-on data labs and a capstone, from opening your first CSV to SQL Server, Azure SQL, data lakes, Cosmos DB, a mini lakehouse and a Power BI report. Exact steps, expected results, free tools, progress saved in your browser.">
+<meta name="description" content="The Data, Decoded workbook: eight hands-on data labs and a capstone, from opening your first CSV to SQL Server, PostgreSQL or MySQL, Azure databases, data lakes, Cosmos DB, a mini lakehouse and a Power BI report. Exact steps, expected results, free tools, progress saved in your browser.">
 <meta name="author" content="Raushan Ranjan">
 <meta name="theme-color" content="#0b6a8f">
 <link rel="canonical" href="https://raushan1107.github.io/DP-handbook-by-raushanranjan/labs.html">
@@ -60,7 +60,7 @@
     <p>Most labs run on your own computer. Three use the cloud, and I tell you up front which ones.</p>
   </div>
   <div class="grid g3">
-    <div class="card t-accent"><h4>For every lab</h4><p>A Windows, macOS or Linux computer with about 10 GB free disk space (SQL Server or Docker takes most of it), administrator rights to install software, an internet connection, and VS Code. Allow about 45 minutes for the Lab 01 installs. <a href="modules/00-before-you-begin.html#setup">Chapter 00</a> sets it up step by step, and <a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs SQL Server (on macOS, inside Docker).</p></div>
+    <div class="card t-accent"><h4>For every lab</h4><p>A Windows, macOS or Linux computer with about 10 GB free disk space (your database takes most of it, SQL Server the most), administrator rights to install software, an internet connection, and VS Code. You pick one database for the whole book: SQL Server, PostgreSQL or MySQL. Allow about 45 minutes for the Lab 01 installs. <a href="modules/00-before-you-begin.html#setup">Chapter 00</a> sets up your folder and editor, and <a href="setup.html">Set up your database</a> installs your database step by step (<a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> sends you there at the right moment).</p></div>
     <div class="card t-blue"><h4>An Azure account: Labs 04, 05 and 07 (Part A)</h4><p>A free Azure account is enough. Students can usually use Azure for Students with no card; the standard free account asks for a card to verify you. <a href="labs/lab-04.html#ex-4-1">Lab 04, Exercise 4.1</a> sets a budget alert before anything is created, and every Azure lab ends by deleting what it made.</p></div>
     <div class="card t-amber"><h4>Windows for Lab 08</h4><p>Power BI Desktop is free but runs only on Windows. On a Mac, <a href="labs/lab-08.html">Lab 08</a> gives you the alternatives: a borrowed or virtual Windows PC, or the browser route. Lab 06 Part B (Microsoft Fabric) is optional and needs a work or school account.</p></div>
   </div>
@@ -73,58 +73,143 @@
 
   <h3 id="wb-folder">1 · Your working folder</h3>
   <p>All practice files live in one folder: <code>C:\kettle</code> on Windows, <code>~/kettle</code> on macOS and Linux (the SQL Server container sees it as <code>/kettle</code>). <a href="labs/lab-01.html#before">Lab 01, Before you start</a> makes it in two minutes. Download every practice file straight into it, and keep just that one copy: no second folder to keep in sync. (Your <code>Documents/data-decoded</code> folder is only for your learning log and notes.) Keep file names exactly as they are, because my commands use them. If a Download button opens the file in your browser instead, right-click it and choose <strong>Save link as…</strong>. Every file is also on the <a href="practice-files.html">Practice files</a> page, with a <strong>Download all</strong> zip.</p>
-
-  <h3 id="wb-connect">2 · Wake up SQL Server and connect</h3>
-  <p>Labs 01, 02, 03 and 06 and the capstone run SQL on your own computer. <a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> installs SQL Server and VS Code with the <strong>SQL Server (mssql)</strong> extension, and saves a connection called <strong>Kettle local</strong>. After that, every session starts like this:</p>
+  <p>When a lab loads a file, your database server opens it itself, so the server must be allowed into this folder. <a href="setup.html#load-files">Set up your database › Let it read your files</a> does that once. How to write the path in SQL:</p>
   <div class="routes">
-    <div role="tablist" aria-label="Start SQL Server and connect">
-      <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (Docker)</button>
-    </div>
-    <div role="tabpanel"><ol>
-      <li>Nothing to start: SQL Server starts with Windows. (To check, open the <strong>Services</strong> app: <strong>SQL Server (MSSQLSERVER)</strong> should say <em>Running</em>.)</li>
-      <li>In VS Code, click the <strong>SQL Server</strong> icon in the far-left bar, right-click <strong>Kettle local</strong> and choose <strong>New Query</strong>. The connection values, if you ever need to re-add it: server <code>localhost</code>, Windows authentication, trust the server certificate.</li>
-      <li><strong>In plain words:</strong> <a href="glossary.html#localhost">localhost</a> means “this computer”. Windows <a href="glossary.html#authentication-and-authorisation">authentication</a> means SQL Server trusts the Windows account you are signed in with, so no password. A certificate is the server's ID card; trusting it is fine here because the server is your own laptop.</li>
-    </ol></div>
-    <div role="tabpanel" hidden><ol>
-      <li>Open <strong>Docker Desktop</strong> and wait until it says the engine is running. Then, in Terminal, run <code>docker start kettle-sql</code> and wait about 30 seconds. (“No such container”? You haven't made it yet: do Lab 01, Exercise 1.4.)</li>
-      <li>In VS Code, click the <strong>SQL Server</strong> icon in the far-left bar, right-click <strong>Kettle local</strong> and choose <strong>New Query</strong>. The connection values: server <code>localhost,1433</code>, SQL login <code>sa</code>, the practice password from Lab 01, trust the server certificate.</li>
-      <li><strong>In plain words:</strong> <a href="glossary.html#localhost">localhost</a> means “this computer”, and 1433 is the <a href="glossary.html#port">port</a>, the door number SQL Server answers on. <code>sa</code> (“system administrator”) is SQL Server's built-in admin login. A certificate is the server's ID card; trusting it is fine here because the server is your own laptop.</li>
-    </ol></div>
+    <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+    <div role="tabpanel"><p>Windows: <code>C:\kettle\orders.csv</code>. Container (macOS and Linux): <code>/kettle/orders.csv</code>. “Access is denied” on Windows means the one-time <code>icacls</code> step is missing.</p></div>
+    <div role="tabpanel" hidden><p>Always the <strong>full</strong> path, never <code>~</code>: Windows <code>C:/kettle/orders.csv</code> (forward slashes), macOS <code>/Users/&lt;you&gt;/kettle/orders.csv</code>, Linux <code>/home/&lt;you&gt;/kettle/orders.csv</code>, Docker <code>/kettle/orders.csv</code>. On Windows and Linux the server runs as another user, so it needs the one-time permission step first.</p></div>
+    <div role="tabpanel" hidden><p>MySQL loads files only from the one folder named in its <code>secure_file_priv</code> setting, which the setup page points at your kettle folder. Full paths: Windows <code>C:/kettle/orders.csv</code> (forward slashes), macOS <code>/Users/&lt;you&gt;/kettle/orders.csv</code>, Docker <code>/kettle/orders.csv</code>. Not sure it's set? <code>SELECT @@secure_file_priv;</code> should name your kettle folder.</p></div>
   </div>
-  <p><strong>Check:</strong> type <code>SELECT @@VERSION;</code> and run it. One cell starting <em>Microsoft SQL Server</em> means you're connected. (<code>@@VERSION</code> is a built-in value holding the server's version; <code>SELECT</code> just shows it.) Labels in the connection dialog move between extension versions; the values above are what matter.</p>
+
+  <h3 id="wb-connect">2 · Wake up your database and connect</h3>
+  <p>Labs 01, 02, 03 and 06 and the capstone run SQL on your own computer, in the database you picked: SQL Server, PostgreSQL or MySQL. <a href="setup.html">Set up your database</a> installs it and your SQL tool (VS Code with your database's extension; for MySQL, MySQL Workbench), and saves a connection called <strong>Kettle local</strong> (<a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> sends you there). After that, every session starts like this:</p>
+  <div class="routes">
+    <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+    <div role="tabpanel">
+    <div class="routes">
+      <div role="tablist" aria-label="Start SQL Server and connect">
+        <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS / Linux (Docker)</button>
+      </div>
+      <div role="tabpanel"><ol>
+        <li>Nothing to start: SQL Server starts with Windows. (To check, open the <strong>Services</strong> app: <strong>SQL Server (MSSQLSERVER)</strong> should say <em>Running</em>.)</li>
+        <li>In VS Code, click the <strong>SQL Server</strong> icon in the far-left bar, right-click <strong>Kettle local</strong> and choose <strong>New Query</strong>. The connection values, if you ever need to re-add it: server <code>localhost</code>, Windows authentication, trust the server certificate.</li>
+        <li><strong>In plain words:</strong> <a href="glossary.html#localhost">localhost</a> means “this computer”. Windows <a href="glossary.html#authentication-and-authorisation">authentication</a> means SQL Server trusts the Windows account you are signed in with, so no password. A certificate is the server's ID card; trusting it is fine here because the server is your own laptop.</li>
+      </ol></div>
+      <div role="tabpanel" hidden><ol>
+        <li>Open <strong>Docker Desktop</strong> and wait until it says the engine is running. Then, in Terminal, run <code>docker start kettle-sql</code> and wait about 30 seconds. (“No such container”? You haven't made it yet: follow <a href="setup.html#sql-server">Set up your database › SQL Server</a>.)</li>
+        <li>In VS Code, click the <strong>SQL Server</strong> icon in the far-left bar, right-click <strong>Kettle local</strong> and choose <strong>New Query</strong>. The connection values: server <code>localhost,1433</code>, SQL login <code>sa</code>, your practice password from <a href="setup.html#sql-server">the setup page</a>, trust the server certificate.</li>
+        <li><strong>In plain words:</strong> <a href="glossary.html#localhost">localhost</a> means “this computer”, and 1433 is the <a href="glossary.html#port">port</a>, the door number SQL Server answers on. <code>sa</code> (“system administrator”) is SQL Server's built-in admin login. A certificate is the server's ID card; trusting it is fine here because the server is your own laptop.</li>
+      </ol></div>
+    </div>
+    <p><strong>Check:</strong> type <code>SELECT @@VERSION;</code> and run it. One cell starting <em>Microsoft SQL Server</em> means you're connected. (<code>@@VERSION</code> is a built-in value holding the server's version; <code>SELECT</code> just shows it.) Labels in the connection dialog move between extension versions; the values above are what matter.</p>
+
+    </div>
+    <div role="tabpanel" hidden>
+      <ol>
+        <li><strong>Wake it up.</strong> Windows: nothing to do, it starts with Windows (check: the <strong>Services</strong> app shows <strong>postgresql-x64-17</strong> as <em>Running</em>). Mac: open <strong>Postgres.app</strong>; the elephant in the menu bar means it's running. Linux: it starts by itself (<code>sudo systemctl start postgresql</code> if not). Docker: open Docker, then <code>docker start kettle-pg</code>.</li>
+        <li><strong>Connect.</strong> In VS Code, click the <strong>PostgreSQL</strong> (elephant) icon in the far-left bar, right-click <strong>Kettle local</strong> and choose <strong>New Query</strong>. The connection values, if you ever need to re-add it: server <code>localhost</code>, user <code>postgres</code> with your practice password (Postgres.app: your Mac user name, no password), database <code>postgres</code>. They're all in <a href="setup.html#postgresql">Set up your database › PostgreSQL</a>.</li>
+        <li><strong>In plain words:</strong> <a href="glossary.html#localhost">localhost</a> means “this computer”. <code>postgres</code> is PostgreSQL's built-in administrator, and also the name of the starting database every server has.</li>
+      </ol>
+      <p><strong>Check:</strong> type <code>SELECT version();</code> and run it. One cell starting <em>PostgreSQL 17</em> (or higher) means you're connected.</p>
+    </div>
+    <div role="tabpanel" hidden>
+      <ol>
+        <li><strong>Wake it up.</strong> Windows: nothing to do, it starts with Windows (check: the <strong>Services</strong> app shows <strong>MySQL84</strong> as <em>Running</em>). Mac: it starts at login (<code>brew services start mysql@8.4</code> if not). Docker (and Linux): open Docker, then <code>docker start kettle-mysql</code>.</li>
+        <li><strong>Connect.</strong> Open <strong>MySQL Workbench</strong> and click <strong>Kettle local</strong> on its start screen. Work in a <strong>SQL Script</strong> tab (if a notebook opens, use the <strong>+</strong> at the top of the editor to open a new SQL Script). The connection values, if you ever need to re-add it: host <code>127.0.0.1</code>, port <code>3306</code>, user <code>root</code>, your practice password. They're all in <a href="setup.html#mysql">Set up your database › MySQL</a>.</li>
+        <li><strong>In plain words:</strong> <code>127.0.0.1</code> is the number for <a href="glossary.html#localhost">localhost</a>, “this computer”, and 3306 is the <a href="glossary.html#port">port</a>, the door number MySQL answers on. <code>root</code> is MySQL's built-in administrator.</li>
+      </ol>
+      <p><strong>Check:</strong> type <code>SELECT VERSION();</code> and run it. A number starting <em>8.4</em> means you're connected.</p>
+    </div>
+  </div>
 
   <h3 id="wb-run">3 · Run a box and read the answer</h3>
   <ul>
-    <li><strong>Where it goes.</strong> Boxes marked <em>T-SQL</em> go into your VS Code query tab. Boxes marked <em>PowerShell</em> or <em>Terminal</em> go into a terminal; the <code>PS&gt;</code> and <code>$</code> at the start of a line are the prompt, not something you type. Use the <strong>Copy</strong> button so no line goes missing.</li>
-    <li><strong>Run.</strong> <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> (or <strong>▷ Run</strong>) runs the whole tab, or only the lines you have selected. “Run it one statement at a time” means: select one statement, run, read, repeat.</li>
-    <li><strong>Which database?</strong> Every new query tab starts in <code>master</code> (SQL Server's own built-in system database: never build your tables there). Run <code>USE KettleModel;</code> (or whichever database the lab names) first, or pick it from the drop-down at the top of the tab. Not sure where you are? <code>SELECT DB_NAME();</code> tells you.</li>
-    <li><strong>Reading the output.</strong> Rows from a <code>SELECT</code> appear on the <strong>Results</strong> tab, one grid per <code>SELECT</code>. Everything else, such as <code>(12 rows affected)</code> or a red error, appears on <strong>Messages</strong>. I draw expected results as plain text, so compare the <em>values</em>, not the look.</li>
-    <li><strong>Comments and batches.</strong> Lines starting <code>--</code> or <code>#</code> are comments for you to read; they're safe to paste. A line saying <code>GO</code> splits a script into batches; VS Code understands it.</li>
+    <li><strong>Where it goes.</strong> Boxes marked <em>T-SQL</em>, <em>PostgreSQL</em> or <em>MySQL</em> go into your query tab (VS Code, or a MySQL Workbench SQL Script); use the one for your database. Boxes marked <em>PowerShell</em> or <em>Terminal</em> go into a terminal; the <code>PS&gt;</code> and <code>$</code> at the start of a line are the prompt, not something you type. Use the <strong>Copy</strong> button so no line goes missing.</li>
     <li><strong>Understanding a query.</strong> Under each query there is a closed <strong>+ Read it like this</strong> box: each part in plain words, and the thinking behind it. Try to read the query yourself first, then open it.</li>
   </ul>
+  <div class="routes">
+    <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+    <div role="tabpanel"><ul>
+      <li><strong>Run.</strong> <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> (or <strong>▷ Run</strong>) runs the whole tab, or only the lines you have selected. “Run it one statement at a time” means: select one statement, run, read, repeat.</li>
+      <li><strong>Which database?</strong> Every new query tab starts in <code>master</code> (SQL Server's own built-in system database: never build your tables there). Run <code>USE KettleModel;</code> (or whichever database the lab names) first, or pick it from the drop-down at the top of the tab. Not sure where you are? <code>SELECT DB_NAME();</code> tells you.</li>
+      <li><strong>Reading the output.</strong> Rows from a <code>SELECT</code> appear on the <strong>Results</strong> tab, one grid per <code>SELECT</code>. Everything else, such as <code>(12 rows affected)</code> or a red error, appears on <strong>Messages</strong>. I draw expected results as plain text, so compare the <em>values</em>, not the look.</li>
+      <li><strong>Comments and batches.</strong> Lines starting <code>--</code> or <code>#</code> are comments for you to read; they're safe to paste. A line saying <code>GO</code> splits a script into batches; VS Code understands it.</li>
+    </ul></div>
+    <div role="tabpanel" hidden><ul>
+      <li><strong>Run.</strong> <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> (or <strong>Run Query</strong> at the top of the editor) runs the whole tab, or only the lines you have selected. “Run it one statement at a time” means: select one statement, run, read, repeat.</li>
+      <li><strong>Which database?</strong> A new query tab is connected to the database named in the connection, <code>postgres</code> (the built-in starting database: never build your tables there). PostgreSQL has no <code>USE</code>: to switch, pick the lab's database (for example <code>kettlemodel</code>) from the database drop-down at the top of the query tab, or press <kbd>F1</kbd> and run <strong>Change PostgreSQL Database</strong>. (In the <code>psql</code> terminal tool it's <code>\c kettlemodel</code>.) Not sure where you are? <code>SELECT current_database();</code> tells you.</li>
+      <li><strong>Reading the output.</strong> Rows from a <code>SELECT</code> appear in the <strong>Results</strong> panel below the editor. Everything else, such as <code>INSERT 0 12</code> or a red error, appears on <strong>Messages</strong>. I draw expected results as plain text, so compare the <em>values</em>, not the look.</li>
+      <li><strong>Comments.</strong> Lines starting <code>--</code> are comments for you to read; they're safe to paste. PostgreSQL boxes have no <code>GO</code> lines: a semicolon ends each statement.</li>
+    </ul></div>
+    <div role="tabpanel" hidden><ul>
+      <li><strong>Run.</strong> In your <strong>SQL Script</strong> tab, the toolbar has two run buttons: one runs everything in the tab (or only the lines you've selected), the other runs only the statement your cursor is in. That second one is “run it one statement at a time”. Hover over a button to see its name and keyboard shortcut (Workbench 26 is new, so they may shift between releases).</li>
+      <li><strong>Which database?</strong> A new tab isn't inside any database yet. Run <code>USE kettlelab;</code> (or whichever database the lab names) first. Not sure where you are? <code>SELECT DATABASE();</code> tells you (<code>NULL</code> means “nowhere yet”).</li>
+      <li><strong>Reading the output.</strong> Rows from a <code>SELECT</code> appear in a result grid under the editor, one tab per <code>SELECT</code>. Messages, such as how many rows changed, and red errors appear alongside. I draw expected results as plain text, so compare the <em>values</em>, not the look.</li>
+      <li><strong>Comments.</strong> Lines starting <code>--</code> (with a space after the dashes) or <code>#</code> are comments for you to read; they're safe to paste. MySQL boxes have no <code>GO</code> lines: a semicolon ends each statement.</li>
+    </ul></div>
+  </div>
 
   <h3 id="wb-databases">4 · Databases from earlier labs</h3>
-  <p>Most labs build their own database from scratch. When one needs something an earlier lab made, its <em>Ready?</em> list says so and links here.</p>
+  <p>Most labs build their own database from scratch. When one needs something an earlier lab made, its <em>Ready?</em> list says so and links here. PostgreSQL and MySQL readers use the same names in lowercase (<code>kettlelab</code>, <code>kettlemodel</code>, <code>kettlelakehouse</code>): PostgreSQL turns unquoted names into lowercase anyway, so the labs simply write them that way.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Database</th><th>Made in</th><th>Needed by</th><th>Missing? Get it back</th></tr></thead>
     <tbody>
-      <tr><td><code>KettleLab</code></td><td>Lab 01, Exercise 1.4, box 4a</td><td>Labs 01 and 02</td><td>Run <a href="labs/lab-01.html#ex-1-4">box 4a</a> again. Half-built? Run <code>USE master; DROP DATABASE KettleLab;</code> first.</td></tr>
-      <tr><td><code>KettleModel</code></td><td>Lab 03, Exercises 3.2–3.3</td><td>Lab 03</td><td>Download <a href="practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a>, open it in VS Code (<strong>File › Open File…</strong>), run it and pick <strong>Kettle local</strong>. On a Mac, first follow the note at the top of the file. Safe to run again.</td></tr>
-      <tr><td><code>KettleLakehouse</code></td><td>Lab 06, Exercises 6.1–6.3</td><td>Lab 06, the capstone (C.8), Lab 08's portfolio idea</td><td>Do <a href="labs/lab-06.html#part-a">Lab 06, Part A</a>, Exercises 6.1 to 6.3.</td></tr>
+      <tr><td><code>KettleLab</code><br><span class="muted">PostgreSQL, MySQL: <code>kettlelab</code></span></td><td>Lab 01, Exercise 1.4, box 4a</td><td>Labs 01 and 02</td><td>Run <a href="labs/lab-01.html#ex-1-4">box 4a</a> again, on your database's tab. Half-built? Delete it first with the “start fresh” line below.</td></tr>
+      <tr><td><code>KettleModel</code><br><span class="muted">PostgreSQL, MySQL: <code>kettlemodel</code></span></td><td>Lab 03, Exercises 3.2–3.3</td><td>Lab 03</td><td>SQL Server: download <a href="practice-files/sql/lab03-model.sql" download><code>lab03-model.sql</code></a>, open it in VS Code (<strong>File › Open File…</strong>), run it and pick <strong>Kettle local</strong>. On a Mac, first follow the note at the top of the file. Safe to run again. PostgreSQL or MySQL: redo Exercises 3.2–3.3.</td></tr>
+      <tr><td><code>KettleLakehouse</code><br><span class="muted">PostgreSQL, MySQL: <code>kettlelakehouse</code></span></td><td>Lab 06, Exercises 6.1–6.3</td><td>Lab 06, the capstone (C.8), Lab 08's portfolio idea</td><td>Do <a href="labs/lab-06.html#part-a">Lab 06, Part A</a>, Exercises 6.1 to 6.3.</td></tr>
     </tbody>
   </table></div>
-  <p>To check all three at once, run this in any query tab. A number means the database exists; <code>NULL</code> means it's missing.</p>
-  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · which databases do I have?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+  <p>To check all three at once, run the box for your database in any query tab.</p>
+  <div class="routes">
+    <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+    <div role="tabpanel">
+      <p>A number means the database exists; <code>NULL</code> means it's missing.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · which databases do I have?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>SELECT DB_ID('KettleLab')       AS kettlelab,
        DB_ID('KettleModel')     AS kettlemodel,
        DB_ID('KettleLakehouse') AS kettlelakehouse;</pre></div>
-  <details class="sql-why"><summary>Read it like this</summary>
-    <dl>
-      <dt>DB_ID('KettleLab')</dt><dd>“What's the id number of the database called KettleLab?” No such database, and the answer is <code>NULL</code>.</dd>
-      <dt>AS kettlelab …</dt><dd>A readable name for each answer column. There's no <code>FROM</code>: we're only asking the server about itself.</dd>
-    </dl>
-    <p class="think"><b>The thinking:</b> “Which earlier databases do I have?” → every database that exists has an id → ask for all three in one row → a <code>NULL</code> points straight at what's missing.</p>
-  </details>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>DB_ID('KettleLab')</dt><dd>“What's the id number of the database called KettleLab?” No such database, and the answer is <code>NULL</code>.</dd>
+          <dt>AS kettlelab …</dt><dd>A readable name for each answer column. There's no <code>FROM</code>: we're only asking the server about itself.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Which earlier databases do I have?” → every database that exists has an id → ask for all three in one row → a <code>NULL</code> points straight at what's missing.</p>
+      </details>
+      <p><strong>Start fresh:</strong> <code>USE master; DROP DATABASE KettleLab;</code> deletes <code>KettleLab</code> (swap in the name you need).</p>
+    </div>
+    <div role="tabpanel" hidden>
+      <p>You get one row for each database you have; a missing name means it's missing.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · which databases do I have?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT datname
+FROM pg_database
+WHERE datname IN ('kettlelab', 'kettlemodel', 'kettlelakehouse')
+ORDER BY datname;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>FROM pg_database</dt><dd>PostgreSQL's own list of every database on the server, one row each.</dd>
+          <dt>WHERE datname IN (…)</dt><dd>Keep only the rows whose name (<code>datname</code>) is one of our three.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Which earlier databases do I have?” → the server keeps a list of its databases → filter it to our three names → whatever isn't listed is what's missing.</p>
+      </details>
+      <p><strong>Start fresh:</strong> PostgreSQL won't delete the database you're connected to, so run this from a query tab on the <code>postgres</code> database: <code>DROP DATABASE kettlelab;</code> (swap in the name you need).</p>
+    </div>
+    <div role="tabpanel" hidden>
+      <p>You get one row for each database you have; a missing name means it's missing.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · which databases do I have?</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>SELECT schema_name
+FROM information_schema.schemata
+WHERE schema_name IN ('kettlelab', 'kettlemodel', 'kettlelakehouse')
+ORDER BY schema_name;</pre></div>
+      <details class="sql-why"><summary>Read it like this</summary>
+        <dl>
+          <dt>FROM information_schema.schemata</dt><dd>MySQL's own list of every database on the server. MySQL calls a database a <em>schema</em>: in MySQL the two words mean the same thing.</dd>
+          <dt>WHERE schema_name IN (…)</dt><dd>Keep only the rows whose name is one of our three.</dd>
+        </dl>
+        <p class="think"><b>The thinking:</b> “Which earlier databases do I have?” → the server keeps a list of its databases → filter it to our three names → whatever isn't listed is what's missing.</p>
+      </details>
+      <p><strong>Start fresh:</strong> <code>DROP DATABASE kettlelab;</code> deletes <code>kettlelab</code> (swap in the name you need).</p>
+    </div>
+  </div>
 
   <h3 id="wb-azure">5 · Azure habits</h3>
   <p>Only Labs 04, 05 and 07 (Part A) use Azure, and Lab 06 Part B uses an optional Microsoft Fabric trial. Five habits keep it safe and free:</p>
@@ -155,25 +240,25 @@
     <a class="lab-item" href="labs/lab-01.html">
       <span class="lab-no">LAB<b>01</b></span>
       <div><h3>Meet Kettle &amp; Co.'s Data</h3><p>Sort eight files by type, open a CSV two ways, take apart a JSON event, install SQL Server and find six data-quality problems with SQL.</p>
-        <div class="hero-meta"><span class="chip">Chapter 01</span><span class="chip">About 2 hours</span><span class="chip">Your computer</span><span class="chip">VS Code · SQL Server</span></div></div>
+        <div class="hero-meta"><span class="chip">Chapter 01</span><span class="chip">About 2 hours</span><span class="chip">Your computer</span><span class="chip">Your database: SQL Server, PostgreSQL or MySQL</span></div></div>
       <div class="lab-meter" data-lab="lab-01" data-exercises="ex-1-1 ex-1-2 ex-1-3 ex-1-4 ex-1-5"></div>
     </a>
     <a class="lab-item" href="labs/lab-02.html">
       <span class="lab-no">LAB<b>02</b></span>
       <div><h3>Workloads in Practice</h3><p>Name the workload, feel a transaction commit and roll back, answer an analytical question, and compare batch with streaming on fridge sensors.</p>
-        <div class="hero-meta"><span class="chip">Chapter 02</span><span class="chip">About 75 minutes</span><span class="chip">Your computer</span><span class="chip">SQL Server</span></div></div>
+        <div class="hero-meta"><span class="chip">Chapter 02</span><span class="chip">About 75 minutes</span><span class="chip">Your computer</span><span class="chip">Your database</span></div></div>
       <div class="lab-meter" data-lab="lab-02" data-exercises="ex-2-1 ex-2-2 ex-2-3 ex-2-4 ex-2-5"></div>
     </a>
     <a class="lab-item" href="labs/lab-03.html">
       <span class="lab-no">LAB<b>03</b></span>
       <div><h3>Build Kettle &amp; Co.'s Database</h3><p>Design four related tables, create them with keys and constraints, watch the constraints reject bad rows, then query, change and summarise the data with SQL.</p>
-        <div class="hero-meta"><span class="chip">Chapter 03</span><span class="chip">About 2 hours</span><span class="chip">Your computer</span><span class="chip">SQL Server</span></div></div>
+        <div class="hero-meta"><span class="chip">Chapter 03</span><span class="chip">About 2 hours</span><span class="chip">Your computer</span><span class="chip">Your database</span></div></div>
       <div class="lab-meter" data-lab="lab-03" data-exercises="ex-3-1 ex-3-2 ex-3-3 ex-3-4 ex-3-5 ex-3-6"></div>
     </a>
     <a class="lab-item" href="labs/lab-04.html">
       <span class="lab-no">LAB<b>04</b></span>
-      <div><h3>Kettle &amp; Co. in Azure SQL Database</h3><p>Set a budget, create a free-offer Azure SQL database, load it in the portal's query editor, query it from VS Code, explore backups and security, then clean up.</p>
-        <div class="hero-meta"><span class="chip">Chapter 04</span><span class="chip">About 90 minutes</span><span class="chip cloud">Needs Azure account</span><span class="chip">Azure portal · VS Code</span></div></div>
+      <div><h3>Kettle &amp; Co.'s Database in Azure</h3><p>Set a budget, then rebuild your Lab 03 database in Azure: Azure SQL Database, or Azure Database for PostgreSQL or MySQL if that's your pick. Load it, query it, explore backups and security, then clean up.</p>
+        <div class="hero-meta"><span class="chip">Chapter 04</span><span class="chip">About 90 minutes</span><span class="chip cloud">Needs Azure account</span><span class="chip">Azure portal · your SQL tool</span></div></div>
       <div class="lab-meter" data-lab="lab-04" data-exercises="ex-4-1 ex-4-2 ex-4-3 ex-4-4 ex-4-5 ex-4-6 ex-4-7"></div>
     </a>
     <a class="lab-item" href="labs/lab-05.html">
@@ -203,7 +288,7 @@
     <a class="lab-item" href="labs/capstone.html">
       <span class="lab-no">THE<b>END</b></span>
       <div><h3>Capstone: Design Kettle &amp; Co.'s Data Platform</h3><p>Turn a real-looking brief into requirements, storage choices, an architecture, a star schema, a security plan and a five-minute presentation.</p>
-        <div class="hero-meta"><span class="chip">Whole book</span><span class="chip">About 6–10 hours</span><span class="chip">Paper · SQL Server</span><span class="chip">Rubric included</span></div></div>
+        <div class="hero-meta"><span class="chip">Whole book</span><span class="chip">About 6–10 hours</span><span class="chip">Paper · your database</span><span class="chip">Rubric included</span></div></div>
       <div class="lab-meter" data-lab="capstone" data-exercises="ex-c-1 ex-c-2 ex-c-3 ex-c-4 ex-c-5 ex-c-6 ex-c-7 ex-c-8 ex-c-9"></div>
     </a>
   </div>

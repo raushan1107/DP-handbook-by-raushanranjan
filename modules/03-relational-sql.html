@@ -89,7 +89,7 @@
       </ul>
     </div>
     <div class="card"><h4>Practise it in</h4>
-      <p><a href="../labs/lab-03.html">Lab 03 · Build Kettle &amp; Co.'s Database</a>: design the tables on paper, create them in SQL Server, watch the database reject bad rows, then answer ten business questions in SQL.</p>
+      <p><a href="../labs/lab-03.html">Lab 03 · Build Kettle &amp; Co.'s Database</a>: design the tables on paper, create them in your own database (SQL Server, PostgreSQL or MySQL), watch the database reject bad rows, then answer ten business questions in SQL.</p>
       <p class="muted">Every query result in this chapter comes from <code>orders-clean.csv</code>, <code>stores.csv</code> and <code>menu.csv</code> in your practice files, so you can check each one yourself.</p>
     </div>
   </div>
@@ -569,23 +569,26 @@
 
   <h3>Dialects: the same language with local accents</h3>
   <figure class="fig scroll">
-    <svg viewBox="0 0 720 230" role="img" aria-label="A shared core of standard SQL used by every database, surrounded by dialects: Transact-SQL for SQL Server and Azure SQL, PostgreSQL's dialect, MySQL's dialect, and Spark SQL used in Fabric and Databricks. Small differences such as TOP versus LIMIT are listed. The labs in this handbook use T-SQL.">
+    <svg viewBox="0 0 720 230" role="img" aria-label="A shared core of standard SQL used by every database, surrounded by dialects: Transact-SQL for SQL Server and Azure SQL, PostgreSQL's dialect, MySQL's dialect, and Spark SQL used in Fabric and Databricks. Small differences such as TOP versus LIMIT are listed. This chapter's examples use T-SQL; the labs also offer PostgreSQL and MySQL.">
       <circle class="b-accent" cx="360" cy="115" r="78"/>
       <text x="360" y="100" text-anchor="middle" class="t-head" font-size="15">Standard SQL</text>
       <text x="360" y="122" text-anchor="middle" class="t-mono" font-size="11">SELECT · WHERE · JOIN</text>
       <text x="360" y="138" text-anchor="middle" class="t-mono" font-size="11">GROUP BY · INSERT …</text>
       <g font-size="12">
-        <rect class="b-blue" x="14" y="20" width="230" height="78" rx="10"/><text x="26" y="42" font-weight="700">T-SQL (Transact-SQL)</text><text x="26" y="60" class="t-muted" font-size="11">SQL Server · Azure SQL · our labs</text><text x="26" y="80" class="t-mono" font-size="10.5">SELECT TOP 5 …</text>
+        <rect class="b-blue" x="14" y="20" width="230" height="78" rx="10"/><text x="26" y="42" font-weight="700">T-SQL (Transact-SQL)</text><text x="26" y="60" class="t-muted" font-size="11">SQL Server · Azure SQL · this chapter</text><text x="26" y="80" class="t-mono" font-size="10.5">SELECT TOP 5 …</text>
         <rect class="b-teal" x="476" y="20" width="230" height="78" rx="10"/><text x="488" y="42" font-weight="700">PostgreSQL</text><text x="488" y="60" class="t-muted" font-size="11">Azure Database for PostgreSQL</text><text x="488" y="80" class="t-mono" font-size="10.5">… LIMIT 5</text>
         <rect class="b-amber" x="14" y="134" width="230" height="78" rx="10"/><text x="26" y="156" font-weight="700">MySQL</text><text x="26" y="174" class="t-muted" font-size="11">Azure Database for MySQL</text><text x="26" y="194" class="t-mono" font-size="10.5">… LIMIT 5</text>
         <rect class="b-violet" x="476" y="134" width="230" height="78" rx="10"/><text x="488" y="156" font-weight="700">Spark SQL</text><text x="488" y="174" class="t-muted" font-size="11">Fabric · Databricks (Chapter 06)</text><text x="488" y="194" class="t-mono" font-size="10.5">… LIMIT 5</text>
       </g>
       <path class="ln-dash" d="M244 59 L292 82 M476 59 L428 82 M244 173 L292 150 M476 173 L428 150"/>
     </svg>
-    <figcaption><b>Figure 3.13 · One core, many dialects.</b> Most of what you write is identical everywhere. The differences are small and easy to look up: the figure shows just one, how to take the first five rows. The rest (today's date, auto-numbering columns and friends) wait for you in <a href="../sql-cheat-sheet.html#dialects">the cheat sheet, section 9</a>. We learn the core in T-SQL on SQL Server, and here's the lovely part: Azure SQL in <a href="04-relational-azure.html">Chapter 04</a> runs the very same engine, so everything you type in the labs works there unchanged.</figcaption>
+    <figcaption><b>Figure 3.13 · One core, many dialects.</b> Most of what you write is identical everywhere. The differences are small and easy to look up: the figure shows just one, how to take the first five rows. The rest (today's date, auto-numbering columns and friends) wait for you in <a href="../sql-cheat-sheet.html#dialects">the cheat sheet, section 9</a>. In this chapter I teach the core in T-SQL. And here's the lovely part: whichever database you pick for the labs, its cloud twin in <a href="04-relational-azure.html">Chapter 04</a> runs the very same engine (Azure SQL for SQL Server, Azure Database for PostgreSQL or MySQL for the other two), so everything you type in the labs works there unchanged.</figcaption>
   </figure>
   <div class="block tip"><div class="bh">Reading SQL aloud</div>
     <p>SQL keywords are not case-sensitive: <code>select</code> and <code>SELECT</code> are the same to the database. But here's a habit I teach everyone: keywords in capitals, table and column names in lower case. That way your eye can tell the grammar from the data at a glance. Function names like <code>COUNT</code> and <code>SUM</code> work in either case too, but I write them in capitals too. And end every statement with a semicolon <code>;</code>, like a full stop at the end of a sentence.</p>
+  </div>
+  <div class="block plain"><div class="bh">Which SQL is this?</div>
+    <p>From here on, the examples in this chapter are written in SQL Server's dialect, T-SQL, because DP-900 is a Microsoft exam. The labs let you choose SQL Server, PostgreSQL or MySQL, and give you every box in your database's words. Picked PostgreSQL or MySQL? Almost everything below works for you as written; the few small differences (like <code>TOP 5</code> versus <code>LIMIT 5</code>) are in <a href="../sql-cheat-sheet.html#dialects">the cheat sheet's dialect table</a>. Haven't installed a database yet? <a href="../setup.html">Set up your database</a> walks you through all three.</p>
   </div>
 </section>
 
@@ -643,7 +646,7 @@
       <g font-size="12" class="t-muted"><text x="8" y="112">Get the rows</text><text x="110" y="112">Drop rows</text><text x="212" y="112">Make piles</text><text x="314" y="112">Drop piles</text><text x="416" y="112">Pick columns,</text><text x="416" y="128">name aliases</text><text x="518" y="112">Sort</text><text x="620" y="112">Cut</text></g>
       <text x="8" y="158" font-size="12.5">That is why an alias made in SELECT (<tspan class="t-mono">AS till_orders</tspan>) works in ORDER BY (step 6) but not in WHERE (step 2).</text>
     </svg>
-    <figcaption><b>Figure 3.15 · Logical processing order.</b> The database starts from the table, throws away rows, groups what is left, throws away groups, and only then decides which columns to show and in what order. Real engines optimise behind the scenes, but the result always behaves as if this order was followed. (A few engines are lenient and let you use a SELECT alias in WHERE; SQL Server, the one we use in the labs, is strict and will politely refuse. Good: strict habits travel everywhere.)</figcaption>
+    <figcaption><b>Figure 3.15 · Logical processing order.</b> The database starts from the table, throws away rows, groups what is left, throws away groups, and only then decides which columns to show and in what order. Real engines optimise behind the scenes, but the result always behaves as if this order was followed. (A few engines are lenient and let you use a SELECT alias in WHERE; SQL Server, PostgreSQL and MySQL are all strict and will politely refuse. Good: strict habits travel everywhere.)</figcaption>
   </figure>
 
   <h3>Filtering rows with WHERE</h3>
@@ -691,7 +694,7 @@
     </tbody>
   </table></div>
   <div class="block trap"><div class="bh">Common trap: LIKE is literal</div>
-    <p><code>LIKE '%Tea%'</code> does not find <em>Masala Chai</em>, even though, as any of us will tell you, chai is tea. SQL matches characters, not meaning. LIKE is also case-sensitive in some databases (PostgreSQL, for one) and not in others: SQL Server, with its default settings, treats <code>'%tea%'</code> and <code>'%Tea%'</code> the same. So in our labs both find the same rows, but carry that query to PostgreSQL one day and <code>'%tea%'</code> may suddenly find nothing. A small surprise worth knowing now.</p>
+    <p><code>LIKE '%Tea%'</code> does not find <em>Masala Chai</em>, even though, as any of us will tell you, chai is tea. SQL matches characters, not meaning. LIKE is also case-sensitive in some databases (PostgreSQL, for one) and not in others: SQL Server and MySQL, with their default settings, treat <code>'%tea%'</code> and <code>'%Tea%'</code> the same. So on those two both find the same rows, but on PostgreSQL <code>'%tea%'</code> suddenly finds nothing (PostgreSQL's <code>ILIKE</code> is the case-blind version). A small surprise worth knowing now, whichever database you picked.</p>
   </div>
 
   <h3>Sorting and aliases</h3>
@@ -915,7 +918,7 @@ ORDER BY revenue_inr DESC, o.channel;</pre></div>
 <section id="dml">
   <h2><span class="sec-num">03.9</span>Changing data safely</h2>
   <p>Why should you care? Because this is where people lose data, and sometimes their weekend. I'd rather you learn the safe way here than the hard way at work.</p>
-  <p>Three statements change rows. And unlike SELECT, their effect is permanent once committed. Careful with that word: if you didn't type <code>BEGIN TRANSACTION</code>, SQL Server commits each statement the instant it runs. There is no draft, and there's no Ctrl+Z on a database. So here's my request: read each one aloud before you run it. Seriously. Out loud.</p>
+  <p>Three statements change rows. And unlike SELECT, their effect is permanent once committed. Careful with that word: if you didn't type <code>BEGIN TRANSACTION</code>, SQL Server commits each statement the instant it runs (PostgreSQL and MySQL do the same by default). There is no draft, and there's no Ctrl+Z on a database. So here's my request: read each one aloud before you run it. Seriously. Out loud.</p>
   <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · the three change statements</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- INSERT: add a new row (name the columns, then give values in the same order)</span>
 INSERT INTO menu_items (item_id, item_name, category, price_inr, is_veg)
@@ -992,7 +995,7 @@ DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
         <g class="t-muted" font-size="11"><text x="600" y="67">uniqueness</text><text x="600" y="103">validity</text><text x="600" y="139">format, not meaning</text><text x="600" y="175">completeness</text><text x="600" y="211">integrity</text><text x="600" y="247">consistency</text><text x="600" y="281">by design</text></g>
       </g>
     </svg>
-    <figcaption><b>Figure 3.21 · Six problems at the gate.</b> Each data-quality problem from <a href="01-what-is-data.html#quality">Chapter 01</a> maps to a database rule. Two need a closer look. Dates are the one problem a data type can't fully stop: <code>'02/11/2026'</code> is a valid date both ways round, so a default SQL Server quietly stores 11 February. Always send ISO <code>yyyy-mm-dd</code>. And <code>'Upi'</code> is only rejected because the column is case-sensitive (its <a href="../glossary.html#collation">collation</a> says so); by default SQL Server treats <code>'Upi'</code> = <code>'UPI'</code>. You'll see both live in <a href="../labs/lab-03.html#ex-3-3">Lab 03</a>, which also shows how to make a column case-sensitive. A <code>UNIQUE</code> constraint (not shown) works like a primary key for other columns that must not repeat, such as a customer's email. Constraints do not make data <em>true</em> (a wrong but valid price still gets in), but they stop a whole class of mistakes for ever.</figcaption>
+    <figcaption><b>Figure 3.21 · Six problems at the gate.</b> Each data-quality problem from <a href="01-what-is-data.html#quality">Chapter 01</a> maps to a database rule. Two need a closer look. Dates are the one problem a data type can't fully stop: <code>'02/11/2026'</code> is a valid date both ways round, so a default SQL Server quietly stores 11 February. Always send ISO <code>yyyy-mm-dd</code>. And <code>'Upi'</code> is only rejected because the column is case-sensitive (its <a href="../glossary.html#collation">collation</a> says so); by default SQL Server treats <code>'Upi'</code> = <code>'UPI'</code>. You'll see both live in <a href="../labs/lab-03.html#ex-3-3">Lab 03</a>, which also shows how to make a column case-sensitive, and where PostgreSQL and MySQL behave differently. A <code>UNIQUE</code> constraint (not shown) works like a primary key for other columns that must not repeat, such as a customer's email. Constraints do not make data <em>true</em> (a wrong but valid price still gets in), but they stop a whole class of mistakes for ever.</figcaption>
   </figure>
 </section>
 
@@ -1083,7 +1086,7 @@ DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
     </tbody>
   </table></div>
   <div class="block trap"><div class="bh">Two meanings of schema</div>
-    <p>Careful: 'schema' has two meanings. In Chapter 01 it was a table's plan; inside SQL Server it is also a named folder of tables (<code>dbo</code> is the default one, short for “database owner”; Lab 01's <code>stg</code> is another). And a <em>star schema</em> is a design shape, as in 03.4.</p>
+    <p>Careful: 'schema' has two meanings. In Chapter 01 it was a table's plan; inside SQL Server it is also a named folder of tables (<code>dbo</code> is the default one, short for “database owner”; Lab 01's <code>stg</code> is another). PostgreSQL has schemas too, with <code>public</code> as the default; in MySQL, “schema” is simply another word for a database. And a <em>star schema</em> is a design shape, as in 03.4.</p>
   </div>
   <div class="block def"><div class="bh">Definition</div>
     <p><strong><a href="../glossary.html#stored-procedure">Stored procedure</a>:</strong> a program saved inside the database, written in its SQL dialect (T-SQL in Azure SQL). Applications call it by name instead of sending raw SQL. That keeps business rules in one place, improves security (users can be allowed to run the procedure without being allowed to change tables directly) and saves trips: the app sends one short call instead of many statements.</p>
@@ -1147,7 +1150,7 @@ DELETE FROM menu_items WHERE item_id = 'M11';</pre></div>
   </div>
 
   <div class="block next">
-    <div><strong>Now practise it.</strong> Lab 03 has six exercises: design the tables on paper, create them in SQL Server, watch constraints reject bad rows, answer ten business questions, change data safely, and build a view.</div>
+    <div><strong>Now practise it.</strong> Lab 03 has six exercises: design the tables on paper, create them in your own database (SQL Server, PostgreSQL or MySQL), watch constraints reject bad rows, answer ten business questions, change data safely, and build a view.</div>
     <a class="btn primary" href="../labs/lab-03.html">Open Lab 03 →</a>
   </div>
 </section>
