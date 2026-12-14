@@ -80,7 +80,7 @@
       <a class="btn small" href="../practice-files/sql/kettle-azure-postgresql.sql" download>Download</a></div>
     <div class="file-row"><div><code>kettle-azure-mysql.sql</code><p>The same tables and rows for MySQL · new · run in 4.3 (MySQL readers only)</p></div>
       <a class="btn small" href="../practice-files/sql/kettle-azure-mysql.sql" download>Download</a></div>
-    <p class="where">Only for the optional portfolio project at the end: <a href="../practice-files/datasets/orders-2026.zip" download>orders-2026.zip</a>, <a href="../practice-files/datasets/order-lines-2026.zip" download>order-lines-2026.zip</a>, <a href="../practice-files/datasets/customers.zip" download>customers.zip</a> and <a href="../practice-files/datasets/stores-2026.csv" download>stores-2026.csv</a> from the Project Brewery datasets. You don't need them for Exercises 4.1 to 4.7.</p>
+    <p class="where">Only for the optional portfolio project at the end: <a href="../practice-files/datasets/orders-2026.zip" download>orders-2026.zip</a>, <a href="../practice-files/datasets/order-lines-2026.zip" download>order-lines-2026.zip</a>, <a href="../practice-files/datasets/customers.zip" download>customers.zip</a> and <a href="../practice-files/datasets/stores-2026.csv" download>stores-2026.csv</a> from <a href="../practice-files.html#big-files">Practice files › The big files</a>. You don't need them for Exercises 4.1 to 4.7.</p>
   </div>
   <p>Open your script in a text editor and skim it. You'll recognise the design from <a href="lab-03.html">Lab 03</a>: <code>stores</code>, <code>menu_items</code>, <code>orders</code> and <code>order_lines</code>, with keys and checks, then the 27 orders. One small difference: these scripts let the database name its rules itself, so error messages show generated names, like <code>CK__order_lin__quant__…</code> in SQL Server, <code>order_lines_quantity_check</code> in PostgreSQL or <code>order_lines_chk_1</code> in MySQL.</p>
   <div class="routes">
@@ -1969,7 +1969,7 @@ WHERE Variable_name IN ('require_secure_transport', 'max_connections');</pre></d
 
 <section id="portfolio">
   <h2><span class="sec-num">★</span>Turn this lab into a portfolio project</h2>
-  <p class="muted">This is a stretch project for after Chapter 09: new terms here (repo, README, <a href="../glossary.html#row-level-security-rls">row-level security</a>, CLI) are explained in the <a href="../projects.html#p-cloud-sql">Project Brewery brief</a>.</p>
+  <p class="muted">This is a stretch project for after Chapter 09: new terms here (repo, README, <a href="../glossary.html#row-level-security-rls">row-level security</a>, CLI) are in the <a href="../glossary.html">Glossary</a>.</p>
   <p>Let me be honest with you: “I created a cloud database” on a résumé doesn't excite anyone. Everyone has clicked through that wizard. But “I built a <em>secure</em> cloud sales database where each store manager sees only their own store, and customer emails are masked”? Now an interviewer leans forward. That's real enterprise work. So let's grow this lab into exactly that.</p>
   <div class="grid g2">
     <div class="card t-accent"><h4>Project name</h4>
@@ -1982,7 +1982,7 @@ WHERE Variable_name IN ('require_secure_transport', 'max_connections');</pre></d
   </div>
   <h3>Steps to extend it (one to two weeks)</h3>
   <ol>
-    <li><strong>Load a real volume.</strong> Clean a slice of the Project Brewery data on your <em>local</em> SQL Server first (for example one quarter of <code>practice-files/datasets/orders-2026.zip</code> and <code>order-lines-2026.zip</code>, plus <code>customers.zip</code> and <code>stores-2026.csv</code>; unzip them into your working folder, then use the staging-table routine from Lab 03). Then push the clean tables up to Azure SQL. Remember, the cloud server can't <code>BULK INSERT</code> from your disk. Hint: the <code>bcp</code> bulk copy tool can export a table from <code>localhost</code> (<code>out</code>) and import it into Azure (<code>in</code>); the portal Query editor is only for small scripts. Check the current docs for the exact options.</li>
+    <li><strong>Load a real volume.</strong> Clean a slice of the year-sized data on your <em>local</em> SQL Server first (for example one quarter of <code>practice-files/datasets/orders-2026.zip</code> and <code>order-lines-2026.zip</code>, plus <code>customers.zip</code> and <code>stores-2026.csv</code>; unzip them into your working folder, then use the staging-table routine from Lab 03). Then push the clean tables up to Azure SQL. Remember, the cloud server can't <code>BULK INSERT</code> from your disk. Hint: the <code>bcp</code> bulk copy tool can export a table from <code>localhost</code> (<code>out</code>) and import it into Azure (<code>in</code>); the portal Query editor is only for small scripts. Check the current docs for the exact options.</li>
     <li><strong>Create users with least privilege.</strong> Make at least three database users or roles: an analyst who can only read, a store manager, and a loader that can only insert. Hint: look up contained database users and the built-in <code>db_datareader</code> role.</li>
     <li><strong>Add row-level security.</strong> Write a security policy so a store manager's login sees only orders for their own <code>store_id</code>. Prove it in the README with two screenshots: same query, two logins, different rows.</li>
     <li><strong>Mask the personal data.</strong> The customers file has fake emails and phones, which makes it perfect practice. Apply dynamic data masking to <code>email</code> and <code>phone</code>, and show that the analyst sees <code>aXXX@XXXX.com</code>-style values while an admin sees the real ones.</li>
@@ -2040,10 +2040,6 @@ WHERE Variable_name IN ('require_secure_transport', 'max_connections');</pre></d
     <li>Deployed an [Azure SQL Database / Azure Database for PostgreSQL / MySQL flexible server] for a [15]-store retail dataset ([N] orders), scripting setup and teardown with the Azure CLI and keeping monthly cost at [₹0 / ₹X] with budget alerts.</li>
     <li>Implemented least-privilege access with [3] database roles, row-level security per store and dynamic data masking on customer PII, verified with role-by-role test queries.</li>
   </ul>
-  <div class="block next">
-    <div><strong>Want the full brief?</strong> The Project Brewery version has milestones, “done when” checks and stretch goals.</div>
-    <a class="btn primary" href="../projects.html#p-cloud-sql">Open the Secure Cloud SQL brief →</a>
-  </div>
 </section>
 
 <section id="recap">

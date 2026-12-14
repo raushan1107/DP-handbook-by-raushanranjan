@@ -674,7 +674,7 @@ Weekend Revenue = CALCULATE ( [Total Revenue], 'Date'[Is Weekend] = TRUE () )</p
   <h3>Extend it in six steps</h3>
   <p class="muted">A few Power BI features below weren't in this lab. Each gets a few plain words here; look up any of them on <a href="https://learn.microsoft.com/power-bi/" rel="noopener">Microsoft Learn's Power BI documentation</a> when you reach it.</p>
   <ol class="steps">
-    <li><strong>Load a whole year.</strong> Replace the November file with the Project Brewery data in <a href="../practice-files/datasets/README.md">practice-files/datasets</a>: <code>orders-2026.zip</code> plus <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code> and <code>customers.zip</code>. Double-click each <code>.zip</code> to extract its CSV first. (Optional, and only if you did Lab 06; otherwise the CSVs are perfect: see the box below.) Clean the known issues in Power Query: duplicate orders, odd date formats, messy store ids.
+    <li><strong>Load a whole year.</strong> Replace the November file with the year-sized files in <a href="../practice-files.html#big-files">Practice files › The big files</a>: <code>orders-2026.zip</code> plus <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code> and <code>customers.zip</code>. Double-click each <code>.zip</code> to extract its CSV first. (Optional, and only if you did Lab 06; otherwise the CSVs are perfect: see the box below.) Clean the known issues in Power Query: duplicate orders, odd date formats, messy store ids.
       <details class="reveal"><summary>Optional: connect Power BI to your Lab 06 KettleLakehouse</summary><div class="rv">
         <p>Instead of CSV files, read the clean <code>gold</code> tables you built in <a href="lab-06.html#ex-6-3">Lab 06, Exercise 6.3</a>. Check <a href="../labs.html#wb-databases">your databases</a> first. Your gold tables hold November; once you've grown them to the whole year (Lab 06's portfolio project), the same connection brings in the year. Pick your database:</p>
         <div class="routes">
@@ -731,7 +731,7 @@ docs/
   kettle-executive.pdf  exported from Power BI
   measures.md           every DAX measure with one line on what it means
   data-model.png        a screenshot of Model view
-data/                   (git-ignored) where the Project Brewery files go</pre></div>
+data/                   (git-ignored) where the year-sized files go</pre></div>
   <div class="block tip"><div class="bh">Make it easy for a busy reviewer</div>
     <p>Most recruiters won't install Power BI to look at your work. Put the best screenshot at the very top of the README, then three bullet points of insights with numbers. If they only spend 30 seconds, those 30 seconds should sell you.</p>
   </div>
@@ -741,10 +741,6 @@ data/                   (git-ignored) where the Project Brewery files go</pre></
     <li>Surfaced [seasonal and store-level] insights, such as [the Diwali-week spike and the ramp-up of three new cafés], and presented them with accessible visuals, alt text and a [2-minute] video walkthrough.</li>
   </ul>
   <p>Replace every [bracket] with your own numbers and findings. Only claim what your report actually shows.</p>
-  <div class="block next">
-    <div><strong>Full brief: Executive Sales Dashboard in Power BI.</strong> Memo from Anika, milestones, hints, “done when” checks and stretch goals.</div>
-    <a class="btn primary" href="../projects.html#p-sales-dashboard">Open the brief in Project Brewery →</a>
-  </div>
 </section>
 
 <section id="recap">

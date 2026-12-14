@@ -1705,7 +1705,7 @@ S03       2026-11-02T09:08:00Z  5.1     false</pre></div>
 <section id="portfolio">
   <h2><span class="sec-num">★</span>Turn this lab into a portfolio project</h2>
   <p>Here's something I tell every student and career-switcher in my classes: a lab you finished is nice, but a lab you <em>shipped</em> gets you interviews. So let's take what you did today and grow it into a proper GitHub project. Same skills, bigger data, a real business question.</p>
-  <p class="muted">New to GitHub? A <a href="../glossary.html#github-repository">repo</a> is an online folder for your project; Project Brewery's <a href="../projects.html#showcase">show it off</a> section has a README template.</p>
+  <p class="muted">New to GitHub? A <a href="../glossary.html#github-repository">repo</a> is an online folder for your project. Its README is the front page: say what the project does, how to run it and what you found.</p>
   <div class="grid g2">
     <div class="card t-accent"><h4>Project name</h4><p><strong>Kettle &amp; Co. Sales Data Quality Audit</strong>. Feel free to give it your own spin, such as “Café Sales Data Health Check”.</p></div>
     <div class="card t-amber"><h4>The real problem it solves</h4><p>Lin in finance says the yearly revenue never matches the till reports. Every company has this problem. Your job: find out <em>why</em>, prove it with SQL, and write a clear report she could act on.</p></div>
@@ -1713,7 +1713,7 @@ S03       2026-11-02T09:08:00Z  5.1     false</pre></div>
 
   <h3>Your steps (4 to 6 evenings)</h3>
   <ol>
-    <li><strong>Get the big file.</strong> Download <a href="../practice-files/datasets/orders-2026.zip" download><code>orders-2026.zip</code></a> (about 106,000 order rows for all of 2026), plus <a href="../practice-files/datasets/order-lines-2026.zip" download><code>order-lines-2026.zip</code></a> and <a href="../practice-files/datasets/stores-2026.csv" download><code>stores-2026.csv</code></a>. Double-click each <code>.zip</code> to extract the CSV inside into your <code>kettle</code> folder (database servers can't read compressed files). Then create a fresh database, <code>CREATE DATABASE KettleBrewery;</code> (<code>kettlebrewery</code> in PostgreSQL and MySQL), so your project stays separate from the lab.</li>
+    <li><strong>Get the big file.</strong> Download <a href="../practice-files/datasets/orders-2026.zip" download><code>orders-2026.zip</code></a> (about 106,000 order rows for all of 2026), plus <a href="../practice-files/datasets/order-lines-2026.zip" download><code>order-lines-2026.zip</code></a> and <a href="../practice-files/datasets/stores-2026.csv" download><code>stores-2026.csv</code></a>. Double-click each <code>.zip</code> to extract the CSV inside into your <code>kettle</code> folder (database servers can't read compressed files). Then create a fresh database, <code>CREATE DATABASE KettlePortfolio;</code> (<code>kettleportfolio</code> in PostgreSQL and MySQL), so your project stays separate from the lab.</li>
     <li><strong>Load and profile it first.</strong> Stage each file as all-text tables with your database's loader (<code>BULK INSERT</code>, <code>COPY</code> or <code>LOAD DATA</code>), exactly like 4a today. Then, before fixing anything, count rows, distinct ids, nulls per column and the timestamps that fail the safe date check, just like 4c and 4d. Save each query in a <code>.sql</code> file in your repo, not just in an unsaved editor tab.</li>
     <li><strong>Run the six checks at scale.</strong> Uniqueness, validity, completeness, accuracy (store ids that don't match the store list exactly), consistency (date formats, upper and lower case) and timeliness (any orders dated in the future?). Hint: the same queries from 4e work here with only small changes (and remember the collation trap: does your database care about upper and lower case?). If you find 397 duplicate rows, you're on the right track.</li>
     <li><strong>Put a price on each problem.</strong> Join orders to order lines and work out how many rupees each problem would add or remove from revenue. Managers don't care about “397 duplicates”; they care about “₹X counted twice”.</li>
@@ -1745,10 +1745,6 @@ S03       2026-11-02T09:08:00Z  5.1     false</pre></div>
     <li>Audited [106,000+] retail order records with SQL on [SQL Server / PostgreSQL / MySQL], finding [6] classes of data-quality issues, including [397] duplicate rows, worth [₹X] of misstated revenue.</li>
     <li>Built a repeatable staging-and-cleaning workflow that produces an analysis-ready typed table, reducing manual checks from [N hours] to [one command].</li>
   </ul>
-  <div class="block next">
-    <div><strong>Want the full brief?</strong> Milestones, “done when” checks and stretch goals are in Project Brewery.</div>
-    <a class="btn primary" href="../projects.html#p-data-quality-audit">Open “Sales Data Quality Audit” →</a>
-  </div>
 </section>
 
 <section id="recap">

@@ -2134,7 +2134,7 @@ ORDER BY ts;</pre></div>
 
   <h3>Your steps (about a week of evenings)</h3>
   <ol>
-    <li><strong>Get the big file.</strong> Download <a href="../practice-files/datasets/fridge-telemetry-2026-11.zip" download><code>fridge-telemetry-2026-11.zip</code></a>: 30 fridges, a reading every 5 minutes, all of November. Extract <code>fridge-telemetry-2026-11.jsonl</code> (about 26 MB) into your <code>kettle</code> folder (<code>C:\kettle</code> or <code>~/kettle</code>, so your database can read it). On Windows, right-click the zip and choose <strong>Extract All…</strong> (a double-click only opens it); on a Mac, double-click is fine. If loading says “Access is denied” or “Permission denied”, redo <a href="../setup.html#load-files">Let it read your files</a>. Then create a project database with <code>CREATE DATABASE KettleBrewery;</code> (<code>kettlebrewery</code> in PostgreSQL and MySQL), and load it exactly like the setup box above: a one-column table loaded one line per row, then a view like box A of Exercise 2.4. A quarter of a million rows loads in seconds.</li>
+    <li><strong>Get the big file.</strong> Download <a href="../practice-files/datasets/fridge-telemetry-2026-11.zip" download><code>fridge-telemetry-2026-11.zip</code></a>: 30 fridges, a reading every 5 minutes, all of November. Extract <code>fridge-telemetry-2026-11.jsonl</code> (about 26 MB) into your <code>kettle</code> folder (<code>C:\kettle</code> or <code>~/kettle</code>, so your database can read it). On Windows, right-click the zip and choose <strong>Extract All…</strong> (a double-click only opens it); on a Mac, double-click is fine. If loading says “Access is denied” or “Permission denied”, redo <a href="../setup.html#load-files">Let it read your files</a>. Then create a project database with <code>CREATE DATABASE KettlePortfolio;</code> (<code>kettleportfolio</code> in PostgreSQL and MySQL), and load it exactly like the setup box above: a one-column table loaded one line per row, then a view like box A of Exercise 2.4. A quarter of a million rows loads in seconds.</li>
     <li><strong>Get to know the fleet.</strong> Count readings per fridge, and find the minimum, average and maximum temperature for each. Hint: a full month at one reading every 5 minutes is 8,640 readings. Does every fridge have that many?</li>
     <li><strong>Write three alert rules, not one.</strong> A simple “above 5 °C” rule is where we started. Real fridges fail in sneakier ways, so also look for (a) a fridge that slowly <em>drifts</em> warmer over days, (b) a fridge that goes <em>silent</em> (missing readings), and (c) a sensor that is <em>stuck</em> on the same value. I won't tell you which fridges misbehave. Finding them is the fun!
       <details class="reveal"><summary>Stuck? One hint per rule</summary><div class="rv"><ul>
@@ -2172,10 +2172,6 @@ ORDER BY ts;</pre></div>
     <li>Analysed [259,000+] IoT temperature readings from [30] fridges with SQL on [SQL Server / PostgreSQL / MySQL], designing [3] alert rules that detected drift, outages and stuck sensors [N hours/days] before failure.</li>
     <li>Cut simulated false alarms by [X%] by excluding door-open events, and documented a path to real-time alerting on Azure.</li>
   </ul>
-  <div class="block next">
-    <div><strong>Want the full brief?</strong> Milestones, “done when” checks and stretch goals are in Project Brewery.</div>
-    <a class="btn primary" href="../projects.html#p-fridge-alerts">Open “Cold-Chain Alert Rules” →</a>
-  </div>
 </section>
 
 <section id="recap">

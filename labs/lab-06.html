@@ -2109,7 +2109,7 @@ Coffee        358           57920</pre></div>
   </div>
   <h3>Extend it in five steps</h3>
   <ol class="steps">
-    <li><strong>Go from one month to a whole year.</strong> Swap <code>orders-nov-2026.csv</code> for the Project Brewery files in <a href="../practice-files/datasets/README.md">practice-files/datasets</a>: <code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code> and <code>menu-price-history.csv</code>. Double-click each <code>.zip</code> to extract the CSV into your working folder (none of the three databases reads compressed files), land them in <code>lake/bronze</code> and load them into bronze tables (<code>BULK INSERT</code>, <code>COPY</code> or <code>LOAD DATA</code>), just as in Exercise 6.1. A year is about 1,06,000 orders and 1,81,000 order lines (this is where grains A and B from <a href="../modules/06-analytics.html#warehouse">Chapter 06, Figure 6.4</a> finally differ): still quick on a laptop.</li>
+    <li><strong>Go from one month to a whole year.</strong> Swap <code>orders-nov-2026.csv</code> for the year-sized files in <a href="../practice-files.html#big-files">Practice files › The big files</a>: <code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code> and <code>menu-price-history.csv</code>. Double-click each <code>.zip</code> to extract the CSV into your working folder (none of the three databases reads compressed files), land them in <code>lake/bronze</code> and load them into bronze tables (<code>BULK INSERT</code>, <code>COPY</code> or <code>LOAD DATA</code>), just as in Exercise 6.1. A year is about 1,06,000 orders and 1,81,000 order lines (this is where grains A and B from <a href="../modules/06-analytics.html#warehouse">Chapter 06, Figure 6.4</a> finally differ): still quick on a laptop.</li>
     <li><strong>Make silver earn its name.</strong> This year of data is <em>not</em> clean, on purpose. Hunt down the duplicate order rows, the <code>dd/mm/yyyy</code> timestamps from two older tills, store ids with stray spaces or lower case, future-dated orders and blank prices. Write one rule for each, and keep a small “rejected rows” table so nothing disappears silently.</li>
     <li><strong>Handle prices that change.</strong> Menu prices rise in July. Build <code>dim_item</code> as a type 2 dimension from <code>menu-price-history.csv</code> and join each order line to the price that was valid on the order date. Interviewers love this one.</li>
     <li><strong>Put the checks in code.</strong> Turn the Box C quality checks into a script that fails loudly if any check breaks. Each database has a command-line tool that runs your SQL files in order and stops at the first error: <code>sqlcmd -S localhost -E -b -i sql\10_bronze.sql</code> (SQL Server; <code>-b</code> stops on errors), <code>psql -d kettlelakehouse -v ON_ERROR_STOP=1 -f sql/10_bronze.sql</code> (PostgreSQL), <code>mysql kettlelakehouse &lt; sql/10_bronze.sql</code> (MySQL stops on errors by default). A tiny PowerShell or shell script then gives you a one-command rebuild. Inside a check, raise an error when a count isn't zero: <code>THROW</code> in SQL Server, <code>RAISE EXCEPTION</code> inside a <code>DO</code> block in PostgreSQL, <code>SIGNAL SQLSTATE '45000'</code> inside a stored procedure in MySQL.</li>
@@ -2119,7 +2119,7 @@ Coffee        358           57920</pre></div>
   <h3>A repo layout that looks professional</h3>
   <div class="output"><div class="out-bar">kettle-medallion-lakehouse/</div>
 <pre>README.md            problem, architecture picture, how to run, findings
-data/                (git-ignored) unzipped Project Brewery files land here
+data/                (git-ignored) unzipped year-sized files land here
 sql/
   00_database.sql    CREATE DATABASE KettleLakehouse, schemas (MySQL: prefixes) bronze/silver/gold
   10_bronze.sql      raw text tables + BULK INSERT / COPY / LOAD DATA
@@ -2141,10 +2141,6 @@ docs/
     <li>Wrote [N] automated data-quality checks that caught and quarantined [397] duplicate rows, [1,902] mis-formatted timestamps and [38] future-dated orders before they reached reporting.</li>
   </ul>
   <p>Replace every [bracket] with your own numbers. Only claim what your repo actually shows.</p>
-  <div class="block next">
-    <div><strong>Full brief: Medallion Lakehouse for a Year of Sales.</strong> Memo from head office, milestones, hints, “done when” checks and stretch goals.</div>
-    <a class="btn primary" href="../projects.html#p-lakehouse">Open the brief in Project Brewery →</a>
-  </div>
 </section>
 
 <section id="recap">

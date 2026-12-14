@@ -1313,7 +1313,7 @@ One sentence: what you are asking Anika to approve.</pre></div>
   <h3>Build it out in six steps</h3>
   <ol class="steps">
     <li><strong>Start from your design.</strong> Copy <code>docs/</code> from your capstone folder unchanged: requirements, sources, architecture, star schema, security and cost plans. Every build step below should point back to a requirement number (F1, N2…). That traceability is what makes it look enterprise-grade.</li>
-    <li><strong>Batch path: a year of sales.</strong> Using the Project Brewery files in <a href="../practice-files/datasets/README.md">practice-files/datasets</a> (<code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>customers.zip</code>; double-click a <code>.zip</code> to extract its file, because the databases can't load compressed files), build bronze, silver and gold in your own database locally (SQL Server, PostgreSQL or MySQL) or in its Azure twin (Azure SQL Database, or Azure Database for PostgreSQL or MySQL flexible server) with real quality rules and a type 2 price dimension. Hash <code>customer_id</code> in silver, just as your C.6 plan says.</li>
+    <li><strong>Batch path: a year of sales.</strong> Using the year-sized files in <a href="../practice-files.html#big-files">Practice files › The big files</a> (<code>orders-2026.zip</code>, <code>order-lines-2026.zip</code>, <code>stores-2026.csv</code>, <code>menu-price-history.csv</code>, <code>customers.zip</code>; double-click a <code>.zip</code> to extract its file, because the databases can't load compressed files), build bronze, silver and gold in your own database locally (SQL Server, PostgreSQL or MySQL) or in its Azure twin (Azure SQL Database, or Azure Database for PostgreSQL or MySQL flexible server) with real quality rules and a type 2 price dimension. Hash <code>customer_id</code> in silver, just as your C.6 plan says.</li>
     <li><strong>Stream path: the fridges (F3).</strong> Unzip <code>fridge-telemetry-2026-11.zip</code>, load the JSON Lines into a one-column table and read it with <code>JSON_VALUE</code> (<code>-&gt;&gt;</code> on PostgreSQL and MySQL; the same trick you used on the fridge readings in <a href="lab-02.html#ex-2-4">Lab 02, Exercise 2.4</a>), or replay it in time order with a small script and flag any fridge above 5 °C for more than two minutes (this dataset uses a two-minute rule; the window length is a business choice). Then go further: can you spot a fridge drifting <em>before</em> it fails, one that goes silent, and one whose sensor is stuck? I won't tell you which ones. Find them.</li>
     <li><strong>App funnel (F4).</strong> From <code>app-events-2026-q4.zip</code> (JSON Lines inside), build the open → cart → checkout funnel by platform and app version. If one release behaves very differently from the others, show when it started and when it stopped.</li>
     <li><strong>Suppliers and customers.</strong> Score on-time and in-full delivery by supplier and quarter from <code>supplier-deliveries-2026.zip</code>. Join <code>reviews-2026.zip</code> with <code>staff-shifts-2026-q4.zip</code> and ask why one café's weekend ratings are low. Answer with evidence, not guesses.</li>
@@ -1331,7 +1331,7 @@ docs/
   cost-operations.md      budget, monitoring, the 02:00 runbook
   findings.md             each finding: number, evidence, recommendation
   data-quality-report.md
-data/                     (git-ignored) the Project Brewery files
+data/                     (git-ignored) the year-sized files
 pipelines/
   batch/                  bronze, silver, gold SQL + checks
   stream/                 fridge replay and alert rules
@@ -1340,7 +1340,7 @@ reports/                  screenshots, PDF export of the dashboard
 run.py                    rebuilds everything, stops on a failed check</pre></div>
   <h3>Two resume bullets to adapt</h3>
   <ul>
-    <li>Designed and built an end-to-end data platform for a [15]-café retail chain (Project Brewery's 2026 data has 15 cafés: the first year of the expansion) from a business brief: a medallion lakehouse over [106,000+] orders, a sensor-alert path over [259,000+] readings and an app funnel over [270,000+] events, all traced to [14] written requirements.</li>
+    <li>Designed and built an end-to-end data platform for a [15]-café retail chain (the year-sized 2026 data has 15 cafés: the first year of the expansion) from a business brief: a medallion lakehouse over [106,000+] orders, a sensor-alert path over [259,000+] readings and an app funnel over [270,000+] events, all traced to [14] written requirements.</li>
     <li>Detected [a failing fridge before breakdown, a checkout-breaking app release and a supplier whose lateness grew every quarter] using SQL and Python, and turned each into a recommendation with an estimated [business impact].</li>
   </ul>
   <p>Replace every [bracket] with what your repo actually shows. If you didn't build a part, leave it out of the bullet; an honest smaller claim beats a big one you can't defend.</p>
@@ -1353,10 +1353,7 @@ run.py                    rebuilds everything, stops on a failed check</pre></di
     <li><strong>What you'd do next (20 seconds).</strong> Scale, automation, a cloud deployment. This shows you think beyond the assignment.</li>
     <li><strong>Be ready for “why”.</strong> Why a star schema? Why hash customer ids? Why your database locally and its Azure twin in the cloud, and why not Cosmos DB for sales? Your <code>docs/</code> folder already holds every answer. Read it the night before.</li>
   </ol>
-  <div class="block next">
-    <div><strong>Full brief: Kettle &amp; Co. Data Platform, End to End.</strong> The memo, milestones, hints, “done when” checks and stretch goals.</div>
-    <a class="btn primary" href="../projects.html#p-platform">Open the brief in Project Brewery →</a>
-  </div>
+  <div class="block tip"><div class="bh">Where to go from here</div><p>You've finished the book. From here, I recommend you build your own projects with everything you've learned: pick a real question (from your job, a hobby, a public dataset), design the data for it, load it, clean it and show the answer. Each one you finish teaches you more than any brief could, and it's the best thing on your résumé. I can't wait to see what you build.</p></div>
 </section>
 
 <section id="achieved">

@@ -196,17 +196,13 @@ Before → after example:
 
 Rewrites are checked with `node tools/voice-guard.js <copy-of-original> <edited>`: SVGs, `<pre>`, `<code>`, ids, links, quiz answers and table numbers must be unchanged.
 
-## Project Brewery (portfolio projects for students and career-switchers)
+## Portfolio steps (no separate projects page)
 
-Page: `projects.html` ("Project Brewery · Brew Your Portfolio"). Nav label "Project Brewery". Audience: students and career-switchers who need resume-worthy, enterprise-style projects.
+The handbook has **no projects page** (Project Brewery and `projects.html` were removed in December 2026; projects now live in a separate guide that the handbook does not link to). Never link to or name a projects page. Where readers ask "what next?", say plainly, with no link: after the book, build projects of your own with these learnings.
 
-Levels: **Mini** (1–3 days, one skill), **Minor** (1–2 weeks, several skills, a small pipeline or report), **Major** (3–6 weeks, end-to-end platform with a write-up).
+Every lab and the capstone ends with a section `id="portfolio"` titled **"Turn this lab into a portfolio project"**: a project name, the real problem it solves, 4–6 steps to extend it into a repo, the repo layout, and resume bullets. No "full brief" button or link.
 
-Each project brief: the business problem as a short memo from a Kettle & Co. person · the dataset(s) · what you will build · milestones with hints (doable, not step-by-step) · "done when" acceptance checks · stretch goals · tools (free first) · how to present it (repo layout, README sections, screenshots, a 2-minute demo) · two resume bullets (action + tool + measurable result).
-
-Every lab and the capstone ends with a section `id="portfolio"` titled **"Turn this lab into a portfolio project"**: a project name, the real problem it solves, 4–6 steps to extend it into a repo, the repo layout, and resume bullets. It links to the matching Project Brewery brief.
-
-### The Project Brewery datasets (practice-files/datasets/, `node tools/generate-datasets.js`, seeded; never hand-edit)
+### The year-sized datasets (shown on practice-files.html#big-files, built from tools/practice-files.template.html; files in practice-files/datasets/, `node tools/generate-datasets.js`, seeded; never hand-edit)
 
 | File | Rows (incl. header) | What it is |
 | --- | --- | --- |
@@ -223,7 +219,7 @@ Every lab and the capstone ends with a section `id="portfolio"` titled **"Turn t
 
 Hidden stories (verified from the files): iOS app **3.5.0** checkout failure **18.2%** vs ~1.5% elsewhere (3–19 Nov) · **FR-S06-02** drifts from ~4 °C to ~7 °C (12–23 Nov) then fails at ~11.7 °C · **FR-S10-01** offline 9 hours on 17 Nov · **FR-S04-02** stuck at 4.0 from 20 Nov · **Deccan Dairy Co.** average delay Q1 0.56 → Q2 1.32 → Q3 2.35 → Q4 3.20 days, plus short deliveries in the monsoon · **S06** weekend reviews 2.80 stars vs 4.05 weekdays, with evening shifts fixed at 2 staff · seasonality (cold drinks Apr–May, chai/vada pav monsoon, Diwali spike 8 Nov) · data quality: 397 duplicate order rows, 1,902 `dd/mm/yyyy hh:mm` timestamps from S01/S07 tills in Jan–Mar, ~200 store ids with stray space/lower case, 38 future-dated (2027) orders, ~0.15% blank prices. Monthly orders range ≈7,400 (Feb) to ≈10,600 (Nov). DuckDB reads `.csv.gz` / `.jsonl.gz` directly.
 
-## Phase 4 changes (December 2026): SQL Server labs, new Chapter 07, Project Brewery as a gift
+## Phase 4 changes (December 2026): SQL Server labs, new Chapter 07, portfolio steps
 
 ### Renumbering (done)
 Visualising Data is now **Chapter 08** (`modules/08-visualising-data.html`), Beyond DP-900 is **Chapter 09** (`modules/09-beyond-dp900.html`), the Power BI lab is **Lab 08** (`labs/lab-08.html`). Element ids inside those files were deliberately left unchanged (e.g. `ex-7-1`); only visible numbers changed.
@@ -241,7 +237,7 @@ New lab `labs/lab-07.html` · **The Architect's Desk**: exercises ids `ex-7a-1`�
   Connect to `localhost,1433` as `sa`. On Apple silicon, Docker Desktop must have Rosetta (x86/amd64 emulation) turned on (hedge: "at the time of writing"). Always say the password is for a local practice container only.
 - **Working folder**: Windows `C:\kettle`, macOS `~/kettle` (seen inside the container as `/kettle`). Show path differences with `.routes` tabs (Windows / macOS).
 - **Client tools**: **VS Code + the "SQL Server (mssql)" extension** as the main tool on every OS; SSMS is optional on Windows. Command line: **sqlcmd** (go-sqlcmd: `winget install sqlcmd`, `brew install sqlcmd`). Azure Data Studio is retired: never recommend it.
-- **Databases**: Labs 01–02 use `KettleLab`; Lab 03 creates `KettleModel`; Lab 06 local part uses `KettleLakehouse` with schemas `bronze`, `silver`, `gold`; Projects use `KettleBrewery`.
+- **Databases**: Labs 01–02 use `KettleLab`; Lab 03 creates `KettleModel`; Lab 06 local part uses `KettleLakehouse` with schemas `bronze`, `silver`, `gold`; portfolio steps and the big-files loading guide use `KettlePortfolio` (`kettleportfolio` in PostgreSQL and MySQL).
 - **Loading CSV**: load messy files into an all-`NVARCHAR` staging table first, then clean with `TRY_CONVERT` / `TRY_CAST`:
   `BULK INSERT stg.orders FROM 'C:\kettle\orders.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a', CODEPAGE = '65001');`
   Dates: `TRY_CONVERT(date, x, 23)` for `yyyy-mm-dd`, style `103` for `dd/mm/yyyy`.
@@ -251,12 +247,10 @@ New lab `labs/lab-07.html` · **The Architect's Desk**: exercises ids `ex-7a-1`�
 - **Online, free**: the Azure SQL Database free offer (hedge the limits) for projects; Lab 04 still uses Azure SQL Database.
 - Every expected output must be recomputed (with node) from the data; outputs not verified on a live server must be written so small formatting differences don't matter.
 
-### Project Brewery is a gift, not a headline
-Home page: only a one- or two-line teaser. Top nav: a small gift-style link. `projects.html` is the hub: how to use this book to build projects and a résumé, then the briefs. In chapters/labs: short pointers only (the existing "Turn this lab into a portfolio project" sections stay).
 
 ## Lab clarity rules (December 2026)
 
-Every lab and Project Brewery brief must work for a reader who lands on it directly, **and stay short**. Clarity comes from precise steps, not from more paragraphs.
+Every lab must work for a reader who lands on it directly, **and stay short**. Clarity comes from precise steps, not from more paragraphs.
 
 - **Shared habits live once, in the Workbook hub** (`labs.html#workbench`): working folder (`#wb-folder`), start SQL Server and connect (`#wb-connect`), run a box and read Results/Messages (`#wb-run`), databases from earlier labs and how to get them back (`#wb-databases`), Azure habits (`#wb-azure`). Never repeat these in a lab: link to them.
 - **Before you start** = one sentence of context, a **Ready?** box (`.ready > ul`, 3–4 one-line checks, each linking to the workbench or the exact earlier exercise), a **Files for this lab** box, and only what is specific to this lab (e.g. Lab 03's new `KettleModel`).
@@ -276,7 +270,7 @@ From the full fresher review, which was read as a complete beginner. Keep every 
 - **Setup promise.** Say about 10 GB free disk space, administrator rights, an internet connection and about 45 minutes for the Lab 01 installs. Readers run their first SQL in Lab 01; Chapter 03 then teaches SQL properly.
 - **Kettle facts:**
   - There are 12 cafés (S01–S12), each with 2 fridges, so 24 fridges.
-  - Project Brewery's 2026 dataset grows the chain to 15 cafés.
+  - The year-sized 2026 dataset grows the chain to 15 cafés.
   - The fridge alert is "average above 5 °C over a 5-minute window". Where a figure's numbers need another window length, say "the window length is a business choice".
   - Sam is the Pune store manager. S03 alerts go to the Indiranagar store manager.
   - Priya orders from S01 Koregaon Park.

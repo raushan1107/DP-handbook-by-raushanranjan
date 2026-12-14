@@ -965,7 +965,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
 
 <section id="portfolio">
   <h2><span class="sec-num">★</span>Turn this lab into a portfolio project</h2>
-  <p>Today you put eight app events into Cosmos DB. Cute, but eight events won't get you hired. A quarter of a million events, a broken app release nobody noticed, and <em>you</em> being the one who found it? That's a story you can tell in any interview. And here's the fun part: the Project Brewery app data really does hide a bad release. Let's go and catch it.</p>
+  <p>Today you put eight app events into Cosmos DB. Cute, but eight events won't get you hired. A quarter of a million events, a broken app release nobody noticed, and <em>you</em> being the one who found it? That's a story you can tell in any interview. And here's the fun part: the year-sized app data in <a href="../practice-files.html#big-files">Practice files</a> really does hide a bad release. Let's go and catch it.</p>
   <div class="grid g2">
     <div class="card t-accent"><h4>Project name</h4>
       <p><strong>App Checkout Funnel and Release Health</strong></p>
@@ -978,7 +978,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
   <h3>Steps to extend it (one to two weeks)</h3>
   <ol>
     <li><strong>Land the data like a pro.</strong> Use the dated-folder layout from Exercise 5.2 for <code>practice-files/datasets/app-events-2026-q4.zip</code> (one JSON Lines file inside, about 67 MB once unzipped), either in your storage account or in a local <code>lake/raw/events/</code> folder that mirrors it. Write down your layout rule in the README.</li>
-    <li><strong>Flatten the JSON in your database.</strong> Unzip the file into your working folder (<code>C:\kettle</code> or <code>~/kettle</code>) and load every line, as plain text, into a one-column staging table in a database such as <code>KettleBrewery</code> (<code>kettlebrewery</code> on PostgreSQL and MySQL). Then pull the nested fields (<code>device.os</code>, <code>device.app_version</code>, <code>user.city</code>, <code>error_code</code>, <code>amount_inr</code>) into a flat <code>app_events</code> table: SQL Server uses <code>OPENJSON … WITH (…)</code>, PostgreSQL the <code>-&gt;</code> and <code>-&gt;&gt;</code> arrows of <code>jsonb</code>, MySQL <code>JSON_TABLE</code>. The starter below does the hard part. Hint: about 270,000 events, so check your row count matches before you go further, and skip any broken line (<code>ISJSON</code>, <code>IS JSON</code> or <code>JSON_VALID</code>).</li>
+    <li><strong>Flatten the JSON in your database.</strong> Unzip the file into your working folder (<code>C:\kettle</code> or <code>~/kettle</code>) and load every line, as plain text, into a one-column staging table in a database such as <code>KettlePortfolio</code> (<code>kettleportfolio</code> on PostgreSQL and MySQL). Then pull the nested fields (<code>device.os</code>, <code>device.app_version</code>, <code>user.city</code>, <code>error_code</code>, <code>amount_inr</code>) into a flat <code>app_events</code> table: SQL Server uses <code>OPENJSON … WITH (…)</code>, PostgreSQL the <code>-&gt;</code> and <code>-&gt;&gt;</code> arrows of <code>jsonb</code>, MySQL <code>JSON_TABLE</code>. The starter below does the hard part. Hint: about 270,000 events, so check your row count matches before you go further, and skip any broken line (<code>ISJSON</code>, <code>IS JSON</code> or <code>JSON_VALID</code>).</li>
     <li><strong>Build the funnel.</strong> Count sessions at each step: <code>app_open</code> → <code>view_menu</code> → <code>add_to_cart</code> → <code>checkout_started</code> → <code>checkout_completed</code>. Show the drop-off at each step, by week. Hint: you'll find more sessions adding to cart than viewing the menu (think of a “reorder” button). Real data is like that. Decide whether a session must pass every step in order or simply reach it, and explain your choice in the README. Interviewers love that kind of thinking.</li>
     <li><strong>Find the bad release.</strong> Calculate the checkout failure rate (<code>checkout_failed</code> ÷ <code>checkout_started</code>) by OS, app version and day. One combination will stand out a lot. Find the dates it started and stopped, and which <code>error_code</code> dominates. I won't spoil the answer!</li>
     <li><strong>Bring Cosmos DB back in (optional, small).</strong> Load a sample of a few hundred events into your Cosmos DB container and compare the request charge of a query on the partition key with a cross-partition one. Put the RU numbers in a small table. It shows you understand <em>why</em> partition keys matter, not just the definition.</li>
@@ -988,7 +988,7 @@ Free Tier         On        (Route B with the discount applied)</pre></div>
     <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
     <div role="tabpanel">
   <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · starter for step 2 (Windows path; on macOS or Linux, SQL Server runs in Docker and sees ~/kettle as '/kettle/…')</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c">-- 0. In your project database: CREATE DATABASE KettleBrewery; then USE it, and CREATE SCHEMA stg; once</span>
+<pre><span class="c">-- 0. In your project database: CREATE DATABASE KettlePortfolio; then USE it, and CREATE SCHEMA stg; once</span>
 <span class="c">-- 1. One line of JSON per row. FIELDTERMINATOR 0x0b (a character that never appears)</span>
 <span class="c">--    tells SQL Server "there are no columns here, keep the whole line together".</span>
 CREATE TABLE stg.app_events_raw (line NVARCHAR(MAX));
@@ -1032,7 +1032,7 @@ SELECT COUNT(*) AS events FROM dbo.app_events;</pre></div>
     </div>
     <div role="tabpanel" hidden>
   <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · starter for step 2 (Windows path; on macOS or Linux use '/Users/&lt;you&gt;/kettle/…' or '/home/&lt;you&gt;/kettle/…', and '/kettle/…' if your server runs in Docker)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
-<pre><span class="c">-- 0. Once: CREATE DATABASE kettlebrewery; then connect to it (PostgreSQL has no USE)</span>
+<pre><span class="c">-- 0. Once: CREATE DATABASE kettleportfolio; then connect to it (PostgreSQL has no USE)</span>
 <span class="c">-- 1. One line of JSON per row. The odd delimiter and quote (\x01, \x02) never appear</span>
 <span class="c">--    in the file, which tells COPY "there are no columns here, keep the whole line".</span>
 CREATE SCHEMA IF NOT EXISTS stg;
@@ -1077,8 +1077,8 @@ SELECT COUNT(*) AS events FROM app_events;</pre></div>
   <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · starter for step 2 (Windows path; on macOS or Linux use '/Users/&lt;you&gt;/kettle/…' or '/home/&lt;you&gt;/kettle/…', and '/kettle/…' if your server runs in Docker)</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre><span class="c">-- 0. One database for the project. MySQL has no schemas inside it, so the</span>
 <span class="c">--    staging table gets a stg_ prefix instead of a stg. schema.</span>
-CREATE DATABASE IF NOT EXISTS kettlebrewery;
-USE kettlebrewery;
+CREATE DATABASE IF NOT EXISTS kettleportfolio;
+USE kettleportfolio;
 
 <span class="c">-- 1. One line of JSON per row: the file has no tabs, so "split at tabs" keeps each line whole</span>
 CREATE TABLE stg_app_events_raw (line LONGTEXT);
@@ -1142,10 +1142,6 @@ SELECT COUNT(*) AS events FROM app_events;</pre></div>
     <li>Processed [270K] semi-structured app events (JSON) in [SQL Server with OPENJSON / PostgreSQL with jsonb / MySQL with JSON_TABLE] into a checkout funnel, measuring step-by-step drop-off across [N] weeks and [M] app versions.</li>
     <li>Identified a faulty mobile release whose checkout failure rate was [X]× the baseline over [N] days, estimated [₹Y] in lost orders, and proposed an alert threshold to catch it within an hour.</li>
   </ul>
-  <div class="block next">
-    <div><strong>Want the full brief?</strong> The Project Brewery version has milestones, “done when” checks and stretch goals.</div>
-    <a class="btn primary" href="../projects.html#p-app-funnel">Open the App Checkout Funnel brief →</a>
-  </div>
 </section>
 
 <section id="recap">

@@ -49,7 +49,7 @@
     <figcaption><b>The eight files by shape.</b> Chapter 01 explains these three shapes. Lab 01, Exercise 1.1 asks you to sort the files yourself before you look at this picture too closely.</figcaption>
   </figure>
   <div class="block safe"><div class="bh">All data is fictional</div><p>Kettle &amp; Co., its cafés, people, customers, suppliers and every number are invented for training. IP addresses in the web log come from ranges reserved for documentation. Use the files in any tool you like.</p></div>
-  <div class="block trainer"><div class="bh">Looking for the big files?</div><p>The year-sized datasets for portfolio projects (orders, customers, app events, fridge telemetry and more, about 7 MB compressed) live in <a href="projects.html#datasets">Project Brewery's datasets table</a>. Each big file comes as a <code>.zip</code>: double-click to unzip it (Explorer and Finder both can), because SQL Server cannot read compressed files. Project Brewery explains each one and how to load it into SQL Server.</p></div>
+  <div class="block trainer"><div class="bh">Looking for the big files?</div><p>The year-sized datasets for portfolio projects (orders, customers, app events, fridge telemetry and more, about 7 MB compressed) are in <a href="#big-files">The big files</a>, further down this page. Each big file comes as a <code>.zip</code>: double-click to unzip it (Explorer and Finder both can), because SQL Server cannot read compressed files. That section explains each one and how to load it into SQL Server, PostgreSQL or MySQL.</p></div>
   <div class="block tip"><div class="bh">Unzipping the Download-all file</div><p>The zip holds all 12 files, side by side. <strong>Windows:</strong> right-click <code>kettle-practice-files.zip</code> › <strong>Extract All…</strong>, type <code>C:\kettle</code> as the folder and click <strong>Extract</strong>. <strong>macOS:</strong> double-click the zip in Finder, then drag the files out of the new folder into <code>kettle</code> in your home folder. Either way, check that <code>orders.csv</code> sits directly inside <code>kettle</code>, not in a folder inside it.</p></div>
   <div class="block tip"><div class="bh">Opening a file in the browser instead of downloading it?</div><p>Some browsers show text files instead of saving them. Right-click <strong>Download</strong> and choose <strong>Save link as…</strong>, then keep the exact file name.</p></div>
 </section>
@@ -363,6 +363,459 @@ CREATE TABLE dbo.orders (
       <tr><td><a href="practice-files/lab07/vada-pav.svg" download><code>vada-pav.svg</code></a></td><td>A second menu photo for the same exercise.</td><td>Lab 07</td></tr>
     </tbody>
   </table></div>
+</section>
+
+<section id="big-files">
+  <h2>The big files: a full year of Kettle &amp; Co.</h2>
+  <p>The labs used tiny files so you could see every row. Real companies do not have 31 orders. So for the “Turn this lab into a portfolio project” steps at the end of each lab, I generated a full year of Kettle &amp; Co. data: more than a lakh orders (1 lakh = 100,000; Indian numbering groups digits as 1,00,000), a quarter of app clicks, a month of fridge readings and more. It is big enough to feel real, and small enough to run on a normal laptop with SQL Server, PostgreSQL or MySQL. Each big file comes as a <code>.zip</code> with exactly one file inside, so a double-click in File Explorer or Finder opens it.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>File</th><th>Rows</th><th>Download</th><th>Unzipped</th><th>What is inside</th></tr></thead>
+    <tbody>
+      <tr><td><a href="practice-files/datasets/stores-2026.csv" download>stores-2026.csv</a></td><td>15</td><td>0.9 KB</td><td>not zipped</td><td>15 cafés in six cities, including three that open during 2026</td></tr>
+      <tr><td><a href="practice-files/datasets/menu-price-history.csv" download>menu-price-history.csv</a></td><td>23</td><td>1.3 KB</td><td>not zipped</td><td>12 menu items with their price history (<code>valid_from</code>, <code>valid_to</code>, <code>is_current</code>)</td></tr>
+      <tr><td><a href="practice-files/datasets/customers.zip" download>customers.zip</a><br><span class="muted">holds <code>customers.csv</code></span></td><td>24,000</td><td>573 KB</td><td>2.2 MB</td><td>synthetic customers with <em>fake</em> personal data, loyalty tier and marketing opt-in</td></tr>
+      <tr><td><a href="practice-files/datasets/orders-2026.zip" download>orders-2026.zip</a><br><span class="muted">holds <code>orders-2026.csv</code></span></td><td>106,558</td><td>1.1 MB</td><td>5.9 MB</td><td>order headers for all of 2026: time, café, channel, payment, customer, promo, status</td></tr>
+      <tr><td><a href="practice-files/datasets/order-lines-2026.zip" download>order-lines-2026.zip</a><br><span class="muted">holds <code>order-lines-2026.csv</code></span></td><td>181,327</td><td>618 KB</td><td>3.5 MB</td><td>the items in each order: quantity, unit price, discount</td></tr>
+      <tr><td><a href="practice-files/datasets/app-events-2026-q4.zip" download>app-events-2026-q4.zip</a><br><span class="muted">holds <code>app-events-2026-q4.jsonl</code></span></td><td>270,355</td><td>3.9 MB</td><td>64.3 MB</td><td>mobile app events, October–December, nested JSON (user, device, cart)</td></tr>
+      <tr><td><a href="practice-files/datasets/fridge-telemetry-2026-11.zip" download>fridge-telemetry-2026-11.zip</a><br><span class="muted">holds <code>fridge-telemetry-2026-11.jsonl</code></span></td><td>259,092</td><td>866 KB</td><td>25.2 MB</td><td>30 fridges (two per café) reporting temperature every 5 minutes in November</td></tr>
+      <tr><td><a href="practice-files/datasets/reviews-2026.zip" download>reviews-2026.zip</a><br><span class="muted">holds <code>reviews-2026.jsonl</code></span></td><td>5,487</td><td>43 KB</td><td>809 KB</td><td>customer reviews with stars, source and free text</td></tr>
+      <tr><td><a href="practice-files/datasets/supplier-deliveries-2026.zip" download>supplier-deliveries-2026.zip</a><br><span class="muted">holds <code>supplier-deliveries-2026.csv</code></span></td><td>4,733</td><td>42 KB</td><td>439 KB</td><td>purchase orders: ordered vs delivered quantity, promised vs delivered date</td></tr>
+      <tr><td><a href="practice-files/datasets/staff-shifts-2026-q4.zip" download>staff-shifts-2026-q4.zip</a><br><span class="muted">holds <code>staff-shifts-2026-q4.csv</code></span></td><td>4,128</td><td>12 KB</td><td>152 KB</td><td>staff on each shift, per café per day, October–December</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Rows are data rows, without the header line. Also there: <a href="practice-files/datasets/README.md" download>README.md</a> (a short description) and <a href="practice-files/datasets/manifest.json" download>manifest.json</a> (exact row counts, and byte sizes before and after unzipping, handy for checking your download). A manifest is just a packing list: open it in VS Code and compare each file's <code>rows</code> with your <code>COUNT(*)</code>.</p>
+
+  <figure class="fig scroll">
+    <svg viewBox="0 0 900 300" role="img" aria-label="How the datasets join. Orders link to stores by store_id, to customers by customer_id and to order lines by order_id. Order lines link to the menu price history by item_id and the order date. App events link to customers and stores. Fridge telemetry, supplier deliveries, staff shifts and reviews all link to stores by store_id.">
+      <defs><marker id="bf4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <g font-size="12.5" text-anchor="middle">
+        <rect class="b-accent" x="370" y="120" width="160" height="56" rx="10"/><text x="450" y="144" font-weight="700">stores</text><text x="450" y="162" class="t-mono t-muted" font-size="10.5">store_id</text>
+        <rect class="b-teal" x="140" y="120" width="160" height="56" rx="10"/><text x="220" y="144" font-weight="700">orders</text><text x="220" y="162" class="t-mono t-muted" font-size="10.5">order_id</text>
+        <rect class="b-teal" x="10" y="226" width="160" height="56" rx="10"/><text x="90" y="250" font-weight="700">order lines</text><text x="90" y="268" class="t-mono t-muted" font-size="10.5">order_id, item_id</text>
+        <rect class="b-amber" x="200" y="226" width="170" height="56" rx="10"/><text x="285" y="250" font-weight="700">menu price history</text><text x="285" y="268" class="t-mono t-muted" font-size="10.5">item_id + date</text>
+        <rect class="b-blue" x="140" y="14" width="160" height="56" rx="10"/><text x="220" y="38" font-weight="700">customers</text><text x="220" y="56" class="t-mono t-muted" font-size="10.5">customer_id</text>
+        <rect class="b-violet" x="370" y="14" width="160" height="56" rx="10"/><text x="450" y="38" font-weight="700">app events</text><text x="450" y="56" class="t-mono t-muted" font-size="10.5">session_id</text>
+        <rect class="b-rose" x="600" y="14" width="160" height="56" rx="10"/><text x="680" y="38" font-weight="700">reviews</text><text x="680" y="56" class="t-mono t-muted" font-size="10.5">review_id</text>
+        <rect class="b-green" x="620" y="120" width="170" height="56" rx="10"/><text x="705" y="144" font-weight="700">fridge telemetry</text><text x="705" y="162" class="t-mono t-muted" font-size="10.5">device_id + ts</text>
+        <rect class="b-surface" x="420" y="226" width="180" height="56" rx="10"/><text x="510" y="250" font-weight="700">supplier deliveries</text><text x="510" y="268" class="t-mono t-muted" font-size="10.5">po_id</text>
+        <rect class="b-surface" x="640" y="226" width="160" height="56" rx="10"/><text x="720" y="250" font-weight="700">staff shifts</text><text x="720" y="268" class="t-mono t-muted" font-size="10.5">date + shift</text>
+      </g>
+      <g>
+        <path class="ln" d="M300 148 H366" marker-end="url(#bf4a)"/>
+        <path class="ln" d="M220 120 V74" marker-end="url(#bf4a)"/>
+        <path class="ln" d="M180 176 L110 222" marker-end="url(#bf4a)"/>
+        <path class="ln" d="M170 254 H196" marker-end="url(#bf4a)"/>
+        <path class="ln-dash" d="M370 42 H304" marker-end="url(#bf4a)"/>
+        <path class="ln-dash" d="M450 70 V116" marker-end="url(#bf4a)"/>
+        <path class="ln" d="M650 70 L520 118" marker-end="url(#bf4a)"/>
+        <path class="ln" d="M620 148 H534" marker-end="url(#bf4a)"/>
+        <path class="ln" d="M500 226 L470 180" marker-end="url(#bf4a)"/>
+        <path class="ln" d="M680 226 L520 178" marker-end="url(#bf4a)"/>
+      </g>
+      <text x="860" y="292" text-anchor="end" class="t-muted" font-size="11">solid: store_id, order_id, item_id · dashed: customer_id, store_id inside the app JSON</text>
+    </svg>
+    <figcaption><b>How the big files fit together.</b> <code>stores</code> sits in the middle, so almost everything can be sliced by café and city. Keep this picture open while you work: half of all project bugs are a join on the wrong column.</figcaption>
+  </figure>
+
+  <h3>What “fictional but realistic” means</h3>
+  <p>I wrote a small program, <code>tools/generate-datasets.js</code>, that invents this data with a fixed random seed. So everyone in the world gets <em>exactly</em> the same files, and the numbers I quote below will match yours. But I did not make it clean and boring. Real data is messy, and real businesses have real problems hiding in their data. So this data has both.</p>
+  <div class="block imagine"><div class="bh">There is at least one real problem hiding in these files</div>
+    <p>On purpose, I have buried business problems in the data, the kind a manager would happily pay someone to find. I will not tell you what they are. The portfolio steps at the end of the labs hint at <em>where to look</em>, and that is all. When you find one, you will know, and you will have the best line on your resume. Please don't spoil it for your friends; let them have the “aha!” too.</p>
+  </div>
+
+  <h3>Open the big files in your database</h3>
+  <p>No database can read inside a <code>.zip</code>, so we unzip once and then load. Every SQL step on this page works in <strong>SQL Server, PostgreSQL or MySQL</strong>: you pick one, and you stay with it. Not installed yet? Follow <a href="setup.html#pick">Set up your database</a>, then come back. Ready? Follow me.</p>
+  <div class="block plain"><div class="bh">Steps A · B · C at a glance</div><ul>
+    <li><strong>Aim:</strong> get the year of Kettle &amp; Co. files into one project database, untouched, so every portfolio step can start from it.</li>
+    <li><strong>You will:</strong> unzip the files (A), create the project database and load the orders and app events (B), load the other CSV files (C).</li>
+    <li><strong>Where you work:</strong> in your own database on this laptop (SQL Server, PostgreSQL or MySQL; pick yours below).</li>
+    <li><strong>You need:</strong> your database and its editor from <a href="setup.html#pick">Set up your database</a>, with file loading switched on (<a href="setup.html#load-files">Let it read your files</a>). <strong>Pick your database once</strong> on any SQL box below: every SQL box on this page, and on every other page, then shows that database.</li>
+  </ul></div>
+  <div class="ready"><div class="bh">Every big-file step starts the same way</div><ul>
+    <li><strong>Your database and its editor</strong> (most steps): SQL Server or PostgreSQL in VS Code, or MySQL in MySQL Workbench. <span class="how"><a href="setup.html#pick">Set up your database</a> · <a href="labs.html#wb-connect">start and connect</a> · <a href="labs.html#wb-run">run a box</a></span></li>
+    <li><strong>Download the files your step lists into <code>C:\kettle\zips</code></strong> (Windows) or <code>~/kettle/zips</code> (macOS and Linux), then unzip them into <code>datasets</code> with step A below. Databases can't read inside a zip.</li>
+    <li><strong>Load what you need</strong> into the <code>KettlePortfolio</code> database (<code>kettleportfolio</code> in PostgreSQL and MySQL) with steps B and C.</li>
+  </ul></div>
+  <h4>A · Unzip everything into one working folder</h4>
+  <p>First, download the files you need: click a file name in the table above (or the download links in a lab’s portfolio step). Your browser saves them in your <strong>Downloads</strong> folder. Make a folder called <code>zips</code> inside your working folder and move the downloads into it. Need only one or two files? Download just those; the commands below work the same, you'll simply see fewer files at the end.</p>
+  <div class="routes">
+    <div role="tablist" aria-label="Your computer">
+      <button role="tab" type="button">Windows</button><button role="tab" type="button">macOS and Linux</button>
+    </div>
+    <div role="tabpanel">
+      <p>Save the eight zips and the two plain CSV files into <code>C:\kettle\zips</code>. Then open <strong>PowerShell</strong> (press the Windows key, type <code>PowerShell</code>, press Enter) and run these lines one at a time. Type only what comes after <code>PS&gt;</code>, or use the Copy button.</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PowerShell · Windows</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">PS&gt; </span>New-Item -ItemType Directory -Force C:\kettle\datasets
+<span class="p">PS&gt; </span>Get-ChildItem C:\kettle\zips\*.zip | ForEach-Object { Expand-Archive $_.FullName -DestinationPath C:\kettle\datasets -Force }
+<span class="p">PS&gt; </span>Copy-Item C:\kettle\zips\*.csv C:\kettle\datasets
+<span class="p">PS&gt; </span>Get-ChildItem C:\kettle\datasets</pre></div>
+      <p>You should see ten files: eight <code>.csv</code> or <code>.jsonl</code> files from the zips, plus the two small CSVs. Prefer the mouse? Right-click each zip in File Explorer, choose <strong>Extract All…</strong>, set the destination to <code>C:\kettle\datasets</code> and click <strong>Extract</strong>; then copy the two CSV files there too.</p>
+    </div>
+    <div role="tabpanel" hidden>
+      <p>Save the eight zips and the two plain CSV files into <code>~/kettle/zips</code>. If your database runs in Docker (<code>kettle-sql</code>, <code>kettle-pg</code> or <code>kettle-mysql</code> from <a href="setup.html#pick">Set up your database</a>), the container sees <code>~/kettle</code> as <code>/kettle</code>. (Not sure it's running? <code>docker ps</code> in Terminal lists it; if it doesn't, <code>docker start</code> plus its name.) A PostgreSQL or MySQL installed straight on the computer reads <code>/Users/&lt;you&gt;/kettle</code> (macOS) or <code>/home/&lt;you&gt;/kettle</code> (Linux).</p>
+      <div class="prompt cmd"><div class="prompt-bar"><span class="shell">Terminal · macOS</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="p">$ </span>mkdir -p ~/kettle/datasets
+<span class="p">$ </span>for z in ~/kettle/zips/*.zip; do unzip -o "$z" -d ~/kettle/datasets; done
+<span class="p">$ </span>cp ~/kettle/zips/*.csv ~/kettle/datasets/
+<span class="p">$ </span>ls -lh ~/kettle/datasets</pre></div>
+      <p>Open <strong>Terminal</strong> (on a Mac: Cmd + Space, type <code>Terminal</code>, press Enter) and run the lines above one at a time, typing only what comes after <code>$</code>. The last line should list ten files. Prefer the mouse? Double-click each zip in Finder and drag the file that appears into <code>~/kettle/datasets</code>.</p>
+      <p>In every SQL path on this page, change <code>C:\kettle\datasets\</code> (or <code>C:/kettle/datasets/</code>) to <code>/kettle/datasets/</code> in Docker, or to the full <code>/Users/&lt;you&gt;/kettle/datasets/</code> path otherwise. The server can't read <code>~</code>.</p>
+    </div>
+  </div>
+  <h4>B · Create the project database and take a first look</h4>
+  <p>Pick your database on the tabs below (the page remembers it), open your editor and connect, then run the box. Never run a box before? <a href="labs.html#wb-run">Run a box and read the results</a> shows how, for all three databases.</p>
+  <div class="routes">
+    <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+    <div role="tabpanel">
+  <p>Open VS Code, connect to your SQL Server (<code>localhost</code> on Windows, or <code>localhost,1433</code> as <code>sa</code> in Docker), open a new query and run this, one batch at a time if you like. <code>GO</code> just tells the tool “send everything above me now”. Never connected from VS Code before? <a href="labs/lab-01.html#ex-1-4">Lab 01, Exercise 1.4</a> (step 3c) shows the exact clicks: <strong>SQL Server</strong> icon in the left bar → <strong>Add Connection</strong> → server name → authentication. To open a query window, right-click your connection and choose <strong>New Query</strong>; to run, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> (<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> on a Mac) or click the <strong>▷ Run</strong> button at the top right of the editor. Select a few lines first if you want to run only those.</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · first look</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- One database for all your portfolio work</span>
+CREATE DATABASE KettlePortfolio;
+GO
+USE KettlePortfolio;
+GO
+CREATE SCHEMA stg;   <span class="c">-- staging: raw text, exactly as the file says</span>
+GO
+<span class="c">-- Everything as text first, so SQL Server cannot "helpfully" hide a problem</span>
+CREATE TABLE stg.orders (
+  order_id NVARCHAR(50), order_ts NVARCHAR(50), store_id NVARCHAR(50),
+  channel NVARCHAR(50), payment_method NVARCHAR(50), customer_id NVARCHAR(50),
+  promo_code NVARCHAR(50), status NVARCHAR(50));
+BULK INSERT stg.orders
+  FROM 'C:\kettle\datasets\orders-2026.csv'
+  WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a');
+SELECT COUNT(*) AS row_count FROM stg.orders;
+<span class="o">106558</span>
+<span class="c">-- JSON Lines: load each line as one row of text, then read it with JSON functions</span>
+CREATE TABLE stg.app_events_raw (line NVARCHAR(MAX));
+BULK INSERT stg.app_events_raw
+  FROM 'C:\kettle\datasets\app-events-2026-q4.jsonl'
+  WITH (FIELDTERMINATOR = '0x0b', ROWTERMINATOR = '0x0a');
+SELECT TOP (5) JSON_VALUE(line, '$.event_type') AS event_type,
+       JSON_VALUE(line, '$.device.os') AS os, COUNT(*) AS events
+FROM stg.app_events_raw
+GROUP BY JSON_VALUE(line, '$.event_type'), JSON_VALUE(line, '$.device.os')
+ORDER BY events DESC;</pre></div>
+      <p class="muted">macOS / Docker: change <code>C:\kettle\</code> to <code>/kettle/</code> and turn every <code>\</code> in the path into <code>/</code>, for example <code>/kettle/datasets/orders-2026.csv</code>.</p>
+  <details class="sql-why"><summary>Read it like this</summary>
+    <dl>
+      <dt>CREATE DATABASE KettlePortfolio;</dt><dd>Make a new, empty database to hold all your project tables. Run it once; a second time it says the database already exists, which is fine.</dd>
+      <dt>GO</dt><dd>Not SQL at all: a signal to VS Code (or SSMS) to send the lines above it as one batch. We need it because <code>CREATE SCHEMA</code> must be the first statement in its batch.</dd>
+      <dt>USE KettlePortfolio;</dt><dd>Run everything after this inside the new database, not in the built-in <code>master</code> database.</dd>
+      <dt>CREATE SCHEMA stg;</dt><dd>A schema is a named drawer inside the database. <code>stg</code> (staging) is the drawer for raw, untouched copies of the files.</dd>
+      <dt>CREATE TABLE stg.orders (… NVARCHAR(50) …)</dt><dd>One column per column in the CSV, in the same order as the file's header line. Every column is text, so no row is rejected and no odd value is quietly “fixed”.</dd>
+      <dt>BULK INSERT … FROM '…' WITH (…)</dt><dd>Read the whole file from disk into the table. <code>FORMAT = 'CSV'</code> understands commas and quotes, <code>FIRSTROW = 2</code> skips the header, <code>FIELDQUOTE = '"'</code> names the quote character, and <code>ROWTERMINATOR = '0x0a'</code> says each line ends with a line-feed character (hex 0A). The SQL Server service reads the path, not you, so it must be a path the server can see.</dd>
+      <dt>SELECT COUNT(*) AS row_count FROM stg.orders;</dt><dd>Count the rows. 106,558 matches <code>manifest.json</code> (106,559 lines minus the header), so the whole file arrived.</dd>
+      <dt>CREATE TABLE stg.app_events_raw (line NVARCHAR(MAX));</dt><dd>One text column big enough for a whole JSON line, however long.</dd>
+      <dt>FIELDTERMINATOR = '0x0b'</dt><dd>Splits fields on a vertical-tab character, which never appears in the file. So SQL Server never splits a line: each whole line lands in the one column.</dd>
+      <dt>JSON_VALUE(line, '$.device.os')</dt><dd>Pull one value out of the JSON text by its path: <code>$</code> is the whole document, <code>.device.os</code> is the <code>os</code> inside <code>device</code>.</dd>
+      <dt>GROUP BY … COUNT(*) AS events</dt><dd>One answer row per event type and OS pair, with how many events it has.</dd>
+      <dt>ORDER BY events DESC with TOP (5)</dt><dd>Sort biggest first and keep the top five.</dd>
+    </dl>
+    <p class="think"><b>The thinking:</b> “Did the file arrive, and what is in it?” → land it untouched in staging → count the rows and compare with the manifest → peek at the most common values before deciding how to clean anything.</p>
+  </details>
+    </div>
+    <div role="tabpanel" hidden>
+  <p>Open VS Code, click the <strong>PostgreSQL</strong> icon in the left bar and connect to your server as in <a href="setup.html#vs-code">Set up your database › VS Code</a>. Open a new query and run this one line first:</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · make the project database</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- One database for all your portfolio work</span>
+CREATE DATABASE kettleportfolio;</pre></div>
+  <p>PostgreSQL has no <code>USE</code>: a connection always belongs to one database. So <strong>switch to <code>kettleportfolio</code> now</strong>: in VS Code, connect again and choose <code>kettleportfolio</code> as the database (in the <code>psql</code> command line, type <code>\c kettleportfolio</code>). Then open a new query on that connection and run the box below. Every PostgreSQL box on this page runs in <code>kettleportfolio</code>.</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · first look</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>CREATE SCHEMA stg;   <span class="c">-- staging: raw text, exactly as the file says</span>
+<span class="c">-- Everything as text first, so PostgreSQL cannot "helpfully" hide a problem</span>
+CREATE TABLE stg.orders (
+  order_id TEXT, order_ts TEXT, store_id TEXT,
+  channel TEXT, payment_method TEXT, customer_id TEXT,
+  promo_code TEXT, status TEXT);
+COPY stg.orders FROM 'C:/kettle/datasets/orders-2026.csv'
+  WITH (FORMAT csv, HEADER true);
+SELECT COUNT(*) AS row_count FROM stg.orders;
+<span class="c">-- JSON Lines: load each line as one row of text, then read it with JSON operators</span>
+CREATE TABLE stg.app_events_raw (line TEXT);
+COPY stg.app_events_raw FROM 'C:/kettle/datasets/app-events-2026-q4.jsonl'
+  WITH (FORMAT csv, DELIMITER E'\x01', QUOTE E'\x02');
+SELECT line::jsonb -&gt;&gt; 'event_type' AS event_type,
+       line::jsonb -&gt; 'device' -&gt;&gt; 'os' AS os, COUNT(*) AS events
+FROM stg.app_events_raw
+GROUP BY 1, 2
+ORDER BY events DESC
+LIMIT 5;</pre></div>
+  <p class="muted">Paths: use forward slashes, even on Windows. macOS and Linux: <code>/Users/&lt;you&gt;/kettle/datasets/…</code> or <code>/home/&lt;you&gt;/kettle/datasets/…</code>; in Docker (<code>kettle-pg</code>): <code>/kettle/datasets/…</code>. “Permission denied”? See <a href="setup.html#load-files">Let it read your files</a>.</p>
+  <div class="output"><div class="out-bar">Expected messages (first part)</div><pre>CREATE SCHEMA
+CREATE TABLE
+COPY 106558
+row_count
+106558</pre></div>
+  <details class="sql-why"><summary>Read it like this</summary>
+    <dl>
+      <dt>CREATE DATABASE kettleportfolio;</dt><dd>Make a new, empty database for all your project tables. Lower-case name, because PostgreSQL folds unquoted names to lower case anyway.</dd>
+      <dt>CREATE SCHEMA stg;</dt><dd>A schema is a named drawer inside the database. <code>stg</code> (staging) is the drawer for raw, untouched copies of the files. Tables without a drawer name go into <code>public</code>, PostgreSQL's default drawer.</dd>
+      <dt>CREATE TABLE stg.orders (… TEXT …)</dt><dd>One column per column in the CSV, in the same order as the header line. Every column is <code>TEXT</code>, so no row is rejected and no odd value is quietly “fixed”.</dd>
+      <dt>COPY … FROM '…' WITH (FORMAT csv, HEADER true)</dt><dd>The PostgreSQL server itself reads the file from disk into the table. <code>HEADER true</code> skips the column-name line. Small difference to know: an empty field in a CSV arrives as <code>NULL</code>, not as an empty string.</dd>
+      <dt>SELECT COUNT(*) …</dt><dd>106,558 matches <code>manifest.json</code>, so the whole file arrived.</dd>
+      <dt>DELIMITER E'\x01', QUOTE E'\x02'</dt><dd>Tell <code>COPY</code> to split on, and quote with, two invisible characters that never appear in the file. So it never splits a JSON line: each whole line lands in the one <code>line</code> column. (Plain text format would treat backslashes in the JSON as special; this trick avoids that.)</dd>
+      <dt>line::jsonb -&gt;&gt; 'event_type'</dt><dd><code>::jsonb</code> reads the text as JSON. <code>-&gt;</code> steps into a nested object and <code>-&gt;&gt;</code> hands back a value as text, so <code>-&gt; 'device' -&gt;&gt; 'os'</code> is the <code>os</code> inside <code>device</code>.</dd>
+      <dt>GROUP BY 1, 2 … ORDER BY events DESC LIMIT 5</dt><dd>One row per event type and OS (1 and 2 mean “the first and second columns”), biggest first, top five only. <code>LIMIT</code> is PostgreSQL's <code>TOP</code>.</dd>
+    </dl>
+    <p class="think"><b>The thinking:</b> “Did the file arrive, and what is in it?” → land it untouched in staging → count the rows and compare with the manifest → peek at the most common values before deciding how to clean anything.</p>
+  </details>
+    </div>
+    <div role="tabpanel" hidden>
+  <p>Open <strong>MySQL Workbench</strong>, open your Kettle connection as in <a href="setup.html#vs-code">Set up your database</a>, and in a SQL editor tab run the box with the lightning-bolt <strong>Execute</strong> button.</p>
+  <p><strong>One thing first, in plain words:</strong> in MySQL, a schema and a database are the same thing, so there are no drawers <em>inside</em> a database. Where the other databases write <code>stg.orders</code> (drawer <code>stg</code>, table <code>orders</code>), MySQL on this page writes <code>stg_orders</code>: the drawer name becomes a prefix. Same idea, one underscore. Tables the others keep in <code>dbo</code> or <code>public</code> simply have no prefix.</p>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · first look</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- One database for all your portfolio work</span>
+CREATE DATABASE kettleportfolio;
+USE kettleportfolio;
+<span class="c">-- Everything as text first, so MySQL cannot "helpfully" hide a problem</span>
+CREATE TABLE stg_orders (
+  order_id VARCHAR(50), order_ts VARCHAR(50), store_id VARCHAR(50),
+  channel VARCHAR(50), payment_method VARCHAR(50), customer_id VARCHAR(50),
+  promo_code VARCHAR(50), status VARCHAR(50));
+LOAD DATA INFILE 'C:/kettle/datasets/orders-2026.csv' INTO TABLE stg_orders
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+  LINES TERMINATED BY '\n' IGNORE 1 LINES;
+SELECT COUNT(*) AS row_count FROM stg_orders;
+<span class="c">-- JSON Lines: load each line as one row of text, then read it with JSON operators</span>
+CREATE TABLE stg_app_events_raw (line LONGTEXT);
+LOAD DATA INFILE 'C:/kettle/datasets/app-events-2026-q4.jsonl' INTO TABLE stg_app_events_raw
+  FIELDS TERMINATED BY '\t' ESCAPED BY ''
+  LINES TERMINATED BY '\n';
+SELECT line-&gt;&gt;'$.event_type' AS event_type,
+       line-&gt;&gt;'$.device.os' AS os, COUNT(*) AS events
+FROM stg_app_events_raw
+GROUP BY event_type, os
+ORDER BY events DESC
+LIMIT 5;</pre></div>
+  <p class="muted">Paths: use forward slashes, even on Windows. macOS and Linux: <code>/Users/&lt;you&gt;/kettle/datasets/…</code> or <code>/home/&lt;you&gt;/kettle/datasets/…</code>; in Docker (<code>kettle-mysql</code>): <code>/kettle/datasets/…</code>. Error 1290 about <code>secure-file-priv</code>? See <a href="setup.html#load-files">Let it read your files</a>. The app-events load takes 10–20 seconds. Workbench tip for later: its “safe updates” setting refuses an <code>UPDATE</code> or <code>DELETE</code> whose <code>WHERE</code> doesn't use a key (error 1175); when you really mean it, run <code>SET SQL_SAFE_UPDATES = 0;</code> in that tab first.</p>
+  <div class="output"><div class="out-bar">Expected result (row count)</div><pre>row_count
+106558</pre></div>
+  <details class="sql-why"><summary>Read it like this</summary>
+    <dl>
+      <dt>CREATE DATABASE kettleportfolio; USE kettleportfolio;</dt><dd>Make a new, empty database for all your project tables, then run everything after it inside that database.</dd>
+      <dt>CREATE TABLE stg_orders (… VARCHAR(50) …)</dt><dd>One column per column in the CSV, in the same order as the header line. Every column is text, so no row is rejected and no odd value is quietly “fixed”.</dd>
+      <dt>LOAD DATA INFILE '…' INTO TABLE …</dt><dd>The MySQL server itself reads the file into the table. <code>FIELDS TERMINATED BY ','</code> splits on commas, <code>OPTIONALLY ENCLOSED BY '"'</code> understands quotes, <code>LINES TERMINATED BY '\n'</code> says each line ends with a line feed, and <code>IGNORE 1 LINES</code> skips the header. An empty field arrives as an empty string <code>''</code>, not <code>NULL</code>.</dd>
+      <dt>SELECT COUNT(*) …</dt><dd>106,558 matches <code>manifest.json</code>, so the whole file arrived.</dd>
+      <dt>LONGTEXT</dt><dd>A text column big enough for a whole JSON line, however long.</dd>
+      <dt>FIELDS TERMINATED BY '\t' ESCAPED BY ''</dt><dd>Split on a tab, which never appears in this file, so each whole line lands in the one column. <code>ESCAPED BY ''</code> stops MySQL treating backslashes inside the JSON as special.</dd>
+      <dt>line-&gt;&gt;'$.device.os'</dt><dd>Pull one value out of the JSON text by its path: <code>$</code> is the whole document, <code>.device.os</code> is the <code>os</code> inside <code>device</code>. <code>-&gt;&gt;</code> hands it back as plain text.</dd>
+      <dt>GROUP BY … ORDER BY events DESC LIMIT 5</dt><dd>One row per event type and OS, biggest first, top five only. <code>LIMIT</code> is MySQL's <code>TOP</code>.</dd>
+    </dl>
+    <p class="think"><b>The thinking:</b> “Did the file arrive, and what is in it?” → land it untouched in staging → count the rows and compare with the manifest → peek at the most common values before deciding how to clean anything.</p>
+  </details>
+    </div>
+  </div>
+  <div class="output"><div class="out-bar">Expected result of the last query (all three databases)</div><pre>event_type   os       events
+app_open     Android  48799
+add_to_cart  Android  45259
+app_open     iOS      29669
+add_to_cart  iOS      27362
+view_menu    Android  26977</pre></div>
+  <p>Every other file follows one of these two patterns: CSV into an all-text staging table, or JSON Lines into a one-column table. The files are plain English text (ASCII), so no special code page is needed on Windows or in Docker.</p>
+  <h4>C · Stage the other CSV files (copy once, reuse every time)</h4>
+  <p>The other CSV files load the same way as <code>stg.orders</code>. To save you guessing the column lists, here they all are. Run this in the same project database after step B. Load only the ones you need if you like; each pair of statements (create, then load) stands on its own. On macOS and Linux, change the paths as in step B.</p>
+  <div class="routes">
+    <div role="tablist" aria-label="Your database"><button role="tab" type="button">SQL Server</button><button role="tab" type="button">PostgreSQL</button><button role="tab" type="button">MySQL</button></div>
+    <div role="tabpanel">
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">T-SQL · SQL Server · staging tables for the CSV files</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE KettlePortfolio;
+<span class="c">-- Column names and order match each file's header line exactly</span>
+CREATE TABLE stg.stores (
+  store_id NVARCHAR(50), store_name NVARCHAR(100), city NVARCHAR(50),
+  opened_on NVARCHAR(50), seats NVARCHAR(50), has_drive_thru NVARCHAR(50));
+BULK INSERT stg.stores FROM 'C:\kettle\datasets\stores-2026.csv'
+  WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a');
+
+CREATE TABLE stg.order_lines (
+  order_id NVARCHAR(50), line_no NVARCHAR(50), item_id NVARCHAR(50),
+  quantity NVARCHAR(50), unit_price_inr NVARCHAR(50), discount_inr NVARCHAR(50));
+BULK INSERT stg.order_lines FROM 'C:\kettle\datasets\order-lines-2026.csv'
+  WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a');
+
+CREATE TABLE stg.customers (
+  customer_id NVARCHAR(50), first_name NVARCHAR(100), last_name NVARCHAR(100),
+  email NVARCHAR(200), phone NVARCHAR(50), city NVARCHAR(50), birth_year NVARCHAR(50),
+  signup_date NVARCHAR(50), loyalty_tier NVARCHAR(50), marketing_opt_in NVARCHAR(50));
+BULK INSERT stg.customers FROM 'C:\kettle\datasets\customers.csv'
+  WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a');
+
+CREATE TABLE stg.deliveries (
+  po_id NVARCHAR(50), supplier_id NVARCHAR(50), supplier_name NVARCHAR(100),
+  sku NVARCHAR(50), store_id NVARCHAR(50), ordered_qty NVARCHAR(50),
+  delivered_qty NVARCHAR(50), unit_cost_inr NVARCHAR(50), ordered_on NVARCHAR(50),
+  promised_on NVARCHAR(50), delivered_on NVARCHAR(50));
+BULK INSERT stg.deliveries FROM 'C:\kettle\datasets\supplier-deliveries-2026.csv'
+  WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a');
+
+CREATE TABLE stg.shifts (
+  shift_date NVARCHAR(50), store_id NVARCHAR(50), shift NVARCHAR(50),
+  start_time NVARCHAR(50), end_time NVARCHAR(50), staff_on_shift NVARCHAR(50));
+BULK INSERT stg.shifts FROM 'C:\kettle\datasets\staff-shifts-2026-q4.csv'
+  WITH (FORMAT = 'CSV', FIRSTROW = 2, FIELDQUOTE = '"', ROWTERMINATOR = '0x0a');
+
+<span class="c">-- A typed copy of the order lines, handy for most questions (blank prices become NULL)</span>
+SELECT TRY_CONVERT(int, order_id) AS order_id, TRY_CONVERT(int, line_no) AS line_no,
+       item_id, TRY_CONVERT(int, quantity) AS quantity,
+       TRY_CONVERT(int, NULLIF(unit_price_inr, '')) AS unit_price_inr,
+       TRY_CONVERT(int, discount_inr) AS discount_inr
+INTO dbo.order_lines
+FROM stg.order_lines;
+
+<span class="c">-- Check: did everything arrive?</span>
+SELECT 'stores' AS staged, COUNT(*) AS row_count FROM stg.stores
+UNION ALL SELECT 'order_lines', COUNT(*) FROM stg.order_lines
+UNION ALL SELECT 'customers',   COUNT(*) FROM stg.customers
+UNION ALL SELECT 'deliveries',  COUNT(*) FROM stg.deliveries
+UNION ALL SELECT 'shifts',      COUNT(*) FROM stg.shifts;</pre></div>
+      <p class="muted">macOS / Docker: change <code>C:\kettle\</code> to <code>/kettle/</code> and turn every <code>\</code> in the path into <code>/</code>, for example <code>/kettle/datasets/orders-2026.csv</code>.</p>
+  <details class="sql-why"><summary>Read it like this</summary>
+    <dl>
+      <dt>CREATE TABLE stg.… + BULK INSERT</dt><dd>Exactly the same pattern as <code>stg.orders</code> in step B: an all-text table shaped like the file, then one load. Only the column list changes.</dd>
+      <dt>TRY_CONVERT(int, quantity)</dt><dd>Turn the text into a whole number. If a value can't be converted, you get <code>NULL</code> instead of an error that stops the whole statement.</dd>
+      <dt>NULLIF(unit_price_inr, '')</dt><dd>A blank price is an empty string in staging. <code>NULLIF</code> turns <code>''</code> into <code>NULL</code>, which is SQL's honest way of saying “unknown”.</dd>
+      <dt>SELECT … INTO dbo.order_lines</dt><dd>Create a brand-new table <code>dbo.order_lines</code> from the query's result, columns and types included. It fails if the table already exists: <code>DROP TABLE dbo.order_lines;</code> first if you re-run it. (When you design your own, stricter <code>dbo.order_lines</code> with keys, drop this quick copy first.)</dd>
+      <dt>UNION ALL</dt><dd>Stack the five one-row counts into one small answer, so you check everything at a glance.</dd>
+    </dl>
+    <p class="think"><b>The thinking:</b> every file goes in raw first (so nothing is lost), then I make typed copies of only what I need, and I always finish a load by counting rows against <code>manifest.json</code>.</p>
+  </details>
+    </div>
+    <div role="tabpanel" hidden>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">PostgreSQL · staging tables for the CSV files</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre><span class="c">-- Run in kettleportfolio. Column names and order match each file's header line exactly</span>
+CREATE TABLE stg.stores (
+  store_id TEXT, store_name TEXT, city TEXT,
+  opened_on TEXT, seats TEXT, has_drive_thru TEXT);
+COPY stg.stores FROM 'C:/kettle/datasets/stores-2026.csv' WITH (FORMAT csv, HEADER true);
+
+CREATE TABLE stg.order_lines (
+  order_id TEXT, line_no TEXT, item_id TEXT,
+  quantity TEXT, unit_price_inr TEXT, discount_inr TEXT);
+COPY stg.order_lines FROM 'C:/kettle/datasets/order-lines-2026.csv' WITH (FORMAT csv, HEADER true);
+
+CREATE TABLE stg.customers (
+  customer_id TEXT, first_name TEXT, last_name TEXT,
+  email TEXT, phone TEXT, city TEXT, birth_year TEXT,
+  signup_date TEXT, loyalty_tier TEXT, marketing_opt_in TEXT);
+COPY stg.customers FROM 'C:/kettle/datasets/customers.csv' WITH (FORMAT csv, HEADER true);
+
+CREATE TABLE stg.deliveries (
+  po_id TEXT, supplier_id TEXT, supplier_name TEXT,
+  sku TEXT, store_id TEXT, ordered_qty TEXT,
+  delivered_qty TEXT, unit_cost_inr TEXT, ordered_on TEXT,
+  promised_on TEXT, delivered_on TEXT);
+COPY stg.deliveries FROM 'C:/kettle/datasets/supplier-deliveries-2026.csv' WITH (FORMAT csv, HEADER true);
+
+CREATE TABLE stg.shifts (
+  shift_date TEXT, store_id TEXT, shift TEXT,
+  start_time TEXT, end_time TEXT, staff_on_shift TEXT);
+COPY stg.shifts FROM 'C:/kettle/datasets/staff-shifts-2026-q4.csv' WITH (FORMAT csv, HEADER true);
+
+<span class="c">-- A typed copy of the order lines, handy for most questions (blank prices are already NULL)</span>
+CREATE TABLE order_lines AS
+SELECT order_id::int AS order_id, line_no::int AS line_no,
+       item_id, quantity::int AS quantity,
+       unit_price_inr::int AS unit_price_inr,
+       discount_inr::int AS discount_inr
+FROM stg.order_lines;
+
+<span class="c">-- Check: did everything arrive?</span>
+SELECT 'stores' AS staged, COUNT(*) AS row_count FROM stg.stores
+UNION ALL SELECT 'order_lines', COUNT(*) FROM stg.order_lines
+UNION ALL SELECT 'customers',   COUNT(*) FROM stg.customers
+UNION ALL SELECT 'deliveries',  COUNT(*) FROM stg.deliveries
+UNION ALL SELECT 'shifts',      COUNT(*) FROM stg.shifts;</pre></div>
+  <details class="sql-why"><summary>Read it like this</summary>
+    <dl>
+      <dt>CREATE TABLE stg.… + COPY</dt><dd>Exactly the same pattern as <code>stg.orders</code> in step B: an all-text table shaped like the file, then one load. Only the column list changes.</dd>
+      <dt>order_id::int</dt><dd><code>::int</code> turns text into a whole number. PostgreSQL has no <code>TRY_CONVERT</code>: a value that can't convert stops the whole statement with an error that names it. These columns are clean whole numbers, so that is fine here; for messy columns, check the pattern first with a <code>WHERE … ~ '^[0-9]+$'</code> filter.</dd>
+      <dt>unit_price_inr::int</dt><dd>A blank price already arrived as <code>NULL</code> (that is what <code>COPY</code> does with an empty CSV field), and <code>NULL::int</code> is simply <code>NULL</code>: SQL's honest way of saying “unknown”.</dd>
+      <dt>CREATE TABLE order_lines AS SELECT …</dt><dd>Create a brand-new table from the query's result, in the default <code>public</code> schema (the PostgreSQL cousin of SQL Server's <code>dbo</code>). It fails if the table already exists: <code>DROP TABLE order_lines;</code> first if you re-run it. (When you design your own, stricter <code>order_lines</code> with keys, drop this quick copy first.)</dd>
+      <dt>UNION ALL</dt><dd>Stack the five one-row counts into one small answer, so you check everything at a glance.</dd>
+    </dl>
+    <p class="think"><b>The thinking:</b> every file goes in raw first (so nothing is lost), then I make typed copies of only what I need, and I always finish a load by counting rows against <code>manifest.json</code>.</p>
+  </details>
+    </div>
+    <div role="tabpanel" hidden>
+  <div class="prompt cmd"><div class="prompt-bar"><span class="shell">MySQL · staging tables for the CSV files</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
+<pre>USE kettleportfolio;
+<span class="c">-- Column names and order match each file's header line exactly</span>
+CREATE TABLE stg_stores (
+  store_id VARCHAR(50), store_name VARCHAR(100), city VARCHAR(50),
+  opened_on VARCHAR(50), seats VARCHAR(50), has_drive_thru VARCHAR(50));
+LOAD DATA INFILE 'C:/kettle/datasets/stores-2026.csv' INTO TABLE stg_stores
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+  LINES TERMINATED BY '\n' IGNORE 1 LINES;
+
+CREATE TABLE stg_order_lines (
+  order_id VARCHAR(50), line_no VARCHAR(50), item_id VARCHAR(50),
+  quantity VARCHAR(50), unit_price_inr VARCHAR(50), discount_inr VARCHAR(50));
+LOAD DATA INFILE 'C:/kettle/datasets/order-lines-2026.csv' INTO TABLE stg_order_lines
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+  LINES TERMINATED BY '\n' IGNORE 1 LINES;
+
+CREATE TABLE stg_customers (
+  customer_id VARCHAR(50), first_name VARCHAR(100), last_name VARCHAR(100),
+  email VARCHAR(200), phone VARCHAR(50), city VARCHAR(50), birth_year VARCHAR(50),
+  signup_date VARCHAR(50), loyalty_tier VARCHAR(50), marketing_opt_in VARCHAR(50));
+LOAD DATA INFILE 'C:/kettle/datasets/customers.csv' INTO TABLE stg_customers
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+  LINES TERMINATED BY '\n' IGNORE 1 LINES;
+
+CREATE TABLE stg_deliveries (
+  po_id VARCHAR(50), supplier_id VARCHAR(50), supplier_name VARCHAR(100),
+  sku VARCHAR(50), store_id VARCHAR(50), ordered_qty VARCHAR(50),
+  delivered_qty VARCHAR(50), unit_cost_inr VARCHAR(50), ordered_on VARCHAR(50),
+  promised_on VARCHAR(50), delivered_on VARCHAR(50));
+LOAD DATA INFILE 'C:/kettle/datasets/supplier-deliveries-2026.csv' INTO TABLE stg_deliveries
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+  LINES TERMINATED BY '\n' IGNORE 1 LINES;
+
+CREATE TABLE stg_shifts (
+  shift_date VARCHAR(50), store_id VARCHAR(50), shift VARCHAR(50),
+  start_time VARCHAR(50), end_time VARCHAR(50), staff_on_shift VARCHAR(50));
+LOAD DATA INFILE 'C:/kettle/datasets/staff-shifts-2026-q4.csv' INTO TABLE stg_shifts
+  FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+  LINES TERMINATED BY '\n' IGNORE 1 LINES;
+
+<span class="c">-- A typed copy of the order lines, handy for most questions (blank prices become NULL)</span>
+CREATE TABLE order_lines AS
+SELECT CAST(order_id AS SIGNED) AS order_id, CAST(line_no AS SIGNED) AS line_no,
+       item_id, CAST(quantity AS SIGNED) AS quantity,
+       CAST(NULLIF(unit_price_inr, '') AS SIGNED) AS unit_price_inr,
+       CAST(discount_inr AS SIGNED) AS discount_inr
+FROM stg_order_lines;
+
+<span class="c">-- Check: did everything arrive?</span>
+SELECT 'stores' AS staged, COUNT(*) AS row_count FROM stg_stores
+UNION ALL SELECT 'order_lines', COUNT(*) FROM stg_order_lines
+UNION ALL SELECT 'customers',   COUNT(*) FROM stg_customers
+UNION ALL SELECT 'deliveries',  COUNT(*) FROM stg_deliveries
+UNION ALL SELECT 'shifts',      COUNT(*) FROM stg_shifts;</pre></div>
+  <details class="sql-why"><summary>Read it like this</summary>
+    <dl>
+      <dt>CREATE TABLE stg_… + LOAD DATA INFILE</dt><dd>Exactly the same pattern as <code>stg_orders</code> in step B: an all-text table shaped like the file, then one load. Only the column list changes.</dd>
+      <dt>CAST(quantity AS SIGNED)</dt><dd>Turn the text into a whole number (<code>SIGNED</code> means a whole number that may be negative).</dd>
+      <dt>NULLIF(unit_price_inr, '')</dt><dd>A blank price is an empty string in staging. <code>NULLIF</code> turns <code>''</code> into <code>NULL</code>, SQL's honest way of saying “unknown”. Without it, MySQL would refuse the row (or, in a looser mode, quietly turn it into 0, which is worse).</dd>
+      <dt>CREATE TABLE order_lines AS SELECT …</dt><dd>Create a brand-new table from the query's result, columns and types included. It fails if the table already exists: <code>DROP TABLE order_lines;</code> first if you re-run it. (When you design your own, stricter <code>order_lines</code> with keys, drop this quick copy first.)</dd>
+      <dt>UNION ALL</dt><dd>Stack the five one-row counts into one small answer, so you check everything at a glance.</dd>
+    </dl>
+    <p class="think"><b>The thinking:</b> every file goes in raw first (so nothing is lost), then I make typed copies of only what I need, and I always finish a load by counting rows against <code>manifest.json</code>.</p>
+  </details>
+    </div>
+  </div>
+  <div class="output"><div class="out-bar">Expected result (row counts, all three databases)</div>
+<pre>staged        row_count
+stores        15
+order_lines   181327
+customers     24000
+deliveries    4733
+shifts        4128</pre></div>
+  <div class="block tip"><div class="bh">Tip: stage once, query forever</div><p>Unlike a spreadsheet, the database keeps your tables between sessions. Load each file into staging once, then build clean, typed tables from it: <code>SELECT ... INTO</code> in SQL Server, <code>CREATE TABLE ... AS SELECT</code> in PostgreSQL and MySQL, or <code>INSERT ... SELECT</code> in all three. If a load goes wrong, <code>TRUNCATE TABLE</code> the staging table and run it again.</p></div>
+  <div class="block trap"><div class="bh">Common trap: the dates are not all the same shape</div><p>When you convert <code>order_ts</code> to a real date and time (<code>TRY_CONVERT</code> in SQL Server, <code>STR_TO_DATE</code> in MySQL), some rows come back <code>NULL</code>; in PostgreSQL, a plain <code>::timestamp</code> stops with an error instead. That is not your database being difficult. It is telling you something about the data. Remember that feeling: it is your first clue. The data quality portfolio step at the end of Lab 01 picks it up from here.</p></div>
+  <div class="block trap"><div class="bh">Common trap: “Access is denied”, “Permission denied” or “secure-file-priv”</div><p>The database server reads the file, not you, so it needs its own permission to open your <code>kettle</code> folder (SQL Server: <em>Operating system error 5</em>; PostgreSQL: <em>Permission denied</em>; MySQL: error 1290 about <code>secure-file-priv</code>). <a href="setup.html#load-files">Let it read your files</a> fixes it once, for each database. In Docker, the file must be inside <code>~/kettle</code> so the container can see it.</p></div>
+  <div class="block safe"><div class="bh">Working in the cloud instead?</div><p>A database in Azure (Azure SQL Database, or Azure Database for PostgreSQL or MySQL flexible server; check the current free offers) cannot read files on your laptop with <code>BULK INSERT</code>, <code>COPY … FROM</code> or <code>LOAD DATA INFILE</code>. Load locally first, then copy the clean tables up from your laptop: <code>bcp</code> or the SSMS import wizard for SQL Server, <code>\copy</code> in <code>psql</code> for PostgreSQL, and <code>LOAD DATA LOCAL INFILE</code> or Workbench's import wizard for MySQL. The portfolio step at the end of Lab 04 walks through it.</p></div>
+  <p>So, in one line: <strong>ten files, one fictional company, real problems inside, and the database on your laptop handles all of it.</strong></p>
 </section>
 
 <nav class="page-nav">

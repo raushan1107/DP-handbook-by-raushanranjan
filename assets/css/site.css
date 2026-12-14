@@ -692,11 +692,6 @@ a.module-card.soon:hover { transform: none; box-shadow: none; border-color: var(
 .try .bh { font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
 .try > :last-child { margin-bottom: 0; }
 
-/* Project Brewery: a quiet gift, not a headline */
-.topbar nav a.gift-link { font-size: .92em; opacity: .85; border: 1px dashed var(--line, #ccd); border-radius: 999px; padding: .15em .7em; }
-.topbar nav a.gift-link:hover { opacity: 1; }
-.brewery-teaser { margin: 2.2rem auto 0; padding: .9rem 1.1rem; border: 1px dashed var(--line, #ccd); border-radius: 12px; font-size: .97rem; color: var(--muted, inherit); max-width: 60rem; }
-.brewery-teaser a { font-weight: 600; }
 
 /* ---------- Workbook clarity components (labs) ---------- */
 /* Files for this lab: every file named, explained and downloadable right here */

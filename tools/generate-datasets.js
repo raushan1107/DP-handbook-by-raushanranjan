@@ -1,4 +1,4 @@
-// Generates the Project Brewery datasets in practice-files/datasets/ (each big file zipped, so Windows
+// Generates the year-sized Kettle & Co. datasets in practice-files/datasets/ (each big file zipped, so Windows
 // Explorer and macOS Finder can extract it with a double-click; SQL Server cannot read compressed files).
 // Fictional, deterministic (seeded): every learner gets identical files.
 // Run from the repo root:  node tools/generate-datasets.js

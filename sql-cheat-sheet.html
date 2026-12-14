@@ -201,7 +201,7 @@ GROUP BY DATE_FORMAT(order_ts, '%Y-%m-01'),
          HOUR(order_ts);</pre></div>
         </div>
       </div>
-      <p><em>Not used in the labs; handy for the Project Brewery datasets.</em> <code>DATETRUNC</code> needs SQL Server 2022 or later (Azure SQL has it). On older versions use <code>DATEFROMPARTS(YEAR(order_ts), MONTH(order_ts), 1)</code>. Day name: <code>DATENAME(weekday, order_ts)</code> in SQL Server, <code>to_char(order_ts, 'Day')</code> in PostgreSQL, <code>DAYNAME(order_ts)</code> in MySQL.</p></div>
+      <p><em>Not used in the labs; handy for the year-sized files in <a href="practice-files.html#big-files">Practice files</a>.</em> <code>DATETRUNC</code> needs SQL Server 2022 or later (Azure SQL has it). On older versions use <code>DATEFROMPARTS(YEAR(order_ts), MONTH(order_ts), 1)</code>. Day name: <code>DATENAME(weekday, order_ts)</code> in SQL Server, <code>to_char(order_ts, 'Day')</code> in PostgreSQL, <code>DAYNAME(order_ts)</code> in MySQL.</p></div>
     <div class="card"><h4>Rank within a group</h4>
       <div class="prompt cmd"><div class="prompt-bar"><span class="shell">SQL · all three</span><span class="pb-actions"><button class="copy-btn" type="button">Copy</button></span></div>
 <pre>WITH store_item_revenue AS (
@@ -524,7 +524,7 @@ WHERE JSON_VALID(line);</pre></div>
       <p>Each line lands as one text row (the field separator is a character that never appears, so no line is split). Then pick fields out: <code>JSON_VALUE</code> (SQL Server), <code>-&gt;&gt;</code> (PostgreSQL and MySQL). <code>ISJSON</code>, <code>IS JSON</code> and <code>JSON_VALID</code> filter out broken lines.</p></div>
   </div>
   <div class="block trap"><div class="bh">Common trap: “Access is denied”, “Permission denied” or “secure-file-priv”</div>
-    <p>The database server reads the file as its own service account, not as you. PostgreSQL says <code>could not open file … Permission denied</code>; MySQL says <code>… running with the --secure-file-priv option</code>; the fix for each is in <a href="setup.html#load-files">Set up your database › Let it read your files</a>. For SQL Server: On Windows, keep load files in <code>C:\kettle</code> and, if needed, give the service read access once: <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R</code>. In Docker, the file must be inside <code>~/kettle</code> on your Mac, which the container sees as <code>/kettle</code>. Big Project Brewery files come as <code>.zip</code>: unzip first, because none of the three can read compressed files.</p>
+    <p>The database server reads the file as its own service account, not as you. PostgreSQL says <code>could not open file … Permission denied</code>; MySQL says <code>… running with the --secure-file-priv option</code>; the fix for each is in <a href="setup.html#load-files">Set up your database › Let it read your files</a>. For SQL Server: On Windows, keep load files in <code>C:\kettle</code> and, if needed, give the service read access once: <code>icacls C:\kettle /grant "NT Service\MSSQLSERVER":(OI)(CI)R</code>. In Docker, the file must be inside <code>~/kettle</code> on your Mac, which the container sees as <code>/kettle</code>. The big year-sized files come as <code>.zip</code>: unzip first, because none of the three can read compressed files.</p>
   </div>
 </section>
 

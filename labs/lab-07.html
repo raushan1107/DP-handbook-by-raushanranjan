@@ -1057,7 +1057,7 @@ Menu screen loads in under 1 s at 12:30 on a weekday.</pre></div>
     <li><strong>Pick the app and write the requirements.</strong> The Kettle &amp; Co. app from Exercise 7.4, or your own from Exercise 7.8. Ten to fifteen numbered requirements, split into functional (F1…) and non-functional (N1…).</li>
     <li><strong>Draw three diagrams.</strong> A context diagram (who uses it), the one-page architecture (Exercise 7.8 style), and one data-flow diagram that follows a single order from tap to dashboard.</li>
     <li><strong>Write five to seven ADRs.</strong> At least: transactional database, menu/catalogue store, files, cache, messaging, analytics path, identity and secrets.</li>
-    <li><strong>Size it with real data.</strong> Use the Project Brewery datasets in <a href="../practice-files/datasets/README.md">practice-files/datasets</a> (a year of orders, app events, fridge telemetry) to estimate rows per day, storage per year and peak events per minute. Show your working in a table.</li>
+    <li><strong>Size it with real data.</strong> Use the year-sized files in <a href="../practice-files.html#big-files">Practice files › The big files</a> (a year of orders, app events, fridge telemetry) to estimate rows per day, storage per year and peak events per minute. Show your working in a table.</li>
     <li><strong>Sketch the cost and the safety.</strong> Build an estimate in the <a href="https://azure.microsoft.com/pricing/calculator/" rel="noopener">Azure pricing calculator</a> and link it (don't claim prices in your README; they change). Add a security checklist like the one in Exercise 7.8.</li>
     <li><strong>Deploy a thin slice, then delete it.</strong> Turn Exercises 7.1–7.3 into one script (<code>deploy.sh</code> or <code>deploy.ps1</code> with the <code>az</code> commands) that creates the resource group, storage account and web app, and a <code>teardown</code> script that deletes the group. Screenshot the Resource visualizer as proof. Never commit keys or SAS links.</li>
   </ol>
@@ -1066,7 +1066,7 @@ Menu screen loads in under 1 s at 12:30 on a weekday.</pre></div>
 <pre>README.md                 the problem, the one-page picture, key decisions, how to deploy
 docs/
   requirements.md         F1..Fn, N1..Nn
-  sizing.md               estimates from the Project Brewery datasets
+  sizing.md               estimates from the year-sized files
   cost-estimate.md        link to the pricing-calculator estimate, assumptions
   security-checklist.md
   diagrams/
@@ -1092,10 +1092,6 @@ infra/
     <li>Sized storage and throughput from [270,000+] synthetic app events and [106,000+] orders, and automated a deploy-and-teardown proof of concept with the Azure CLI that runs in [under 5 minutes] at [zero] standing cost.</li>
   </ul>
   <p>Replace every [bracket] with your own numbers. Only claim what your repo actually shows.</p>
-  <div class="block next">
-    <div><strong>Full brief: Architecture Decision Pack for a Delivery App.</strong> Memo, milestones, hints, “done when” checks and stretch goals.</div>
-    <a class="btn primary" href="../projects.html#p-architecture">Open the brief in Project Brewery →</a>
-  </div>
 </section>
 
 <section id="recap">
